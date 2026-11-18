@@ -14,12 +14,12 @@
     {"id": "F-ELENA", "nombre_pila": "Elena", "telefono": "+52 55 0000 0301"}
   ],
   "vinculos": [
-    {"persona_id": "P-0012", "familiar_id": "F-LUCIA", "parentesco": "hija", "rol": "principal", "estado": "aceptado", "hace_dias": 40},
-    {"persona_id": "P-0012", "familiar_id": "F-JORGE", "parentesco": "nieto", "rol": "alterno", "estado": "aceptado", "hace_dias": 40},
-    {"persona_id": "P-0007", "familiar_id": "F-ANA", "parentesco": "hija", "rol": "principal", "estado": "aceptado", "hace_dias": 30},
-    {"persona_id": "P-0007", "familiar_id": "F-MARCO", "parentesco": "vecino de confianza", "rol": "alterno", "estado": "aceptado", "hace_dias": 30},
-    {"persona_id": "P-0007", "familiar_id": "F-ROBERTO", "parentesco": "sobrino", "rol": "principal", "estado": "solicitud_pendiente", "hace_dias": 2},
-    {"persona_id": "P-0021", "familiar_id": "F-ELENA", "parentesco": "hija", "rol": "principal", "estado": "aceptado", "hace_dias": 200}
+    {"persona_id": "P-0012", "familiar_id": "F-LUCIA", "parentesco": "hija", "orden": 1, "estado": "aceptado", "hace_dias": 40},
+    {"persona_id": "P-0012", "familiar_id": "F-JORGE", "parentesco": "nieto", "orden": 2, "estado": "aceptado", "hace_dias": 40},
+    {"persona_id": "P-0007", "familiar_id": "F-ANA", "parentesco": "hija", "orden": 1, "estado": "aceptado", "hace_dias": 30},
+    {"persona_id": "P-0007", "familiar_id": "F-MARCO", "parentesco": "vecino de confianza", "orden": 2, "estado": "aceptado", "hace_dias": 30},
+    {"persona_id": "P-0007", "familiar_id": "F-ROBERTO", "parentesco": "sobrino", "orden": null, "estado": "solicitud_pendiente", "hace_dias": 2, "_nota": "al reiniciar se crea también su EventoTecnico solicitud_acceso; si Luis aprueba, queda aceptado con orden 3"},
+    {"persona_id": "P-0021", "familiar_id": "F-ELENA", "parentesco": "hija", "orden": 1, "estado": "aceptado", "hace_dias": 200}
   ],
   "consentimientos": [
     {"persona_id": "P-0012", "tipo": "compartir_familiar", "vigente": true, "otorgado_hace_dias": 40, "vence_en_dias": 325},
@@ -30,7 +30,7 @@
     {"persona_id": "P-0007", "tipo": "medicamentos", "vigente": false, "otorgado_hace_dias": null, "vence_en_dias": null},
     {"persona_id": "P-0007", "tipo": "ubicacion", "vigente": false, "otorgado_hace_dias": null, "vence_en_dias": null},
     {"persona_id": "P-0007", "tipo": "escalamiento_coordinacion", "vigente": true, "otorgado_hace_dias": 30, "vence_en_dias": 335},
-    {"persona_id": "P-0021", "tipo": "compartir_familiar", "vigente": false, "otorgado_hace_dias": 380, "vence_en_dias": -15, "_nota": "vencido: escenario sin consentimiento"}
+    {"persona_id": "P-0021", "tipo": "compartir_familiar", "vigente": false, "otorgado_hace_dias": 380, "vence_en_dias": -15, "_nota": "vencido: escenario sin consentimiento. La vigencia se calcula con el reloj (vence_en), el campo vigente es informativo"}
   ],
   "coordinacion": [
     {"id": "C-COY01", "nombre": "Coordinación piloto Coyoacán", "horario_cobertura": "lun-sáb 09:00-19:00"}
@@ -43,22 +43,23 @@
     {"persona_id": "P-0012", "hace_dias": 6, "hora": "10:15", "duracion_seg": 420, "etiqueta": "tranquilidad", "confianza": "media"},
     {"persona_id": "P-0012", "hace_dias": 5, "hora": "11:00", "duracion_seg": 360, "etiqueta": "alegría", "confianza": "alta"},
     {"persona_id": "P-0012", "hace_dias": 4, "hora": "09:40", "duracion_seg": 300, "etiqueta": "nostalgia", "confianza": "media"},
-    {"persona_id": "P-0012", "hace_dias": 3, "hora": "16:20", "duracion_seg": 240, "etiqueta": "tristeza", "confianza": "baja", "_nota": "se muestra como inconcluso"},
+    {"persona_id": "P-0012", "hace_dias": 3, "hora": "16:20", "duracion_seg": 240, "etiqueta": "tristeza", "confianza": "baja", "_nota": "se guarda la etiqueta con confianza baja; se muestra como inconcluso"},
     {"persona_id": "P-0012", "hace_dias": 1, "hora": "10:05", "duracion_seg": 510, "etiqueta": "tranquilidad", "confianza": "media"},
     {"persona_id": "P-0007", "hace_dias": 6, "hora": "12:00", "duracion_seg": 200, "etiqueta": "tranquilidad", "confianza": "media"},
     {"persona_id": "P-0007", "hace_dias": 4, "hora": "18:30", "duracion_seg": 180, "etiqueta": "soledad", "confianza": "media"},
     {"persona_id": "P-0007", "hace_dias": 3, "hora": "19:10", "duracion_seg": 150, "etiqueta": "nostalgia", "confianza": "media"},
-    {"persona_id": "P-0007", "hace_dias": 1, "hora": "18:45", "duracion_seg": 220, "etiqueta": "soledad", "confianza": "alta", "_nota": "con la siguiente sesión de soledad se cumple 3 de 5 (R2)"}
+    {"persona_id": "P-0007", "hace_dias": 1, "hora": "18:45", "duracion_seg": 220, "etiqueta": "soledad", "confianza": "alta", "_nota": "con una plática de soledad hoy se cumple 3 de los últimos 5 días con plática (R2, nivel 2)"}
   ],
   "usuarios_demo": [
     {"id": "P-0012", "rol": "persona_mayor", "etiqueta": "Doña Carmen (persona mayor)"},
     {"id": "P-0007", "rol": "persona_mayor", "etiqueta": "Don Luis (persona mayor)"},
     {"id": "P-0021", "rol": "persona_mayor", "etiqueta": "Doña Rosa (persona mayor, permiso vencido)"},
     {"id": "F-LUCIA", "rol": "familiar", "etiqueta": "Lucía (hija de Carmen)"},
-    {"id": "F-JORGE", "rol": "familiar", "etiqueta": "Jorge (nieto de Carmen, alterno)"},
+    {"id": "F-JORGE", "rol": "familiar", "etiqueta": "Jorge (nieto de Carmen, contacto 2)"},
     {"id": "F-ANA", "rol": "familiar", "etiqueta": "Ana (hija de Luis)"},
-    {"id": "F-MARCO", "rol": "familiar", "etiqueta": "Marco (alterno de Luis)"},
+    {"id": "F-MARCO", "rol": "familiar", "etiqueta": "Marco (vecino de Luis, contacto 2)"},
     {"id": "F-ROBERTO", "rol": "familiar", "etiqueta": "Roberto (sobrino de Luis, solicitud pendiente)"},
+    {"id": "F-ELENA", "rol": "familiar", "etiqueta": "Elena (hija de Rosa, permiso vencido)"},
     {"id": "C-COY01", "rol": "coordinacion", "etiqueta": "Coordinación piloto Coyoacán"},
     {"id": "DEMO", "rol": "demo", "etiqueta": "Panel de demo"}
   ]

@@ -1,8 +1,17 @@
 {
   "_nota": "Umbrales de las reglas de alerta. Justificación en docs/01_proceso_y_reglas.md. Cambiar aquí, no en código.",
-  "R2_patron": {"etiquetas": ["tristeza", "soledad"], "confianza_minima": "media", "minimo": 3, "ventana_sesiones": 5},
+  "R2_patron": {"etiquetas": ["tristeza", "soledad"], "confianza_minima": "media", "minimo": 3, "ventana_dias_con_platica": 5},
   "R3_inactividad": {"dias_sin_sesion": 3, "pausa_maxima_dias": 14},
-  "plazos_horas": {"normal": 24, "informativa": 24, "alta": 2},
+  "niveles": {
+    "1": {"reglas": ["R1", "R3"], "tolerancia_horas": 24},
+    "2": {"reglas": ["R2"], "tolerancia_horas": 6},
+    "3": {"reglas": ["R4"], "tolerancia_horas": 1.5}
+  },
+  "escalamiento": {
+    "_nota": "tolerancia(nivel, k) = max(tolerancia_horas - k * reduccion_por_salto_horas, tolerancia_minima_horas); k = 0 para la primera persona de la cadena (docs/01 §6).",
+    "reduccion_por_salto_horas": 1,
+    "tolerancia_minima_horas": 0.5
+  },
   "confianza_que_cuenta": ["media", "alta"],
   "version_clasificador": "demo-reglas-0.1",
   "reloj_inicio": "2026-11-23T09:00:00-06:00"

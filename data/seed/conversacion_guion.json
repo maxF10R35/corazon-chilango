@@ -9,7 +9,7 @@
     "alegría": ["Me da gusto. Cuénteme más, ¿con quién compartió ese momento?"],
     "nostalgia": ["Se nota que es un recuerdo importante. ¿Cómo era su vida en ese tiempo?"],
     "tristeza": ["Gracias por contármelo. A veces los días pesan. ¿Ya pudo platicar esto con alguien de su familia?"],
-    "soledad": ["Entiendo, sentirse solo es difícil. ¿Le gustaría que le avisara a su familia que le gustaría platicar con ellos?"],
+    "soledad": ["Entiendo, sentirse así es difícil. ¿Con quién le gustaría platicar esta semana?"],
     "inquietud": ["Le escucho. ¿Qué es lo que más le está dando vueltas en la cabeza?"],
     "enojo": ["Tiene razón en sentirse así si algo no salió bien. ¿Qué pasó?"],
     "inconcluso": ["Le escucho. ¿Me cuenta un poco más?"]
@@ -22,10 +22,10 @@
     "¿Qué consejo le daría a alguien de veinte años?",
     "¿Cuál es su rincón favorito de Coyoacán?"
   ],
-  "confirmar_aviso_R1": "¿Quiere que le avise a {familiar} que le gustaría que le llamara?",
-  "aviso_enviado": "Listo, ya le avisé a {familiar}. Esta app no es un servicio de emergencias; si se siente en peligro, llame al 911.",
-  "apoyo_R4": "Gracias por contármelo. Lo que siente importa. Ya le avisé a {familiar}. Si necesita hablar con alguien ahora, la Línea de la Vida atiende gratis las 24 horas: 800 911 2000. Si está en peligro, llame al 911. Esta app no es un servicio de emergencias.",
-  "sin_consentimiento_cierre": "Hoy solo vamos a platicar; no guardaré nada. Si quiere, puede volver a activar sus permisos en Ajustes.",
+  "_nota_avisos": "El asistente nunca pregunta si debe avisar ni anuncia el aviso en la conversación: el aviso a la persona es un banner de la app (docs/04 §4).",
+  "respuesta_R1": "Con gusto. Mientras tanto, cuénteme, ¿cómo va su día?",
+  "apoyo_R4": "Gracias por contármelo. Lo que siente importa. Si necesita hablar con alguien ahora, la Línea de la Vida atiende gratis las 24 horas: 800 911 2000. Si está en peligro, llame al 911. Esta app no es un servicio de emergencias.",
+  "sin_consentimiento_cierre": "Hoy solo vamos a platicar; no guardaré nada. Le notificaré a su familiar para que le ayude a activar de nuevo sus permisos.",
   "cierre": "Fue un gusto platicar con usted, {nombre}. Guardé solo cómo se sintió hoy, no lo que me contó.",
   "frases_sugeridas_demo": [
     "Amanecí tranquila, salí a caminar al jardín.",

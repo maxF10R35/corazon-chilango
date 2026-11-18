@@ -2,30 +2,41 @@
 
 ```
 Fase 3. Implementa la lógica de dominio pura (sin FastAPI) en api/app/domain/ siguiendo
-docs/01_proceso_y_reglas.md secciones 2, 3 y 4. Trabaja con pruebas primero (TDD).
+docs/01_proceso_y_reglas.md secciones 2 a 7. Trabaja con pruebas primero (TDD).
 
 Módulos:
 1. estados.py — máquina de estados de la alerta.
    - transicionar(alerta, evento, actor, motivo, ahora) → valida que la transición exista en la
-     tabla de docs/01 §3; si no, lanza TransicionInvalida. Siempre crea un EventoAlerta.
+     tabla de docs/01 §5; si no, lanza TransicionInvalida. Siempre crea un EventoAlerta.
    - Las únicas transiciones automáticas (actor="sistema") son: Nueva→Notificada, vencimientos y
      revocación. Cualquier intento del sistema de pasar a Atendida debe fallar.
-   - Cambio de responsable al escalar: principal → alterno → coordinación (docs/01 §3, casos sin
-     alterno y sin consentimiento de escalamiento incluidos).
-2. reglas.py — evaluar_reglas(persona, sesion_nueva, historial, intenciones, ahora, config)
-   devuelve lista de alertas a crear (R1, R2, R3, R4) con prioridad. Lee umbrales de
-   data/seed/config_reglas.json. Confianza baja nunca cuenta. No duplicar R2 abierta.
-   R3 respeta pausa_hasta.
-3. plazos.py — vence_en(alerta, ahora, config) y revisar_vencimientos(alertas, ahora) que aplica
-   las transiciones por vencimiento en orden y es idempotente.
-4. permisos.py — puede(actor, accion, recurso) con la matriz de docs/03.
+   - Cambio de responsable por la jerarquía (Vinculo.orden 1 → 2 → … → Coordinación) al vencer el
+     plazo o con la acción "No puedo atender" (docs/01 §4; casos sin alterno y sin consentimiento
+     de escalamiento incluidos). Las reasignaciones entre familiares siguen en "Sin respuesta".
+   - Subir de nivel no cambia el estado: crea EventoAlerta con de_estado = a_estado.
+2. clasificacion.py — moda por sesión y por día con sus desempates (docs/01 §2).
+3. reglas.py — evaluar_reglas(persona, sesion_nueva, historial, intenciones, ahora, config)
+   devuelve la regla cumplida y su nivel (R1/R3 → 1, R2 → 2, R4 → 3). Lee umbrales de
+   data/seed/config_reglas.json. Confianza baja nunca cuenta. R2 cuenta días con plática.
+   Una sola alerta abierta por persona: si ya hay una, sube de nivel (nunca baja) o se agrega como
+   evidencia. R3 respeta pausa_hasta. Sin consentimiento no se crea ninguna alerta.
+4. plazos.py — tolerancia(nivel, posicion), vence_en(alerta, ahora, config) y
+   revisar_reloj(alertas, ahora) que aplica los vencimientos en orden, evalúa R3 y es idempotente.
+5. permisos.py — puede(actor, accion, recurso) con la matriz de docs/03.
 
-Pruebas mínimas (tests/test_estados.py, test_reglas.py, test_plazos.py, test_permisos.py):
-- Cada flecha de docs/01 §3 y al menos 5 transiciones inválidas.
-- R2: 2 de 5 no dispara; 3 de 5 sí; 3 de 5 con una de confianza baja no; R2 abierta no se duplica.
+Pruebas mínimas (tests/test_estados.py, test_reglas.py, test_plazos.py, test_permisos.py,
+test_clasificacion.py):
+- Cada flecha de docs/01 §5 y al menos 5 transiciones inválidas.
+- Moda: empate de etiquetas → la más reciente; empate de confianzas → la menor.
+- R2: 2 de 5 días no dispara; 3 de 5 sí; 3 de 5 con uno de confianza baja no; 3 pláticas el mismo
+  día cuentan como un solo día.
+- Una sola alerta abierta: R4 sobre una R2 abierta la sube a nivel 3 y reinicia el plazo; R1 sobre
+  una R2 abierta solo agrega evidencia.
 - R3: 3 días sin sesión dispara; con pausa no; sin consentimiento no.
-- R4 alta con plazo 2 h; vencimiento a las 2 h exactas.
-- Escalamiento completo Ana → Marco → Coordinación con el reloj simulado.
+- Tolerancias: nivel 2 → 6 h, 5 h, 4 h; nivel 3 → 1.5 h, 30 min, 30 min (mínimo); vence a la hora
+  exacta (ahora >= plazo).
+- Escalamiento completo Ana (6 h) → Marco (5 h) → Coordinación con el reloj simulado.
+- "No puedo atender" pasa al siguiente de inmediato y deja a quien lo marcó en solo lectura.
 - Revocación cierra todas las abiertas como "Cerrada por revocación".
 - Cada celda de la matriz de permisos de docs/03.
 

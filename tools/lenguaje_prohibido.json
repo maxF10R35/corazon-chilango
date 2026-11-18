@@ -22,7 +22,10 @@
     {"termino": "telemetría", "motivo": "Lenguaje de vigilancia"},
     {"termino": "extremo a extremo", "motivo": "Falso: el texto pasa por un proveedor externo"},
     {"termino": "ningún tercero", "motivo": "Falso: hay proveedor externo de voz"},
-    {"termino": "24/7", "motivo": "Promete atención continua"}
+    {"termino": "24/7", "motivo": "Promete atención continua"},
+    {"termino": "colapso", "motivo": "Nombre interno del nivel 3; lenguaje de gravedad (docs/01 §3)"},
+    {"termino": "desesperad", "motivo": "Nombre interno del nivel 2; lenguaje de gravedad (docs/01 §3)"},
+    {"termino": "síntoma", "motivo": "Término clínico"}
   ],
   "advertencias": [
     {"termino": "estable", "motivo": "Revisar que no describa estado de salud"},

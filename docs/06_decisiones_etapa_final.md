@@ -7,15 +7,16 @@
 
 **Rol**: Coordinación de seguimiento del piloto (Coyoacán). En el piloto lo ejerce una persona designada del equipo
 o de una organización aliada de la alcaldía, con capacitación básica en primeros auxilios psicológicos 🔎.
-- **Cuándo entra**: solo cuando el familiar principal y el contacto alterno no respondieron dentro de su plazo
-  y la persona mayor dio el consentimiento `escalamiento_coordinacion`.
-- **Qué ve**: ID seudónimo, nombre de pila, teléfono, regla que generó la alerta (en lenguaje simple), fechas e
-  intentos previos. **No ve** tendencia, etiquetas emocionales, historial ni transcripciones (no existen).
+- **Cuándo entra**: solo cuando nadie de la jerarquía de familiares respondió dentro de su plazo (o todos marcaron
+  "No puedo atender") y la persona mayor dio el consentimiento `escalamiento_coordinacion`.
+- **Qué ve**: ID seudónimo, nombre de pila, teléfono (solo a partir de ese momento), nivel y regla que generó la
+  alerta (en lenguaje simple), fechas e intentos previos. **No ve** tendencia, etiquetas emocionales, historial ni
+  transcripciones (no existen).
 - **Qué hace**: llama a la persona mayor y/o a sus contactos, registra cada intento, deriva a servicios
   (Línea de la Vida, servicios de la alcaldía) y cierra la alerta con motivo.
 - **Qué queda registrado**: cada intento y el cierre con fecha, hora, quién y motivo. Bitácora no borrable.
-- **Plazos**: horario de cobertura definido (p. ej. lunes a sábado 9:00–19:00 🔎). Prioridad alta: primer intento
-  dentro de 2 h hábiles; normal: 24 h. Fuera de horario la alerta queda visible y el sistema **no promete emergencia**.
+- **Plazos**: horario de cobertura definido (p. ej. lunes a sábado 9:00–19:00 🔎). Con dos familiares en la
+  jerarquía, su tolerancia es de 30 min en nivel 3, 4 h en nivel 2 y 22 h en nivel 1 (`01` §6). Fuera de horario la alerta queda visible y el sistema **no promete emergencia**.
 - **Sin consentimiento de escalamiento**: la alerta queda como "Pendiente de seguimiento humano" visible para la
   persona y sus familiares, sin asignarse, y se registra el motivo.
 
@@ -23,8 +24,8 @@ o de una organización aliada de la alcaldía, con capacitación básica en prim
 
 **1. ¿Por qué un clasificador experimental es aceptable para tendencias, pero no para "dice algo que preocupa"?
 ¿Qué salvaguarda proponen?**
-Para tendencias, un error aislado se diluye: una señal suelta nunca genera alerta, se requieren 3 de 5 sesiones con
-confianza media o alta, el resultado se muestra como "señal" con confianza y la decisión la toma una persona. El costo
+Para tendencias, un error aislado se diluye: una señal suelta nunca genera alerta, se requieren 3 de los últimos 5 días con
+plática con confianza media o alta, el resultado se muestra como "señal" con confianza y la decisión la toma una persona. El costo
 de equivocarse es bajo y reversible (el familiar descarta, la persona marca "No era así").
 En cambio, en una expresión de daño un solo falso negativo puede ser irreversible y no hay "tendencia" que lo corrija.
 Salvaguardas:

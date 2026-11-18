@@ -11,27 +11,32 @@ Routers:
 - /consentimientos  GET/PUT por tipo (solo la persona). PUT de compartir_familiar=false ejecuta revocación.
 - /vinculos         GET (persona ve los suyos y solicitudes), POST solicitud (familiar),
                     PUT aprobar/rechazar (persona).
-- /alertas          GET (según rol: principal ve las suyas; alterno solo las escaladas a él;
-                    coordinación solo Pendiente de seguimiento humano), GET /{id} con eventos,
-                    POST /{id}/abrir (→ En revisión), POST /{id}/accion {tipo, nota}.
-                    Antes de responder cualquier GET, ejecutar revisar_vencimientos(ahora).
+- /alertas          GET (según rol: cada familiar ve las que le llegaron por la jerarquía y las
+                    sigue viendo tras el vencimiento; coordinación solo Pendiente de seguimiento
+                    humano, y solo ahí el teléfono), GET /{id} con eventos,
+                    POST /{id}/abrir (→ En revisión), POST /{id}/accion {tipo, nota}
+                    (tipos de docs/02, incluido no_puedo_atender).
+                    Antes de responder cualquier GET, ejecutar revisar_reloj(ahora).
+                    Tras revocación o con permiso vencido: solo el aviso correspondiente.
 - /mis/tendencia/{persona_id}   tendencia semanal descriptiva (docs/02 §1 MIS): por día
-                    {fecha, señal, confianza, mostrar_como: "señal"|"inconcluso"} + resumen en texto
-                    ("Señales de tristeza en 3 de 7 días · confianza media"). Sin números de puntaje.
+                    {fecha, señal, mostrar_como: "señal"|"inconcluso"} SIN confianza + resumen en
+                    texto con confianza ("Señales de tristeza en 3 de 7 días · confianza media").
+                    Sin números de puntaje.
 - /mis/continuidad/{persona_id} y /mis/pendientes
 - /medicamentos     GET (persona; familiar solo con permiso), POST confirmar toma.
-- /demo/reloj       GET, POST {horas} adelantar; /demo/reset; /demo/bitacora (eventos de alerta y técnicos).
+- /demo/reloj       GET, POST {horas} adelantar, POST /demo/reloj/proximo-vencimiento;
+                    /demo/reset; /demo/bitacora (eventos de alerta y técnicos).
                     Solo disponibles si MODO=demo.
 
 Formato: respuestas con fechas ISO y además un campo "texto_relativo" en español
 ("vence en 18 h", "hace 2 días") calculado con el reloj simulado.
 
-Pruebas: los 5 casos de docs/03 "Casos que la demo debe probar" como pruebas de API (TestClient),
-y el escenario 2 completo (Ana → Marco → Coordinación) usando /demo/reloj.
+Pruebas: los casos de docs/03 "Casos que la demo debe probar" como pruebas de API (TestClient),
+y el escenario 2 completo (Ana 6 h → Marco 5 h → Coordinación) usando /demo/reloj.
 
 Al final genera docs/API.md con la lista de endpoints, rol que los usa y ejemplo de respuesta.
 Muéstrame el plan antes de ejecutar.
 ```
 
 **Cómo verifico**: en /docs, con el encabezado `X-Demo-User: F-MARCO`, `GET /alertas` debe venir vacío hasta que
-adelantes el reloj 24 h.
+adelantes el reloj 6 h después de crear la R2 de Luis.
