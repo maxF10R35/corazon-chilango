@@ -90,3 +90,29 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   en `app/src` · Chrome sin ventana sobre `expo start --web` muestra "✓ Conectado: ok · Modo: demo".
 - **Uso de IA**: Claude Code con `prompts/P01_esqueleto.md`. Generó el esqueleto, la configuración y la verificación;
   el equipo aportó la ubicación del código previo y eligió el entorno de Python.
+
+### 2026-11-18 · Fase 2 · Modelos de datos y semilla
+- **Hecho**:
+  - `app/models/`: `enums.py` (incluye los 8 estados de alerta), `crm.py` (Persona, Familiar, Vinculo,
+    Consentimiento, Coordinador) y `tps.py` (Sesion, EventoTecnico, Alerta, EventoAlerta, AccionFamiliar,
+    Medicamento, TomaMedicamento). Los enums se guardan por su valor ("En revisión"), no por su nombre.
+  - `domain/clock.py`: reloj simulado (`ahora`, `adelantar`, `fijar`, `reiniciar`) que arranca en `reloj_inicio`.
+  - `domain/consentimientos.py`: vigencia calculada con el reloj.
+  - `seed.py`: `cargar_semilla` borra, recrea y carga `seed.json` resolviendo las fechas relativas; crea el
+    `EventoTecnico` `solicitud_acceso` de Roberto.
+  - `POST /demo/reset` y `GET /demo/usuarios`, registrados solo con `MODO=demo`. SQLite con llaves foráneas activas.
+- **Decisiones** (y por qué):
+  - Aprobadas en el plan: `Consentimiento.id` autonumérico (clave técnica); `Vinculo` identificado por la
+    pareja persona + familiar; `Consentimiento.vigente` se guarda tal cual y la vigencia real se calcula
+    (marcado, no revocado y `vence_en` posterior al reloj).
+  - **Ajuste a lo aprobado**: las fechas llevan zona horaria en lugar de ser "sin zona en hora de CDMX".
+    SQLModel 0.0.50 exige fechas con zona, las guarda en UTC y las devuelve con zona; el reloj las expresa en
+    CDMX (−06:00). Es más seguro al comparar plazos. Consecuencia: al abrir `demo.db` las horas se ven en UTC
+    (la sesión de Luis de las 18:30 aparece como 00:30 del día siguiente).
+  - El reset borra y recrea las tablas: simple y tolera cambios de esquema durante el desarrollo (solo demo).
+  - Prueba que impide usar la hora real fuera del reloj (`datetime.now`, `utcnow`, `date.today`, `time.time`).
+- **Decisiones pendientes**: ninguna nueva.
+- **Pruebas**: `pytest` 28 pasan (salud y CORS 4, reloj 9, semilla 12, demo 3) · verificado contra el servidor:
+  `POST /demo/reset` devuelve los conteos y `sesion` no tiene columnas de texto libre.
+- **Uso de IA**: Claude Code con `prompts/P02_modelos_y_semilla.md`. Generó modelos, reloj, carga de semilla y
+  pruebas; el equipo aprobó las claves técnicas, la vigencia calculada y el manejo de zona horaria.
