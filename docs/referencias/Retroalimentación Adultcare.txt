@@ -1,0 +1,26 @@
+Retroalimentación Adultcare (Ahora "Corazón Chilango")
+
+Objetivo de esta etapa: estabilizar su componente de SIE. Su diseño funcional ya es el más completo del grupo; esta entrega corrige las inconsistencias pendientes, cierra las rutas huérfanas y conecta su proyecto con las decisiones de infraestructura que veremos en Bloque D. ; lo que se corrige es la coherencia entre diseño, pantallas y decisiones de infraestructura. 
+
+Correcciones obligatorias
+Quitar de las pantallas: "Semáforo de Bienestar", "Bajo Riesgo", "Ansiedad/Soledad", "apatía", "85% de positividad", escala 1–10 y "biomarcadores de voz". Sustituir por señales descriptivas con nivel de confianza y la leyenda fija
+número +34 (España) en la pantalla de login → +52; fecha "Noviembre de 2024" → 2026; estados "Resuelto/En observación" → los estados válidos que ustedes mismos definieron, mostrando responsable y tiempo restante; SOS aclarado como llamada directa al 911 desde el teléfono, sin monitoreo de AdultCare.
+Definir quién es el "seguimiento humano" cuando el familiar y el contacto alterno no responden: rol, qué puede ver, qué puede hacer, qué queda registrado y con qué plazos.
+Justificar o ajustar "3 de las últimas 5 sesiones" y "3 días sin uso": expliquen qué falso positivo y qué falso negativo produce cada valor, y por qué el elegido es razonable.
+(Figma clicable, Streamlit o prototipo web con datos ficticios): una conversación completa desde el saludo hasta el cierre de la alerta o de la sesión. Su riesgo identificado es quedarse en documento perfecto sin nada que se pueda demostrar.
+Preguntas que deben responder por escrito
+¿Por qué un clasificador experimental es aceptable para tendencias, pero no para la regla "dice algo que preocupa"? ¿Qué salvaguarda proponen para que un falso negativo en esa regla no pase inadvertido?
+¿Qué pasa con el historial si la persona mayor fallece? ¿Quién lo conserva y por cuánto tiempo?
+Si dos familiares solicitan acceso y la persona solo autorizó a uno, ¿qué ve cada uno y dónde queda registrado?
+Sección nueva: "Decisiones de la etapa final"
+Agreguen al final del documento una sección con estas cuatro decisiones, que conectan con los temas de Bloque D (se verán en clase, pero ustedes ya las tomaron de facto — esta sección les pone nombre):
+¿cascada, ágil/Scrum, prototipado o RAD? Justifiquen con el nivel de incertidumbre de sus requisitos.
+¿dónde correría cada componente (app, TPS, CRM, base de datos, servicio de voz)? Especifiquen local vs. nube y el tipo de servicio (IaaS, PaaS o SaaS) con justificación de costo, privacidad y control.
+¿por fases, piloto, arranque paralelo o big bang? (Pista: su piloto en Coyoacán con datos ficticios ya es una decisión de este tipo — nombrenla y justifíquenla.)
+si tuvieran más datos, ¿qué modelo aplicarían (pronóstico de tendencias, clasificación de riesgo de alerta, optimización de seguimiento) y con qué datos de entrada?
+Pregunta de defensa oral (además de sus preguntas escritas)
+"¿Quién confirma la atención de una alerta y qué pasa si nadie responde?" — Esperamos una respuesta con un responsable identificado, con permisos definidos y con registro.
+
+Recordatorios
+Declarar uso de IA y citar fuentes (incluida la verificación de vigencia de la Línea de la Vida).
+Si una pantalla muestra un dato, el diccionario explica de dónde proviene; si el sistema toma una ruta, el proceso explica quién decide.

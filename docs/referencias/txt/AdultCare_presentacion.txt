@@ -1,0 +1,246 @@
+AdultCare: acompañamiento emocional para personas mayores
+Documento de presentación del proyecto (visión de negocio, ciencia de datos, ética y marco legal). Versión 1.0, octubre de 2026. Borrador de trabajo para equipo y posibles aliados.
+1. Resumen ejecutivo
+AdultCare es una aplicación que acompaña a las personas mayores mediante conversación por voz con un agente de inteligencia artificial que funciona como escucha activo: se interesa por su vida, sus recuerdos y su día. Mientras conversa, el agente detecta el estado emocional de la persona y lo registra en una bitácora emocional. Los familiares o responsables que la persona haya designado ven esa bitácora en un panel, junto con recomendaciones prácticas para acompañarla mejor.
+La propuesta responde a un problema concreto de la Ciudad de México: cada vez hay más personas mayores, muchas viven solas o pasan buena parte del día sin compañía, y sus familias (en la práctica, casi siempre las mujeres de la familia) no tienen forma sencilla de saber cómo se sienten, más allá de preguntar por teléfono.
+Tres ideas centrales del proyecto:
+Privacidad por diseño: no se guardan audios ni datos personales; solo emociones y, a lo mucho, un resumen general de cada sesión, sin nombres ni datos identificables.
+Acompañar, no diagnosticar: AdultCare es una herramienta de bienestar emocional y alerta temprana. No sustituye a un médico, a un psicólogo ni a la compañía humana.
+El adulto mayor es el centro: usa la app con autonomía, sabe qué se comparte y con quién, y puede decidirlo.
+2. Qué es AdultCare
+2.1 Usuarios
+2.2 Cómo funciona (flujo)
+La persona mayor presiona un botón grande en la app móvil y habla.
+El audio se transcribe a texto y el agente genera una respuesta empática, que se le devuelve en voz.
+De forma simultánea, el sistema extrae una lectura emocional (por ejemplo: emoción principal, nivel de riesgo, tendencia) y un resumen breve de la sesión.
+Solo esa lectura y el resumen se guardan en la base de datos; el audio se descarta.
+El panel web para familiares muestra tendencias, alertas y recomendaciones.
+La arquitectura técnica propuesta en el documento de arquitectura del proyecto es: app móvil (React Native), orquestador (FastAPI), servicios de voz y lenguaje (API de OpenAI), base de datos (Firebase Firestore) y panel de monitoreo (Streamlit). Es una arquitectura adecuada para un MVP de 8 semanas.
+2.3 Funciones
+Núcleo (MVP):
+Conversación por voz con agente de escucha activa.
+Detección de emoción y bitácora emocional.
+Panel para familiares con tendencias y recomendaciones.
+Extras definidos:
+Alarmas y recordatorios de medicinas (con confirmación de toma, que alimenta el panel).
+Detector de pánico: botón o frase de auxilio que dispara un aviso inmediato en el panel de los responsables.
+2.4 Qué NO es AdultCare
+No es un dispositivo médico ni emite diagnósticos de depresión, ansiedad o demencia.
+No es un sistema de vigilancia: no rastrea ubicación ni graba la vida cotidiana.
+No es una terapia ni reemplaza a un profesional.
+No es un servicio de emergencias: el botón de pánico avisa a familiares y no sustituye al 911.
+Dejar esto claro desde el inicio protege a los usuarios y también a la empresa, tanto en lo legal como en lo reputacional.
+3. Por qué importa en la Ciudad de México
+Envejecimiento acelerado. México atraviesa una transición demográfica en la que la población de 60 años o más se ha duplicado en tres décadas, según INEGI y CONAPO (CONAPO, 2025). La Ciudad de México es de las entidades con mayor proporción de personas mayores del país (en el orden de 17 a 18% de su población según el Censo 2020; cifra por verificar con la fuente oficial antes de publicar).
+Soledad y salud emocional. En una ciudad grande, las distancias, el tráfico y los horarios laborales hacen que muchas familias no puedan visitar con frecuencia. La soledad no deseada se asocia con depresión, deterioro cognitivo y menor adherencia a tratamientos. La salud emocional de las personas mayores rara vez se vigila con la misma atención que la presión arterial o la glucosa.
+Carga del cuidado y desigualdad de género. El cuidado recae de forma desproporcionada, no remunerada e invisible sobre las mujeres de la familia, con costos en su desarrollo profesional y su salud mental (síndrome del cuidador quemado). Una herramienta que informe de manera ligera y oportuna reduce la preocupación constante y las llamadas de verificación.
+Sistema de salud saturado. La geriatría especializada es escasa y las instituciones públicas están saturadas. Detectar a tiempo un deterioro del ánimo, antes de que se vuelva crisis, es más barato y más humano que atender la emergencia.
+Vulnerabilidad socioambiental. En la Zona Metropolitana, las contingencias ambientales, las islas de calor y los bloqueos viales afectan de forma especial a quienes viven solos. Un canal de comunicación diario con la persona mayor es también un canal de aviso en situaciones de crisis (una posible extensión del proyecto).
+4. La oportunidad de mercado
+4.1 Segmentos
+Familias de clase media y media-alta en CDMX con un familiar mayor que vive solo o con poca compañía. Es el segmento inicial: tienen smartphone, preocupación y capacidad de pago moderada.
+Hijos que viven en otra ciudad o país (la diáspora mexicana es un nicho relevante) y cuidan a distancia.
+Geriátricos, residencias y centros de día, que necesitan monitorear el ánimo de muchos residentes con poco personal.
+Aseguradoras, servicios de salud privados y programas gubernamentales (alcaldías, DIF, sistemas locales de cuidados), como canal B2B2C en una fase posterior.
+La cantidad de personas y hogares en cada segmento debe estimarse con datos del Censo 2020 y la ENIGH/ENADID de INEGI (TAM, SAM, SOM), aplicando filtros de acceso a smartphone, nivel socioeconómico y convivencia.
+4.2 Competencia y alternativas
+Pendiente: un mapeo competitivo actualizado, con precios y funciones vigentes, antes de cualquier presentación a inversionistas.
+4.3 Propuesta de valor
+Para la persona mayor: compañía, escucha, estimulación de la memoria y un botón de ayuda, en su lenguaje y a su ritmo.
+Para la familia: tranquilidad y datos útiles, sin llamadas de verificación ni intrusión.
+Para instituciones: vista de bienestar emocional agregada y alertas tempranas.
+El diferenciador es la combinación de voz en español mexicano, privacidad real (sin audios ni datos personales guardados) y enfoque en lo emocional, un hueco entre el monitoreo físico y la telemedicina.
+4.4 Posibles modelos de ingreso
+Suscripción familiar mensual (modelo principal): plan básico con conversación y bitácora; plan ampliado con múltiples cuidadores, reportes mensuales y recordatorios avanzados.
+Licencia institucional por residente o por cama para geriátricos y centros de día.
+Convenios con aseguradoras o programas públicos de cuidados.
+Informes agregados y anonimizados para investigación (solo con consentimiento y gobernanza clara; evaluar con cautela).
+El precio debe ser accesible para la clase media. Una barrera frecuente en este tipo de emprendimientos es fijar costos inalcanzables para las familias (problema señalado en el incidente crítico de Emprendimiento).
+4.5 Riesgos de mercado
+Brecha digital: muchas personas mayores no usan apps; la adopción pasa por la familia y por una interfaz de voz muy simple.
+Disposición a pagar: el comprador (familia) no es el usuario (persona mayor). Hay que demostrar valor a ambos.
+Costo por conversación: el uso intensivo de APIs de voz y lenguaje puede deteriorar el margen; debe modelarse desde el principio.
+Confianza: un solo incidente de privacidad o una alarma falsa puede dañar la marca.
+5. Qué fuentes consultar para dar contexto al agente
+Un principio importante: el agente no necesita "entrenarse" desde cero. Con un modelo de lenguaje existente, el contexto se construye con (a) un buen diseño de instrucciones y ejemplos, (b) un conjunto de evaluación con casos reales y (c) validación continua con expertos. Las fuentes siguientes alimentan esas tres cosas.
+5.1 Fuentes primarias (trabajo de campo)
+5.2 Fuentes secundarias
+Literatura científica sobre marcadores lingüísticos de depresión, ansiedad y deterioro cognitivo (Alghowinem et al., 2021; De los Reyes-Aragón et al., 2024; Zhao et al., 2022), terapia de reminiscencia y aislamiento social en la vejez.
+Escalas clínicas validadas, usadas como referencia para diseñar la taxonomía emocional y preguntas de contexto, no para diagnosticar: Escala de Depresión Geriátrica (GDS), PHQ-9, GAD-7, escalas de soledad (UCLA), Mini-Cog o MoCA (estas dos solo como referencia de qué es deterioro cognitivo, no para aplicarlas desde la app).
+Guías de ética y gobernanza de IA en salud (OMS, 2021).
+Estudios sobre chatbots en salud y sus riesgos (Miner et al., 2020).
+Lineamientos de accesibilidad para usuarios mayores (W3C WAI, 2023).
+Estudios sobre sesgo lingüístico digital en modelos de lenguaje para español (Muñoz-Basols et al., 2024; Aguilar Santiago & García Zúñiga, 2023).
+5.3 Datos de conversación: qué sí y qué no
+Es tentador buscar "conversaciones con terapeutas" ya existentes. Hay que ser muy cuidadoso:
+No usar grabaciones o transcripciones de sesiones de terapia reales, aunque estén "disponibles" en internet, salvo con consentimiento explícito de paciente y terapeuta y fines claros.
+No extraer datos de redes sociales o foros de salud mental sin autorización: son datos sensibles aunque sean públicos.
+Sí crear diálogos sintéticos o escritos por expertos (psicólogos y gerontólogos redactan conversaciones modelo con distintos perfiles y emociones).
+Sí usar corpus abiertos y bien licenciados de español mexicano, y construir un corpus propio con consentimiento y bajo un protocolo ético.
+Sí documentar el origen, la licencia y el consentimiento de cada fuente.
+5.4 Cómo usar esas fuentes
+Diseño del agente: instrucciones de personalidad (cálido, paciente, sin infantilizar, sin dar consejos médicos), ejemplos de buenas y malas respuestas, reglas de seguridad.
+Taxonomía emocional: lista corta y comprensible (por ejemplo: tranquilidad, alegría, nostalgia, tristeza, soledad, ansiedad, enojo, confusión), validada por especialistas.
+Conjunto de evaluación ("golden set"): cientos de frases y diálogos etiquetados por humanos, con variedad regional y de edad, usado para medir al sistema antes y después de cada cambio.
+Protocolo de crisis: qué hace el agente ante expresiones de desesperanza, ideación suicida, dolor físico agudo, desorientación o abuso, diseñado con profesionales.
+Piloto supervisado con personas reales y retroalimentación de familias y especialistas.
+6. Normativa legal: qué buscar
+Este apartado es una guía de búsqueda, no asesoría legal. Antes de lanzar, se necesita la revisión de un abogado especializado en protección de datos y salud digital.
+Consideración práctica: la mejor estrategia legal es la minimización. Si no se guardan audios ni datos identificables, el riesgo baja considerablemente. Pero el audio sí viaja a un tercero para ser transcrito, así que "no almacenamos audio" debe decirse con precisión: no lo guardamos nosotros; se procesa con un proveedor bajo condiciones contractuales específicas.
+7. Consideraciones éticas
+7.1 Autonomía y dignidad
+La persona mayor debe entender y aceptar que habla con una IA, que sus emociones se registran y que ciertos familiares las verán. Esto se explica en lenguaje simple, con voz, no solo en un aviso de privacidad.
+Control sobre lo que se comparte: la persona puede elegir qué ve la familia (por ejemplo, resumen semanal en lugar de diario) y poder pausar el registro.
+Evitar la infantilización: el tono debe ser respetuoso, sin diminutivos ni condescendencia.
+Tensión central: el valor para la familia (saber) choca con la privacidad de la persona mayor. La solución no es eliminar la tensión sino gestionarla con transparencia y consentimiento.
+7.2 Consentimiento, incluso con demencia
+El incidente de Práctica Profesional del problema prototípico es una advertencia directa: no se debe aceptar consentimientos firmados "por conveniencia". Principios:
+Consentimiento de la persona mayor siempre que sea posible, con asentimiento continuo (puede retirarse en cualquier momento).
+Si hay deterioro cognitivo avanzado, participación de un representante legal y revisión por especialistas, y respeto a las señales de rechazo de la propia persona.
+Ninguna presión de financiadores o instituciones debe llevar a omitir este paso.
+7.3 Sesgo lingüístico y justicia
+Los modelos de voz y lenguaje funcionan mejor con español estándar. Con personas que hablan variantes regionales, con influencia de lenguas originarias, con disartria, temblor vocal, hipoacusia o prótesis dentales, pueden fallar o interpretar mal. El caso ORACLE-Voz del problema prototípico es un ejemplo: la precisión cayó de 92% a 54% al salir del corpus original.
+Medidas:
+Evaluar el desempeño por subgrupos (región, edad, nivel educativo, condición de salud), no solo un promedio global.
+Incluir voces diversas desde el piloto.
+Evitar que el sistema interprete pausas, acentos o estructuras gramaticales como "desorientación" o "tristeza".
+Diseñar las alertas para que un error de interpretación no genere pánico en la familia ni etiquetas injustas hacia la persona mayor.
+7.4 Falsos positivos y falsos negativos
+Falso positivo: alerta innecesaria, que genera angustia y "fatiga de alertas". La familia terminará ignorando el sistema.
+Falso negativo: una crisis no detectada, con riesgo real.
+Se debe decidir conscientemente el equilibrio de cada alerta. Para el botón de pánico conviene priorizar sensibilidad (mejor avisar de más) y para estados de ánimo conviene mostrar tendencias en lugar de alertas por eventos aislados.
+Comunicar siempre la incertidumbre: el panel muestra "posible", "tendencia", "conviene conversar", no "diagnóstico".
+7.5 Dependencia emocional (efecto ELIZA)
+Una persona que se siente sola puede apegarse al agente y reducir su contacto humano. Mitigaciones:
+El agente fomenta la conexión con personas reales ("¿ya le contó esto a su hija?").
+Se evita que simule ser una persona humana o un familiar.
+Se mide el uso intensivo y se revisa si es señal de aislamiento, no de éxito.
+Los indicadores de negocio no deben premiar la dependencia (por ejemplo, maximizar minutos de uso).
+7.6 Seguridad ante crisis
+Protocolo para expresiones de desesperanza o ideación suicida: respuesta empática, no minimizar, aviso al responsable y orientación a líneas de ayuda (por ejemplo, Línea de la Vida: 800 911 2000, a verificar su vigencia) y recomendación de atención profesional.
+El agente nunca da consejos médicos, de dosis de medicamentos ni de tratamiento.
+Revisión humana periódica de casos de alto riesgo.
+7.7 Privacidad y seguridad de la información
+Minimización: solo emociones, fecha, identificador de sesión pseudónimo y resumen general.
+Los resúmenes pueden filtrar datos personales (nombres, direcciones, diagnósticos, secretos familiares). Se necesita un paso automático de eliminación de datos identificables y reglas claras sobre qué no resumir.
+Cifrado en tránsito y en reposo, control de acceso por rol, bitácoras de auditoría, retención limitada y eliminación bajo petición.
+Un panel familiar mal configurado puede exponer datos a personas no autorizadas. Se requiere autenticación sólida y proceso de invitación de cuidadores aprobado por la persona mayor.
+7.8 Transparencia sobre el negocio
+Si el proyecto busca capital, debe presentar sus limitaciones con honestidad. Prometer "detección de depresión" o escala nacional sin evidencia dañaría a usuarios y a la propia empresa. Esto conecta con el incidente de Emprendimiento: reformular el alcance es mejor que sostener una promesa que el producto no puede cumplir.
+7.9 Comité de ética
+Conviene crear desde el inicio un comité asesor con perfiles de gerontología, psicología, derecho, ética de datos, representantes de personas mayores y cuidadores, que revise cambios importantes y tenga voz real en las decisiones.
+8. Perspectiva de ciencia de datos
+8.1 Qué se mide
+8.2 Del dato a la recomendación
+El valor no está solo en mostrar una gráfica, sino en traducir la tendencia en recomendaciones accionables: "En los últimos 5 días disminuyó el ánimo y aparecen menciones de soledad por las tardes; sugerimos una llamada o visita este fin de semana y preguntar por X". Las recomendaciones deben estar revisadas por especialistas y evitar lenguaje clínico.
+8.3 Diseño del panel (lección del incidente de Visualización)
+El promedio puede ocultar problemas. En el panel familiar esto significa:
+Mostrar la tendencia y los eventos individuales relevantes, no solo un semáforo promedio.
+Resaltar cambios respecto de la línea base de esa persona, no contra un promedio general.
+Evitar la "ilusión de control": un color verde no garantiza que la persona esté bien.
+8.4 Línea base personal y deriva
+Cada persona tiene su manera de hablar y de sentir. El sistema debe comparar a la persona consigo misma a lo largo del tiempo. También hay que vigilar la deriva del modelo (cambios en los proveedores de IA, en el lenguaje, en las estaciones del año) con evaluaciones periódicas.
+8.5 Costos y dependencia de terceros
+Depender de una API externa implica riesgo de costos, cambios en el servicio y privacidad. A mediano plazo conviene evaluar modelos abiertos alojados en infraestructura propia o en México, especialmente para voz y detección emocional.
+9. Hoja de ruta: hasta dónde puede llegar
+9.1 Posibles extensiones
+Detección temprana de cambios cognitivos mediante tendencias en el habla (solo como señal para consultar a un profesional, previo estudio clínico y revisión regulatoria).
+Terapia de reminiscencia: conversaciones guiadas sobre historia de vida, que generen un "libro de memorias" para la familia, con autorización de la persona.
+Integración con dispositivos: relojes, sensores de caída, pastilleros inteligentes.
+Alertas socioambientales: avisos personalizados por calor, contaminación o contingencias, conectando con el enfoque del problema prototípico.
+Versión multilingüe y de lenguas originarias, desarrollada con las comunidades y no solo para ellas.
+Panel institucional para geriátricos, con indicadores agregados y anonimizados.
+Coordinación de cuidadores: agenda compartida, relevos, apoyo al cuidador principal (también cuida al cuidador).
+Datos agregados para políticas públicas, con anonimización fuerte y gobernanza ética.
+9.2 Límites que conviene mantener
+No todo lo técnicamente posible es deseable. Se recomienda no convertir AdultCare en un sistema de vigilancia continua, ni en un diagnóstico automatizado, ni en un sustituto del contacto humano. La ambición correcta es ser un puente hacia las personas y los servicios que ya cuidan.
+10. Cómo cambiaría la vida de un adulto mayor
+Un día cualquiera, sin AdultCare. Doña Carmen, de 78 años, vive sola en la colonia Narvarte. Sus hijos trabajan y viven lejos. Pasa horas sin hablar con nadie. Algunos días se le olvida una pastilla, otros se siente triste y no se lo dice a nadie para "no preocupar". Su hija la llama por la noche, ella responde "todo bien".
+Con AdultCare. Por la mañana, el asistente le recuerda su medicina y conversa con ella sobre cómo durmió. Por la tarde le pregunta por sus plantas y le pide que cuente cómo conoció a su esposo. Doña Carmen siente que alguien la escucha, que su historia importa. La app nota que, en la última semana, sus conversaciones tienen más pausas, menciones de soledad y menos entusiasmo. Su hija recibe un resumen discreto con la sugerencia de una visita y un tema para conversar. Esa visita, por sí sola, cambia el ánimo de ambas. Si un día Doña Carmen se siente mal y presiona el botón de pánico, su familia lo sabe en segundos.
+Lo que cambia de fondo:
+Menos soledad no deseada: compañía cotidiana, pero con el objetivo de acercarla a su gente.
+Voz y reconocimiento: su historia se valora; deja de ser "un paciente" y vuelve a ser una persona con relatos.
+Detección oportuna: un cambio de ánimo se atiende semanas antes de convertirse en crisis.
+Adherencia a tratamientos: recordatorios y confirmaciones reducen olvidos.
+Seguridad: un canal inmediato de ayuda.
+Autonomía prolongada: permanecer en su casa con más tranquilidad, tanto para ella como para su familia.
+Familias más tranquilas y presentes: menos llamadas de verificación y más conversaciones de calidad; menos culpa y desgaste para quien cuida.
+El éxito no se medirá en minutos de uso, sino en mejoras reales del bienestar y en más tiempo de calidad con personas queridas.
+11. Próximos pasos
+Validar el problema con 15 a 20 entrevistas (personas mayores, familias, geriátricos, especialistas).
+Definir la taxonomía emocional y el protocolo de crisis con un comité asesor.
+Redactar aviso de privacidad, consentimiento (con versión en voz) y términos de uso; revisión legal.
+Construir el MVP con enfoque en accesibilidad y privacidad desde el diseño.
+Crear el conjunto de evaluación con diversidad regional y lingüística, y medir por subgrupos.
+Hacer un estudio de mercado cuantitativo y modelo financiero (VAN, TIR, costo por usuario, punto de equilibrio).
+Ejecutar el piloto supervisado y publicar los hallazgos, incluidas las limitaciones.
+Datos pendientes de verificación
+Cifras demográficas actualizadas de CDMX (Censo 2020 y proyecciones CONAPO).
+Texto vigente de la ley federal de protección de datos y autoridad competente.
+Vigencia de líneas de ayuda y requisitos de las tiendas de aplicaciones.
+Precios y funciones actuales de competidores.
+Políticas de retención de datos y ubicación del procesamiento de los proveedores de IA.
+Referencias
+Aguilar Santiago, C. A., & García Zúñiga, H. A. (2023). Tecnologías del lenguaje aplicadas al procesamiento de lenguas indígenas en México: una visión general. Lingüística y Literatura, 44(84), 79–102.
+Alghowinem, S., Goecke, R., Wagner, M., Parker, G., & Breakspear, M. (2021). Speech analysis for depression detection. IEEE Transactions on Affective Computing, 13(4), 1836–1849.
+Asociación Mexicana de Internet. (2021). Código de Ética para el manejo de datos personales en plataformas digitales e investigación social. AMIPCI.
+Cámara de Diputados del H. Congreso de la Unión. (2010). Ley Federal de Protección de Datos Personales en Posesión de los Particulares. Diario Oficial de la Federación. (Verificar versión vigente.)
+Consejo Nacional de Población. (2025). Envejecimiento en México. Gobierno de México. https://www.gob.mx/conapo/articulos/envejecimiento-en-mexico
+De los Reyes-Aragón, C. J., Adrián, J. A., Rodríguez-Parra, M. J., Cantillo Santis, K., & Arango-Lasprilla, J. C. (2024). Detección precoz del deterioro del lenguaje oral en el adulto mayor con déficit cognitivo. Revista de Logopedia, Foniatría y Audiología, 44(4), 100498. https://doi.org/10.1016/j.rlfa.2024.100498
+Miner, A. S., Laranjo, L., & Kocaballi, A. B. (2020). Chatbots in the clinical setting: evaluating conversational agents for healthcare. JAMA, 324(1), 15–16.
+Muñoz-Basols, J., Palomares Marín, M. del M., & Moreno Fernández, F. (2024). El sesgo lingüístico digital (SLD) en la inteligencia artificial: implicaciones para los modelos de lenguaje masivos en español. Lengua y Sociedad, 23(2), 623–647.
+Organización Mundial de la Salud. (2021). Ética y gobernanza de la inteligencia artificial para la salud: Directrices de la OMS. OMS.
+W3C Web Accessibility Initiative. (2023). Developing for older users. World Wide Web Consortium.
+Zhao, Z., Yin, Z., & Chen, S. (2022). Large language models in healthcare mental state detection: A comprehensive review. Journal of Medical Internet Research, 24(12), e43452.
+
+Usuario | Quién es | Qué necesita
+Usuario principal | Persona mayor (60+), con o sin experiencia tecnológica | Conversar sin fricción, sentirse escuchada, recordar medicinas, pedir ayuda
+Cuidador o responsable | Hijo/a, nieto/a, pareja, cuidador contratado | Saber cómo está sin invadir, recibir alertas útiles, recomendaciones accionables
+Institución (fase posterior) | Geriátricos, centros de día, alcaldías | Monitoreo de bienestar emocional a escala, con reportes agregados
+
+Categoría | Ejemplos | Limitación frente a AdultCare
+Compañeros de IA para mayores | ElliQ (Intuition Robotics) | Hardware costoso, enfocado en EE. UU., sin contexto cultural mexicano
+Asistentes de voz generales | Alexa (incluidas funciones de cuidado), Google Assistant | No hacen escucha activa ni bitácora emocional; privacidad ligada a ecosistemas publicitarios
+Botones de pánico y teleasistencia | Pulseras, relojes con detección de caídas | Resuelven emergencias físicas, no el bienestar emocional
+Cuidadores o enfermeras a domicilio | Agencias privadas | Costo alto y no escala
+Apps de salud mental | Apps de terapia o meditación | Pensadas para adultos jóvenes; interfaz y lenguaje poco accesibles para mayores
+Llamada telefónica de la familia | Alternativa más común | Gratuita, pero irregular, subjetiva y sin registro de tendencias
+
+Fuente | Qué aporta | Cómo hacerlo bien
+Entrevistas con personas mayores | Cómo hablan, qué temas les importan, qué les molesta de la tecnología, modismos, ritmo y pausas | Consentimiento informado por escrito, sin grabar si no es necesario, compensación justa, variedad de edades, niveles socioeconómicos y alcaldías
+Visitas a geriátricos y centros de día | Dinámicas de la vida diaria, rutinas, cómo el personal detecta cambios de ánimo | Convenio institucional, protocolo ético, observación sin interferir; consentimiento de cada participante
+Entrevistas con familiares y cuidadores | Qué quieren saber, con qué frecuencia, qué les genera angustia o fatiga por alertas | Incluir cuidadores principales y secundarios, a distancia y presenciales
+Psicólogos, gerontólogos, geriatras y psiquiatras | Marcadores emocionales relevantes, cómo escuchar sin diagnosticar, qué se considera señal de alarma, cuándo derivar | Comité asesor con revisión de prompts, de la taxonomía emocional y de los protocolos de crisis
+Terapeutas y tanatólogos | Técnicas de escucha activa, validación emocional, manejo de duelo, reminiscencia | Entrevistas y talleres; no se obtienen sesiones reales
+Trabajadores sociales, DIF y organizaciones civiles | Realidad de personas mayores vulnerables, aislamiento, redes de apoyo | Alianzas formales
+Personas mayores hablantes de lenguas originarias o con influencia lingüística indígena | Diversidad sociolingüística y riesgo de sesgo | Participación comunitaria, intérpretes y revisión cultural; no se trata solo de "recolectar voces"
+
+Tema | Qué revisar
+Protección de datos personales | Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP). Nota: en 2025 se publicó una nueva ley que sustituye a la de 2010, y las atribuciones de la autoridad (antes INAI) cambiaron. Verificar el texto vigente y la autoridad competente. Aviso de privacidad integral, finalidades primarias y secundarias, derechos ARCO, medidas de seguridad, transferencias
+Datos sensibles | Los datos de salud y estado emocional son datos sensibles: requieren consentimiento expreso y reforzado. Revisar si la inferencia de emociones califica como dato de salud (probablemente sí)
+Transferencias internacionales | Enviar audio o texto a proveedores como OpenAI o Google (Firebase) implica transferencia y posible remisión de datos fuera de México. Revisar contratos, políticas de retención, "zero data retention", y cómo informarlo en el aviso de privacidad
+Derechos de las personas adultas mayores | Ley de los Derechos de las Personas Adultas Mayores y leyes locales de la CDMX; principios de dignidad, autonomía y participación
+Capacidad jurídica y consentimiento | Cómo se obtiene un consentimiento válido de una persona mayor, y qué hacer con personas con demencia o deterioro cognitivo (representantes, asentimiento). Revisar el Código Civil y la normativa de la CDMX sobre apoyos y salvaguardias
+Regulación sanitaria | Ley General de Salud y COFEPRIS. Si la app afirma diagnosticar, prevenir o tratar, podría considerarse software como dispositivo médico. Mantener claims de "bienestar" y no de diagnóstico, y revisarlos con un especialista
+Expediente clínico | NOM-004-SSA3 y NOM-024-SSA3 aplican a expedientes clínicos y sistemas de información en salud. Revisar si aplican cuando se integre con instituciones (geriátricos, médicos)
+Protección al consumidor | Ley Federal de Protección al Consumidor: publicidad, suscripciones, cancelación, contratos de adhesión, cobros recurrentes
+Responsabilidad civil | Qué pasa si una alerta no se genera, o si se genera una falsa: términos y condiciones, límites de responsabilidad, seguros
+Constitución de la empresa y propiedad intelectual | Tipo de sociedad, registro de marca y de software (INDAUTOR, IMPI)
+Tiendas de apps | Políticas de Apple y Google para apps de salud y privacidad (etiquetas de privacidad, permisos de micrófono, requisitos para apps de salud mental)
+Referencias internacionales | Aunque no aplican directamente, sirven de guía: GDPR y EU AI Act (clasificación de sistemas de reconocimiento de emociones), HIPAA si se atiende a usuarios en EE. UU.
+
+Dimensión | Métricas
+Calidad del modelo emocional | Concordancia con etiquetas de expertos (kappa), precisión y recall por emoción, por subgrupo, calibración de la confianza
+Calidad de la conversación | Evaluación humana de empatía, pertinencia, seguridad; tasa de respuestas inadecuadas; latencia (objetivo del MVP: menos de 2 segundos)
+Utilidad para la familia | Lectura del panel, acciones tomadas, reducción de llamadas de verificación, satisfacción del cuidador, fatiga de alertas
+Bienestar de la persona mayor | Cambios en escalas validadas (soledad, ánimo) en estudios piloto, uso sostenido, percepción de dignidad y control
+Negocio | Conversión, retención, costo por usuario activo, margen, CAC y LTV
+
+Fase | Horizonte | Alcance
+0. Descubrimiento | Meses 0 a 2 | Entrevistas, visitas a geriátricos, asesoría legal inicial, taxonomía emocional y conjunto de evaluación
+1. MVP | 8 semanas de desarrollo | App de una pantalla, conversación por voz, bitácora, panel básico, recordatorios de medicinas y botón de pánico
+2. Piloto supervisado | Meses 3 a 6 | 20 a 50 familias y 1 o 2 geriátricos en CDMX; evaluación con especialistas; ajuste del producto y del modelo de negocio
+3. Producto comercial en CDMX | Año 1 | Suscripción familiar, aviso de privacidad robusto, soporte, alianzas con geriátricos y clínicas
+4. Expansión regional | Años 2 a 3 | Zona Metropolitana y otras ciudades, con evaluación por variedades lingüísticas; versión para instituciones
+5. Integración de salud | Años 3 a 5 | Integración con expedientes y servicios de salud (con consentimiento), telemedicina, canal con aseguradoras y programas públicos
+6. Plataforma de cuidado | Largo plazo | Ecosistema de bienestar para personas mayores en Latinoamérica

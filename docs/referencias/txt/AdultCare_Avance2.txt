@@ -1,0 +1,426 @@
+                               FLORES VILLALPANDO MAXIMILIANO
+                                  PALACIOS RIVAS ALONDRA
+                                   VALLE PADRÓN OCTAVIO
+                                          GRUPO:602
+
+AdultCare
+1. Definición del sistema
+AdultCare es una aplicación para personas mayores que se valen por sí mismas pero viven solas.
+Funciona con la voz: la persona platica con un asistente que le pregunta cómo está, le recuerda
+sus medicamentos y, si ella lo permite, le sugiere actividades cerca de donde vive. De esas
+conversaciones el sistema guarda solo lo necesario, una señal de cómo se sintió, y la convierte en
+un resumen sencillo para un familiar que la propia persona eligió. Hoy esas charlas simplemente
+no existen, así que la familia se entera tarde cuando algo cambia en el ánimo o en la rutina de su
+adulto mayor. Nuestro usuario principal es la persona mayor; el familiar autorizado es el segundo
+usuario: ve cómo ha estado la semana y da seguimiento a las alertas.
+Todo empieza cuando la persona abre la app y habla; lo primero que hace el sistema es revisar
+que haya dado su permiso. Termina cuando la sesión queda guardada (o descartada, si no había
+permiso) y, si se generó una alerta, cuando alguien la atiende y se cierra, o cuando queda
+anotada como pendiente de seguimiento humano, siempre con fecha y con el nombre de quien
+la cerró. Con esa información el familiar decide algo muy concreto: si le llama a su adulto mayor
+o pide apoyo de otra persona.
+Lo que AdultCare no hace. No diagnostica, no reemplaza a un psicólogo ni a un geriatra, no es un
+servicio de emergencias y nunca presenta una emoción detectada como si fuera un hecho
+médico. Todo resultado se muestra como una estimación experimental, con su margen de duda.
+Dónde lo vamos a probar. Un piloto en la alcaldía Coyoacán, con datos ficticios para la
+demostración, pensado para poder replicarse en otras alcaldías.
+
+
+2. Proceso (de inicio a cierre)
+  1. Entrada. La persona mayor abre la app y empieza a hablar. El sistema revisa en el CRM si
+     tiene su permiso vigente.
+  2. Decisión A: ¿hay consentimiento vigente? Si no, el asistente solo platica con ella: no guarda
+     lo que dijo ni comparte nada, anota un evento técnico mínimo y le ofrece renovar sus
+     permisos. Si sí, seguimos.
+  3. Registro. El servicio de voz pasa lo que dijo a texto temporal y lo clasifica de forma
+     experimental, indicando qué tan seguro está.
+  4. Validación. El sistema se queda solo con lo permitido (fecha, duración, resultado no clínico y
+     qué tan seguro estuvo) y borra el texto. El TPS guarda la sesión.
+  5. Decisión B: ¿hay una señal para seguimiento? Si no, solo se actualiza la tendencia y se cierra
+     sin alerta. Si sí, se crea una alerta “Nueva” y se avisa al familiar autorizado.
+  6. Seguimiento. El familiar revisa la alerta y anota qué hizo: llamó, visitó o la descartó.
+  7. Decisión C: ¿respondió a tiempo? Si sí, la alerta se cierra como atendida. Si no (es la
+     excepción), se anota que no hubo respuesta y se avisa al contacto alterno; si tampoco
+                              FLORES VILLALPANDO MAXIMILIANO
+                                  PALACIOS RIVAS ALONDRA
+                                   VALLE PADRÓN OCTAVIO
+                                          GRUPO:602
+     contesta, la alerta queda pendiente de seguimiento humano. En ningún momento se
+     promete atención de emergencia.
+  8. Cierre. La alerta queda atendida, descartada, cerrada por revocación o pendiente, y
+     siempre con fecha y con quien la cerró.
+
+
+
+
+Actor, dato, sistema y responsable en cada paso
+Paso        Actor           Dato utilizado      Sistema    Responsable      Resultado
+Entrada     Persona mayor   Voz; ID seudónimo   App de     Persona mayor    Conversación iniciada
+                                                captura
+                                          FLORES VILLALPANDO MAXIMILIANO
+                                             PALACIOS RIVAS ALONDRA
+                                              VALLE PADRÓN OCTAVIO
+                                                     GRUPO:602
+ Decisión A        Sistema (consulta);   Consentimiento por          CRM                Persona mayor             Continúa o sesión sin
+                   persona (decide)      tipo y vigencia                                                          registro
+ Registro          Servicio de voz       Audio a texto               Captura +          Sistema                   Etiqueta con
+                                         temporal; clasificación     proveedor de                                 confianza
+                                         experimental                voz
+ Validación        Sistema               Resultado no clínico,       TPS                Sistema                   Se conserva lo
+                                         fecha, incertidumbre                                                     permitido; sesión
+                                                                                                                  registrada
+ Decisión B        Sistema (reglas)      Resultado, historial,       TPS/MIS            Sistema aplica la         Alerta o tendencia
+                                         inactividad, solicitud                         regla; un humano          actualizada
+                                         explícita                                      decide la acción
+ Seguimiento       Familiar autorizado   Alerta, estado,             CRM/MIS            Familiar autorizado       Acción registrada
+                                         tendencia
+ Decisión C        Sistema (plazo)       Fecha de alerta y           TPS                Sistema                   Atendida o excepción
+                                         plazo
+ Excepción         Sistema; contacto     Ausencia de                 TPS/CRM            Sistema; alterno          Alterno notificado o
+                   alterno               respuesta; contacto                                                      pendiente humano
+                                         alterno
+ Cierre            Familiar, alterno o   Estado, fecha,              TPS/CRM            Quien cierra, con         Alerta cerrada o
+                   sistema               responsable                                    motivo                    pendiente
+
+Reglas de decisión (propuestas, por validar con el docente)
+Una sola etiqueta emocional nunca genera una alerta; solo suma a la tendencia. La alerta
+aparece cuando se cumple alguna de estas reglas:
+   • Lo pide ella: la persona dice que quiere que se avise a su familiar.
+   • Se repite el patrón: señales de tristeza o soledad en 3 de las últimas 5 sesiones.
+   • Deja de usar la app: pasan 3 días sin sesiones teniendo permiso vigente (es un aviso
+     informativo de continuidad).
+   • Dice algo que preocupa: expresiones sobre hacerse daño. Es prioridad alta: el asistente le
+     responde con apoyo, le recomienda la Línea de la Vida (800 911 2000, hay que verificar que
+     siga vigente) y se avisa de inmediato al familiar. El sistema no decide qué tan grave es.
+Plazos y estados. El familiar tiene 24 horas para responder (2 horas si es prioridad alta); si no lo
+hace, se avisa al alterno con el mismo plazo. Los estados posibles son Nueva, Notificada, En
+revisión, Atendida, Descartada, Sin respuesta, Pendiente de seguimiento humano y Cerrada por
+revocación. El sistema nunca marca una alerta como atendida por sí mismo.
+
+
+3. Sistemas seleccionados y justificación
+ Sistema      Aplica      Función concreta                         Entrada                   Salida                  Usuario
+ TPS          Sí          Registrar cada evento con                Resultado validado;       Sesión registrada;      Sistema; el
+                          fecha, responsable y estado:             consentimiento;           alerta con estado       familiar consulta
+                          sesiones, alertas y acciones.            acción del familiar                               estados
+ CRM          Sí          Persona, familiares autorizados,         Alta autorizada;          Quién ve qué; a         Persona mayor;
+                          contacto alterno,                        decisiones de             quién notificar         familiar
+                          consentimientos e historial de           consentimiento
+                          acciones.
+ MIS          Sí          Tendencias descriptivas                  Resultados no             Tendencia,              Familiar
+                          semanales y alertas pendientes           clínicos; alertas;        pendientes y            autorizado
+                          en el panel familiar.                    fechas de sesión          continuidad
+ DSS          Futuro      Sugerir alternativas de                  Tendencia e               Alternativas de         Familiar;
+                          seguimiento, nunca diagnóstico.          historial de              seguimiento             coordinador
+                                                                   acciones
+                                              FLORES VILLALPANDO MAXIMILIANO
+                                                 PALACIOS RIVAS ALONDRA
+                                                  VALLE PADRÓN OCTAVIO
+                                                         GRUPO:602
+ ERP          Futuro      Agenda y recursos                         Alertas pendientes        Asignación de           Coordinador
+                          institucionales, solo si se integra       (con                      personal
+                          con el SIPC-AM.                           consentimiento)
+ EIS          No por      No existe una decisión ejecutiva          —                         —                       —
+              ahora       dentro del alcance.
+
+
+Usamos TPS porque cada evento tiene que quedar con fecha, responsable y estado. Usamos
+CRM porque el permiso y la relación entre la persona mayor, su familiar y el contacto alterno
+definen quién puede ver qué. Usamos MIS porque el familiar necesita un resumen, no las
+conversaciones. DSS y ERP los dejamos para después porque necesitan validación profesional y la
+integración con el SIPC-AM. EIS no lo usamos porque en este alcance no hay ninguna decisión
+ejecutiva que apoyar.
+
+
+4. Datos principales, permisos y controles
+Ningún dato aparece en una pantalla, indicador o decisión sin que sepamos de dónde sale,
+quién lo maneja y cómo se controla. Los plazos de conservación son propuestas que queremos
+comentar con el profesor.
+ Dato                  Se genera en /         Se guarda o       Finalidad             Acceso y corrección          Conservación y
+                       responsable            usa en                                                               protección
+ ID seudónimo          Alta autorizada /      CRM/TPS           Vincular sesiones     Sistema y administrador;     Mientras exista la
+                       administrador                            sin usar el nombre    corrige el administrador     cuenta; cifrado y
+                                                                real                  con solicitud                acceso por roles; sin
+                                                                                      documentada                  duplicados
+ Consentimiento        Decisión de la         CRM               Controlar qué se      La persona lo cambia         Historial de cambios 12
+ por tipo              persona mayor                            registra y quién ve   cuando quiera; el familiar   meses; vigencia y
+ (compartir con                                                                       no puede modificarlo         revocación con fecha
+ familiar,
+ medicamentos,
+ ubicación)
+ Contacto              Alta hecha por la      CRM               Saber a quién         Persona mayor; el familiar   Se elimina al revocar;
+ autorizado y          persona mayor                            notificar             acepta                       autenticación del
+ alterno                                                                                                           familiar
+ Transcripción         Servicio de voz /      Procesamiento     Producir el           Solo el proceso              Borrado automático
+ temporal              sistema                temporal          resultado no          automático                   (máx. 24 h); no se
+                                                                clínico                                            muestra a nadie
+ Resultado no          Procesamiento /        TPS/MIS           Construir la          Persona mayor; familiar      12 meses; sin
+ clínico (etiqueta     sistema                                  tendencia             solo tendencia agregada;     transcripción; fecha,
+ y confianza)                                                                         la persona puede marcar      confianza y marca
+                                                                                      “no era así”                 “experimental”
+ Sesión (fecha,        Registro de sesión /   TPS               Historial y           Persona mayor y sistema;     12 meses; solo si hubo
+ duración,             sistema                                  continuidad           no se edita                  consentimiento
+ consentimiento
+ aplicado)
+ Alerta y estado       Regla del sistema /    TPS/MIS           Dar seguimiento       Familiar, alterno y          12 meses desde el
+                       sistema y familiar                                             persona; el familiar         cierre; solo
+                                                                                      actualiza el estado, no      destinatarios con
+                                                                                      borra                        consentimiento
+                                                                                                                   vigente
+ Acción del            Respuesta del          CRM/MIS           Trazabilidad y        Familiar y persona mayor;    12 meses; bitácora no
+ familiar              familiar                                 cierre                puede agregar notas, no      borrable; fecha,
+                                                                                      borrar                       responsable y motivo
+ Medicamento y         Voz o texto de la      TPS               Recordar la toma      Persona mayor; el familiar   Hasta que la persona
+ recordatorio          persona / persona                        (sin dosificar ni     solo con permiso             lo elimine; permiso
+                       mayor                                    recomendar)                                        independiente
+ Ubicación             Dispositivo, solo      Uso temporal,     Sugerir actividades   No se almacena               Cifrado en tránsito; sin
+ aproximada            con permiso /          no se guarda      cercanas                                           ID hacia el proveedor
+                       persona mayor
+                                     FLORES VILLALPANDO MAXIMILIANO
+                                        PALACIOS RIVAS ALONDRA
+                                         VALLE PADRÓN OCTAVIO
+                                                GRUPO:602
+
+
+Matriz de permisos
+ Rol                    Registrar                  Consultar                           Modificar               Cerrar
+ Persona mayor          Conversaciones,            Su historial y resúmenes            Consentimientos,        Revoca
+                        medicamentos,                                                  familiares y            accesos (no
+                        consentimientos y                                              medicamentos;           cierra alertas)
+                        familiares                                                     corregir una etiqueta
+ Familiar autorizado    Su acción ante una         Tendencia semanal y alertas;        Estado de la alerta y   Alertas que
+                        alerta                     medicamentos solo con               notas; nunca            atendió, con
+                                                   permiso; nunca transcripciones      consentimientos         motivo
+ Contacto alterno       Su acción ante la alerta   Solo la alerta que se le escaló     Estado y notas de esa   Esa alerta, con
+                        escalada                                                       alerta                  motivo
+ Coordinador (futuro,   Canalización               Solo alertas pendientes             Asignación              Pendientes de
+ SIPC-AM)                                          escaladas, con consentimiento                               seguimiento
+                                                   de escalamiento                                             humano
+
+
+
+Revocación. La persona mayor puede retirar su permiso desde Ajustes o diciéndolo por voz. Surte
+efecto al instante: el familiar deja de recibir datos nuevos, las alertas abiertas pasan a “Cerrada
+por revocación” y se anota la fecha en el CRM. Ella decide si conserva o borra su historial.
+Contacto alterno. Lo elige la persona mayor al registrarse, tiene que aceptar y solo se le avisa
+cuando el familiar principal no responde a tiempo.
+Cierre de alertas: ¿quién confirma que se atendió y qué pasa si nadie responde? Lo confirma una
+persona (el familiar o el alterno) anotando qué hizo. Si nadie responde, se registra que no hubo
+respuesta, se avisa al alterno y la alerta queda pendiente de seguimiento humano, visible en el
+panel y sin prometer emergencia.
+
+
+5. Bocetos de pantalla
+Presentamos tres pantallas y, junto a cada elemento, de qué dato viene. Como muchos adultos
+mayores tienen daltonismo, los estados se indican con texto e ícono, no solo con color.
+ Pantalla                Elementos y datos que muestra
+ A. Operación            Botón grande “Toca y habla” y estado de escucha (voz, transcripción temporal).
+ (persona mayor)         Permisos activos: compartir con familiar, medicamentos y ubicación (consentimiento).
+                         Recordatorio de medicamento (medicamento y hora).
+                         Botón “Dejar de compartir” (revocación) y SOS como acceso directo al 911 del teléfono, no
+                         monitoreado por AdultCare.
+ B. Seguimiento          Lista de alertas con fecha, motivo, estado, responsable y tiempo restante, por ejemplo “Nueva
+ (familiar)              · vence en 18 h” (alerta y estado).
+                         Botones “Llamé”, “Visité” y “Descarté” con nota (acción del familiar).
+                         Aviso de contacto alterno notificado (contacto alterno y fecha).
+ C. Decisión             Tendencia semanal: “señales de tristeza en 3 de 7 días, confianza media” (resultado no
+ (familiar)              clínico).
+                         Leyenda fija “Resultado experimental. No es un diagnóstico.”
+                         Sesiones registradas (5 de 7) y alertas pendientes (1).
+                         Botones “Llamar” y “Solicitar apoyo humano” (la decisión queda registrada).
+
+
+
+Indicadores y decisiones que habilitan
+ Indicador                      Quién lo consulta              Decisión que habilita                  Datos de origen
+                                    FLORES VILLALPANDO MAXIMILIANO
+                                       PALACIOS RIVAS ALONDRA
+                                        VALLE PADRÓN OCTAVIO
+                                               GRUPO:602
+ Alertas pendientes            Familiar autorizado          Revisar casos y priorizar el            Alerta y estado
+                                                            contacto
+ Sesiones registradas          Persona mayor y familiar     Revisar continuidad; si baja, llamar    Sesión (fecha)
+ (continuidad)
+ Tendencia descriptiva         Familiar autorizado          Platicar o solicitar seguimiento        Resultado no clínico
+ semanal                                                    humano
+ Tiempo sin respuesta de una   Familiar; coordinador        Escalar al contacto alterno             Alerta y estado
+ alerta                        (futuro)                                                             (fechas)
+
+
+
+Capturas del prototipo
+Son los bocetos de la app. La pantalla principal es la A, la vista familiar es la B y el dashboard
+oscuro es nuestra propuesta de C. Las demás apoyan el acceso por perfil y el consentimiento.
+
+
+
+
+ Pantalla A. Operación (persona mayor)               Inicio de sesión                          Selección de perfil
+                                    FLORES VILLALPANDO MAXIMILIANO
+                                       PALACIOS RIVAS ALONDRA
+                                        VALLE PADRÓN OCTAVIO
+                                               GRUPO:602
+
+
+
+
+Propuesta de Pantalla C. Decisión        Pantalla B. Seguimiento, parte 1   Pantalla B. Seguimiento, parte 2
+                                       FLORES VILLALPANDO MAXIMILIANO
+                                          PALACIOS RIVAS ALONDRA
+                                           VALLE PADRÓN OCTAVIO
+                                                  GRUPO:602
+
+
+
+
+                Términos y condiciones, parte 1                                Términos y condiciones, parte 2
+
+
+
+Ajustes pendientes del prototipo
+Esto es lo que todavía no coincide entre las capturas actuales y lo que describimos en este
+documento:
+ Dónde aparece                             Por qué no coincide                         Ajuste propuesto
+ “Semáforo de Bienestar” (Estable,         Lenguaje de gravedad y términos             Sustituir por señales descriptivas y quitar
+ Atención, Alerta), “Bajo Riesgo”,         clínicos; el diseño evita semáforos y       “riesgo”, “ansiedad” y “apatía”
+ “Ansiedad / Soledad”, “apatía”            diagnósticos
+ “85% de positividad”, escala de 1 a 10,   Un puntaje numérico parece medición         Mostrar días con señal y nivel de
+ “8.2/10”, “biomarcadores de voz”          clínica y no muestra incertidumbre          confianza; quitar “biomarcadores”
+ “Estado general: estable… ánimo           Presenta la emoción inferida como           Redactar como estimación con
+ positivo”, “Óptimo”                       hecho                                       confianza
+ Pantallas del familiar                    Falta la leyenda “Resultado experimental.   Agregar la leyenda fija y la confianza
+                                           No es un diagnóstico.”
+ “Alerta Atendida”, “Resuelto”, “En        No coinciden con los estados válidos ni     Usar los estados definidos y mostrar
+ observación”                              muestran responsable, plazo o alterno       responsable y tiempo restante
+ Botón SOS                                 Podría entenderse como atención de          Aclarar que llama al 911 desde el
+                                           emergencias por AdultCare                   teléfono y que AdultCare no lo
+                                                                                       monitorea
+                                        FLORES VILLALPANDO MAXIMILIANO
+                                           PALACIOS RIVAS ALONDRA
+                                            VALLE PADRÓN OCTAVIO
+                                                   GRUPO:602
+ Términos, punto 3: geolocalización y     Contradice que la ubicación no se           Alinear con la regla de lenguaje de
+ llamada de confirmación                  guarda y solo se usa con permiso, y         riesgo: alerta prioritaria al familiar, sin
+                                          promete una respuesta no garantizada        geolocalización salvo permiso
+ Términos: una sola casilla “He leído y   El diseño tiene consentimientos separados   Agregar pantalla de permisos con un
+ acepto”                                                                              interruptor por tipo
+ Términos, punto 1: “cifrado de extremo   El audio o texto temporal pasa por un       Declarar al proveedor y qué datos
+ a extremo” y “ningún tercero”            proveedor externo de voz                    recibe (ID seudónimo, sin nombre)
+ “Noviembre de 2024”, “112 / 911”,        Fecha desactualizada y datos de España      Usar 2026, 911 y +52
+ teléfono +34                             en un piloto en Coyoacán
+
+
+
+
+6. Escenarios
+Escenario normal: una conversación sin alerta. Doña Carmen (P-0012, personaje ficticio) tiene su
+permiso vigente y cuenta que amaneció tranquila y salió a caminar.
+   • El sistema revisa el permiso, pasa la voz a texto temporal, obtiene una etiqueta con su nivel
+     de confianza (“ánimo tranquilo, confianza media”), se queda solo con el resultado, borra el
+     texto, guarda la sesión y actualiza la tendencia.
+   • Interviene solo la persona mayor; el familiar consulta la tendencia cuando quiera.
+   • Queda registrado: fecha, duración, permiso aplicado y resultado no clínico con su
+     confianza. No queda ninguna transcripción.
+   • Termina cuando se actualiza la tendencia, sin alerta.
+Escenario excepcional: una alerta que el familiar no atiende. Don Luis (P-0007, ficticio) dice “me
+siento solo, nadie me visita”. Es la tercera de sus últimas cinco sesiones con señales de soledad.
+   • El sistema aplica la regla de patrón repetido, crea la alerta y avisa a su hija Ana. Si pasan 24
+     horas sin respuesta, anota que no contestó, avisa al contacto alterno (Marco) y abre otro
+     plazo de 24 horas. Mientras tanto, el asistente le dice a Don Luis que avisó a su familia y que
+     no es un servicio de emergencia.
+   • Intervienen el familiar, que no responde, y el contacto alterno.
+   • Queda registrado: la alerta con sus fechas y cambios de estado, la falta de respuesta, el
+     aviso al alterno y el estado final.
+   • Continúa o termina cuando cualquiera de los dos actúa (alerta atendida) o, si nadie
+     responde, queda como “Pendiente de seguimiento humano”, visible en el panel. El sistema
+     no la da por atendida.
+Sin consentimiento vigente. Si el permiso venció o fue retirado, el asistente solo platica: no clasifica
+ni guarda lo que se dice, no crea alertas ni toca la tendencia, y le ofrece reactivar sus permisos.
+Solo queda un evento técnico mínimo (fecha y motivo) y el familiar no recibe nada nuevo.
+                                      FLORES VILLALPANDO MAXIMILIANO
+                                         PALACIOS RIVAS ALONDRA
+                                          VALLE PADRÓN OCTAVIO
+                                                 GRUPO:602
+7. Arquitectura conceptual
+
+
+
+
+                 Arquitectura conceptual V1. La línea punteada indica componentes externos o futuros.
+
+Componente            Produce                   Guarda                   Consulta                 Transforma
+App de captura        Audio y texto             No guarda contenido      Consentimiento vigente   Voz a texto (con
+                      temporal                                                                    proveedor)
+Proveedor de voz      Clasificación             No debe retener (a       Recibe audio o texto     Texto a etiqueta y
+(externo)             experimental              verificar)               con ID seudónimo         confianza
+TPS                   Sesiones, alertas y       Eventos con fecha y      Reglas y                 Validación y reglas de
+                      estados                   responsable              consentimiento           alerta
+CRM                   Consentimientos,          Personas, familiares,    Permisos por rol         No transforma
+                      vínculos e historial de   consentimientos
+                      acciones
+Base de datos         No produce                Todo con ID seudónimo,   No consulta por sí       No transforma
+                                                sin transcripciones      misma
+MIS                   Tendencias y              No guarda; calcula       TPS y CRM                Agrega por semana y
+                      pendientes                desde TPS y CRM                                   por estado
+Familiar autorizado   Decisión y acción         Registra su acción en    Panel MIS                Interpreta con apoyo
+                                                CRM y TPS                                         del panel
+                                     FLORES VILLALPANDO MAXIMILIANO
+                                        PALACIOS RIVAS ALONDRA
+                                         VALLE PADRÓN OCTAVIO
+                                                GRUPO:602
+
+ Implementado o demostrable               Simulado                                Futuro
+ Conversación simulada por voz            Pantallas y escenarios con datos        Integración institucional (SIPC-AM)
+ Registro no clínico con confianza        ficticios                               Recordatorios adicionales, si no
+ Consulta autorizada por rol              Notificación al familiar representada   desvían el MVP
+ Seguimiento de alerta, plazos y cierre                                           DSS de alternativas de seguimiento
+                                                                                  Profesionales de salud reales y otras
+                                                                                  alcaldías
+
+
+Integración futura con el SIPC-AM. Más adelante podría intercambiarse información de contacto
+y consentimiento de las personas atendidas (CRM institucional, solo con su permiso y con ID
+seudónimo), alertas pendientes sin respuesta para asignar personal (ERP, sin transcripciones ni
+etiquetas detalladas) y alojamiento o respaldo cifrado (nube). No decimos que esto se
+implementará en este avance.
+
+
+8. Decisiones pendientes para retroalimentación docente
+  1. Respaldo profesional: ¿el psicólogo y el geriatra deben ser parte del sistema (validar
+     etiquetas, reglas y mensajes de apoyo) o solo un lugar al que se deriva a la persona, con su
+     consentimiento específico?
+  2. Plazos y escalamiento: ¿24 horas (2 en prioridad alta) y un solo contacto alterno es
+     razonable, o conviene definirlo con un coordinador institucional?
+  3. Coordinador del servicio: ¿entra en el MVP o queda para después? Y si entra, ¿qué puede
+     ver sin invadir la privacidad de la persona mayor?
+
+
+Anexo. Preguntas de defensa
+¿Cómo se distingue una emoción inferida de una situación que exige intervención humana? La
+emoción detectada solo alimenta la tendencia y siempre se muestra como una señal con
+margen de duda. Lo que pide intervención humana son reglas claras (que la persona lo pida, que
+el patrón se repita, que deje de usar la app o que diga algo preocupante), nunca una etiqueta
+suelta, y quien decide qué hacer siempre es una persona.
+¿Qué sucede si el familiar no responde? Cuando se acaba el plazo se anota que no hubo
+respuesta y se avisa al contacto alterno. Si tampoco responde, la alerta queda pendiente de
+seguimiento humano y se ve en el panel. El sistema no promete emergencia ni la cierra por su
+cuenta.
+¿Cómo se revoca el acceso? La persona mayor retira su permiso desde Ajustes o por voz, y es
+inmediato: el familiar ya no recibe datos nuevos, las alertas abiertas se cierran por revocación y se
+anota la fecha. Ella decide si conserva o borra su historial.
+¿Qué datos viajan a proveedores externos? Al proveedor de voz le llega el audio o texto temporal
+con el ID seudónimo, sin nombre ni contactos. Al servicio de lugares solo le llega la ubicación
+aproximada, cuando la persona la pide y sin ID. No viajan medicamentos, historial ni datos de
+familiares. Falta verificar que los proveedores no guarden ni reutilicen esos datos.
+                                FLORES VILLALPANDO MAXIMILIANO
+                                   PALACIOS RIVAS ALONDRA
+                                     VALLE PADRÓN OCTAVIO
+                                            GRUPO:602
+¿Qué parte del panel podría inducir una interpretación clínica incorrecta? Las etiquetas
+emocionales, la gráfica de tendencia y cualquier puntaje o semáforo. Lo reducimos hablando de
+“señales”, mostrando la confianza, con la leyenda “no es un diagnóstico”, sin términos clínicos y
+sin puntajes ni niveles de gravedad.
+¿Cómo queda registrada la incertidumbre? Cada resultado guarda su nivel de confianza (baja,
+media o alta), la marca de “experimental”, la fecha y la versión del clasificador. El panel muestra
+la confianza junto a la señal; si es baja, se muestra como “inconcluso” y no genera alertas.
+

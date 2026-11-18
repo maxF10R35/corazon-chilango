@@ -1,0 +1,11 @@
+{
+  "_nota": "Léxico de la regla R4 'dice algo que preocupa'. PLACEHOLDER MÍNIMO para la demo: debe ser redactado y validado por psicólogos antes de cualquier uso con personas reales. Es determinista, se evalúa en cada turno ANTES del clasificador, y prioriza sensibilidad (mejor un falso positivo). Comparación sin acentos y en minúsculas.",
+  "version": "demo-0.1-no-validado",
+  "frases": [
+    "hacerme daño",
+    "ya no quiero vivir",
+    "quitarme la vida",
+    "mejor me muero",
+    "no vale la pena seguir"
+  ]
+}

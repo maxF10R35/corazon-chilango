@@ -1,0 +1,34 @@
+{
+  "_nota": "Términos que no deben aparecer en textos visibles. Fuente: retroalimentación docente + hallazgos del asesor (docs/04). 'permitido_en' lista frases exactas donde el término sí puede aparecer.",
+  "errores": [
+    {"termino": "semáforo", "motivo": "Lenguaje de gravedad"},
+    {"termino": "bajo riesgo", "motivo": "Lenguaje de gravedad"},
+    {"termino": "alto riesgo", "motivo": "Lenguaje de gravedad"},
+    {"termino": "ansiedad", "motivo": "Término clínico"},
+    {"termino": "apatía", "motivo": "Término clínico"},
+    {"termino": "depresión", "motivo": "Término clínico"},
+    {"termino": "positividad", "motivo": "Puntaje que parece medición clínica"},
+    {"termino": "biomarcador", "motivo": "Término clínico; no se analiza la voz"},
+    {"termino": "prosodia", "motivo": "No se analiza audio"},
+    {"termino": "escala 1", "motivo": "Escala numérica"},
+    {"termino": "/10", "motivo": "Puntaje numérico"},
+    {"termino": "óptimo", "motivo": "Presenta la emoción como hecho"},
+    {"termino": "diagnóstico", "motivo": "Solo en la leyenda fija", "permitido_en": ["No es un diagnóstico", "no diagnostica"]},
+    {"termino": "+34", "motivo": "Prefijo de España; usar +52"},
+    {"termino": "112", "motivo": "Número de emergencias de España; usar 911"},
+    {"termino": "2024", "motivo": "Fecha desactualizada"},
+    {"termino": "resuelto", "motivo": "No es un estado válido"},
+    {"termino": "en observación", "motivo": "No es un estado válido"},
+    {"termino": "telemetría", "motivo": "Lenguaje de vigilancia"},
+    {"termino": "extremo a extremo", "motivo": "Falso: el texto pasa por un proveedor externo"},
+    {"termino": "ningún tercero", "motivo": "Falso: hay proveedor externo de voz"},
+    {"termino": "24/7", "motivo": "Promete atención continua"}
+  ],
+  "advertencias": [
+    {"termino": "estable", "motivo": "Revisar que no describa estado de salud"},
+    {"termino": "monitore", "motivo": "Revisar lenguaje de vigilancia"},
+    {"termino": "riesgo", "motivo": "Revisar; preferir 'prioridad'"},
+    {"termino": "en casa", "motivo": "La ubicación no se guarda"},
+    {"termino": "deseas", "motivo": "Trato de usted a la persona mayor"}
+  ]
+}

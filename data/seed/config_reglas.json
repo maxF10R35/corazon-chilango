@@ -1,0 +1,9 @@
+{
+  "_nota": "Umbrales de las reglas de alerta. Justificación en docs/01_proceso_y_reglas.md. Cambiar aquí, no en código.",
+  "R2_patron": {"etiquetas": ["tristeza", "soledad"], "confianza_minima": "media", "minimo": 3, "ventana_sesiones": 5},
+  "R3_inactividad": {"dias_sin_sesion": 3, "pausa_maxima_dias": 14},
+  "plazos_horas": {"normal": 24, "informativa": 24, "alta": 2},
+  "confianza_que_cuenta": ["media", "alta"],
+  "version_clasificador": "demo-reglas-0.1",
+  "reloj_inicio": "2026-11-23T09:00:00-06:00"
+}

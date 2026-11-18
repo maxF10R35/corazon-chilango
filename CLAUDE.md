@@ -1,0 +1,115 @@
+# CLAUDE.md — Corazón Chilango (antes AdultCare)
+
+Este archivo es la memoria del proyecto para Claude Code. Léelo completo antes de cualquier tarea.
+
+## 1. Qué estamos construyendo
+
+Un **prototipo demostrable con datos ficticios** de una app de acompañamiento por voz para personas
+mayores que viven solas (piloto: alcaldía Coyoacán, CDMX). La persona mayor platica con un asistente;
+el sistema guarda **solo** una señal emocional no clínica con su nivel de confianza; un familiar que
+ella autorizó ve una tendencia semanal y da seguimiento a alertas con plazos, escalamiento y cierre
+registrado.
+
+El objetivo de esta etapa (retroalimentación docente) es demostrar **una conversación completa desde
+el saludo hasta el cierre de la alerta o de la sesión**, coherente con el documento de diseño
+(proceso, diccionario de datos, matriz de permisos). No es un producto en producción.
+
+Fuente de verdad, en este orden:
+1. `docs/01_proceso_y_reglas.md` — proceso, reglas de alerta, estados, plazos.
+2. `docs/02_diccionario_datos.md` — qué dato existe, dónde se guarda, quién lo ve.
+3. `docs/03_roles_y_permisos.md` — matriz de permisos.
+4. `docs/04_pantallas_y_lenguaje.md` — pantallas, textos aprobados y lenguaje prohibido.
+5. `docs/05_guion_demo.md` — escenarios que la demo debe reproducir de punta a punta.
+6. `docs/referencias/` — documentos originales del equipo (solo consulta).
+
+Si el código y estos documentos no coinciden, **detente y pregunta**; no inventes reglas.
+
+## 2. Arquitectura (monorepo)
+
+```
+corazon-chilango/
+├── api/        FastAPI + SQLModel + SQLite   → TPS, CRM y MIS como módulos
+├── app/        Expo (React Native) + TypeScript, con soporte web para la demo
+├── data/seed/  datos ficticios en JSON (fechas relativas con "hace_dias")
+├── docs/       especificación funcional (fuente de verdad)
+├── prompts/    prompts por fase para Claude Code
+├── tools/      scripts de verificación (lenguaje prohibido)
+└── _legacy_adultcare/  código previo de AdultCare (solo lectura: reutilizar, no modificar)
+```
+
+- **api/**: `app/domain/` contiene lógica pura sin FastAPI (reglas, máquina de estados, plazos,
+  clasificador, léxico de crisis) y se prueba con pytest. `app/routers/` solo traduce HTTP ↔ dominio.
+- **TPS** = sesiones, alertas, acciones, eventos (con fecha, responsable y estado).
+  **CRM** = personas, familiares, vínculos, consentimientos. **MIS** = cálculos de tendencia y
+  pendientes (no guarda, calcula desde TPS y CRM).
+- **Reloj simulado**: toda la lógica de tiempo usa `domain/clock.py` (nunca `datetime.now()` directo)
+  para poder adelantar horas en la demo y mostrar vencimientos y escalamientos.
+- **Autenticación simulada**: el usuario se elige de una lista sembrada; la API recibe
+  `X-Demo-User: <id>`. Está declarado como simulado en la UI.
+- **Voz simulada**: la persona puede escribir o tocar frases del guion; el asistente responde con
+  texto y lo lee en voz alta (`expo-speech`). Reconocimiento de voz real queda como opcional.
+- **Clasificador experimental simulado**: determinista por palabras clave, devuelve etiqueta +
+  confianza (baja/media/alta) + versión. Detrás de una interfaz para cambiarlo por un LLM después.
+
+## 3. Reglas no negociables
+
+1. **Privacidad**: el texto de la conversación es temporal. Nunca se persiste en BD, logs, archivos
+   ni respuestas de la API del familiar. Solo se guarda: fecha, duración, consentimiento aplicado,
+   etiqueta, confianza, versión del clasificador y marca "experimental". Hay una prueba que lo verifica.
+2. **Sin consentimiento vigente** → el asistente solo platica: no clasifica, no guarda, no crea
+   alertas, no toca la tendencia; registra un evento técnico mínimo (fecha y motivo) y ofrece renovar.
+3. **Una etiqueta suelta nunca crea una alerta.** Confianza baja = "inconcluso", no suma a reglas.
+4. **El sistema nunca marca una alerta como Atendida por sí mismo.** Solo una persona la cierra,
+   con motivo, y queda registrado quién y cuándo.
+5. **La regla "dice algo que preocupa" NO depende del clasificador experimental**: usa un léxico
+   determinista de alta sensibilidad que se evalúa en cada turno antes de clasificar.
+6. **SOS** abre el marcador del teléfono con 911. AdultCare/Corazón Chilango no lo monitorea y lo dice.
+7. **Lenguaje**: nada de semáforos, puntajes, escalas 1–10, porcentajes de "positividad",
+   "riesgo", "ansiedad", "apatía", "biomarcadores", "diagnóstico" (salvo en la leyenda fija).
+   Lista completa en `tools/lenguaje_prohibido.json`. Todo texto visible vive en
+   `app/src/copy/es-MX.ts`; no escribas textos sueltos en componentes.
+8. **Leyenda fija** en toda vista del familiar que muestre señales:
+   "Resultado experimental. No es un diagnóstico."
+9. **Accesibilidad**: estados con texto + ícono (nunca solo color), objetivos táctiles ≥ 56 dp,
+   texto base ≥ 18 pt en modo persona mayor, contraste AA. Trato de "usted" a la persona mayor.
+10. **Datos ficticios** siempre: teléfonos `+52 55 0000 00xx`, nombres de personaje, sin fotos reales.
+11. **Nombre de la app** en una sola constante (`APP_NAME`) — hoy "Corazón Chilango".
+
+## 4. Estados válidos de una alerta
+
+`Nueva` · `Notificada` · `En revisión` · `Atendida` · `Descartada` · `Sin respuesta` ·
+`Pendiente de seguimiento humano` · `Cerrada por revocación`
+
+Transiciones exactas en `docs/01_proceso_y_reglas.md`. No agregues estados.
+
+## 5. Comandos
+
+```bash
+# API (desde api/)
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+pytest -q
+
+# App (desde app/)
+npm install
+npx expo start --web        # demo en navegador
+npx expo start              # Expo Go en el teléfono (usar IP LAN en EXPO_PUBLIC_API_URL)
+
+# Verificación de lenguaje (desde la raíz)
+python tools/check_lenguaje.py app/src
+```
+
+## 6. Forma de trabajar
+
+- Antes de codificar una fase: lee los docs que el prompt indique y presenta un **plan corto**
+  (archivos a crear/modificar, pruebas, riesgos). Espera aprobación si el prompt lo pide.
+- Lógica de dominio con **pruebas primero** (pytest). Cada regla y cada transición tiene prueba.
+- Cambios pequeños y verificables; un commit por paso lógico, mensajes en español
+  (`feat(api): regla de patrón 3 de 5`).
+- Al cerrar una fase: corre pruebas y `tools/check_lenguaje.py`, agrega una entrada en
+  `docs/BITACORA.md` (qué se hizo, decisiones, pendientes, uso de IA).
+- Si una decisión no está en los docs, anótala en `docs/BITACORA.md` como "Decisión pendiente" y
+  pregunta; no la resuelvas en silencio.
+- Responde y comenta en español. Nombres de código en inglés o español, pero consistente por módulo
+  (dominio en español: `alerta`, `consentimiento`, `sesion`).

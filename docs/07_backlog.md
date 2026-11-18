@@ -1,0 +1,21 @@
+# 07 · Backlog por fases (cada fase = un prompt en `prompts/`)
+
+| Fase | Prompt | Entregable | Criterio de "terminado" |
+|------|--------|-----------|-------------------------|
+| 0 | P00 | Entendimiento verificado | Claude Code resume el sistema sin contradicciones y lista dudas |
+| 1 | P01 | Monorepo con API y app arrancando | `uvicorn` responde `/health`; `expo start --web` muestra pantalla base |
+| 2 | P02 | Modelos + carga de semilla + reinicio | `POST /demo/reset` carga personas, vínculos, consentimientos, sesiones |
+| 3 | P03 | Dominio: reglas R1–R4, máquina de estados, plazos, reloj | ≥ 25 pruebas; todas las transiciones de `01` probadas |
+| 4 | P04 | Pipeline de sesión + conversación guionada + léxico | Prueba de privacidad: ningún texto persistido; escenario 3 pasa |
+| 5 | P05 | API REST con permisos y bitácora | Matriz de `03` probada (403 donde aplica); OpenAPI legible |
+| 6 | P06 | App: tema, copy, navegación, login, perfiles, permisos | `check_lenguaje.py` sin errores; +52; interruptores por tipo |
+| 7 | P07 | App: pantalla A, conversación, SOS, ajustes, revocación | Escenarios 1, 3 y 4 navegables |
+| 8 | P08 | App: vista familiar B y C | Estados válidos + responsable + tiempo restante; leyenda fija |
+| 9 | P09 | App: Coordinación + Panel de demo | Escenario 2 completo con reloj simulado |
+| 10 | P10 | Pruebas E2E del guion + revisión de lenguaje y accesibilidad | Escenarios 1–5 pasan como pruebas y en pantalla |
+| 11 | P11 | Documentación final y capturas | Diccionario sincronizado con pantallas; bitácora de IA completa |
+
+**Fuera de alcance** (anotar en "Futuro"): reconocimiento de voz real, LLM real, notificaciones push, despliegue en nube,
+integración SIPC-AM, DSS, ubicación/actividades cercanas.
+
+Tiempo estimado con Claude Code: 6–9 sesiones de trabajo de 2–3 h.
