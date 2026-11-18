@@ -85,8 +85,12 @@ Transiciones exactas en `docs/01_proceso_y_reglas.md`. No agregues estados.
 ## 5. Comandos
 
 ```bash
-# API (desde api/)
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+# API con Docker (desde la raíz) — opción probada en WSL, no requiere Python local
+docker compose up api                       # http://localhost:8000/docs
+docker compose run --rm api pytest -q
+
+# API con venv (desde api/), si hay python3-venv o uv
+python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 pytest -q
@@ -95,9 +99,11 @@ pytest -q
 npm install
 npx expo start --web        # demo en navegador
 npx expo start              # Expo Go en el teléfono (usar IP LAN en EXPO_PUBLIC_API_URL)
+npx expo install <paquete>  # agregar dependencias (versiones compatibles con el SDK)
+npx tsc --noEmit && npx expo-doctor
 
 # Verificación de lenguaje (desde la raíz)
-python tools/check_lenguaje.py app/src
+python3 tools/check_lenguaje.py app/src
 ```
 
 ## 6. Forma de trabajar

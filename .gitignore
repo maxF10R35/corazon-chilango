@@ -4,12 +4,17 @@ __pycache__/
 .venv/
 .pytest_cache/
 *.db
+*.db-journal
 
 # Node / Expo
 node_modules/
 .expo/
 dist/
 web-build/
+*.tsbuildinfo
+# Carpetas nativas: Expo las genera con prebuild/EAS (no se versionan)
+app/android/
+app/ios/
 
 # Entorno
 .env

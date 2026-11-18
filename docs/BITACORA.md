@@ -58,3 +58,35 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
 - **Pruebas**: no aplica (sin código). `check_lenguaje` no aplica (no existe `app/src`).
 - **Uso de IA**: Claude Code con `prompts/P00_reconocimiento.md`. Generó el reconocimiento, las preguntas y la
   redacción de los cambios en `docs/`. El equipo respondió las preguntas y definió niveles, plazos y jerarquía.
+
+### 2026-11-18 · Fase 1 · Esqueleto del monorepo
+- **Hecho**:
+  - Código previo copiado de `mytodo` (React Native CLI 0.87) a `_legacy_adultcare/`, sin `node_modules`, `.git`,
+    artefactos de compilación ni `debug.keystore`.
+  - `api/`: FastAPI con `GET /health`, CORS (localhost:8081 + origen LAN opcional), configuración con
+    pydantic-settings, conexión SQLModel/SQLite sin tablas, `Dockerfile` y `compose.yaml`.
+  - `app/`: Expo SDK 58 + TypeScript + web; `src/copy/es-MX.ts` (APP_NAME), `src/theme`, `src/api/client.ts` y
+    pantalla temporal que muestra el estado de `/health`.
+  - README de arranque (WSL y PowerShell, emulador, celular, APK), `.vscode/extensions.json`, `.gitignore`.
+- **Decisiones** (y por qué):
+  - API con **Docker** como opción probada: en WSL faltaba `python3-venv` (requiere sudo), el instalador remoto de
+    `uv` fue bloqueado por permisos y después `uv` no apareció en WSL. `requirements.txt` sirve igual para venv o uv.
+  - `httpx2` en lugar de `httpx` para el TestClient (Starlette 1.x marca `httpx` como obsoleto).
+  - Plantilla `blank-typescript` sin Expo Router: P01 no pide navegación; la librería se decide en P06.
+  - Se quitaron `AGENTS.md`, `LICENSE` y `.claude/settings.json` de la plantilla de Expo: el primero exige Expo Router
+    en `src/app/` (contradice CLAUDE.md §2) y el último activaba un plugin no solicitado.
+  - `app.config.ts` toma el nombre de `APP_NAME` (regla 11); por eso `tsconfig` permite importar con extensión `.ts`.
+  - Del código previo se reutiliza la paleta (`src/theme`); la pantalla principal se adaptará en P07.
+    Texto blanco sobre naranja da 2.7:1 (no AA): en botones naranjas el texto es oscuro (6.2:1).
+  - `APP_NAME` existe también en `api/app/config.py`: son dos lenguajes y no pueden compartir la constante.
+- **Decisiones pendientes** (para el equipo/docente):
+  - APK para la defensa: EAS Build (nube, cuenta gratuita de Expo) vs. compilación local con Android Studio. Propuesta: EAS en P10.
+  - `npm audit`: 3 avisos moderados en `minimatch` vía `@expo/fingerprint` (herramienta de desarrollo, no llega a la
+    app). No se aplica `audit fix --force` porque baja versiones de Expo; revisar al actualizar el SDK.
+  - El HTML web de Expo trae "You need to enable JavaScript to run this app." en inglés (solo visible sin JS);
+    traducirlo con `app/public/index.html` en P06.
+  - ESLint no se configuró todavía (`npx expo lint` lo instala); hacerlo en P06 junto con la revisión de lenguaje.
+- **Pruebas**: `pytest` 4 pasan (en contenedor) · `tsc --noEmit` OK · `expo-doctor` 20/20 · `check_lenguaje` 0 errores
+  en `app/src` · Chrome sin ventana sobre `expo start --web` muestra "✓ Conectado: ok · Modo: demo".
+- **Uso de IA**: Claude Code con `prompts/P01_esqueleto.md`. Generó el esqueleto, la configuración y la verificación;
+  el equipo aportó la ubicación del código previo y eligió el entorno de Python.
