@@ -1,0 +1,21 @@
+# API de desarrollo en contenedor (alternativa a un venv local).
+#   docker compose up api                      → http://localhost:8000/docs (recarga al guardar)
+#   docker compose run --rm api pytest -q      → pruebas
+services:
+  api:
+    build: ./api
+    # Corre con el usuario de WSL para que demo.db y las cachés no queden como root.
+    user: "${UID:-1000}:${GID:-1000}"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./api:/code
+      - ./data:/data:ro
+    env_file:
+      - path: ./api/.env
+        required: false
+    environment:
+      DATABASE_URL: sqlite:////code/demo.db
+      SEED_DIR: /data/seed
+      HOME: /tmp
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
