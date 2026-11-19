@@ -241,3 +241,41 @@ def test_descartar_exige_motivo():
 def test_el_nivel_nunca_baja_ni_se_repite(nivel):
     with pytest.raises(TransicionInvalida):
         transicionar(alerta(E.NOTIFICADA, nivel=NivelAlerta.DOS), Ev.SUBIR_NIVEL, SISTEMA, en(1), nivel=nivel)
+
+
+# --- v2: R4 inminente pasa a Coordinación de inmediato (mismas flechas) --------------------------
+
+
+def test_escalar_a_coordinacion_desde_notificada_usa_las_mismas_flechas_en_el_mismo_momento():
+    a = alerta(E.NOTIFICADA, nivel=NivelAlerta.CUATRO)
+    eventos = transicionar(a, Ev.ESCALAR_A_COORDINACION, SISTEMA, en(0), cadena=cadena_luis())
+    assert [(e.de_estado, e.a_estado, e.fecha) for e in eventos] == [
+        (E.NOTIFICADA, E.SIN_RESPUESTA, en(0)),
+        (E.SIN_RESPUESTA, E.PENDIENTE_SEGUIMIENTO_HUMANO, en(0)),
+    ]
+    assert (a.responsable_id, a.posicion_cadena) == (COORD, 2)  # Ana y Marco ya la recibieron
+
+
+def test_escalar_a_coordinacion_desde_sin_respuesta_es_un_solo_paso():
+    a = alerta_en(E.SIN_RESPUESTA)
+    eventos = transicionar(a, Ev.ESCALAR_A_COORDINACION, SISTEMA, en(7), cadena=cadena_luis())
+    assert pasos(eventos) == [(E.SIN_RESPUESTA, E.PENDIENTE_SEGUIMIENTO_HUMANO)]
+
+
+def test_escalar_sin_consentimiento_de_escalamiento_queda_sin_asignar_y_todos_la_recibieron():
+    cadena = [
+        Responsable(TipoResponsable.FAMILIAR, ANA),
+        Responsable(TipoResponsable.FAMILIAR, MARCO),
+    ]
+    a = alerta(E.NOTIFICADA, nivel=NivelAlerta.CUATRO)
+    transicionar(a, Ev.ESCALAR_A_COORDINACION, SISTEMA, en(0), cadena=cadena)
+    assert (a.estado, a.responsable_id, a.posicion_cadena) == (
+        E.PENDIENTE_SEGUIMIENTO_HUMANO,
+        None,
+        2,
+    )
+
+
+def test_solo_el_sistema_escala_a_coordinacion():
+    with pytest.raises(TransicionInvalida):
+        transicionar(alerta(E.NOTIFICADA), Ev.ESCALAR_A_COORDINACION, ANA, en(0), cadena=cadena_luis())

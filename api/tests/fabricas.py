@@ -109,12 +109,19 @@ def consentimiento(
 
 
 def consentimientos_luis(
-    *, compartir: bool = True, escalamiento: bool = True, medicamentos: bool = False
+    *,
+    compartir: bool = True,
+    escalamiento: bool = True,
+    medicamentos: bool = False,
+    aviso_crisis: bool = False,
+    domicilio: bool = False,
 ) -> list[Consentimiento]:
     return [
         consentimiento(TipoConsentimiento.COMPARTIR_FAMILIAR, vigente=compartir),
         consentimiento(TipoConsentimiento.MEDICAMENTOS, vigente=medicamentos),
         consentimiento(TipoConsentimiento.ESCALAMIENTO_COORDINACION, vigente=escalamiento),
+        consentimiento(TipoConsentimiento.AVISO_EN_CRISIS, vigente=aviso_crisis),
+        consentimiento(TipoConsentimiento.DOMICILIO_EMERGENCIA, vigente=domicilio),
     ]
 
 
@@ -137,6 +144,9 @@ def contexto_luis(
     compartir: bool = True,
     escalamiento: bool = True,
     medicamentos: bool = False,
+    aviso_crisis: bool = False,
+    domicilio: bool = False,
+    contacto_dificil: Responsable | None = None,
 ) -> ContextoPersona:
     persona = Persona(
         id=LUIS,
@@ -147,10 +157,17 @@ def contexto_luis(
         telefono="+52 55 0000 0007",
         pausa_hasta=pausa_hasta,
         activa=True,
+        contacto_dificil_tipo=contacto_dificil.tipo if contacto_dificil else None,
+        contacto_dificil_id=contacto_dificil.id if contacto_dificil else None,
+        domicilio_emergencia="Calle Ficticia 123, Coyoacán (dato ficticio)" if domicilio else None,
     )
     if consentimientos is None:
         consentimientos = consentimientos_luis(
-            compartir=compartir, escalamiento=escalamiento, medicamentos=medicamentos
+            compartir=compartir,
+            escalamiento=escalamiento,
+            medicamentos=medicamentos,
+            aviso_crisis=aviso_crisis,
+            domicilio=domicilio,
         )
     return ContextoPersona(
         persona=persona,
@@ -174,8 +191,9 @@ def cadena_luis() -> list[Responsable]:
 def alerta(
     estado: EstadoAlerta = EstadoAlerta.NOTIFICADA,
     *,
-    nivel: NivelAlerta = NivelAlerta.DOS,
+    nivel: NivelAlerta | None = NivelAlerta.DOS,
     regla: Regla = Regla.R2,
+    familiar_objetivo_id: str | None = None,
     posicion: int = 0,
     responsable_id: str | None = ANA,
     responsable_tipo: TipoResponsable | None = TipoResponsable.FAMILIAR,
@@ -188,6 +206,7 @@ def alerta(
         persona_id=LUIS,
         regla=regla,
         nivel=nivel,
+        familiar_objetivo_id=familiar_objetivo_id,
         estado=estado,
         responsable_tipo=responsable_tipo,
         responsable_id=responsable_id,

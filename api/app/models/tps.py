@@ -61,8 +61,13 @@ class Alerta(SQLModel, table=True):
     persona_id: str = Field(foreign_key="persona.id", index=True)
     regla: Regla = campo_enum(Regla)
     nivel: NivelAlerta | None = Field(default=None, sa_column=Column(Integer, nullable=True))
-    # R1: familiar nombrado; R5: a quién se pide agregar al contacto.
+    # Primera persona cuando no es el orden 1: R1 familiar nombrado, R4 alta contacto para momentos
+    # difíciles (familiar o Coordinación); R5 a quién se pide agregar el contacto.
     familiar_objetivo_id: str | None = None
+    # Familiares que la recibieron fuera de turno (R1 nombrando a alguien con la alerta ya abierta).
+    notificados_adicionales: list[str] = Field(
+        default_factory=list, sa_column=Column(JSON, nullable=False)
+    )
     estado: EstadoAlerta = campo_enum(EstadoAlerta)
     # Nulos solo en "Pendiente de seguimiento humano" sin consentimiento de escalamiento.
     responsable_tipo: TipoResponsable | None = campo_enum(

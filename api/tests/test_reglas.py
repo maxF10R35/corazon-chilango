@@ -2,13 +2,15 @@
 
 from datetime import timedelta
 
-from app.domain.plazos import vence_en
+from app.domain.cadena import Responsable
+
+from app.domain.plazos import revisar_reloj, vence_en
 from app.domain.reglas import Disparo, aplicar_disparo, cumple_r2, evaluar_r3, evaluar_reglas, nivel_de
 from app.models.enums import Confianza as C
 from app.models.enums import EstadoAlerta as E
 from app.models.enums import Etiqueta as Et
 from app.models.enums import NivelAlerta as N
-from app.models.enums import EstadoVinculo, Regla, ReglaAlerta
+from app.models.enums import EstadoVinculo, Regla, ReglaAlerta, TipoResponsable
 from tests.fabricas import (
     ANA,
     CONFIG,
@@ -52,7 +54,8 @@ def test_r1_es_nivel_1_y_basta_la_frase_sin_confirmacion():
 
 
 def test_r4_es_nivel_3():
-    assert reglas(evaluar_reglas(contexto_luis(), INICIO, CONFIG, frase_crisis=True)) == [
+    ctx = contexto_luis(aviso_crisis=True)  # v2: R4 se avisa con el consentimiento aviso_en_crisis
+    assert reglas(evaluar_reglas(ctx, INICIO, CONFIG, frase_crisis=True)) == [
         (Regla.R4, N.TRES)
     ]
 
@@ -69,6 +72,10 @@ def test_sin_consentimiento_ninguna_regla_crea_alerta_ni_siquiera_r4():
     )
     assert disparos == []
     assert evaluar_r3(ctx, ULTIMA_PLATICA_LUIS + timedelta(days=5), CONFIG) is None
+
+
+def test_con_compartir_pero_sin_aviso_en_crisis_r4_no_crea_alerta():
+    assert evaluar_reglas(contexto_luis(), INICIO, CONFIG, frase_crisis=True) == []
 
 
 # --- R2: patrón repetido en días con plática ---------------------------------------------------
@@ -266,3 +273,151 @@ def test_r3_no_se_repite_si_ya_aviso_desde_la_ultima_platica():
         alertas=[alerta(E.ATENDIDA, regla=Regla.R3, nivel=N.UNO, inicio=aviso, creada_en=aviso)]
     )
     assert evaluar_r3(ctx, ULTIMA_PLATICA_LUIS + timedelta(days=6), CONFIG) is None
+
+
+# --- v2: R4 en dos niveles, contacto para momentos difíciles, R1 dirigida, R5 -----------------------
+
+MARCO_DIFICIL = Responsable(TipoResponsable.FAMILIAR, MARCO)
+COORD_DIFICIL = Responsable(TipoResponsable.COORDINACION, COORD)
+
+
+def test_r4_inminente_es_nivel_4():
+    disparos = evaluar_reglas(contexto_luis(aviso_crisis=True), INICIO, CONFIG, crisis_inminente=True)
+    assert reglas(disparos) == [(Regla.R4, N.CUATRO)]
+
+
+def test_r4_alta_avisa_primero_al_contacto_para_momentos_dificiles_y_luego_sigue_la_jerarquia():
+    ctx = contexto_luis(contacto_dificil=MARCO_DIFICIL)
+    a = aplicar_disparo(ctx, Disparo(Regla.R4, N.TRES), INICIO, CONFIG).alerta
+    assert (a.responsable_id, a.familiar_objetivo_id, a.posicion_cadena) == (MARCO, MARCO, 0)
+    assert [r.id for r in ctx.cadena_para(a, INICIO)] == [MARCO, ANA, COORD]
+    revisar_reloj([ctx], en(1.5), CONFIG)
+    assert (a.estado, a.responsable_id) == (E.SIN_RESPUESTA, ANA)
+
+
+def test_si_el_contacto_dificil_no_esta_autorizado_r4_alta_empieza_en_el_orden_1():
+    ctx = contexto_luis(
+        contacto_dificil=MARCO_DIFICIL,
+        vinculos=[vinculo(ANA, 1), vinculo(MARCO, None, EstadoVinculo.ACEPTADO)],
+    )
+    a = aplicar_disparo(ctx, Disparo(Regla.R4, N.TRES), INICIO, CONFIG).alerta
+    assert a.responsable_id == ANA
+
+
+def test_si_el_contacto_dificil_es_coordinacion_r4_alta_va_directo_a_coordinacion():
+    ctx = contexto_luis(contacto_dificil=COORD_DIFICIL)
+    a = aplicar_disparo(ctx, Disparo(Regla.R4, N.TRES), INICIO, CONFIG).alerta
+    assert (a.estado, a.responsable_id) == (E.PENDIENTE_SEGUIMIENTO_HUMANO, COORD)
+    assert [r.id for r in ctx.cadena_para(a, INICIO)][0] == COORD  # la familia no la recibe todavía
+
+
+def test_r4_alta_sobre_una_alerta_abierta_sube_a_nivel_3_y_se_queda_con_quien_la_tiene():
+    abierta = alerta(E.NOTIFICADA)  # R2 con Ana
+    ctx = contexto_luis(alertas=[abierta], contacto_dificil=MARCO_DIFICIL)
+    aplicar_disparo(ctx, Disparo(Regla.R4, N.TRES), en(1), CONFIG)
+    assert (abierta.nivel, abierta.responsable_id) == (N.TRES, ANA)
+
+
+def test_r4_inminente_avisa_a_toda_la_jerarquia_y_coordinacion_es_responsable_desde_el_inicio():
+    ctx = contexto_luis()
+    resultado = aplicar_disparo(ctx, Disparo(Regla.R4, N.CUATRO), INICIO, CONFIG)
+    a = resultado.alerta
+    assert (a.estado, a.nivel, a.responsable_id) == (E.PENDIENTE_SEGUIMIENTO_HUMANO, N.CUATRO, COORD)
+    assert a.posicion_cadena == 2  # Ana y Marco notificados en paralelo
+    assert [(e.de_estado, e.a_estado) for e in resultado.eventos] == [
+        (None, E.NUEVA),
+        (E.NUEVA, E.NOTIFICADA),
+        (E.NOTIFICADA, E.SIN_RESPUESTA),
+        (E.SIN_RESPUESTA, E.PENDIENTE_SEGUIMIENTO_HUMANO),
+    ]
+    assert vence_en(a, CONFIG) == en(0.25)
+
+
+def test_r4_inminente_sobre_una_alerta_abierta_sube_a_nivel_4_y_la_toma_coordinacion():
+    abierta = alerta(E.NOTIFICADA)  # R2 con Ana
+    ctx = contexto_luis(alertas=[abierta])
+    resultado = aplicar_disparo(ctx, Disparo(Regla.R4, N.CUATRO), en(1), CONFIG)
+    assert (abierta.nivel, abierta.estado, abierta.responsable_id) == (
+        N.CUATRO,
+        E.PENDIENTE_SEGUIMIENTO_HUMANO,
+        COORD,
+    )
+    assert [(e.de_estado, e.a_estado) for e in resultado.eventos] == [
+        (E.NOTIFICADA, E.NOTIFICADA),  # sube de nivel
+        (E.NOTIFICADA, E.SIN_RESPUESTA),
+        (E.SIN_RESPUESTA, E.PENDIENTE_SEGUIMIENTO_HUMANO),
+    ]
+    assert vence_en(abierta, CONFIG) == en(1.25)
+
+
+def test_r4_inminente_sin_escalamiento_queda_pendiente_sin_asignar_y_la_familia_ya_la_recibio():
+    ctx = contexto_luis(escalamiento=False)
+    a = aplicar_disparo(ctx, Disparo(Regla.R4, N.CUATRO), INICIO, CONFIG).alerta
+    assert (a.estado, a.responsable_id, a.posicion_cadena) == (E.PENDIENTE_SEGUIMIENTO_HUMANO, None, 2)
+
+
+def test_r1_al_familiar_nombrado_empieza_con_el_y_luego_sigue_la_jerarquia():
+    ctx = contexto_luis()
+    disparos = evaluar_reglas(ctx, INICIO, CONFIG, solicitud_aviso=True, familiar_nombrado=MARCO)
+    a = aplicar_disparo(ctx, disparos[0], INICIO, CONFIG).alerta
+    assert (a.regla, a.responsable_id, a.familiar_objetivo_id) == (Regla.R1, MARCO, MARCO)
+    assert [r.id for r in ctx.cadena_para(a, INICIO)] == [MARCO, ANA, COORD]
+
+
+def test_excepcion_de_crisis_sin_compartir_pero_con_aviso_en_crisis_solo_avisa_r4():
+    ctx = contexto_luis(compartir=False, aviso_crisis=True)
+    disparos = evaluar_reglas(
+        ctx,
+        INICIO,
+        CONFIG,
+        solicitud_aviso=True,
+        frase_crisis=True,
+        sesion_nueva=sesion(0, Et.SOLEDAD, C.ALTA),
+    )
+    assert reglas(disparos) == [(Regla.R4, N.TRES)]
+    assert aplicar_disparo(ctx, disparos[0], INICIO, CONFIG).alerta.responsable_id == ANA
+
+
+def test_r5_va_aparte_y_puede_convivir_con_una_alerta_de_bienestar_abierta():
+    abierta = alerta(E.NOTIFICADA)  # R2 con Ana
+    ctx = contexto_luis(alertas=[abierta])
+    resultado = aplicar_disparo(ctx, Disparo(Regla.R5, None), en(1), CONFIG)
+    assert resultado.nueva and resultado.alerta is not abierta
+    assert (resultado.alerta.regla, resultado.alerta.nivel, resultado.alerta.responsable_id) == (
+        Regla.R5,
+        None,
+        ANA,
+    )
+    assert ctx.alerta_abierta is abierta and abierta.nivel == N.DOS
+
+
+def test_una_r5_abierta_no_cuenta_como_la_alerta_abierta_de_bienestar():
+    ctx = contexto_luis(alertas=[alerta(regla=Regla.R5, nivel=None)])
+    assert ctx.alerta_abierta is None
+    assert aplicar_disparo(ctx, Disparo(Regla.R2, N.DOS), INICIO, CONFIG).nueva
+
+
+# --- Decisiones del equipo (19/11): R1 con alerta abierta y nombre en R5 --------------------------
+
+
+def test_r1_nombrando_a_otro_familiar_con_una_alerta_abierta_tambien_le_llega_sin_cambiar_responsable():
+    abierta = alerta(E.NOTIFICADA)  # R2 con Ana
+    ctx = contexto_luis(alertas=[abierta])
+    resultado = aplicar_disparo(ctx, Disparo(Regla.R1, N.UNO, familiar_objetivo_id=MARCO), en(1), CONFIG)
+    assert not resultado.nueva
+    assert abierta.notificados_adicionales == [MARCO]
+    assert (abierta.responsable_id, abierta.inicio_responsable, abierta.nivel) == (ANA, INICIO, N.DOS)
+    assert any(MARCO in (e.motivo or "") for e in resultado.eventos)
+
+
+def test_r1_al_mismo_familiar_que_ya_tiene_la_alerta_no_lo_duplica():
+    abierta = alerta(E.NOTIFICADA)
+    ctx = contexto_luis(alertas=[abierta])
+    aplicar_disparo(ctx, Disparo(Regla.R1, N.UNO, familiar_objetivo_id=ANA), en(1), CONFIG)
+    assert abierta.notificados_adicionales == []
+
+
+def test_r5_guarda_solo_el_nombre_que_la_persona_confirmo_en_su_motivo():
+    ctx = contexto_luis()
+    resultado = aplicar_disparo(ctx, Disparo(Regla.R5, None, nombre_solicitado="Fer"), INICIO, CONFIG)
+    assert "Fer" in resultado.eventos[0].motivo

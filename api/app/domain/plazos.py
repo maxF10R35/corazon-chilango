@@ -5,22 +5,34 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
 from ..models import Alerta, EventoAlerta
-from ..models.enums import NivelAlerta
+from ..models.enums import NivelAlerta, Regla
 from .config_reglas import ConfigReglas
 from .contexto import ContextoPersona
 from .estados import SISTEMA, VENCIBLES, EventoTransicion, transicionar
 from .reglas import aplicar_disparo, evaluar_r3
 
 
+def _con_reduccion(base: float, posicion: int, config: ConfigReglas) -> timedelta:
+    """max(base − posición × 1 h, min(base, 30 min)): el mínimo nunca alarga un plazo más corto (nivel 4)."""
+    minimo = min(base, config.tolerancia_minima_horas)
+    return timedelta(hours=max(base - posicion * config.reduccion_por_salto_horas, minimo))
+
+
 def tolerancia(nivel: NivelAlerta, posicion: int, config: ConfigReglas) -> timedelta:
-    """max(base(nivel) − posición × 1 h, 30 min); posición 0 = la primera persona."""
-    base = config.tolerancia_horas[NivelAlerta(nivel)]
-    horas = max(base - posicion * config.reduccion_por_salto_horas, config.tolerancia_minima_horas)
-    return timedelta(hours=horas)
+    """Tolerancia de una alerta de bienestar; posición 0 = la primera persona."""
+    return _con_reduccion(config.tolerancia_horas[NivelAlerta(nivel)], posicion, config)
+
+
+def tolerancia_de(alerta: Alerta, config: ConfigReglas) -> timedelta:
+    """R5 no tiene nivel de bienestar: usa su propia tolerancia (72 h) con la misma reducción."""
+    posicion = max(alerta.posicion_cadena, 0)
+    if alerta.regla == Regla.R5:
+        return _con_reduccion(config.r5_tolerancia_horas, posicion, config)
+    return tolerancia(alerta.nivel, posicion, config)
 
 
 def vence_en(alerta: Alerta, config: ConfigReglas) -> datetime:
-    return alerta.inicio_responsable + tolerancia(alerta.nivel, alerta.posicion_cadena, config)
+    return alerta.inicio_responsable + tolerancia_de(alerta, config)
 
 
 def esta_vencida(alerta: Alerta, ahora: datetime, config: ConfigReglas) -> bool:
@@ -40,8 +52,8 @@ def revisar_reloj(
     Es idempotente: llamarla otra vez con la misma hora no cambia nada."""
     resultado = ResultadoRevision()
     for ctx in contextos:
-        cadena = ctx.cadena(ahora)
         for alerta in list(ctx.alertas):
+            cadena = ctx.cadena_para(alerta, ahora)
             while alerta.estado in VENCIBLES and esta_vencida(alerta, ahora, config):
                 momento = vence_en(alerta, config)
                 resultado.eventos += transicionar(

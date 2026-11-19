@@ -26,6 +26,9 @@ class EventoTransicion(StrEnum):
     NO_PUEDO_ATENDER = "no_puedo_atender"
     REVOCAR = "revocar"
     SUBIR_NIVEL = "subir_nivel"
+    # R4 inminente: toda la familia queda notificada y la toma Coordinación de inmediato.
+    # No es un estado nuevo: recorre Sin respuesta → Pendiente de seguimiento humano en el mismo momento.
+    ESCALAR_A_COORDINACION = "escalar_a_coordinacion"
 
 
 class TransicionInvalida(Exception):
@@ -49,8 +52,9 @@ _ORIGENES: dict[EventoTransicion, frozenset[EstadoAlerta]] = {
     Ev.NO_PUEDO_ATENDER: VENCIBLES,
     Ev.REVOCAR: ESTADOS_ABIERTOS,
     Ev.SUBIR_NIVEL: ESTADOS_ABIERTOS,
+    Ev.ESCALAR_A_COORDINACION: VENCIBLES,
 }
-_SOLO_SISTEMA = frozenset({Ev.NOTIFICAR, Ev.VENCER, Ev.SUBIR_NIVEL})
+_SOLO_SISTEMA = frozenset({Ev.NOTIFICAR, Ev.VENCER, Ev.SUBIR_NIVEL, Ev.ESCALAR_A_COORDINACION})
 _SOLO_PERSONAS = frozenset({Ev.ABRIR, Ev.ATENDER, Ev.DESCARTAR, Ev.NO_PUEDO_ATENDER})
 
 
@@ -110,6 +114,12 @@ def transicionar(
             return _pasar_al_siguiente(alerta, actor_id, ahora, cadena, base)
         case Ev.NO_PUEDO_ATENDER:
             base = f"{actor_id} no puede atender"
+            return _pasar_al_siguiente(alerta, actor_id, ahora, cadena, base)
+        case Ev.ESCALAR_A_COORDINACION:
+            # Todos los familiares de la cadena quedan como "ya la recibieron".
+            familiares = sum(1 for r in cadena if r.tipo == TipoResponsable.FAMILIAR)
+            alerta.posicion_cadena = familiares - 1
+            base = motivo or "Aviso simultáneo a la familia y a Coordinación"
             return _pasar_al_siguiente(alerta, actor_id, ahora, cadena, base)
     raise TransicionInvalida(f"Evento desconocido: {evento}")  # pragma: no cover
 

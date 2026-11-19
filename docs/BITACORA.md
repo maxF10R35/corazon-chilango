@@ -190,3 +190,26 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
 - **Pruebas**: `pytest` 192 pasan (8 nuevas: Frank y Toño, domicilio solo con consentimiento, `aviso_en_crisis`,
   correos y apodos, ficha, subseñales cerradas, contacto activado sin autorizar fuera de la jerarquía).
 - **Uso de IA**: Claude Code con `prompts/P12_cambio_requisito_v2.md` (paso 1 del plan aprobado).
+
+### 2026-11-19 · P12 paso 2 · Dominio v2 (R4 en dos niveles, R5, contacto difícil, excepción de crisis)
+- **Hecho** (pruebas primero, mostradas al equipo antes de implementar):
+  - `estados.py`: evento interno `ESCALAR_A_COORDINACION` (R4 inminente), sin estado nuevo: recorre
+    `Sin respuesta → Pendiente` en el mismo momento y deja a toda la familia como notificada.
+  - `plazos.py`: nivel 4 = 15 min (el mínimo de 30 min ya no alarga un plazo más corto); R5 con 72 h y la misma
+    reducción por salto; `revisar_reloj` usa la cadena propia de cada alerta.
+  - `reglas.py`: R4 alta (nivel 3) e inminente (nivel 4) con `aviso_en_crisis`; R4 alta empieza en el contacto para
+    momentos difíciles (familiar o Coordinación); R1 dirigida al familiar nombrado; R5 aparte con el nombre
+    confirmado en su motivo; R1 con alerta abierta notifica también al nombrado; sin familiares desde el nivel 3.
+  - `contexto.py`: `cadena_para(alerta)`, `contacto_dificil()`, `familiares()`; la alerta abierta de bienestar
+    excluye R5.
+  - `permisos.py`: casos 4 y 8–11 de docs/03, contacto difícil, excepción de crisis tras revocar, ficha, altas,
+    domicilio y 911. `revocacion.py` nuevo: cierra R1/R2/R3/R5, no R4.
+- **Decisiones del equipo (19/11)**: R1 con alerta abierta → el familiar nombrado también la recibe; R5 guarda solo el
+  nombre confirmado.
+- **Decisiones del asesor** (fijadas por pruebas): contacto difícil no autorizado → empieza en el orden 1; contacto
+  difícil = Coordinación → directo a Coordinación sin notificar todavía a la familia; la llamada al 911 se registra
+  aunque no haya consentimiento de domicilio; R4 requiere `aviso_en_crisis` (con `compartir` pero sin aviso no hay alerta).
+- **Pruebas modificadas (avisado al equipo)**: `test_r4_es_nivel_3` ahora con `aviso_en_crisis` (v2 lo exige).
+- **Pruebas**: `pytest` 237 pasan (45 nuevas). Mutaciones: 10 reglas nuevas rotas a propósito, todas detectadas
+  (una sobrevivía al inicio — domicilio con consentimiento retirado — y se agregó su prueba).
+- **Uso de IA**: Claude Code con `prompts/P12_cambio_requisito_v2.md` (paso 2 del plan aprobado).

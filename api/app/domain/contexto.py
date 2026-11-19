@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from ..models import AccionFamiliar, Alerta, Consentimiento, Persona, Sesion, Vinculo
-from ..models.enums import EstadoAlerta, TipoConsentimiento
+from ..models.enums import EstadoAlerta, Regla, TipoConsentimiento, TipoResponsable
 from .cadena import Responsable, construir_cadena
 from .consentimientos import ultimo_por_tipo, vigente_por_tipo
 
@@ -43,13 +43,35 @@ class ContextoPersona:
         return ultimo_por_tipo(self.consentimientos, tipo)
 
     def cadena(self, ahora: datetime) -> list[Responsable]:
+        """Jerarquía de la persona: familiares autorizados por `orden` y al final Coordinación."""
         escalamiento = self.vigente(TipoConsentimiento.ESCALAMIENTO_COORDINACION, ahora)
         return construir_cadena(self.vinculos, self.coordinador_id, escalamiento)
+
+    def familiares(self, ahora: datetime) -> list[Responsable]:
+        return [r for r in self.cadena(ahora) if r.tipo == TipoResponsable.FAMILIAR]
+
+    def cadena_para(self, alerta: Alerta, ahora: datetime) -> list[Responsable]:
+        """La cadena de una alerta empieza con su `familiar_objetivo_id` (familiar nombrado en R1,
+        contacto para momentos difíciles en R4 alta) y sigue la jerarquía sin repetirlo."""
+        cadena = self.cadena(ahora)
+        objetivo = next((r for r in cadena if r.id == alerta.familiar_objetivo_id), None)
+        if objetivo is None:
+            return cadena
+        return [objetivo] + [r for r in cadena if r != objetivo]
+
+    def contacto_dificil(self, ahora: datetime) -> Responsable | None:
+        """Contacto para momentos difíciles, solo si hoy puede recibir el aviso (familiar autorizado,
+        o Coordinación con consentimiento de escalamiento)."""
+        if self.persona.contacto_dificil_id is None:
+            return None
+        return next((r for r in self.cadena(ahora) if r.id == self.persona.contacto_dificil_id), None)
 
     def vinculo_de(self, familiar_id: str) -> Vinculo | None:
         return next((v for v in self.vinculos if v.familiar_id == familiar_id), None)
 
     @property
     def alerta_abierta(self) -> Alerta | None:
-        """Regla de operación: hay como máximo una alerta abierta por persona."""
-        return next((a for a in self.alertas if a.estado in ESTADOS_ABIERTOS), None)
+        """Hay como máximo una alerta de **bienestar** (R1–R4) abierta por persona. R5 va aparte."""
+        return next(
+            (a for a in self.alertas if a.estado in ESTADOS_ABIERTOS and a.regla != Regla.R5), None
+        )

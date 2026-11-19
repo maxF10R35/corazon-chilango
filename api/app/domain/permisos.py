@@ -8,6 +8,8 @@ from ..models import Alerta
 from ..models.enums import (
     EstadoAlerta,
     EstadoVinculo,
+    NivelAlerta,
+    Regla,
     TipoAccion,
     TipoConsentimiento,
     TipoResponsable,
@@ -40,9 +42,16 @@ class Accion(StrEnum):
     MARCAR_NO_ERA_ASI = "marcar_no_era_asi"
     RESPONDER_SOLICITUD = "responder_solicitud"
     SOLICITAR_ACCESO = "solicitar_acceso"
+    ALTA_FAMILIAR = "alta_familiar"
+    VER_FICHA = "ver_ficha"
+    EDITAR_FICHA = "editar_ficha"
+    CONFIRMAR_RASGO = "confirmar_rasgo"
+    VER_DOMICILIO = "ver_domicilio"
+    REGISTRAR_LLAMADA_911 = "registrar_llamada_911"
     ADELANTAR_RELOJ = "adelantar_reloj"
     REINICIAR_DEMO = "reiniciar_demo"
     VER_BITACORA = "ver_bitacora"
+    VER_ENLACES_ACTIVACION = "ver_enlaces_activacion"
 
 
 @dataclass(frozen=True)
@@ -61,7 +70,7 @@ class Recurso:
 
 
 A = Accion
-_DEMO = frozenset({A.ADELANTAR_RELOJ, A.REINICIAR_DEMO, A.VER_BITACORA})
+_DEMO = frozenset({A.ADELANTAR_RELOJ, A.REINICIAR_DEMO, A.VER_BITACORA, A.VER_ENLACES_ACTIVACION})
 _PERSONA = frozenset(
     {
         A.VER_HISTORIAL_SENALES,
@@ -72,7 +81,15 @@ _PERSONA = frozenset(
         A.MODIFICAR_PAUSA,
         A.MARCAR_NO_ERA_ASI,
         A.RESPONDER_SOLICITUD,
+        A.VER_FICHA,
+        A.CONFIRMAR_RASGO,
     }
+)
+_SOLO_PRINCIPAL = frozenset(
+    {A.VER_TENDENCIA, A.SOLICITAR_APOYO, A.ALTA_FAMILIAR, A.VER_FICHA, A.EDITAR_FICHA}
+)
+_SOBRE_UNA_ALERTA = frozenset(
+    {A.VER_ALERTA, A.VER_TELEFONO, A.ABRIR_ALERTA, A.NO_PUEDO_ATENDER, A.ATENDER_ALERTA}
 )
 
 
@@ -98,6 +115,8 @@ def _persona(actor: Actor, accion: Accion, r: Recurso) -> bool:
         return False
     if accion == A.VER_ALERTA:
         return r.alerta is not None
+    if accion == A.ALTA_FAMILIAR:
+        return not r.ctx.familiares(r.ahora)  # caso C: solo si no tiene ningún familiar
     return accion in _PERSONA  # revoca accesos, pero nunca cierra alertas
 
 
@@ -106,27 +125,46 @@ def _familiar(actor: Actor, accion: Accion, r: Recurso) -> bool:
     vinculo = ctx.vinculo_de(actor.id)
     if accion == A.SOLICITAR_ACCESO:
         return vinculo is None or vinculo.estado == EstadoVinculo.REVOCADO
-    # Solo un vínculo autorizado y con permiso de compartir vigente ve algo (revocación o vencimiento: nada).
-    if vinculo is None or vinculo.estado != EstadoVinculo.AUTORIZADO or not ctx.compartir_vigente(r.ahora):
+    # Solo un vínculo autorizado ve algo; un contacto que solo activó su cuenta no ve nada.
+    if vinculo is None or vinculo.estado != EstadoVinculo.AUTORIZADO:
         return False
-    posicion = _posicion_en_cadena(ctx, actor.id, r.ahora)
+    posicion = _posicion_en_jerarquia(ctx, actor.id, r.ahora)
     if posicion is None:
         return False
-    principal = posicion == 0
 
-    if accion in (A.VER_TENDENCIA, A.SOLICITAR_APOYO):
-        return principal
-    if accion == A.VER_MEDICAMENTOS:
-        return principal and ctx.vigente(TipoConsentimiento.MEDICAMENTOS, r.ahora)
+    if not ctx.compartir_vigente(r.ahora):
+        # Revocado o vencido: nada, salvo una R4 que haya recibido (excepción de crisis, docs/01 §7).
+        if accion == A.VER_ALERTAS:
+            return any(
+                a.regla == Regla.R4 and _sobre_alerta(ctx, actor.id, A.VER_ALERTA, _con(r, a))
+                for a in ctx.alertas
+            )
+        if r.alerta is None or r.alerta.regla != Regla.R4:
+            return False
+        return accion in _SOBRE_UNA_ALERTA and _sobre_alerta(ctx, actor.id, accion, r)
+
     if accion == A.VER_ALERTAS:
         return True  # la lista se filtra con VER_ALERTA
 
-    alerta = r.alerta
-    if alerta is None:
+    principal = posicion == 0
+    if accion in _SOLO_PRINCIPAL:
+        return principal
+    if accion == A.VER_MEDICAMENTOS:
+        return principal and ctx.vigente(TipoConsentimiento.MEDICAMENTOS, r.ahora)
+    if r.alerta is None:
         return principal and accion == A.VER_TELEFONO
-    la_recibio = alerta.posicion_cadena >= posicion
+    return accion in _SOBRE_UNA_ALERTA and _sobre_alerta(ctx, actor.id, accion, r)
+
+
+def _sobre_alerta(ctx: ContextoPersona, familiar_id: str, accion: Accion, r: Recurso) -> bool:
+    alerta = r.alerta
+    cadena = ctx.cadena_para(alerta, r.ahora)
+    posicion = next((i for i, x in enumerate(cadena) if x.id == familiar_id), None)
+    la_recibio = familiar_id in alerta.notificados_adicionales or (
+        posicion is not None and alerta.posicion_cadena >= posicion
+    )
     tiene_asignada = (
-        alerta.responsable_tipo == TipoResponsable.FAMILIAR and alerta.responsable_id == actor.id
+        alerta.responsable_tipo == TipoResponsable.FAMILIAR and alerta.responsable_id == familiar_id
     )
     match accion:
         case A.VER_ALERTA | A.VER_TELEFONO:
@@ -139,7 +177,7 @@ def _familiar(actor: Actor, accion: Accion, r: Recurso) -> bool:
             return (
                 la_recibio
                 and alerta.estado in CON_ACCION_HUMANA
-                and not _marco_no_puedo(ctx, alerta, actor.id)
+                and not _marco_no_puedo(ctx, alerta, familiar_id)
             )
     return False
 
@@ -159,11 +197,29 @@ def _coordinacion(actor: Actor, accion: Accion, r: Recurso) -> bool:
         and alerta.responsable_tipo == TipoResponsable.COORDINACION
         and alerta.responsable_id == actor.id
     )
-    # Teléfono y datos de contacto solo cuando ningún familiar respondió.
-    return asignada and accion in (A.VER_ALERTA, A.VER_TELEFONO, A.ATENDER_ALERTA)
+    if not asignada:
+        return False
+    inminente = alerta.regla == Regla.R4 and alerta.nivel == NivelAlerta.CUATRO
+    match accion:
+        # Teléfono y datos de contacto solo cuando ningún familiar respondió (o desde el inicio en inminente).
+        case A.VER_ALERTA | A.VER_TELEFONO | A.ATENDER_ALERTA:
+            return True
+        case A.REGISTRAR_LLAMADA_911:
+            return inminente
+        case A.VER_DOMICILIO:
+            return (
+                inminente
+                and ctx.persona.domicilio_emergencia is not None
+                and ctx.vigente(TipoConsentimiento.DOMICILIO_EMERGENCIA, r.ahora)
+            )
+    return False
 
 
-def _posicion_en_cadena(ctx: ContextoPersona, familiar_id: str, ahora: datetime) -> int | None:
+def _con(r: Recurso, alerta: Alerta) -> Recurso:
+    return Recurso(ctx=r.ctx, ahora=r.ahora, alerta=alerta)
+
+
+def _posicion_en_jerarquia(ctx: ContextoPersona, familiar_id: str, ahora: datetime) -> int | None:
     for posicion, responsable in enumerate(ctx.cadena(ahora)):
         if responsable.tipo == TipoResponsable.FAMILIAR and responsable.id == familiar_id:
             return posicion

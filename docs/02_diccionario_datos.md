@@ -21,7 +21,7 @@ Si un elemento de pantalla no tiene fila aquí, **no se muestra**.
 |---------|--------|-------|
 | `Sesion` | id, persona_id, inicio, fin, duracion_seg, consentimiento_aplicado (bool), etiqueta, confianza (`baja/media/alta`), subsenales (lista), senal_apertura, senal_cierre, hubo_malestar_fisico (bool), version_clasificador, experimental=true, corregida_por_persona (bool), regla_alerta (`0`/`R1`/`R2`/`R4`/`R5`), alerta_id (nullable) | **Sin texto**. Una fila por plática. Con confianza `baja` se guarda la etiqueta y se muestra "inconcluso". `regla_alerta` = `0` si la sesión no aportó a ninguna alerta; si no, la regla que cumplió (evidencia). R3 no tiene sesión de origen. `hubo_malestar_fisico` solo para la línea base (conteo de días), sin detalle. Si no hubo consentimiento no se crea Sesion, solo `EventoTecnico` |
 | `EventoTecnico` | id, persona_id, fecha, tipo (`sesion_sin_consentimiento`, `solicitud_acceso`, ...), motivo | Mínimo |
-| `Alerta` | id, persona_id, regla (`R1..R5`, la que la creó), nivel (`1/2/3/4`; R5 no usa nivel de bienestar), familiar_objetivo_id (R1: familiar nombrado; R5: a quién se pide; nullable), estado, responsable_tipo (`familiar/coordinacion`), responsable_id, posicion_cadena (0, 1, 2…), inicio_responsable, creada_en, cerrada_en, cerrada_por, motivo_cierre | Una sola alerta de bienestar (R1–R4) abierta por persona; el nivel solo sube. R5 va aparte. El plazo se calcula (`01` §6), no se guarda |
+| `Alerta` | id, persona_id, regla (`R1..R5`, la que la creó), nivel (`1/2/3/4`; R5 no usa nivel de bienestar), familiar_objetivo_id (primera persona cuando no es el orden 1 — R1: familiar nombrado; R4 alta: contacto para momentos difíciles, familiar o Coordinación; R5: a quién se pide; nullable), notificados_adicionales (lista de familiares que la recibieron fuera de turno: R1 nombrando a alguien con la alerta ya abierta), estado, responsable_tipo (`familiar/coordinacion`), responsable_id, posicion_cadena (0, 1, 2…), inicio_responsable, creada_en, cerrada_en, cerrada_por, motivo_cierre | Una sola alerta de bienestar (R1–R4) abierta por persona; el nivel solo sube. R5 va aparte. El plazo se calcula (`01` §6), no se guarda |
 | `EventoAlerta` | id, alerta_id, de_estado, a_estado, fecha, actor_id, motivo | Bitácora no borrable. También registra reasignaciones, subidas de nivel y avisos simultáneos de R4 inminente (`de_estado = a_estado`) |
 | `AccionFamiliar` | id, alerta_id, actor_id, tipo (`llame/visite/descarte/no_puedo_atender/intento_contacto/solicito_apoyo/agregue_contacto/llamo_911`), nota, fecha | No editable; se pueden agregar notas. También la registra Coordinación. `intento_contacto` no cambia el estado. `llamo_911` solo Coordinación |
 | `Medicamento` | id, persona_id, nombre, hora, activo | Sin dosis. Solo recordatorio |
@@ -38,7 +38,8 @@ Si un elemento de pantalla no tiene fila aquí, **no se muestra**.
 
 ### Nunca se guarda
 Texto o audio de la conversación · ubicación · nombres de terceros mencionados en la charla (salvo para resolver un
-familiar ya registrado, en memoria) · resúmenes libres generados por IA · detalle de dolores o síntomas
+familiar ya registrado, en memoria; y la única excepción aprobada el 19/11: el nombre o apodo que la persona confirmó
+en una R5, guardado solo en el motivo de esa alerta para que lo agreguen) · resúmenes libres generados por IA · detalle de dolores o síntomas
 (`malestar_fisico` es solo un tema de respuesta) · rasgos de personalidad inferidos sin confirmar · cualquier detalle
 del protocolo de crisis más allá de nivel, hora y avisos enviados.
 

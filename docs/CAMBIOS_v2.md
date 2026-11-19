@@ -49,6 +49,10 @@ El paquete v2 se escribió sobre el kit original, **antes** de las decisiones de
 | Textos | `sin_consentimiento_cierre` original; "Sesiones registradas"; "Toca y habla" | Se conservan los textos del 18/11. Nuevos: `crisis.alta_sin_aviso` y `crisis.inminente_sin_aviso` (sin `aviso_en_crisis` no se dice que se avisó), `revocacion.*`, `R1.sin_familiares` | Asesor; validar con especialistas |
 | `config_reglas.json`, `seed.json` | Versiones v2 | Integrados en P12 paso 1 (2026-11-19): niveles 1–4, bloques R4/R5, Don Frank, Salvador, Toño, consentimientos v2, rasgos de ficha; se conservan `orden`, Elena y las notas del 18/11 | Asesor |
 
+| R1 con una alerta ya abierta | (no lo cubría) | El familiar nombrado **también recibe** la alerta abierta (la ve y la atiende), sin cambiar responsable ni plazo | Equipo, 19/11 |
+| Nombre en R5 | (no lo cubría; docs/02 prohíbe guardar nombres de terceros) | Se guarda **solo** el nombre o apodo que la persona confirmó, en el motivo de la R5 | Equipo, 19/11 |
+| R4 y consentimiento | `aviso_en_crisis` | R4 crea alerta solo con `aviso_en_crisis` vigente (con o sin `compartir_familiar`); sin él, solo el protocolo de crisis sin aviso | Asesor, al implementar (consecuencia directa de la decisión del 19/11) |
+
 Contradicciones internas de v2 que se corrigieron al integrar:
 - `CLAUDE.md` 5c decía que todo aviso lleva confirmación salvo R4, pero R2 y R3 avisan sin preguntar (por el
   consentimiento `compartir_familiar`). Se reescribió la regla.

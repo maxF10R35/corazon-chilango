@@ -121,3 +121,22 @@ def test_revisar_el_reloj_crea_la_alerta_r3_una_sola_vez():
 
     segunda = revisar_reloj([ctx], momento + timedelta(hours=1), CONFIG)
     assert segunda.alertas_nuevas == []
+
+
+# --- v2: nivel 4 y R5 ----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("posicion", [0, 2])
+def test_el_nivel_4_tiene_15_minutos_aunque_sea_menos_que_el_minimo_de_30(posicion):
+    assert tolerancia(N.CUATRO, posicion, CONFIG) == timedelta(minutes=15)
+
+
+def test_r5_tiene_72_horas_y_baja_1_hora_por_cada_salto():
+    assert vence_en(alerta(regla=Regla.R5, nivel=None), CONFIG) == en(72)
+    assert vence_en(alerta(regla=Regla.R5, nivel=None, posicion=1, inicio=en(72)), CONFIG) == en(72 + 71)
+
+
+def test_r5_tambien_pasa_al_siguiente_cuando_vence():
+    a = alerta(regla=Regla.R5, nivel=None)
+    revisar_reloj([contexto_luis(alertas=[a])], en(72), CONFIG)
+    assert (a.estado, a.responsable_id) == (E.SIN_RESPUESTA, MARCO)

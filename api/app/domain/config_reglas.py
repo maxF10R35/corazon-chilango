@@ -21,6 +21,11 @@ class ConfigReglas:
     tolerancia_minima_horas: float
     confianza_que_cuenta: frozenset[Confianza]
     version_clasificador: str
+    r4_nivel_alta: NivelAlerta
+    r4_nivel_inminente: NivelAlerta
+    r4_llama_911_tras_min: int
+    r4_max_menciones_linea_vida: int
+    r5_tolerancia_horas: float
 
     @classmethod
     def desde_json(cls, datos: dict[str, Any]) -> "ConfigReglas":
@@ -45,6 +50,11 @@ class ConfigReglas:
             tolerancia_minima_horas=datos["escalamiento"]["tolerancia_minima_horas"],
             confianza_que_cuenta=frozenset(Confianza(c) for c in datos["confianza_que_cuenta"]),
             version_clasificador=datos["version_clasificador"],
+            r4_nivel_alta=NivelAlerta(datos["R4"]["nivel_alta"]),
+            r4_nivel_inminente=NivelAlerta(datos["R4"]["nivel_inminente"]),
+            r4_llama_911_tras_min=datos["R4"]["coordinacion_llama_911_tras_min"],
+            r4_max_menciones_linea_vida=datos["R4"]["max_menciones_linea_vida"],
+            r5_tolerancia_horas=datos["R5"]["tolerancia_horas"],
         )
 
 

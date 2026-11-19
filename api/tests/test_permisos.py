@@ -4,9 +4,13 @@ from datetime import timedelta
 
 import pytest
 
+from app.domain.cadena import Responsable
 from app.domain.permisos import Accion as A
 from app.domain.permisos import Actor, Recurso, Rol, puede
 from app.models.enums import EstadoAlerta as E
+from app.models.enums import EstadoVinculo
+from app.models.enums import NivelAlerta as N
+from app.models.enums import Regla, TipoResponsable
 from app.models.enums import TipoConsentimiento as T
 from tests.fabricas import (
     ANA,
@@ -18,9 +22,11 @@ from tests.fabricas import (
     alerta,
     alerta_en,
     consentimiento,
+    consentimientos_luis,
     contexto_luis,
     en,
     no_puedo_atender,
+    vinculo,
 )
 
 PERSONA = Actor(LUIS, Rol.PERSONA_MAYOR)
@@ -217,3 +223,99 @@ def test_demo_solo_controla_el_reloj_la_semilla_y_la_bitacora():
 def test_nadie_mas_adelanta_el_reloj_ni_reinicia_la_demo(actor):
     assert not puede(actor, A.ADELANTAR_RELOJ, Recurso(ctx=None, ahora=INICIO))
     assert not puede(actor, A.REINICIAR_DEMO, Recurso(ctx=None, ahora=INICIO))
+
+
+# --- v2: contacto para momentos difíciles, crisis, contactos nuevos, ficha, domicilio, 911 ---------
+
+R4_DE_MARCO = dict(regla=Regla.R4, nivel=N.TRES, responsable_id=MARCO, familiar_objetivo_id=MARCO)
+
+
+def test_el_contacto_dificil_ve_y_atiende_la_r4_que_recibio_primero_aunque_sea_orden_2():
+    r4 = alerta(E.NOTIFICADA, **R4_DE_MARCO)
+    ctx = contexto_luis(alertas=[r4], contacto_dificil=Responsable(TipoResponsable.FAMILIAR, MARCO))
+    for accion in (A.VER_ALERTA, A.ABRIR_ALERTA, A.ATENDER_ALERTA):
+        assert puede(ALTERNO, accion, recurso(r4, ctx))
+    assert not puede(PRINCIPAL, A.VER_ALERTA, recurso(r4, ctx))  # a Ana todavía no le llega
+
+
+def test_tras_revocar_quien_recibio_una_r4_abierta_la_sigue_viendo_pero_nada_mas():
+    r4 = alerta(E.NOTIFICADA, regla=Regla.R4, nivel=N.TRES)
+    cerrada = alerta(E.CERRADA_POR_REVOCACION, id=2)
+    ctx = contexto_luis(
+        alertas=[r4, cerrada],
+        consentimientos=[
+            consentimiento(T.COMPARTIR_FAMILIAR, revocado_en=en(1)),
+            consentimiento(T.AVISO_EN_CRISIS),
+        ],
+    )
+    momento = en(2)
+    assert puede(PRINCIPAL, A.VER_ALERTA, recurso(r4, ctx, momento))
+    assert puede(PRINCIPAL, A.ATENDER_ALERTA, recurso(r4, ctx, momento))
+    assert not puede(PRINCIPAL, A.VER_ALERTA, recurso(cerrada, ctx, momento))
+    assert not puede(PRINCIPAL, A.VER_TENDENCIA, recurso(ctx=ctx, ahora=momento))
+    assert puede(PRINCIPAL, A.VER_ALERTAS, recurso(ctx=ctx, ahora=momento))  # la lista muestra solo la R4
+
+
+def test_caso_9_un_contacto_que_activo_su_cuenta_no_ve_nada_hasta_que_lo_autorizan():
+    ctx = contexto_luis(vinculos=[vinculo(ANA, 1), vinculo(MARCO, None, EstadoVinculo.ACEPTADO)])
+    for accion in (A.VER_TENDENCIA, A.VER_ALERTAS):
+        assert not puede(ALTERNO, accion, recurso(ctx=ctx))
+
+
+def test_caso_11_coordinacion_ve_el_domicilio_solo_en_r4_inminente_y_con_su_consentimiento():
+    inminente = alerta_en(E.PENDIENTE_SEGUIMIENTO_HUMANO, regla=Regla.R4, nivel=N.CUATRO)
+    alta = alerta_en(E.PENDIENTE_SEGUIMIENTO_HUMANO, regla=Regla.R4, nivel=N.TRES)
+    con_domicilio = contexto_luis(domicilio=True)
+    assert puede(COORDINACION, A.VER_DOMICILIO, recurso(inminente, con_domicilio))
+    assert not puede(COORDINACION, A.VER_DOMICILIO, recurso(alta, con_domicilio))
+    assert not puede(COORDINACION, A.VER_DOMICILIO, recurso(inminente, contexto_luis()))
+
+
+def test_solo_coordinacion_registra_la_llamada_al_911_y_solo_en_r4_inminente():
+    inminente = alerta_en(E.PENDIENTE_SEGUIMIENTO_HUMANO, regla=Regla.R4, nivel=N.CUATRO)
+    alta = alerta_en(E.PENDIENTE_SEGUIMIENTO_HUMANO, regla=Regla.R4, nivel=N.TRES)
+    assert puede(COORDINACION, A.REGISTRAR_LLAMADA_911, recurso(inminente))
+    assert not puede(COORDINACION, A.REGISTRAR_LLAMADA_911, recurso(alta))
+    assert not puede(PRINCIPAL, A.REGISTRAR_LLAMADA_911, recurso(inminente))
+
+
+def test_caso_8_la_persona_da_de_alta_un_familiar_solo_si_no_tiene_ninguno():
+    assert not puede(PERSONA, A.ALTA_FAMILIAR, recurso())
+    sin_familiares = contexto_luis(vinculos=[vinculo(ROBERTO, None, EstadoVinculo.SOLICITUD_PENDIENTE)])
+    assert puede(PERSONA, A.ALTA_FAMILIAR, recurso(ctx=sin_familiares))
+
+
+def test_el_principal_da_de_alta_contactos_y_edita_la_ficha_pero_el_alterno_no():
+    for accion in (A.ALTA_FAMILIAR, A.VER_FICHA, A.EDITAR_FICHA):
+        assert puede(PRINCIPAL, accion, recurso())
+        assert not puede(ALTERNO, accion, recurso())
+
+
+def test_caso_10_solo_la_persona_confirma_los_rasgos_de_su_ficha():
+    assert puede(PERSONA, A.CONFIRMAR_RASGO, recurso())
+    assert puede(PERSONA, A.VER_FICHA, recurso())
+    assert not puede(PRINCIPAL, A.CONFIRMAR_RASGO, recurso())
+
+
+def test_caso_4_coordinacion_no_ve_la_ficha():
+    assert not puede(COORDINACION, A.VER_FICHA, recurso())
+
+
+def test_solo_demo_ve_los_enlaces_de_activacion_simulados():
+    assert puede(DEMO, A.VER_ENLACES_ACTIVACION, Recurso(ctx=None, ahora=INICIO))
+    assert not puede(PRINCIPAL, A.VER_ENLACES_ACTIVACION, recurso())
+
+
+def test_el_familiar_nombrado_en_r1_ve_y_atiende_la_alerta_abierta_aunque_no_sea_su_turno():
+    abierta = alerta(E.NOTIFICADA)  # R2 con Ana
+    abierta.notificados_adicionales = [MARCO]
+    assert puede(ALTERNO, A.VER_ALERTA, recurso(abierta))
+    assert puede(ALTERNO, A.ATENDER_ALERTA, recurso(abierta))
+    assert not puede(ALTERNO, A.NO_PUEDO_ATENDER, recurso(abierta))  # no la tiene asignada
+
+
+def test_si_la_persona_retira_el_consentimiento_de_domicilio_coordinacion_ya_no_lo_ve():
+    inminente = alerta_en(E.PENDIENTE_SEGUIMIENTO_HUMANO, regla=Regla.R4, nivel=N.CUATRO)
+    ctx = contexto_luis(domicilio=True, consentimientos=consentimientos_luis(domicilio=False))
+    assert ctx.persona.domicilio_emergencia is not None
+    assert not puede(COORDINACION, A.VER_DOMICILIO, recurso(inminente, ctx))
