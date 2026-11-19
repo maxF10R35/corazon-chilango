@@ -1,0 +1,180 @@
+"""Máquina de estados de la alerta (docs/01 §5). Solo valida y aplica; quién puede actuar lo decide
+permisos.py. Toda transición devuelve los EventoAlerta que la registran (nada se borra).
+
+Las alertas recién creadas aún no tienen id: el servicio que las guarda asigna `alerta_id`
+a sus eventos después de insertarlas.
+"""
+
+from collections.abc import Sequence
+from datetime import datetime
+from enum import StrEnum
+
+from ..models import Alerta, EventoAlerta
+from ..models.enums import EstadoAlerta, NivelAlerta, TipoResponsable
+from .cadena import Responsable
+from .contexto import ESTADOS_ABIERTOS
+
+SISTEMA = "sistema"
+
+
+class EventoTransicion(StrEnum):
+    NOTIFICAR = "notificar"
+    ABRIR = "abrir"
+    ATENDER = "atender"  # Llamé / Visité
+    DESCARTAR = "descartar"
+    VENCER = "vencer"
+    NO_PUEDO_ATENDER = "no_puedo_atender"
+    REVOCAR = "revocar"
+    SUBIR_NIVEL = "subir_nivel"
+
+
+class TransicionInvalida(Exception):
+    pass
+
+
+E = EstadoAlerta
+Ev = EventoTransicion
+
+CON_ACCION_HUMANA = frozenset(
+    {E.NOTIFICADA, E.EN_REVISION, E.SIN_RESPUESTA, E.PENDIENTE_SEGUIMIENTO_HUMANO}
+)
+VENCIBLES = frozenset({E.NOTIFICADA, E.EN_REVISION, E.SIN_RESPUESTA})
+
+_ORIGENES: dict[EventoTransicion, frozenset[EstadoAlerta]] = {
+    Ev.NOTIFICAR: frozenset({E.NUEVA}),
+    Ev.ABRIR: frozenset({E.NOTIFICADA}),
+    Ev.ATENDER: CON_ACCION_HUMANA,
+    Ev.DESCARTAR: CON_ACCION_HUMANA,
+    Ev.VENCER: VENCIBLES,
+    Ev.NO_PUEDO_ATENDER: VENCIBLES,
+    Ev.REVOCAR: ESTADOS_ABIERTOS,
+    Ev.SUBIR_NIVEL: ESTADOS_ABIERTOS,
+}
+_SOLO_SISTEMA = frozenset({Ev.NOTIFICAR, Ev.VENCER, Ev.SUBIR_NIVEL})
+_SOLO_PERSONAS = frozenset({Ev.ABRIR, Ev.ATENDER, Ev.DESCARTAR, Ev.NO_PUEDO_ATENDER})
+
+
+def nuevo_evento(
+    alerta: Alerta,
+    de_estado: EstadoAlerta | None,
+    a_estado: EstadoAlerta,
+    actor_id: str,
+    fecha: datetime,
+    motivo: str | None = None,
+) -> EventoAlerta:
+    return EventoAlerta(
+        alerta_id=alerta.id,
+        de_estado=de_estado,
+        a_estado=a_estado,
+        fecha=fecha,
+        actor_id=actor_id,
+        motivo=motivo,
+    )
+
+
+def transicionar(
+    alerta: Alerta,
+    evento: EventoTransicion,
+    actor_id: str,
+    ahora: datetime,
+    *,
+    motivo: str | None = None,
+    cadena: Sequence[Responsable] = (),
+    nivel: NivelAlerta | None = None,
+) -> list[EventoAlerta]:
+    origen = alerta.estado
+    if origen not in _ORIGENES[evento]:
+        raise TransicionInvalida(f"No se puede '{evento}' una alerta en estado '{origen}'.")
+    if evento in _SOLO_SISTEMA and actor_id != SISTEMA:
+        raise TransicionInvalida(f"'{evento}' solo lo aplica el sistema.")
+    if evento in _SOLO_PERSONAS and actor_id == SISTEMA:
+        raise TransicionInvalida("El sistema nunca atiende, descarta ni abre una alerta.")
+
+    match evento:
+        case Ev.NOTIFICAR:
+            return [_cambiar(alerta, E.NOTIFICADA, actor_id, ahora, motivo)]
+        case Ev.ABRIR:
+            return [_cambiar(alerta, E.EN_REVISION, actor_id, ahora, motivo)]
+        case Ev.ATENDER:
+            return [_cerrar(alerta, E.ATENDIDA, actor_id, ahora, motivo)]
+        case Ev.DESCARTAR:
+            if not (motivo and motivo.strip()):
+                raise TransicionInvalida("Descartar exige un motivo.")
+            return [_cerrar(alerta, E.DESCARTADA, actor_id, ahora, motivo)]
+        case Ev.REVOCAR:
+            return [_cerrar(alerta, E.CERRADA_POR_REVOCACION, actor_id, ahora, motivo)]
+        case Ev.SUBIR_NIVEL:
+            return [_subir_nivel(alerta, nivel, ahora, motivo)]
+        case Ev.VENCER:
+            base = f"Venció el plazo de {alerta.responsable_id}"
+            return _pasar_al_siguiente(alerta, actor_id, ahora, cadena, base)
+        case Ev.NO_PUEDO_ATENDER:
+            base = f"{actor_id} no puede atender"
+            return _pasar_al_siguiente(alerta, actor_id, ahora, cadena, base)
+    raise TransicionInvalida(f"Evento desconocido: {evento}")  # pragma: no cover
+
+
+def _cambiar(
+    alerta: Alerta, destino: EstadoAlerta, actor_id: str, ahora: datetime, motivo: str | None
+) -> EventoAlerta:
+    origen = alerta.estado
+    alerta.estado = destino
+    return nuevo_evento(alerta, origen, destino, actor_id, ahora, motivo)
+
+
+def _cerrar(
+    alerta: Alerta, destino: EstadoAlerta, actor_id: str, ahora: datetime, motivo: str | None
+) -> EventoAlerta:
+    alerta.cerrada_en = ahora
+    alerta.cerrada_por = actor_id
+    alerta.motivo_cierre = motivo
+    return _cambiar(alerta, destino, actor_id, ahora, motivo)
+
+
+def _subir_nivel(
+    alerta: Alerta, nivel: NivelAlerta | None, ahora: datetime, motivo: str | None
+) -> EventoAlerta:
+    if nivel is None or nivel <= alerta.nivel:
+        raise TransicionInvalida("El nivel de una alerta solo sube.")
+    alerta.nivel = NivelAlerta(nivel)
+    alerta.inicio_responsable = ahora  # el plazo se reinicia con la tolerancia del nuevo nivel
+    texto = f"Sube a nivel {int(nivel)}" + (f": {motivo}" if motivo else "")
+    return nuevo_evento(alerta, alerta.estado, alerta.estado, SISTEMA, ahora, texto)
+
+
+def _asignar(
+    alerta: Alerta, responsable: Responsable | None, posicion: int, ahora: datetime
+) -> None:
+    alerta.responsable_tipo = responsable.tipo if responsable else None
+    alerta.responsable_id = responsable.id if responsable else None
+    alerta.posicion_cadena = posicion
+    alerta.inicio_responsable = ahora
+
+
+def _pasar_al_siguiente(
+    alerta: Alerta,
+    actor_id: str,
+    ahora: datetime,
+    cadena: Sequence[Responsable],
+    base: str,
+) -> list[EventoAlerta]:
+    if not cadena:
+        raise TransicionInvalida("Para pasar la alerta se necesita la jerarquía de contactos.")
+    siguiente = alerta.posicion_cadena + 1
+    responsable = cadena[siguiente] if siguiente < len(cadena) else None
+
+    if responsable is not None and responsable.tipo == TipoResponsable.FAMILIAR:
+        _asignar(alerta, responsable, siguiente, ahora)
+        return [_cambiar(alerta, E.SIN_RESPUESTA, actor_id, ahora, f"{base}; pasa a {responsable.id}")]
+
+    # Ya no quedan familiares: Coordinación o, sin consentimiento de escalamiento, nadie.
+    eventos = []
+    if alerta.estado != E.SIN_RESPUESTA:
+        eventos.append(_cambiar(alerta, E.SIN_RESPUESTA, actor_id, ahora, base))
+    _asignar(alerta, responsable, siguiente, ahora)
+    if responsable is not None:
+        motivo = f"{base}; pasa a Coordinación ({responsable.id})"
+    else:
+        motivo = f"{base}; sin consentimiento de escalamiento a Coordinación, queda sin asignar"
+    eventos.append(_cambiar(alerta, E.PENDIENTE_SEGUIMIENTO_HUMANO, actor_id, ahora, motivo))
+    return eventos

@@ -1,0 +1,114 @@
+"""Tolerancias, vencimientos y revisión del reloj (docs/01 §6)."""
+
+from datetime import timedelta
+
+import pytest
+
+from app.domain.plazos import esta_vencida, revisar_reloj, tolerancia, vence_en
+from app.models.enums import EstadoAlerta as E
+from app.models.enums import NivelAlerta as N
+from app.models.enums import Regla
+from tests.fabricas import (
+    ANA,
+    CONFIG,
+    COORD,
+    MARCO,
+    ULTIMA_PLATICA_LUIS,
+    alerta,
+    alerta_en,
+    contexto_luis,
+    en,
+)
+
+
+@pytest.mark.parametrize(
+    "nivel, posicion, horas",
+    [
+        (N.UNO, 0, 24),
+        (N.UNO, 1, 23),
+        (N.UNO, 2, 22),
+        (N.DOS, 0, 6),
+        (N.DOS, 1, 5),
+        (N.DOS, 2, 4),
+        (N.TRES, 0, 1.5),
+        (N.TRES, 1, 0.5),
+        (N.TRES, 2, 0.5),
+    ],
+)
+def test_tolerancia_baja_1_hora_por_cada_persona_de_la_cadena(nivel, posicion, horas):
+    assert tolerancia(nivel, posicion, CONFIG) == timedelta(hours=horas)
+
+
+def test_la_tolerancia_nunca_baja_de_30_minutos():
+    assert tolerancia(N.DOS, 20, CONFIG) == timedelta(minutes=30)
+
+
+def test_el_plazo_cuenta_desde_que_la_recibe_la_persona_responsable():
+    a = alerta_en(E.SIN_RESPUESTA, inicio=en(6))  # nivel 2, persona 2
+    assert vence_en(a, CONFIG) == en(11)
+
+
+def test_la_alerta_vence_a_la_hora_exacta():
+    a = alerta(E.NOTIFICADA, nivel=N.TRES, regla=Regla.R4)
+    assert not esta_vencida(a, en(1.5) - timedelta(minutes=1), CONFIG)
+    assert esta_vencida(a, en(1.5), CONFIG)
+
+
+def test_escenario_2_ana_6_h_luego_marco_5_h_luego_coordinacion():
+    a = alerta(E.NOTIFICADA)  # R2, nivel 2, Ana desde el lunes 09:00
+    ctx = contexto_luis(alertas=[a])
+
+    revisar_reloj([ctx], en(6), CONFIG)
+    assert (a.estado, a.responsable_id, vence_en(a, CONFIG)) == (E.SIN_RESPUESTA, MARCO, en(11))
+
+    revisar_reloj([ctx], en(11), CONFIG)
+    assert (a.estado, a.responsable_id) == (E.PENDIENTE_SEGUIMIENTO_HUMANO, COORD)
+    assert vence_en(a, CONFIG) == en(15)
+
+
+def test_un_salto_grande_del_reloj_aplica_los_vencimientos_en_orden_y_a_su_hora():
+    a = alerta(E.NOTIFICADA)
+    resultado = revisar_reloj([contexto_luis(alertas=[a])], en(24), CONFIG)
+    assert [(e.a_estado, e.fecha) for e in resultado.eventos] == [
+        (E.SIN_RESPUESTA, en(6)),
+        (E.PENDIENTE_SEGUIMIENTO_HUMANO, en(11)),
+    ]
+
+
+def test_antes_del_vencimiento_no_cambia_nada():
+    a = alerta(E.NOTIFICADA)
+    resultado = revisar_reloj([contexto_luis(alertas=[a])], en(5.9), CONFIG)
+    assert resultado.eventos == [] and (a.estado, a.responsable_id) == (E.NOTIFICADA, ANA)
+
+
+def test_revisar_el_reloj_dos_veces_no_repite_nada():
+    a = alerta(E.NOTIFICADA)
+    ctx = contexto_luis(alertas=[a])
+    revisar_reloj([ctx], en(6), CONFIG)
+    segunda = revisar_reloj([ctx], en(6), CONFIG)
+    assert segunda.eventos == [] and segunda.alertas_nuevas == []
+
+
+def test_pendiente_con_coordinacion_ya_no_escala_mas():
+    a = alerta_en(E.PENDIENTE_SEGUIMIENTO_HUMANO, inicio=en(11))
+    resultado = revisar_reloj([contexto_luis(alertas=[a])], en(48), CONFIG)
+    assert resultado.eventos == [] and a.responsable_id == COORD
+
+
+def test_las_alertas_cerradas_no_se_tocan():
+    a = alerta(E.ATENDIDA)
+    resultado = revisar_reloj([contexto_luis(alertas=[a])], en(48), CONFIG)
+    assert resultado.eventos == [] and a.estado == E.ATENDIDA
+
+
+def test_revisar_el_reloj_crea_la_alerta_r3_una_sola_vez():
+    ctx = contexto_luis()
+    momento = ULTIMA_PLATICA_LUIS + timedelta(days=3)
+
+    primera = revisar_reloj([ctx], momento, CONFIG)
+    assert [(a.regla, a.nivel, a.estado, a.responsable_id) for a in primera.alertas_nuevas] == [
+        (Regla.R3, N.UNO, E.NOTIFICADA, ANA)
+    ]
+
+    segunda = revisar_reloj([ctx], momento + timedelta(hours=1), CONFIG)
+    assert segunda.alertas_nuevas == []

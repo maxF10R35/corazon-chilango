@@ -16,12 +16,18 @@ def esta_vigente(consentimiento: Consentimiento, ahora: datetime) -> bool:
     return consentimiento.vence_en is None or consentimiento.vence_en > ahora
 
 
+def ultimo_por_tipo(
+    consentimientos: Iterable[Consentimiento], tipo: TipoConsentimiento
+) -> Consentimiento | None:
+    """Con historial manda la fila más reciente: mayor id y, sin id, la última de la lista."""
+    del_tipo = [(c.id or 0, posicion, c) for posicion, c in enumerate(consentimientos) if c.tipo == tipo]
+    if not del_tipo:
+        return None
+    return max(del_tipo, key=lambda t: (t[0], t[1]))[2]
+
+
 def vigente_por_tipo(
     consentimientos: Iterable[Consentimiento], tipo: TipoConsentimiento, ahora: datetime
 ) -> bool:
-    """Con historial, manda la fila más reciente de ese tipo."""
-    del_tipo = [c for c in consentimientos if c.tipo == tipo]
-    if not del_tipo:
-        return False
-    ultimo = max(del_tipo, key=lambda c: c.id or 0)
-    return esta_vigente(ultimo, ahora)
+    ultimo = ultimo_por_tipo(consentimientos, tipo)
+    return ultimo is not None and esta_vigente(ultimo, ahora)

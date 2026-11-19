@@ -116,3 +116,31 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   `POST /demo/reset` devuelve los conteos y `sesion` no tiene columnas de texto libre.
 - **Uso de IA**: Claude Code con `prompts/P02_modelos_y_semilla.md`. Generó modelos, reloj, carga de semilla y
   pruebas; el equipo aprobó las claves técnicas, la vigencia calculada y el manejo de zona horaria.
+
+### 2026-11-18 · Fase 3 · Dominio: reglas, máquina de estados, plazos y permisos
+- **Hecho** (pruebas primero, aprobadas por el equipo antes de implementar):
+  - `domain/estados.py`: máquina de estados con `transicionar` y `TransicionInvalida`; reasignación por la
+    jerarquía, casos sin alterno y sin consentimiento de escalamiento, subida de nivel sin cambio de estado.
+  - `domain/clasificacion.py`: moda por sesión y por día con sus desempates; días en hora de CDMX.
+  - `domain/reglas.py`: R1–R4 con nivel desde la configuración, R2 por días con plática, R3 con pausa y sin
+    repetirse, "una sola alerta abierta" (sube de nivel o agrega evidencia).
+  - `domain/plazos.py`: `tolerancia`, `vence_en`, `revisar_reloj` (vencimientos en orden y a su hora + R3; idempotente).
+  - `domain/permisos.py`: `puede(actor, accion, recurso)` con la matriz de docs/03.
+  - Apoyo: `config_reglas.py` (lee `config_reglas.json`), `cadena.py` (jerarquía), `contexto.py` (datos de una persona).
+- **Decisiones** (interpretaciones fijadas por las pruebas y aprobadas):
+  - La confianza de una sesión o un día es la moda de las confianzas de la etiqueta ganadora.
+  - Con un salto grande del reloj, cada vencimiento se registra a la hora en que ocurrió y el plazo de la siguiente
+    persona empieza ahí (+24 h de golpe → Marco desde las 15:00 y Coordinación desde las 20:00).
+  - R3 no se repite hasta que haya una plática nueva; si nunca platicó, cuenta desde que otorgó el permiso.
+  - Atender (Llamé/Visité) con nota opcional; descartar exige motivo.
+  - Solo se "abre" una alerta en estado Notificada (no existe "En revisión" para quien la recibe en "Sin respuesta").
+  - Con varias reglas a la vez se aplica primero la de mayor nivel; la sesión guarda la primera regla a la que aportó.
+- **Decisiones pendientes** (para el equipo/docente):
+  - Si se cumple una regla y la persona no tiene ningún familiar aceptado, hoy se lanza un error (no hay a quién
+    avisar). No ocurre con la semilla; definir si debe ir directo a Coordinación.
+  - La R3 se crea a la hora de la revisión, no en el instante exacto en que se cumplieron los 3 días.
+- **Pruebas**: `pytest` 180 pasan (152 nuevas: estados, reglas, plazos, permisos, clasificación y cadena).
+  Prueba de mutaciones: se rompieron 10 reglas a propósito en una copia y todas fueron detectadas; una sobrevivía
+  al inicio (Coordinación sin consentimiento de escalamiento) y se agregó la prueba que faltaba.
+- **Uso de IA**: Claude Code con `prompts/P03_dominio_reglas_estados.md`. Generó pruebas e implementación; el equipo
+  aprobó las pruebas y las interpretaciones antes de implementar.
