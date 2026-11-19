@@ -32,3 +32,12 @@ de nuevo el prompt de la fase con "Continúa desde: …".
 | `/verificar-privacidad` | Audita que ningún texto de conversación se persista |
 | `/cerrar-fase <n>` | Pruebas + lenguaje + bitácora + propuesta de commit |
 | `/ensayar-demo <escenario>` | Recorre un escenario de `docs/05_guion_demo.md` contra la API y reporta |
+| `/evaluar-conversacion` | Corre el conjunto de casos contra el léxico de crisis, el clasificador y Cochi |
+
+## v2 (después de los ejercicios con Cochi)
+- El paquete v2 se integró a mano sobre la versión del 18/11 (ver `docs/CAMBIOS_v2.md` §Integración); **no** se copió
+  encima como decía su guía de instalación.
+- `P12_cambio_requisito_v2.md`: aplica D1–D16 al código que ya existe (P02 y P03).
+- `P13_evaluador_conversacion.md`: después de P04 y P12.
+- `conversacion/`: prompts de la IA (Cochi y clasificador) para el modo LLM futuro. **No son prompts para pegar en
+  Claude Code**: son archivos que la app usará.

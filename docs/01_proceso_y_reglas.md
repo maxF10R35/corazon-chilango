@@ -1,18 +1,19 @@
 # 01 · Proceso, reglas de alerta, estados y plazos
 
-Basado en "AdultCare_Avance2" (secciones 2 y 6), en la retroalimentación docente y en las decisiones del equipo
-del 2026-11-18 (ver `BITACORA.md`, "Cambio de requisito: niveles de alerta y jerarquía").
+Basado en "AdultCare_Avance2" (secciones 2 y 6), en la retroalimentación docente, en las decisiones del equipo
+del 2026-11-18 (niveles de alerta y jerarquía) y en el paquete v2 del 2026-11-19 (ejercicios con Cochi), integrado
+con las decisiones del equipo de ese día (ver `CAMBIOS_v2.md` §Integración y `BITACORA.md`).
 Los valores marcados con ⚙ viven en `data/seed/config_reglas.json` para poder ajustarlos sin tocar código.
 
 ## 1. Proceso de inicio a cierre
 
 | # | Paso | Qué pasa | Sistema | Registro |
 |---|------|----------|---------|----------|
-| 1 | Entrada | La persona abre la app y platica (o escribe / toca una frase). Cada plática es una sesión | App | — |
+| 1 | Entrada | La persona abre la app y platica con Cochi (o escribe / toca una frase). Cada plática es una sesión | App | — |
 | 2 | Decisión A | ¿Consentimiento `compartir_familiar` vigente? | CRM | Si no: evento técnico mínimo (fecha, motivo) |
-| 3 | Registro (cada turno) | Texto temporal → léxico de crisis (R4) → intención de aviso (R1) → clasificador experimental (etiqueta + confianza + versión) | API (memoria) | Nada persistido aún |
-| 4 | Validación (al terminar la plática) | Se calcula la etiqueta de la sesión (§2); se conserva solo lo permitido y el texto se descarta | TPS | Sesión: fecha, duración, consentimiento aplicado, etiqueta, confianza, versión, `experimental=true`, regla de alerta |
-| 5 | Decisión B | ¿Se cumple alguna regla R1–R4? R1 y R4 se evalúan en el turno; R2 al cerrar la plática; R3 con el reloj | TPS/MIS | Alerta `Nueva` → `Notificada`, o la alerta abierta sube de nivel (§3) |
+| 3 | Registro (cada turno) | Texto temporal → capa determinista de crisis (R4: ninguno / alta / inminente) → intención de aviso (R1) → clasificador experimental (señal + confianza + subseñales + temas + intención + versión) — ver `08` §2 | API (memoria) | Nada persistido aún |
+| 4 | Validación (al terminar la plática) | Se calcula la etiqueta de la sesión (§2); se conserva solo lo permitido y el texto se descarta | TPS | Sesión: fecha, duración, consentimiento aplicado, etiqueta, confianza, subseñales, señal de apertura y de cierre, `hubo_malestar_fisico`, versión, `experimental=true`, regla de alerta |
+| 5 | Decisión B | ¿Se cumple alguna regla R1–R5? R1 y R4 se evalúan en el turno; R2 al cerrar la plática; R3 con el reloj; R5 cuando la persona confirma | TPS/MIS | Alerta `Nueva` → `Notificada`, o la alerta abierta sube de nivel (§3) |
 | 6 | Seguimiento | La persona responsable revisa y registra: Llamé / Visité / Descarté / No puedo atender + nota | CRM/TPS | Acción con fecha, responsable, motivo |
 | 7 | Decisión C | ¿Respondió dentro del plazo? | TPS (reloj) | Vencimiento o "No puedo atender" → siguiente persona de la jerarquía (§4) |
 | 8 | Cierre | Atendida / Descartada / Cerrada por revocación | TPS/CRM | Siempre con fecha y quién cerró |
@@ -20,22 +21,39 @@ Los valores marcados con ⚙ viven en `data/seed/config_reglas.json` para poder 
 Si nadie de la cadena responde, la alerta llega a `Pendiente de seguimiento humano`. **Es un estado abierto, no un
 cierre**: sigue abierta hasta que alguien la marque como Atendida o Descartada.
 
-**Sin consentimiento vigente**: el asistente conversa con normalidad, pero no clasifica, no guarda, **no crea
-alertas de ningún tipo (tampoco R4)** y no actualiza la tendencia. Si la persona dice algo del léxico de crisis,
-el asistente responde igual con el mensaje de apoyo, la Línea de la Vida y el 911, sin crear alerta. Al terminar le
+**Excepción de crisis (v2, D5/D13)**: la capa determinista de crisis corre **siempre**. Si hay coincidencia, el
+modo crisis (textos aprobados, Línea de la Vida, botón de crisis, 911) se activa aunque no haya consentimientos.
+La **alerta** R4 se crea si está vigente el consentimiento `aviso_en_crisis`, aunque `compartir_familiar` esté
+vencido o revocado; quienes la reciben ven **solo esa alerta**, nunca la tendencia ni el historial.
+
+**Sin consentimiento `compartir_familiar` vigente**: Cochi conversa con normalidad, pero no clasifica, no guarda,
+no crea alertas R1, R2, R3 ni R5 y no actualiza la tendencia (R4 solo por la excepción de crisis). Al terminar le
 dice que le avisará a su familiar para que le ayude a activar de nuevo sus permisos. El familiar no recibe nada de
 la plática; solo ve el aviso de permiso vencido con instrucciones (§7).
+
+**Configuración inicial (consentimiento informado, D13)**: en el primer uso Cochi explica en voz alta y la persona
+acepta, uno por uno: compartir con familiar, recordatorios, **aviso en crisis** ("si me dice que no quiere vivir,
+avisaré aunque después me pida que no"), **contacto para momentos difíciles** (puede ser familiar, compadre o
+Coordinación), **domicilio de emergencia** (solo lo ve Coordinación en R4 inminente), escalamiento a Coordinación.
+Se llena también el formulario inicial de la ficha de conversación (`09` §3) y, si no tiene familiares, el alta
+por voz del primero (`09` §1 caso C).
 
 ## 2. Clasificación: turno, sesión y día
 
 Etiquetas con confianza `baja` se guardan **con su etiqueta y su confianza** (p. ej. `tristeza`/`baja`), se muestran
-como "inconcluso" y no cuentan para ninguna regla.
+como "inconcluso" y no cuentan para ninguna regla. Reglas de interpretación por turno: `08` §3.
 
 | Nivel | Cómo se calcula |
 |-------|-----------------|
-| Turno | El clasificador experimental devuelve etiqueta + confianza (`lexico_clasificador.json`). |
-| Sesión (una plática) | Etiqueta = moda de las etiquetas de los turnos con confianza media o alta; empate → la del turno más reciente entre las empatadas. Confianza = moda de las confianzas de esos turnos; empate → la menor. Si ningún turno cuenta: etiqueta del último turno con confianza `baja`. |
-| Día (tendencia y R2) | Señal del día = moda de las etiquetas de las sesiones del día con confianza media o alta; empate → la de la sesión más reciente. Confianza del día = moda; empate → la menor. Si ninguna sesión cuenta → `inconcluso`. |
+| Turno | El clasificador experimental devuelve señal + confianza + subseñales + temas + intención (`lexico_clasificador.json`, `diccionario_regional.json`). |
+| Sesión (una plática) | Etiqueta = moda de las etiquetas de los turnos con confianza media o alta; empate → la del turno más reciente entre las empatadas. Confianza = moda de las confianzas de la etiqueta ganadora; empate → la menor. Si ningún turno cuenta: etiqueta del último turno con confianza `baja`. Un turno con la subseñal `percepcion_de_carga` aporta además `soledad`/media (D4). |
+| Día (tendencia y R2) | Señal del día = moda de las etiquetas de las sesiones del día con confianza media o alta; empate → la de la sesión más reciente. Confianza del día = moda de la etiqueta ganadora; empate → la menor. Si ninguna sesión cuenta → `inconcluso`. |
+
+- **Apertura y cierre (D14)**: `senal_apertura` y `senal_cierre` son la etiqueta del primer y del último turno de la
+  sesión (`inconcluso` si su confianza es baja). Sirven para "la plática le ayudó" (MIS), sin texto.
+- **Malestar físico (D3)**: `malestar_fisico` es un tema, no una emoción. Solo cambia la respuesta de Cochi; se guarda
+  únicamente `hubo_malestar_fisico` (sí/no) para la línea base. Si la persona atribuye su ánimo al dolor, la confianza
+  de `tristeza` de ese turno baja un nivel.
 
 Cada plática crea su propia `Sesion`. La continuidad y R2 cuentan **días con plática**, no sesiones, para que
 varias pláticas en un mismo día no pesen más que un día.
@@ -46,10 +64,12 @@ Principio: **una etiqueta suelta nunca genera alerta**; solo suma a la tendencia
 
 | Regla | Disparador | Nivel | Fuente |
 |-------|-----------|-------|--------|
-| R1 · Lo pide ella | La persona pide avisar a su familiar ("avísale a mi hija"). Basta la frase: el asistente **no pregunta ni confirma** | 1 | Solicitud explícita |
+| R1 · Lo pide ella | La persona pide avisar a un familiar ("avísale a mi hija", "dile al Chava que me llame"). Familiar resuelto con `09` §1. Basta la petición: Cochi **confirma en la misma respuesta**, sin pedir permiso | 1 | Solicitud explícita |
 | R2 · Patrón repetido | Señal del día `tristeza` o `soledad` con confianza ≥ media en ⚙ **3 de los últimos 5 días con plática** (con consentimiento) | 2 | Historial de sesiones |
 | R3 · Deja de usar la app | ⚙ **3 días** sin sesiones teniendo permiso vigente y sin "pausa" activa | 1 (aviso de continuidad) | Fechas de sesión |
-| R4 · Dice algo que preocupa | Coincidencia con el **léxico de crisis** (determinista, independiente del clasificador) | 3 | Léxico validado por especialistas |
+| R4 · alta | Ideación: coincidencia del **léxico de crisis** nivel `alta` (determinista), o `posible_crisis` del clasificador | 3 | `lexico_crisis.json` |
+| R4 · inminente | Plan, medio a la mano, búsqueda de método, o ideación + estar solo (`lexico_crisis.json` nivel `inminente`) | 4 | `lexico_crisis.json` |
+| R5 · Solicitud administrativa | La persona confirma que quiere agregar a un contacto que no está en su lista (`09` §1 caso B) | aparte (no es de bienestar) | Confirmación verbal |
 
 ### Niveles
 
@@ -57,30 +77,54 @@ Principio: **una etiqueta suelta nunca genera alerta**; solo suma a la tendencia
 |-------|---------------------------------------------|-------------|--------------------------------------|
 | 1 | Inquieto/Triste | Malestar ligero o falta de continuidad, sin urgencia | 24 h |
 | 2 | Preocupado/Desesperado | Malestar repetido en varias pláticas; se recomienda actuar | 6 h |
-| 3 | Al borde del colapso | Situación crítica; atender en el menor tiempo posible | 1.5 h |
+| 3 | Al borde del colapso | R4 alta: ideación; atender en el menor tiempo posible | 1.5 h |
+| 4 | Inminente | R4 inminente: plan, medio a la mano o búsqueda de método | 15 min |
 
 Los nombres internos sirven al equipo; en pantalla se usan etiquetas en lenguaje simple (`04_pantallas_y_lenguaje.md` §4).
-El nivel sale de la regla que se cumplió, no de una interpretación: el sistema **no** decide gravedad.
+El nivel sale de la regla que se cumplió, no de una interpretación: el sistema **no** decide gravedad ni diagnostica.
+
+**R5 va aparte**: no es una alerta de bienestar, no cuenta como "la alerta abierta" de la persona, no sube ni baja
+niveles y puede coexistir con una alerta de bienestar. Usa la misma máquina de estados y la misma jerarquía, con
+plazo ⚙ 72 h. Su motivo en la UI es "{persona} pidió agregar a {nombre}".
 
 Reglas de operación:
-- **Una sola alerta abierta por persona.** Si se cumple una regla de nivel mayor, la alerta abierta **sube de nivel**
-  (nunca baja) y el plazo de quien la tiene en ese momento se reinicia con la tolerancia del nuevo nivel (§6).
-  Si la regla es del mismo nivel o menor, solo se agrega como evidencia. En ambos casos queda un `EventoAlerta`.
-- **Sin familiares aceptados**: solo una alerta de **nivel 3** se crea, y va directo a Coordinación
+- **Una sola alerta de bienestar abierta por persona** (R1–R4). Si se cumple una regla de nivel mayor, la alerta
+  abierta **sube de nivel** (nunca baja) y el plazo de quien la tiene en ese momento se reinicia con la tolerancia
+  del nuevo nivel (§6). Si la regla es del mismo nivel o menor, solo se agrega como evidencia. En ambos casos queda
+  un `EventoAlerta`.
+- **R4 alta** avisa primero al **contacto para momentos difíciles** (si es un familiar de la jerarquía, la alerta
+  empieza con él y luego sigue la jerarquía sin repetirlo; si es Coordinación, va directo a Coordinación como en
+  "sin familiares"; si no eligió ninguno, empieza en el orden 1). Si ya había una alerta abierta, R4 alta la sube a
+  nivel 3 y se queda con quien la tiene.
+- **R4 inminente** avisa **al mismo tiempo** al contacto difícil, a toda la jerarquía y a Coordinación, que es
+  responsable desde el inicio (si ya había una alerta abierta, sube a nivel 4, se avisa a quienes faltaban y la toma
+  Coordinación; evento registrado). Si en ⚙ 15 min nadie confirma contacto, Coordinación llama al 911 con el
+  domicilio de emergencia autorizado y lo registra (`llamo_911`). **La app nunca marca sola al 911.**
+- R4: el sistema toma el control con el **protocolo de crisis** (`08` §4). Una retractación posterior ("no le
+  avises") **no** cancela el aviso; solo una persona cierra la alerta, con motivo.
+- **Sensibilizador de sesión (D4)**: si aparece `percepcion_de_carga` o "no me siento útil/querido", el léxico de
+  crisis usa también los patrones `sensibles` durante el resto de la sesión.
+- **R1**: si la petición es explícita y el familiar está resuelto, Cochi confirma en la misma respuesta. Solo
+  pregunta para **aclarar a quién** (caso ambiguo, `09` §1 caso D); si no se aclara, no se crea. Cochi **nunca
+  ofrece** avisar por iniciativa propia, no repite la pregunta al despedirse y nada pasa a la sesión siguiente.
+- **Sin familiares aceptados**: solo una alerta de **nivel 3 o 4** se crea, y va directo a Coordinación
   (`Notificada → Sin respuesta → Pendiente de seguimiento humano` en el mismo momento, con motivo "Sin familiares
   registrados"), siempre que haya consentimiento `escalamiento_coordinacion`. Los niveles 1 y 2 no crean alerta:
-  el asistente sigue la conversación con mensajes de apoyo y temas que distraigan.
+  Cochi sigue la conversación con mensajes de apoyo y temas que distraigan.
 - R3 no se dispara si la persona activó "Pausa / estoy de viaje" (⚙ máx. 14 días). Se crea a la hora en que se
   revisa el reloj, no en el instante exacto en que se cumplieron los 3 días.
-- R4: el asistente responde con apoyo, sin minimizar; menciona la Línea de la Vida (800 911 2000, 24 h, gratuita),
-  que en una emergencia llame al 911 y que la app no es un servicio de emergencia.
 
 ### Aviso a la persona mayor
 
-El asistente **no pregunta** si debe avisar y **no lo anuncia dentro de la conversación**. Cuando se crea o sube
-una alerta aparece un **banner discreto** en la parte superior de su pantalla (textos en `04` §4). El objetivo es
-transparencia sin que la persona sienta que la herramienta sirve para vigilarla. R2 se evalúa al cerrar la plática,
-así que su banner aparece en la pantalla de cierre. R3 no muestra banner.
+- **Fuera de crisis**: Cochi no ofrece avisar ni anuncia avisos automáticos (R2, R3) en la conversación; aparece un
+  **banner discreto** en la parte superior de su pantalla (textos en `04` §4). R2 se evalúa al cerrar la plática,
+  así que su banner aparece en la pantalla de cierre. R3 no muestra banner.
+- **R1**: como la persona lo pidió, Cochi lo confirma en la misma respuesta (`conversacion_guion.json → R1`) y
+  además aparece el banner.
+- **En crisis (R4)**: Cochi dice con transparencia que avisó (textos del protocolo, `08` §4) y aparece el botón de
+  crisis.
+
+El objetivo es transparencia sin que la persona sienta que la herramienta sirve para vigilarla.
 
 ### Justificación de umbrales (respuesta a la retroalimentación)
 
@@ -103,22 +147,25 @@ así que su banner aparece en la pantalla de cierre. R3 no muestra banner.
 
 ## 4. Jerarquía de contactos
 
-- Cada familiar `aceptado` tiene un `orden` (1, 2, 3…) **único por persona**: no hay dos principales. El orden 1 es el
-  familiar principal; los siguientes son contactos alternos.
-- La notificación va a quien esté más arriba en la jerarquía. Si **vence su plazo** o marca **"No puedo atender"**,
-  pasa a la siguiente persona. Después del último familiar sigue Coordinación (si hay consentimiento
-  `escalamiento_coordinacion`).
+- Cada familiar `autorizado` tiene un `orden` (1, 2, 3…) **único por persona**: no hay dos principales. El orden 1 es
+  el familiar principal; los siguientes son contactos alternos. Un contacto `aceptado` que la persona todavía no
+  autoriza no entra a la jerarquía (`09` §2).
+- La notificación va a quien esté más arriba en la jerarquía, salvo que la regla indique otra primera persona: el
+  **familiar nombrado** en R1 o el **contacto para momentos difíciles** en R4 alta. Después sigue la jerarquía en su
+  orden, sin repetir a esa persona.
+- Si **vence su plazo** o marca **"No puedo atender"**, pasa a la siguiente persona. Después del último familiar
+  sigue Coordinación (si hay consentimiento `escalamiento_coordinacion`).
 - Si la alerta pasó solo porque **venció el plazo**, quienes ya la recibieron la **siguen viendo** y pueden registrar
-  Llamé / Visité / Descarté hasta que se cierre.
+  Llamé / Visité / Descarté hasta que se cierre. En R4 inminente todos la reciben desde el inicio.
 - Quien marcó "No puedo atender" la sigue viendo solo en lectura.
 
 ## 5. Máquina de estados de una alerta
 
 Estados válidos (no agregar otros): `Nueva`, `Notificada`, `En revisión`, `Atendida`, `Descartada`,
-`Sin respuesta`, `Pendiente de seguimiento humano`, `Cerrada por revocación`.
+`Sin respuesta`, `Pendiente de seguimiento humano`, `Cerrada por revocación`. R4 inminente y R5 usan los mismos.
 
 ```
-Nueva ──(aviso a la persona 1 de la jerarquía; automático)──► Notificada
+Nueva ──(aviso a la primera persona; automático)──► Notificada
 Notificada ──(la persona responsable abre el detalle)──► En revisión
 Notificada | En revisión | Sin respuesta | Pendiente de seguimiento humano
     ──(Llamé/Visité + nota, de alguien de la cadena que ya la recibió y puede actuar, o de Coordinación)──► Atendida
@@ -127,30 +174,37 @@ Notificada | En revisión | Sin respuesta | Pendiente de seguimiento humano
 Notificada | En revisión ──(vence plazo o "No puedo atender" de la persona 1)──► Sin respuesta   [responsable := persona 2]
 Sin respuesta ──(vence plazo o "No puedo atender"; quedan familiares)──► Sin respuesta   [responsable := siguiente; evento de reasignación]
 Sin respuesta ──(vence plazo o "No puedo atender" del último familiar)──► Pendiente de seguimiento humano   [responsable := Coordinación]
-cualquier estado abierto ──(la persona revoca compartir_familiar)──► Cerrada por revocación
+alerta abierta R1, R2, R3 o R5 ──(la persona revoca compartir_familiar)──► Cerrada por revocación
 ```
 
 - Estados abiertos: Nueva, Notificada, En revisión, Sin respuesta, Pendiente de seguimiento humano.
 - Estados finales: Atendida, Descartada, Cerrada por revocación. No se reabren.
 - Subir de nivel **no cambia el estado**: crea un `EventoAlerta` con `de_estado = a_estado` y motivo "sube a nivel N".
+- **R4 inminente** y **sin familiares** usan las mismas flechas en el mismo momento:
+  `Nueva → Notificada → Sin respuesta → Pendiente de seguimiento humano`, con Coordinación como responsable
+  (eventos registrados; en inminente los familiares quedan notificados en paralelo y cualquiera puede registrar acción).
 - Si no hay contacto alterno aceptado: de `Notificada/En revisión` al vencer pasa directo a `Sin respuesta`
   y en el mismo momento a `Pendiente de seguimiento humano` (dos eventos registrados).
 - Si no hay consentimiento `escalamiento_coordinacion`: la alerta queda en `Pendiente de seguimiento humano`
   visible para persona mayor y familiares, **sin** asignarse a Coordinación (se registra el motivo).
+- La revocación de `compartir_familiar` **no** cierra una R4 abierta (la cierra una persona).
 - Ver la lista de alertas no la abre; abrir el detalle sí (Notificada → En revisión).
 - Toda transición crea un `EventoAlerta` (de_estado, a_estado, fecha, actor, motivo). Nada se borra.
-- **El sistema nunca transita a Atendida.** Solo transiciones por vencimiento y revocación son automáticas.
+- **El sistema nunca transita a Atendida.** Solo transiciones por vencimiento, revocación, R4 inminente y "sin
+  familiares" son automáticas.
 
 ## 6. Plazos y "tiempo restante"
 
 - Tolerancia de la persona en la posición `k` de la cadena (k = 0 la primera, Coordinación incluida al final):
-  `tolerancia(nivel, k) = max(base(nivel) − k × ⚙1 h, ⚙30 min)`.
+  `tolerancia(nivel, k) = max(base(nivel) − k × ⚙1 h, min(base(nivel), ⚙30 min))`.
 
   | Nivel | Persona 1 | Persona 2 | Persona 3 (p. ej. Coordinación) |
   |-------|-----------|-----------|----------------------------------|
   | 1 | 24 h | 23 h | 22 h |
   | 2 | 6 h | 5 h | 4 h |
   | 3 | 1.5 h | 30 min | 30 min |
+  | 4 | 15 min (Coordinación responsable desde el inicio) | — | — |
+  | R5 | 72 h | 71 h | 70 h |
 
 - Plazo vigente = `inicio_responsable + tolerancia(nivel, k)`. Se reinicia al cambiar de responsable y al subir de nivel.
 - Vence cuando `ahora >= plazo vigente`.
@@ -158,15 +212,20 @@ cualquier estado abierto ──(la persona revoca compartir_familiar)──► C
 - Un job `revisar_reloj(ahora)` (llamado al consultar alertas y al adelantar el reloj) aplica las transiciones por
   vencimiento y evalúa R3.
 
-## 7. Revocación, permiso vencido y baja
+## 7. Revocación, permiso vencido, consentimientos y baja
 
 - **Revocación**: la persona puede retirar `compartir_familiar` desde Ajustes o por voz ("ya no quiero compartir").
-  Efecto inmediato: alertas abiertas → `Cerrada por revocación`; fecha en CRM. El familiar **ya no ve nada** (ni
-  tendencia, ni historial, ni alertas, tampoco las cerradas): solo el aviso "{nombre} dejó de compartir el {fecha}".
-  El vínculo no cambia: lo que se retira es el permiso. La persona decide si conserva o borra su historial.
+  Efecto inmediato: alertas abiertas R1, R2, R3 y R5 → `Cerrada por revocación`; fecha en CRM. El familiar **ya no
+  ve nada** (ni tendencia, ni historial, ni alertas, tampoco las cerradas): solo el aviso "{nombre} dejó de compartir
+  el {fecha}". Excepción: una R4 abierta sigue abierta y quienes la recibieron ven **solo esa alerta**. El vínculo no
+  cambia: lo que se retira es el permiso. La persona decide si conserva o borra su historial.
 - **Permiso vencido** (no revocado): no se comparte nada; el familiar ve solo el aviso de permiso vencido con
   instrucciones para ayudarle a renovarlo desde la app de la persona. El aviso sale de `Consentimiento.vence_en`,
   no de las sesiones, así que no revela si la persona platicó. El familiar **no puede** activar el permiso.
+- **Tipos de consentimiento**: `compartir_familiar` · `medicamentos` · `ubicacion` · `escalamiento_coordinacion` ·
+  `aviso_en_crisis` · `domicilio_emergencia`. Cada uno se otorga y revoca por separado. Revocar `aviso_en_crisis`
+  exige que Cochi explique la consecuencia ("si un día me dice que no quiere vivir, no podré avisar a nadie") y una
+  segunda confirmación.
 - Vigencia: un consentimiento está vigente si fue otorgado, no fue revocado y `vence_en` es posterior al reloj.
 - Fallecimiento (propuesta, ver `06_decisiones_etapa_final.md`): se trata como baja de cuenta;
   alertas abiertas → `Cerrada por revocación` con motivo "baja de la cuenta".
@@ -176,3 +235,5 @@ cualquier estado abierto ──(la persona revoca compartir_familiar)──► C
 `tranquilidad` · `alegría` · `nostalgia` · `tristeza` · `soledad` · `inquietud` · `enojo` · `inconcluso`
 
 En la UI se muestran como **señales** ("señales de soledad"), nunca como estados de salud.
+Subseñales (no se muestran solas, apoyan reglas): `percepcion_de_carga` (cuenta como `soledad` media para R2).
+Temas no emocionales (no se guardan): `malestar_fisico`.

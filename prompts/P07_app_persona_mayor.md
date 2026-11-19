@@ -29,6 +29,8 @@ de docs/02 §2. Ningún elemento sin fila en esa tabla.
 Verifica en el navegador los escenarios 1, 3 y 4 de docs/05 y descríbeme lo que viste en cada paso.
 Al terminar: python ../tools/check_lenguaje.py src → 0 errores.
 Muéstrame el plan antes de ejecutar.
+
+IMPORTANTE (v2): incluye además las decisiones de docs/CAMBIOS_v2.md que aplican a esta fase: D1, D6 (modo crisis con textos del guion; sin 'Terminar plática' en crisis), D8 (botón de crisis con pulso lento y reducir movimiento), D9 (confirmación de R1 en la burbuja + banner), D11 (Ajustes: 'Así me gusta platicar'; sin botón Agregar si ya tiene familiares). Si ya implementaste esta fase antes de v2, usa P12 en lugar de repetirla.
 ```
 
 **Cómo verifico**: recorre tú mismo el Escenario 1 en el navegador, con el sonido encendido.

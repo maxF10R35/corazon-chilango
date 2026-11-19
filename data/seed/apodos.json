@@ -1,0 +1,31 @@
+{
+  "_nota": "Equivalencias comunes nombre ↔ apodo en México para resolver familiares mencionados (docs/09 §1). Complementa el campo Familiar.apodos que captura el familiar. Comparación sin acentos y en minúsculas.",
+  "equivalencias": {
+    "salvador": ["chava", "chavo", "chavita"],
+    "jose": ["pepe", "chepe", "pepito"],
+    "francisco": ["paco", "pancho", "frank", "kiko"],
+    "guadalupe": ["lupe", "lupita"],
+    "jesus": ["chuy", "chucho"],
+    "ignacio": ["nacho"],
+    "guillermo": ["memo"],
+    "alfonso": ["poncho"],
+    "antonio": ["tono", "tonio"],
+    "eduardo": ["lalo"],
+    "enrique": ["kike"],
+    "roberto": ["beto"],
+    "alberto": ["beto"],
+    "fernanda": ["fer"],
+    "fernando": ["fer", "nando"],
+    "concepcion": ["conchita", "concha"],
+    "refugio": ["cuca", "cuquita"],
+    "rosario": ["chayo", "charo"],
+    "dolores": ["lola", "lolita"],
+    "mercedes": ["meche"],
+    "graciela": ["chela"],
+    "manuel": ["manolo", "meme"],
+    "rafael": ["rafa"],
+    "alejandro": ["alex", "jando"],
+    "margarita": ["mago", "magos"],
+    "socorro": ["coco"]
+  }
+}

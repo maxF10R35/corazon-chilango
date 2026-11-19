@@ -7,8 +7,13 @@
 
 **Rol**: Coordinación de seguimiento del piloto (Coyoacán). En el piloto lo ejerce una persona designada del equipo
 o de una organización aliada de la alcaldía, con capacitación básica en primeros auxilios psicológicos 🔎.
-- **Cuándo entra**: solo cuando nadie de la jerarquía de familiares respondió dentro de su plazo (o todos marcaron
-  "No puedo atender") y la persona mayor dio el consentimiento `escalamiento_coordinacion`.
+- **Cuándo entra**: cuando nadie de la jerarquía de familiares respondió dentro de su plazo (o todos marcaron
+  "No puedo atender") y la persona mayor dio el consentimiento `escalamiento_coordinacion`; **desde el primer
+  minuto en R4 inminente** (nivel 4: plan o medio a la mano), en paralelo con los familiares; y directo en crisis
+  (nivel 3 o 4) cuando la persona no tiene familiares registrados.
+- **Último recurso (v2)**: en R4 inminente, si nadie confirma contacto en 15 min 🔎, Coordinación llama al 911 con el
+  domicilio de emergencia que la persona autorizó en su configuración inicial. La app **no** marca sola al 911
+  (los sistemas operativos no lo permiten a apps comunes y la app no guarda ubicación).
 - **Qué ve**: ID seudónimo, nombre de pila, teléfono (solo a partir de ese momento), nivel y regla que generó la
   alerta (en lenguaje simple), fechas e intentos previos. **No ve** tendencia, etiquetas emocionales, historial ni
   transcripciones (no existen).
@@ -16,7 +21,8 @@ o de una organización aliada de la alcaldía, con capacitación básica en prim
   (Línea de la Vida, servicios de la alcaldía) y cierra la alerta con motivo.
 - **Qué queda registrado**: cada intento y el cierre con fecha, hora, quién y motivo. Bitácora no borrable.
 - **Plazos**: horario de cobertura definido (p. ej. lunes a sábado 9:00–19:00 🔎). Con dos familiares en la
-  jerarquía, su tolerancia es de 30 min en nivel 3, 4 h en nivel 2 y 22 h en nivel 1 (`01` §6). Fuera de horario la alerta queda visible y el sistema **no promete emergencia**.
+  jerarquía, su tolerancia es de 30 min en nivel 3, 4 h en nivel 2 y 22 h en nivel 1; en nivel 4 es responsable
+  desde el inicio con 15 min (`01` §6). Fuera de horario la alerta queda visible y el sistema **no promete emergencia**.
 - **Sin consentimiento de escalamiento**: la alerta queda como "Pendiente de seguimiento humano" visible para la
   persona y sus familiares, sin asignarse, y se registra el motivo.
 
@@ -29,8 +35,12 @@ plática con confianza media o alta, el resultado se muestra como "señal" con c
 de equivocarse es bajo y reversible (el familiar descarta, la persona marca "No era así").
 En cambio, en una expresión de daño un solo falso negativo puede ser irreversible y no hay "tendencia" que lo corrija.
 Salvaguardas:
-1. La regla R4 no usa el clasificador: usa un **léxico determinista de alta sensibilidad** validado por especialistas
-   que se evalúa en **cada turno** antes de clasificar; preferimos falsos positivos.
+1. La regla R4 no depende del clasificador: usa un **léxico determinista con patrones flexibles** (variantes como
+   "quisiera ya no estar vivo"), validado por especialistas, que se evalúa en **cada turno** antes de clasificar y se
+   vuelve más sensible en la sesión cuando aparecen señales como "nadie me necesita"; preferimos falsos positivos.
+   Si el clasificador con IA sospecha crisis, solo puede **subir** el nivel, nunca anular el léxico.
+   Tiene dos niveles: alta (ideación, nivel 3) e inminente (plan o medio, nivel 4, aviso simultáneo a todos y a
+   Coordinación). Una retractación posterior ("no te preocupes") no cancela el aviso.
 2. El asistente **siempre** responde con apoyo, ofrece la Línea de la Vida (800 911 2000) y recuerda el 911, aunque la
    coincidencia sea dudosa.
 3. Las sesiones con señales de tristeza + confianza baja ("inconcluso") se revisan por muestreo semanal por

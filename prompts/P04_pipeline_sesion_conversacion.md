@@ -39,6 +39,8 @@ Privacidad (obligatorio), tests/test_privacidad.py:
 Pruebas de escenario (tests/test_escenarios.py): escenarios 1 y 3 de docs/05 a nivel de servicio.
 
 Muéstrame el plan antes de ejecutar.
+
+IMPORTANTE (v2): incluye además las decisiones de docs/CAMBIOS_v2.md que aplican a esta fase: D1 (Cochi), D2–D4 (reglas de contexto, malestar_fisico, sensibilizadores), D5–D6 (léxico por niveles y protocolo de crisis; comportarse igual que tools/eval_lexico_crisis.py), D9 (R1 inline sin ofrecer avisar, ver docs/01 §3), D10 (resolver familiar mencionado con apodos), D14, D15 (4 capas y filtro de salida). Si ya implementaste esta fase antes de v2, usa P12 en lugar de repetirla.
 ```
 
 **Cómo verifico**: en /docs inicia sesión como P-0007, manda "Me siento solo, nadie me visita", termina y

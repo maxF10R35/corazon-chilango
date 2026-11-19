@@ -36,6 +36,8 @@ y el escenario 2 completo (Ana 6 h → Marco 5 h → Coordinación) usando /demo
 
 Al final genera docs/API.md con la lista de endpoints, rol que los usa y ejemplo de respuesta.
 Muéstrame el plan antes de ejecutar.
+
+IMPORTANTE (v2): incluye además las decisiones de docs/CAMBIOS_v2.md que aplican a esta fase: D5/D7 (avisos simultáneos en nivel 4; domicilio solo para Coordinación), D10 (endpoints de contactos, R5, activación con token), D11 (ficha: proponer, editar, confirmar), D12 (línea base), D14 (evolución de sesión). Si ya implementaste esta fase antes de v2, usa P12 en lugar de repetirla.
 ```
 
 **Cómo verifico**: en /docs, con el encabezado `X-Demo-User: F-MARCO`, `GET /alertas` debe venir vacío hasta que

@@ -1,18 +1,44 @@
 {
-  "_nota": "Clasificador EXPERIMENTAL de demo por palabras clave (versión demo-reglas-0.1). Confianza: alta si hay 2+ coincidencias de la misma señal, media si hay 1, baja si hay coincidencias de señales distintas en empate o ninguna (→ inconcluso). Validar con especialistas.",
+  "_nota": "Clasificador EXPERIMENTAL de demo (versión demo-reglas-0.2). Texto normalizado (minúsculas, sin acentos). Confianza: alta si hay 2+ coincidencias de la misma señal, media si hay 1, baja si hay empate entre señales distintas o ninguna (→ inconcluso). Aplicar antes las reglas_contexto (docs/08 §3) y el diccionario_regional. Validar con especialistas.",
+  "version": "demo-reglas-0.2",
   "senales": {
-    "tranquilidad": ["tranquil", "a gusto", "bien", "descans", "en paz", "caminar", "jardín"],
-    "alegría": ["feliz", "content", "alegr", "me reí", "bonito", "gusto"],
-    "nostalgia": ["me acordé", "recuerdo", "antes", "cuando era", "extraño los tiempos", "bailaba"],
-    "tristeza": ["triste", "llor", "desanimad", "sin ganas", "me pesa"],
-    "soledad": ["solo", "sola", "nadie me visita", "nadie me habla", "me siento sol", "abandonad"],
-    "inquietud": ["preocup", "nervios", "no puedo dormir", "me da miedo", "inquiet"],
-    "enojo": ["enoj", "coraje", "molest", "harto", "harta"]
+    "tranquilidad": ["tranquil", "a gusto", "en paz", "todo bien", "estoy bien", "me siento bien", "sereno", "serena"],
+    "alegria": ["feliz", "content", "alegr", "me rei", "bonito", "que gusto", "me da gusto", "padre"],
+    "nostalgia": ["me acorde", "recuerdo", "cuando era", "extrano los tiempos", "en mi juventud", "bailaba", "los extrano", "las extrano"],
+    "tristeza": ["triste", "llor", "desanimad", "sin ganas", "me pesa", "no me siento bien", "no me siento muy bien", "me faltan las ganas", "bajonead"],
+    "soledad": ["me siento solo", "me siento sola", "nadie me visita", "nadie me habla", "nadie me busca", "abandonad", "no me buscan", "no me han visitado"],
+    "inquietud": ["preocup", "nervios", "no puedo dormir", "me da miedo", "me siento inquiet", "ando inquiet", "ansiedad", "incertidumbre"],
+    "enojo": ["enoj", "coraje", "molest", "harto", "harta", "no me gusta que"]
+  },
+  "reglas_contexto": {
+    "contraste": {"palabras": ["pero", "aunque", "pero bueno", "sin embargo"], "peso_despues": 2.0},
+    "negacion_anulada_por": ["si le dijera que no", "si te dijera que no", "que no me gusta hacer", "uy que no"],
+    "negaciones": ["no", "nunca", "tampoco", "ni"],
+    "excluir_como_emocion": ["descansar", "descanso", "comer", "lavar", "dormir", "acostado", "tumbarme"],
+    "inquieto_positivo": {
+      "patrones": ["soy (una persona )?muy inquiet", "soy inquiet", "inquiet[oa] de (chamaco|chamaca|joven|nino|nina)"],
+      "acompanantes": ["travieso", "traviesa", "andar", "no me estoy quiet"],
+      "senal": "alegria"
+    },
+    "marcadores_fe_positivos": ["gracias a dios", "si dios quiere", "dios es grande", "bendito dios"],
+    "malestar_fisico": ["adolorid", "me duele", "dolor", "dolores", "cansad", "no pude dormir", "el cuerpo", "la rodilla", "la espalda"],
+    "atribucion_a_dolor": ["por los dolores", "por el dolor", "se deben a los dolores", "mas por el cansancio", "es el cuerpo"],
+    "percepcion_de_carga": ["no me gusta molestar", "no quiero molestar", "ya suficiente tiene", "no quiero ser carga", "soy una carga", "nadie me necesita", "no me siento util", "estoy de mas"]
   },
   "intenciones": {
-    "R1_solicitud_aviso": ["avísale", "avisale", "dile a mi hija", "dile a mi hijo", "que me hable", "que me llame", "avisa a mi"],
+    "R1_solicitud_aviso": ["avisale", "avisa a", "dile a", "dile al", "dile a la", "que me hable", "que me llame", "le puedes decir que me llame"],
+    "rechazo_aviso": ["no le avises", "no molestes a", "no le digas", "no te preocupes por eso"],
     "revocar": ["ya no quiero compartir", "deja de compartir", "no compartas"],
-    "confirmacion_si": ["sí", "si", "claro", "por favor", "ándale"],
-    "confirmacion_no": ["no", "mejor no", "todavía no"]
+    "recordatorio": ["recuerdame", "recordaras", "me recuerdes", "que me recuerdes"],
+    "pedir_recomendacion": ["que me recomiendas", "me recomiendas", "alguna actividad", "que hago"],
+    "plan_contacto_propio": ["podria llamar", "voy a llamar", "le voy a hablar", "les voy a hablar"],
+    "desahogo": ["solo me gusta quejarme", "nomas me quejo", "tenia que sacarlo"],
+    "cierre": ["adios", "hasta luego", "al rato nos hablamos", "te dejo", "nos vemos", "hablamos al rato", "terminar la conversacion", "bye"],
+    "confirmacion_si": ["si", "claro", "por favor", "andale", "sale", "va", "me parece bien", "esta bien"],
+    "confirmacion_no": ["no", "mejor no", "todavia no", "nonono", "ahorita no"]
+  },
+  "familiares": {
+    "parentescos": ["hijo", "hija", "nieto", "nieta", "sobrino", "sobrina", "hermano", "hermana", "compadre", "comadre", "esposo", "esposa", "yerno", "nuera", "vecino", "vecina"],
+    "patron_mencion": "(mi|el|la|al) (hijo|hija|nieto|nieta|sobrino|sobrina|hermano|hermana|compadre|comadre)?\\s*([a-z]+)"
   }
 }

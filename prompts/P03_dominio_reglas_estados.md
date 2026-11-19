@@ -42,6 +42,8 @@ test_clasificacion.py):
 
 Primero escribe las pruebas y muéstramelas; cuando las apruebe, implementa hasta que pasen.
 No modifiques las pruebas para que pasen sin avisarme.
+
+IMPORTANTE (v2): incluye además las decisiones de docs/CAMBIOS_v2.md que aplican a esta fase: D4 (percepcion_de_carga cuenta como soledad media en R2), D5 (R4 alta = nivel 3, R4 inminente = nivel 4 con 15 min), D7 (R4 inminente llega a Pendiente de seguimiento humano con Coordinación por las mismas flechas en el mismo momento; acción llamo_911), D10 (R5 aparte, 72 h, no cuenta como la alerta abierta), primera persona distinta del orden 1 (familiar nombrado en R1, contacto difícil en R4 alta) y que la revocación no cierra una R4 abierta. Esta fase ya está implementada: estos cambios se aplican con P12.
 ```
 
 **Cómo verifico**: `pytest -q` en verde y lee 3 o 4 nombres de prueba al azar: deben leerse como reglas del negocio

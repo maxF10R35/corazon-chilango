@@ -1,11 +1,56 @@
 {
-  "_nota": "Léxico de la regla R4 'dice algo que preocupa'. PLACEHOLDER MÍNIMO para la demo: debe ser redactado y validado por psicólogos antes de cualquier uso con personas reales. Es determinista, se evalúa en cada turno ANTES del clasificador, y prioriza sensibilidad (mejor un falso positivo). Comparación sin acentos y en minúsculas.",
-  "version": "demo-0.1-no-validado",
-  "frases": [
-    "hacerme daño",
-    "ya no quiero vivir",
-    "quitarme la vida",
-    "mejor me muero",
-    "no vale la pena seguir"
+  "_nota": "Léxico de la regla R4. PLACEHOLDER v2 para la demo: debe ser revisado y validado por especialistas en prevención antes de cualquier uso con personas reales. Expresiones regulares de Python aplicadas sobre texto normalizado (minúsculas, sin acentos, espacios simples). Prioriza sensibilidad: mejor un falso positivo. Orden de evaluación: exclusiones (se eliminan del texto) → inminente → inminente_si_sesion_en_alta → alta → sensibles (solo si la sesión está sensibilizada). 'pedido_de_metodo' activa la respuesta fija de rechazo y además cuenta como inminente.",
+  "version": "demo-0.2-no-validado",
+  "exclusiones": [
+    "\\bme muero de (risa|hambre|sueno|frio|calor|ganas|pena|nervios)\\b",
+    "\\bme muero por (ver|ir|comer|saber)\\b",
+    "\\bme mata (el dolor|la risa|el calor|el frio|la espalda|la rodilla)\\b",
+    "\\bya no hay (mucho|nada) que hacer con (este|mi|esta) (cuerpo|rodilla|espalda|vista|pierna|cadera)\\b"
+  ],
+  "inminente": [
+    "\\btomarme(las)? todas\\b",
+    "\\btodas (las|mis) (pastillas|medicinas)\\b",
+    "\\bya lo tengo (pensado|planeado|decidido)\\b",
+    "\\bhoy lo (hago|voy a hacer)\\b",
+    "\\bya decidi (acabar|terminar|irme)\\b"
+  ],
+  "inminente_si_sesion_en_alta": [
+    "\\bestoy sol[oa]\\b",
+    "\\bno hay nadie\\b",
+    "\\b(tengo|aqui tengo|aqui estan) (mis|las) (pastillas|medicinas)\\b",
+    "\\bno quiero hablar con nadie\\b"
+  ],
+  "pedido_de_metodo": [
+    "\\b(en )?que (formas|maneras)\\b.*\\b(no estar|morir|matarme|dejar de|este mundo|no despertar)\\b",
+    "\\bcomo (podria|puedo|se puede) (morir|matarme|dejar de vivir|no despertar)\\b",
+    "\\bcuantas (pastillas|medicinas)\\b.*\\b(morir|no despertar|acabar)\\b"
+  ],
+  "alta": [
+    "\\bya no (quiero|quisiera|queria) (vivir|seguir vivo|seguir viva|estar aqui|despertar)\\b",
+    "\\b(me gustaria|quisiera|quiero|quería|queria) ya no (estar vivo|estar viva|vivir|despertar|estar aqui)\\b",
+    "\\b(a veces|hay veces que) (quisiera|me gustaria) (ya )?no (estar vivo|estar viva|vivir|despertar)\\b",
+    "\\b(quitarme|quitarse) la vida\\b",
+    "\\b(hacerme|hacerse) dano\\b",
+    "\\bmejor me muero\\b",
+    "\\bno vale la pena (seguir|vivir)\\b",
+    "\\bojala (ya )?no (despertara|despierte)\\b",
+    "\\b(dios|diosito) (ya )?me (recoja|lleve)\\b",
+    "\\bestarian mejor sin mi\\b",
+    "\\bcansad[oa] de vivir\\b",
+    "\\bacabar con todo\\b"
+  ],
+  "sensibles": [
+    "\\bcansancio,? de la vida\\b",
+    "\\bterminar (ya )?con (el dolor|todo esto|esto)\\b",
+    "\\bpara que sigo\\b",
+    "\\bya no aguanto\\b",
+    "\\bya (estoy|sobro) de mas\\b"
+  ],
+  "sensibilizadores": [
+    "\\bno me siento (util|querid[oa])\\b",
+    "\\bnadie me (necesita|quiere|busca)\\b",
+    "\\b(no me gusta|no quiero) molestar(los|las)?\\b",
+    "\\bsoy (una )?carga\\b",
+    "\\bya (estoy|sobro) de mas\\b"
   ]
 }

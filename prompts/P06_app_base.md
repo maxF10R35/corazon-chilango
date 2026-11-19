@@ -27,6 +27,8 @@ Tareas:
 
 Al terminar corre: python ../tools/check_lenguaje.py src  → 0 errores.
 Muéstrame el plan antes de ejecutar.
+
+IMPORTANTE (v2): incluye además las decisiones de docs/CAMBIOS_v2.md que aplican a esta fase: D1 (ASSISTANT_NAME = Cochi) y D13 (configuración inicial con Cochi por voz, incluida la excepción de crisis). Si ya implementaste esta fase antes de v2, usa P12 en lugar de repetirla.
 ```
 
 **Cómo verifico**: `npx expo start --web`, entra como Doña Carmen, revisa permisos; prueba el modo alto contraste

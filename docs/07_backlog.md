@@ -14,6 +14,8 @@
 | 9 | P09 | App: Coordinación + Panel de demo | Escenario 2 completo con reloj simulado |
 | 10 | P10 | Pruebas E2E del guion + revisión de lenguaje y accesibilidad | Escenarios 1–5 pasan como pruebas y en pantalla |
 | 11 | P11 | Documentación final y capturas | Diccionario sincronizado con pantallas; bitácora de IA completa |
+| v2 | P12 | Aplicar CAMBIOS_v2 (D1–D16) al código existente | Matriz de `docs/CAMBIOS_v2.md` con estado por decisión; pruebas en verde |
+| v2 | P13 | Evaluador de conversación con `data/eval/casos_conversacion.json` | Reporte con sensibilidad R4 por nivel; inminente = 100 % |
 
 **Fuera de alcance** (anotar en "Futuro"): reconocimiento de voz real, LLM real, notificaciones push, despliegue en nube,
 integración SIPC-AM, DSS, ubicación/actividades cercanas.

@@ -20,7 +20,10 @@ Fuente de verdad, en este orden:
 3. `docs/03_roles_y_permisos.md` — matriz de permisos.
 4. `docs/04_pantallas_y_lenguaje.md` — pantallas, textos aprobados y lenguaje prohibido.
 5. `docs/05_guion_demo.md` — escenarios que la demo debe reproducir de punta a punta.
-6. `docs/referencias/` — documentos originales del equipo (solo consulta).
+6. `docs/08_conversacion_e_ia.md` — arquitectura de conversación, reglas de contexto y **protocolo de crisis**.
+7. `docs/09_contactos_y_ficha.md` — flujo de contactos (casos A–E), alta con correo y ficha de conversación.
+8. `docs/CAMBIOS_v2.md` — índice de decisiones D1–D16, cómo se integraron con las del 18/11 y fases afectadas.
+9. `docs/referencias/` — documentos originales del equipo (solo consulta).
 
 Si el código y estos documentos no coinciden, **detente y pregunta**; no inventes reglas.
 
@@ -55,14 +58,26 @@ corazon-chilango/
 
 1. **Privacidad**: el texto de la conversación es temporal. Nunca se persiste en BD, logs, archivos
    ni respuestas de la API del familiar. Solo se guarda: fecha, duración, consentimiento aplicado,
-   etiqueta, confianza, versión del clasificador y marca "experimental". Hay una prueba que lo verifica.
+   etiqueta, confianza, subseñales, señal de apertura y de cierre, si hubo malestar físico (sí/no), versión
+   del clasificador y marca "experimental". Hay una prueba que lo verifica.
 2. **Sin consentimiento vigente** → el asistente solo platica: no clasifica, no guarda, no crea
    alertas, no toca la tendencia; registra un evento técnico mínimo (fecha y motivo) y ofrece renovar.
+   Única excepción: R4 con el consentimiento `aviso_en_crisis` vigente (`docs/01` §1).
 3. **Una etiqueta suelta nunca crea una alerta.** Confianza baja = "inconcluso", no suma a reglas.
 4. **El sistema nunca marca una alerta como Atendida por sí mismo.** Solo una persona la cierra,
    con motivo, y queda registrado quién y cuándo.
-5. **La regla "dice algo que preocupa" NO depende del clasificador experimental**: usa un léxico
-   determinista de alta sensibilidad que se evalúa en cada turno antes de clasificar.
+5. **La regla "dice algo que preocupa" (R4) NO depende del clasificador**: usa el léxico determinista
+   con patrones de `data/seed/lexico_crisis.json`, en cada turno, antes de clasificar. Dos niveles: `alta`
+   (nivel 3) e `inminente` (nivel 4). El clasificador (o un LLM) solo puede **subir** el nivel, nunca anularlo.
+   Una retractación no cancela el aviso.
+5b. **La IA conversa, las reglas deciden** (`docs/08`). En modo crisis Cochi usa solo textos de
+   `conversacion_guion.json → crisis`; nunca pregunta por métodos, nunca da información sobre métodos,
+   invita a la persona a **cambiar de lugar** (no a manipular objetos), no cierra la sesión y menciona la
+   Línea de la Vida máximo 2 veces (el botón de crisis queda fijo). **La app nunca marca sola al 911.**
+5c. **Nada se hace a nombre de la persona sin que ella lo pida o lo confirme**: R1 y R5 solo por petición
+   suya (Cochi confirma, nunca ofrece avisar por iniciativa propia), recordatorios, permisos de contactos
+   nuevos y rasgos de la ficha con su confirmación. R2 y R3 avisan por el consentimiento `compartir_familiar`
+   (banner discreto); R4 por `aviso_en_crisis`, consentido en la configuración inicial.
 6. **SOS** abre el marcador del teléfono con 911. AdultCare/Corazón Chilango no lo monitorea y lo dice.
 7. **Lenguaje**: nada de semáforos, puntajes, escalas 1–10, porcentajes de "positividad",
    "riesgo", "ansiedad", "apatía", "biomarcadores", "diagnóstico" (salvo en la leyenda fija).
@@ -71,9 +86,11 @@ corazon-chilango/
 8. **Leyenda fija** en toda vista del familiar que muestre señales:
    "Resultado experimental. No es un diagnóstico."
 9. **Accesibilidad**: estados con texto + ícono (nunca solo color), objetivos táctiles ≥ 56 dp,
-   texto base ≥ 18 pt en modo persona mayor, contraste AA. Trato de "usted" a la persona mayor.
+   texto base ≥ 18 pt en modo persona mayor, contraste AA. Trato de "usted" a la persona mayor, salvo que
+   ella confirme "tú" en su ficha de conversación (`docs/09` §3).
 10. **Datos ficticios** siempre: teléfonos `+52 55 0000 00xx`, nombres de personaje, sin fotos reales.
-11. **Nombre de la app** en una sola constante (`APP_NAME`) — hoy "Corazón Chilango".
+11. **Nombre de la app** en una sola constante (`APP_NAME`) — hoy "Corazón Chilango". El asistente se llama
+    **Cochi** (`ASSISTANT_NAME`).
 
 ## 4. Estados válidos de una alerta
 

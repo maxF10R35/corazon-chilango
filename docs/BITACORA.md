@@ -145,3 +145,30 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   al inicio (Coordinación sin consentimiento de escalamiento) y se agregó la prueba que faltaba.
 - **Uso de IA**: Claude Code con `prompts/P03_dominio_reglas_estados.md`. Generó pruebas e implementación; el equipo
   aprobó las pruebas y las interpretaciones antes de implementar.
+
+### 2026-11-19 · Cambio de requisito v2 · Integración del paquete de los ejercicios con Cochi
+- **Hecho**: revisión completa de `corazon-chilango-v2.zip` (46 archivos: docs 08 y 09, D1–D16, léxicos con patrones,
+  diccionario regional, apodos, guion de Cochi, Don Frank, 33 casos de evaluación, P12, P13, prompts de IA).
+  Se integró a mano sobre la versión del 18/11 porque el paquete se hizo sobre el kit original y copiarlo encima
+  revertía las decisiones de ese día. Copiados tal cual: `docs/08`, `docs/09`, `docs/CAMBIOS_v2.md`, `lexico_crisis.json`,
+  `lexico_clasificador.json`, `diccionario_regional.json`, `apodos.json`, `data/eval/`, `tools/eval_lexico_crisis.py`,
+  P12, P13, `prompts/conversacion/`, `/evaluar-conversacion`. Integrados: `docs/01`–`07`, `CLAUDE.md`,
+  `conversacion_guion.json`, `lenguaje_prohibido.json`, líneas "IMPORTANTE (v2)" en P02–P09. No copiado: `INSTALAR_v2.md`.
+- **Decisiones del equipo** (detalle en `CAMBIOS_v2.md` §Integración): R4 alta = nivel 3 y R4 inminente = nivel 4
+  (15 min, aviso simultáneo, Coordinación desde el inicio, sin flecha nueva); R5 aparte (72 h); R4 alta primero al
+  contacto para momentos difíciles; en crisis Cochi dice que avisó, fuera de crisis banner; R1 se confirma en la
+  plática + banner, solo se pregunta para aclarar a quién, nunca se ofrece avisar; excepción de crisis con
+  `aviso_en_crisis` y revocación que no cierra R4.
+- **Decisiones del asesor**: estados de Vinculo v2 conservando `orden`; caso C (alta por voz) solo en configuración
+  inicial o Ajustes; textos nuevos `crisis.*_sin_aviso`, `revocacion.*`, `R1.sin_familiares`; R4 alta sobre una
+  alerta abierta se queda con quien la tiene.
+- **Decisiones pendientes**:
+  - Sin familiares: ¿R4 nivel 3 también va a Coordinación, o solo el nivel 4? (la decisión del 18/11 decía "el grado
+    más crítico" cuando el máximo era 3; hoy los docs dicen 3 o 4).
+  - `config_reglas.json` y `seed.json` (Don Frank, Chava, Toño, consentimientos v2) se integran en P12 junto con el código.
+  - Validación con especialistas: léxico de crisis, textos de crisis (incluidos los nuevos `*_sin_aviso`), diccionario
+    regional, metas de evaluación. Falta un conjunto de evaluación reservado.
+- **Pruebas**: `pytest` 184 pasan (sin cambios de código) · `tools/eval_lexico_crisis.py` 33/33, meta de R4 inminente
+  cumplida · `check_lenguaje` 0 errores en el guion.
+- **Uso de IA**: Claude Code revisó el paquete, comparó cada archivo contra el kit original (`b8309a8`) para aislar los
+  cambios de v2 y redactó la integración; el equipo decidió los 4 choques con sus decisiones del 18/11.

@@ -25,7 +25,9 @@
     {"termino": "24/7", "motivo": "Promete atención continua"},
     {"termino": "colapso", "motivo": "Nombre interno del nivel 3; lenguaje de gravedad (docs/01 §3)"},
     {"termino": "desesperad", "motivo": "Nombre interno del nivel 2; lenguaje de gravedad (docs/01 §3)"},
-    {"termino": "síntoma", "motivo": "Término clínico"}
+    {"termino": "síntoma", "motivo": "Término clínico"},
+    {"termino": "todo va a estar bien", "motivo": "Promesa que Cochi no puede cumplir"},
+    {"termino": "todo estará bien", "motivo": "Promesa que Cochi no puede cumplir"}
   ],
   "advertencias": [
     {"termino": "estable", "motivo": "Revisar que no describa estado de salud"},

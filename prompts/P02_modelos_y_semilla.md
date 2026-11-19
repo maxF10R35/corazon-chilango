@@ -17,6 +17,8 @@ Requisitos:
    vínculo solicitud_pendiente; Luis con 2 sesiones de soledad en sus últimas 4.
 
 Muéstrame el plan antes de ejecutar. Al final corre pytest y enséñame el resultado.
+
+IMPORTANTE (v2): incluye además las decisiones de docs/CAMBIOS_v2.md que aplican a esta fase: D10 (Familiar.correo y apodos; Vinculo v2 invitado → aceptado → autorizado, conservando `orden`; TokenActivacion), D11 (RasgoFicha), D13 (consentimientos aviso_en_crisis y domicilio_emergencia; contacto para momentos difíciles), D14 (señal de apertura y cierre). Esta fase ya está implementada: estos cambios se aplican con P12.
 ```
 
 **Cómo verifico**: `POST /demo/reset` en /docs y luego `GET /demo/usuarios`. Abre `demo.db` con la extensión

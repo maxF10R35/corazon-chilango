@@ -33,6 +33,8 @@ sin foto realista: avatar con iniciales).
 Verifica el escenario 2 hasta el paso 3, el escenario 3 (paso 4, Elena) y el escenario 5.
 python ../tools/check_lenguaje.py src → 0 errores.
 Muéstrame el plan antes de ejecutar.
+
+IMPORTANTE (v2): incluye además las decisiones de docs/CAMBIOS_v2.md que aplican a esta fase: D10 (pantalla de Contactos, alta con correo y apodos, atender R5) y D11 (pantalla de Ficha de conversación); alerta R4 con guía breve para el familiar. Si ya implementaste esta fase antes de v2, usa P12 en lugar de repetirla.
 ```
 
 **Cómo verifico**: pon una captura de tu pantalla C junto a `vista_familiar.png` y revisa una por una las filas de

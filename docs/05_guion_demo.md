@@ -50,9 +50,35 @@ esperar el vencimiento, y Ana la ve solo en lectura.
 2. Luis → Ajustes → ve "Roberto pidió ver su resumen" (aprobar/rechazar). Si aprueba, Roberto queda `aceptado` con
    orden 3 (después de Marco). Queda registrado.
 
-## Escenario 6 (opcional, con cuidado) · Nivel 3
-Mostrar solo con una frase de prueba del léxico, acordada con el docente, para enseñar: respuesta de apoyo, Línea
-de la Vida, banner discreto y alerta nivel 3 con plazo de 1.5 h. No dramatizar.
+## Escenario 6 (opcional, con cuidado) · R4 alta, nivel 3
+Mostrar solo con una frase de prueba del léxico, acordada con el docente: Don Frank (P-0031) dice
+"A veces quisiera ya no estar vivo, por los dolores". Ver: respuesta de crisis (sin minimizar, pregunta directa,
+Cochi dice con transparencia que avisó), botón de crisis con pulso lento, alerta R4 alta nivel 3 al contacto para
+momentos difíciles (su compadre Toño), plazo de 1.5 h. Luego Frank: "nonono, no le avises a nadie" → la alerta
+**sigue** abierta. No dramatizar.
+
+## Escenario 7 · R1 con apodo y flujo de contactos (Don Frank, P-0031)
+1. Frank: "Dile al Chava que me llame en estos días." → el apodo "Chava" resuelve a Salvador (caso A) → Cochi confirma
+   **en la misma respuesta**: "Listo, Frank: le aviso a Salvador que le gustaría que le llamara…" → R1 nivel 1 con
+   Salvador como primera persona; banner discreto.
+2. Frank: "También quisiera que mi nieta Fer me hablara." → Fer no está en su lista (caso B) → Cochi: "Fer no está en su
+   lista. ¿Quiere que le pida a Salvador que la agregue?" → "sí" → R5 a Salvador (72 h, aparte de la R1).
+3. Entrar como Salvador → ve la R1 y la R5 → atiende R5 con el formulario (correo, apodos "Fer") → Panel de demo muestra
+   el enlace de activación simulado → activar como Fer → Fer ve "Ya estás en la lista de Frank…", sin datos.
+4. Frank inicia sesión → Cochi: "Ya quedó Fer en su lista. ¿Quiere que también vea cómo ha estado?" → "sí" → Fer
+   `autorizado`, al final de la jerarquía.
+
+## Escenario 8 · Ficha de conversación
+1. Panel de demo → "Generar propuesta de ficha" (simula la propuesta de la IA para Frank: "le gusta bromear",
+   "habla de sus dolores casi a diario", "Chava = Salvador").
+2. Salvador edita "le gusta bromear" → "le gusta bromear y que le hablen derecho".
+3. Frank inicia sesión → Cochi confirma cada rasgo por voz → solo los confirmados aparecen en "Así me gusta platicar".
+
+## Escenario 9 (solo en pruebas automáticas, no en la defensa) · R4 inminente, nivel 4
+Se valida con `tests/test_escenarios.py` y el conjunto de evaluación: aviso simultáneo a toda la jerarquía, alerta
+directa a `Pendiente de seguimiento humano` con Coordinación (mismas flechas en el mismo momento), plazo de 15 min,
+Coordinación ve el domicilio de emergencia y puede registrar `llamo_911`; Cochi no pregunta métodos, rechaza pedidos
+de métodos, invita a cambiar de lugar y no cierra la sesión.
 
 ## Pregunta de defensa oral
 "¿Quién confirma la atención de una alerta y qué pasa si nadie responde?" → se responde **con el Escenario 2 en pantalla**:

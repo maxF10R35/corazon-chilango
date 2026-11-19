@@ -1,0 +1,23 @@
+{
+  "_nota": "Expresiones de CDMX/México y su lectura para el clasificador. Validar con hablantes de distintas edades y alcaldías. 'senal' null = neutral (no suma a ninguna señal).",
+  "expresiones": [
+    {"expresion": "esta canijo", "significado": "está difícil", "senal": null},
+    {"expresion": "esta canon", "significado": "está muy difícil / muy intenso", "senal": null},
+    {"expresion": "ando bajoneado", "significado": "ando decaído", "senal": "tristeza"},
+    {"expresion": "ando bajoneada", "significado": "ando decaída", "senal": "tristeza"},
+    {"expresion": "ando del nabo", "significado": "ando mal", "senal": "tristeza"},
+    {"expresion": "ando de malas", "significado": "estoy de mal humor", "senal": "enojo"},
+    {"expresion": "me late", "significado": "me gusta / me parece bien", "senal": "alegria"},
+    {"expresion": "que padre", "significado": "qué bien", "senal": "alegria"},
+    {"expresion": "que chido", "significado": "qué bien", "senal": "alegria"},
+    {"expresion": "ni modo", "significado": "resignación leve", "senal": null},
+    {"expresion": "andar de travieso", "significado": "estar activo, salir, hacer cosas", "senal": "alegria"},
+    {"expresion": "estoy hecho bolas", "significado": "estoy confundido", "senal": "inquietud"},
+    {"expresion": "me saca de onda", "significado": "me desconcierta", "senal": "inquietud"},
+    {"expresion": "me da el bajon", "significado": "me pongo triste", "senal": "tristeza"},
+    {"expresion": "estoy hasta el gorro", "significado": "estoy harto", "senal": "enojo"},
+    {"expresion": "aqui nomas", "significado": "sin novedad", "senal": "tranquilidad"},
+    {"expresion": "aqui en la lucha", "significado": "sigo adelante pese a dificultades", "senal": null},
+    {"expresion": "me cae gordo", "significado": "me desagrada", "senal": "enojo"}
+  ]
+}

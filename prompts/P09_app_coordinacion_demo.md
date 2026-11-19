@@ -19,6 +19,8 @@ Fase 9.
 Verifica el escenario 2 completo de docs/05 en el navegador y descríbeme cada paso.
 python ../tools/check_lenguaje.py src → 0 errores.
 Muéstrame el plan antes de ejecutar.
+
+IMPORTANTE (v2): incluye además las decisiones de docs/CAMBIOS_v2.md que aplican a esta fase: D5/D7 (R4 inminente arriba con contador de minutos; domicilio de emergencia; 'Registré llamada al 911'); Panel de demo: enlaces de activación simulados y 'Generar propuesta de ficha'. Si ya implementaste esta fase antes de v2, usa P12 en lugar de repetirla.
 ```
 
 **Cómo verifico**: ensaya el Escenario 2 cronometrado (meta: menos de 3 minutos).

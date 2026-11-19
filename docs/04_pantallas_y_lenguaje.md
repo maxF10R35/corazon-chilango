@@ -41,15 +41,26 @@ Elementos que **muestran datos que el sistema no recolecta** o contradicen el di
 Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
 1. **Inicio de sesión** — teléfono +52, "Entrar", "Escuchar ayuda por voz". (Autenticación simulada: lista de usuarios ficticios.)
 2. **Selección de perfil** — Soy persona mayor / Soy familiar o cuidador / Coordinación del piloto.
-3. **Permisos** (primer uso y Ajustes) — interruptor por tipo: compartir con familiar, recordatorios de medicamentos,
-   ubicación aproximada (desactivado por defecto), aviso a Coordinación si nadie responde. Explicación en lenguaje simple + "Escuchar".
+3. **Configuración inicial con Cochi** (primer uso) — Cochi explica por voz cada permiso y la persona responde sí/no:
+   compartir con familiar, recordatorios, ubicación (desactivado por defecto), aviso a Coordinación si nadie responde,
+   **aviso en crisis** (con la explicación de la excepción), **contacto para momentos difíciles**, **domicilio de
+   emergencia**. Después, preguntas de la ficha de conversación ("¿Cómo le gusta que le llame?"). Si no hay familiares,
+   alta del primero por voz (caso C). En Ajustes: los mismos interruptores, uno por tipo, con "Escuchar".
 4. **A · Operación** — "¡Hola, Carmen!", botón "Toque y hable", estado (Lista para escucharle / Escuchando / Pensando),
    chips de permisos activos, próximo recordatorio, "Dejar de compartir", SOS. Banner discreto arriba cuando se
    avisó a su familia (ver §4).
-5. **Conversación** — burbujas, frases sugeridas (guion), lectura en voz alta, botón "Terminar plática".
-   El asistente nunca pregunta si debe avisar ni lo anuncia en las burbujas.
-   Al terminar: "Guardé solo cómo se sintió hoy, no lo que me contó."
-6. **Ajustes** — permisos, mis familiares y solicitudes, pausa/viaje, "Mis señales" con "No era así", borrar historial.
+5. **Conversación con Cochi** — burbujas, frases sugeridas (guion), lectura en voz alta, botón "Terminar plática".
+   Fuera de crisis, Cochi nunca ofrece avisar ni anuncia avisos automáticos en las burbujas (banner); solo confirma
+   lo que la persona pidió (R1). Al terminar: "Guardé solo cómo se sintió hoy, no lo que me contó."
+   **Modo crisis** (R4): Cochi dice con transparencia que avisó (textos del protocolo) y aparece el **botón de
+   crisis** "Hablar con alguien ahora" — ancho completo, fijo abajo, color de acción urgente distinto del SOS,
+   **pulso lento** (escala 1 → 1.06, ciclo 1.5–2 s, sin destellos ni cambios bruscos de color; nunca más de 3 cambios
+   por segundo, WCAG 2.3.1); si el sistema tiene "reducir movimiento" activado, sin animación (solo tamaño y color);
+   vibración suave **una sola vez** al aparecer; Cochi lo menciona por voz. Al tocarlo abre el marcador con la Línea
+   de la Vida (800 911 2000). "Terminar plática" se oculta mientras dure el modo crisis.
+6. **Ajustes** — permisos, mis familiares (en orden de jerarquía) y solicitudes (sin botón "Agregar" si ya tiene
+   familiares; en su lugar "Pedir a {principal} que agregue a alguien"), pausa/viaje, "Mis señales" con "No era así",
+   "Así me gusta platicar" (rasgos confirmados, con borrar), borrar historial.
 
 Perfil **Familiar**:
 7. **B · Seguimiento** — lista de alertas: fecha, motivo en lenguaje simple, nivel en lenguaje simple, estado
@@ -57,14 +68,25 @@ Perfil **Familiar**:
    aviso de contacto alterno notificado.
 8. **C · Decisión** — tendencia semanal descriptiva (barras por día con la señal del día, **sin confianza** y sin
    puntajes) y un resumen semanal con confianza ("Señales de tranquilidad en 3 de 7 días · confianza media"),
-   leyenda fija, "Días con plática: 5 de 7", "Alertas pendientes: 1", botones "Llamar" y "Solicitar apoyo humano".
-   Tras revocación o con permiso vencido, B y C muestran **solo** el aviso correspondiente.
+   leyenda fija, "Días con plática: 5 de 7", "Alertas pendientes: 1", "La plática le ayudó en N de M sesiones",
+   comparación con su semana habitual (tras 14 días), botones "Llamar" y "Solicitar apoyo humano".
+   Tras revocación o con permiso vencido, B y C muestran **solo** el aviso correspondiente (y una R4 abierta que haya
+   recibido).
+8b. **Contactos** (solo principal) — lista de contactos en orden de jerarquía y su estado; formulario de alta (nombre,
+   parentesco, teléfono, correo, apodos); atender R5 desde aquí.
+8c. **Ficha de conversación** (solo principal) — rasgos propuestos por la IA con Editar / Descartar; leyenda
+   "{persona} confirmará cada rasgo con Cochi".
+8d. **Alerta R4** — encabezado "Conviene que hoy le llames", nivel en lenguaje simple, guía breve: "Pregúntale cómo
+   está, escúchale sin juzgar; si estás con él/ella y hay algo con lo que pudiera hacerse daño, ponlo fuera de su
+   alcance; si hay peligro, llama al 911".
 
 Perfil **Coordinación**:
-9. **Pendientes de seguimiento humano** — lista, detalle, registrar intento/contacto, cerrar con motivo.
+9. **Pendientes de seguimiento humano** — lista (R4 inminente arriba, con contador de minutos), detalle, registrar
+   intento/contacto, "Registré llamada al 911" (muestra domicilio de emergencia solo en R4 inminente), cerrar con motivo.
 
 **Panel de demo** (solo en desarrollo, acceso discreto): reloj simulado (+1 h, +24 h, +3 días e "Ir al próximo
-vencimiento"), reiniciar datos, bitácora de eventos, cambiar de usuario.
+vencimiento"), reiniciar datos, bitácora de eventos, cambiar de usuario, enlaces de activación simulados y
+"Generar propuesta de ficha".
 
 ## 4. Textos fijos (van en `app/src/copy/es-MX.ts`)
 
@@ -73,14 +95,16 @@ vencimiento"), reiniciar datos, bitácora de eventos, cambiar de usuario.
 - Cierre de sesión: "Guardé solo cómo se sintió hoy, no lo que me contó."
 - Sin consentimiento: "Hoy solo vamos a platicar; no guardaré nada. Le notificaré a su familiar para que le ayude
   a activar de nuevo sus permisos."
-- Apoyo (R4, con o sin consentimiento): "Gracias por contármelo. Lo que siente importa. Si necesita hablar con
-  alguien ahora, la Línea de la Vida atiende gratis las 24 horas: 800 911 2000. Si está en peligro, llame al 911.
-  Esta app no es un servicio de emergencias."
-- Banner a la persona mayor (discreto, arriba de la pantalla; nunca dentro de la conversación):
-  - R1: "Le avisamos a {familiar} que le gustaría platicar."
-  - R2 y R4: "Le avisamos a {familiar} para que se comunique con usted."
+- Nombre del asistente: **Cochi** (`ASSISTANT_NAME`).
+- Botón de crisis: **"Hablar con alguien ahora"**.
+- Textos del protocolo de crisis (R4, con o sin consentimiento): `data/seed/conversacion_guion.json` → `crisis`
+  (no se escriben en componentes).
+- Banner a la persona mayor (discreto, arriba de la pantalla; fuera de crisis):
+  - R1 (además de la confirmación de Cochi): "Le avisamos a {familiar} que le gustaría platicar."
+  - R2: "Le avisamos a {familiar} para que se comunique con usted."
 - Nivel de la alerta para el familiar (propuesta, ver bitácora): nivel 1 "Conviene platicar pronto",
-  nivel 2 "Conviene actuar hoy", nivel 3 "Atender cuanto antes". Los nombres internos de `01` §3 **no** se muestran.
+  nivel 2 "Conviene actuar hoy", nivel 3 "Atender cuanto antes", nivel 4 "Atender de inmediato". Los nombres
+  internos de `01` §3 **no** se muestran.
 - Familiar tras revocación: "{nombre} dejó de compartir el {fecha}."
 - Familiar con permiso vencido: "El permiso de {nombre} para compartir con usted venció el {fecha}. Solo {nombre}
   puede renovarlo: en su app, Ajustes → Permisos → «Compartir con mi familia»."
@@ -92,7 +116,7 @@ La lista mantenida está en `tools/lenguaje_prohibido.json` y se revisa con `pyt
 Errores (bloquean): semáforo, bajo/alto riesgo, ansiedad, apatía, positividad, biomarcador, escala 1–10, "/10",
 óptimo, diagnóstico (fuera de la leyenda), depresión, +34, 112, 2024, resuelto, en observación, telemetría,
 cifrado de extremo a extremo, ningún tercero, 24/7, colapso, desesperado/a, síntoma (los nombres internos de los
-niveles no se muestran).
+niveles no se muestran), "todo va a estar bien" / "todo estará bien" (promesa).
 Advertencias (revisar): estable, monitoreo, riesgo, porcentajes junto a emociones.
 
 ## 6. Accesibilidad

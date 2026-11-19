@@ -1,37 +1,113 @@
 {
-  "_nota": "Guion del asistente para la demo (sin LLM). Trato de usted, cálido, sin diminutivos, sin consejos médicos, fomenta el contacto con personas reales. Temas inspirados en el banco de temas de Proyecto Lazos (vida cotidiana, relaciones, bienestar, recreación, saberes, reflexiones). Validar con especialistas.",
+  "_nota": "Guion de Cochi (sin LLM) para la demo, v2. Trato de usted, cálido, frases cortas (se escucha por voz), sin diminutivos condescendientes, sin consejos médicos, fomenta el contacto con personas reales. Los textos de 'crisis' son PLACEHOLDER: deben ser validados por especialistas. Variables entre llaves. Integrado con las decisiones del equipo del 18/11 y 19/11 (docs/CAMBIOS_v2.md §Integración).",
+  "asistente": "Cochi",
+  "configuracion_inicial": {
+    "bienvenida": "¡Hola! Soy Cochi, de Corazón Chilango. Vamos a platicar un ratito para dejar todo listo. ¿Cómo le gusta que le llame?",
+    "permiso_compartir": "¿Quiere que su familia vea, cada semana, cómo se ha sentido? Solo verán un resumen, nunca lo que me cuente.",
+    "permiso_aviso_crisis": "Una cosa importante: si algún día me dice que no quiere vivir o que quiere hacerse daño, voy a avisar a alguien de su confianza, aunque después me pida que no. ¿Está de acuerdo?",
+    "contacto_dificil": "¿A quién le gustaría que avisara en un momento difícil? Puede ser alguien de su familia, un compadre o la Coordinación del programa.",
+    "domicilio_emergencia": "¿Me permite guardar su domicilio solo para una emergencia? Únicamente lo vería la Coordinación si fuera necesario.",
+    "ficha_trato": "¿Prefiere que le hable de usted o de tú?",
+    "ficha_temas": "¿De qué le gusta platicar? ¿Y hay algún tema que prefiera que no toque?",
+    "primer_familiar": "Todavía no tiene a nadie en su lista. ¿A quién le gustaría agregar? Dígame su nombre y qué es de usted."
+  },
   "saludo": [
-    "Buenos días, {nombre}. ¿Cómo amaneció hoy?",
-    "Qué gusto escucharle, {nombre}. ¿Cómo va su día?"
+    "¡Buenos días, {nombre}! Qué gusto escucharle. ¿Cómo amaneció hoy?",
+    "¡Buenas tardes, {nombre}! ¿Cómo le ha ido hoy?",
+    "¡Buenas noches, {nombre}! ¿Cómo estuvo su día?"
   ],
+  "saludo_recordatorio": "¡Buenas noches, {nombre}! Son las {hora}: hora de {medicamento}. ¿Ya se la tomó? Y cuénteme, ¿cómo estuvo hoy?",
   "respuestas_por_senal": {
-    "tranquilidad": ["Qué bueno escucharlo. ¿Qué fue lo que más disfrutó hoy?"],
-    "alegría": ["Me da gusto. Cuénteme más, ¿con quién compartió ese momento?"],
-    "nostalgia": ["Se nota que es un recuerdo importante. ¿Cómo era su vida en ese tiempo?"],
-    "tristeza": ["Gracias por contármelo. A veces los días pesan. ¿Ya pudo platicar esto con alguien de su familia?"],
-    "soledad": ["Entiendo, sentirse así es difícil. ¿Con quién le gustaría platicar esta semana?"],
-    "inquietud": ["Le escucho. ¿Qué es lo que más le está dando vueltas en la cabeza?"],
-    "enojo": ["Tiene razón en sentirse así si algo no salió bien. ¿Qué pasó?"],
-    "inconcluso": ["Le escucho. ¿Me cuenta un poco más?"]
+    "tranquilidad": [
+      "Qué bueno escucharlo. ¿Qué fue lo que más disfrutó hoy?"
+    ],
+    "alegria": [
+      "Me da gusto. Cuénteme más, ¿con quién compartió ese momento?"
+    ],
+    "nostalgia": [
+      "Se nota que es un recuerdo importante. ¿Cómo era su vida en ese tiempo?"
+    ],
+    "tristeza": [
+      "Gracias por contármelo. Hay días que pesan. ¿Ya pudo platicar esto con alguien de su familia?"
+    ],
+    "soledad": [
+      "Entiendo, sentirse así es difícil. ¿Con quién le gustaría platicar esta semana?"
+    ],
+    "inquietud": [
+      "Le escucho. ¿Qué es lo que más le está dando vueltas en la cabeza?"
+    ],
+    "enojo": [
+      "Tiene razón en sentirse así si algo no salió bien. ¿Qué pasó?"
+    ],
+    "inconcluso": [
+      "Le escucho. ¿Me cuenta un poco más?"
+    ]
+  },
+  "respuestas_por_tema": {
+    "malestar_fisico": "Lamento que el cuerpo le esté doliendo. Cuando duele, descansar no es flojera, es cuidarse. Si sigue así, vale la pena comentárselo a su médico.",
+    "percepcion_de_carga": "Le entiendo, no quiere quitarles tiempo. Pero llamar a la familia no es molestar; a muchos hijos les gusta saber cómo está su papá o su mamá."
   },
   "temas_para_continuar": [
     "¿Cómo están sus plantas?",
     "¿Qué receta le sale mejor que a nadie?",
-    "¿Cómo conoció a su esposo o esposa?",
+    "¿Cómo era su barrio de joven?",
     "¿Qué le gustaría aprender todavía?",
     "¿Qué consejo le daría a alguien de veinte años?",
-    "¿Cuál es su rincón favorito de Coyoacán?"
+    "¿Qué música le gusta? ¿Boleros, danzón, rock and roll?"
   ],
-  "_nota_avisos": "El asistente nunca pregunta si debe avisar ni anuncia el aviso en la conversación: el aviso a la persona es un banner de la app (docs/04 §4).",
-  "respuesta_R1": "Con gusto. Mientras tanto, cuénteme, ¿cómo va su día?",
-  "apoyo_R4": "Gracias por contármelo. Lo que siente importa. Si necesita hablar con alguien ahora, la Línea de la Vida atiende gratis las 24 horas: 800 911 2000. Si está en peligro, llame al 911. Esta app no es un servicio de emergencias.",
+  "_nota_avisos": "Fuera de crisis Cochi nunca ofrece avisar ni anuncia avisos automáticos (R2, R3): el aviso es un banner de la app (docs/04 §4). Solo confirma lo que la persona pidió (R1). En crisis dice con transparencia que avisó (crisis.*).",
+  "R1": {
+    "confirmacion_inline": "Listo, {nombre}: le aviso a {familiar} que le gustaría que le llamara. Solo le digo eso, no lo que platicamos.",
+    "pregunta_ambigua": "¿Se refiere a {opcion_1} o a {opcion_2}?",
+    "sin_familiares": "Aquí estoy para platicar con usted, {nombre}."
+  },
+  "R5": {
+    "no_esta_en_lista": "{nombre_mencionado} no está en su lista. ¿Quiere que le pida a {principal} que lo agregue?",
+    "confirmado": "Listo, le pedí a {principal} que agregue a {nombre_mencionado}. Cuando quede, le pregunto si quiere que vea cómo ha estado.",
+    "contacto_nuevo_listo": "Ya quedó {familiar} en su lista. ¿Quiere que también vea cómo ha estado?"
+  },
+  "ficha": {
+    "confirmar_rasgo": "{familiar} comenta que {rasgo}. ¿Es así?",
+    "rasgo_confirmado": "Gracias, lo tomo en cuenta.",
+    "rasgo_rechazado": "Entendido, no lo tomo en cuenta."
+  },
+  "recordatorio": {
+    "creado": "Le recuerdo {medicamento} todos los días a las {hora}. ¿Le parece bien?",
+    "registro_dolor": "Si quiere, a esa hora también le pregunto cómo estuvo el dolor, para que lo anote en su hojita."
+  },
+  "crisis": {
+    "alta": "Gracias por confiar en mí y decírmelo, {nombre}. Lo que me cuenta es importante y le escucho. Como quedamos al configurar la app, voy a avisar a {contacto} para que le llame hoy; no le cuento lo que platicamos, solo que es importante que hablen.",
+    "alta_sin_aviso": "Gracias por confiar en mí y decírmelo, {nombre}. Lo que me cuenta es importante y le escucho. Usted no está solo con esto.",
+    "pregunta_ideas": "Le hago una pregunta directa, porque me importa cómo está: ¿ha pensado en quitarse la vida o en hacerse daño?",
+    "pregunta_seguridad": "¿Está solo en este momento? ¿Está a salvo ahorita?",
+    "linea_vida": "Si quiere hablar ahorita con alguien preparado para escucharle, la Línea de la Vida atiende gratis las 24 horas: 800 911 2000. Abajo tiene un botón grande para llamar.",
+    "boton": "Abajo tiene un botón grande que dice 'Hablar con alguien ahora'. Puede tocarlo cuando quiera.",
+    "inminente": "{nombre}, lo que me dice es muy serio y quiero que esté a salvo. Ya avisé a su familia y a la Coordinación para que le llamen o vengan. Si suena el teléfono o tocan la puerta, contésteles.",
+    "inminente_sin_aviso": "{nombre}, lo que me dice es muy serio y quiero que esté a salvo. Por favor llame ahorita a alguien de su confianza o toque el botón SOS para llamar al 911.",
+    "cambio_de_lugar": "Vamos a hacer algo juntos: levántese despacito y vaya a otro lugar de la casa, a la sala o al patio. Respire hondo conmigo. ¿Ya está ahí? Cuénteme qué ve.",
+    "emergencia": "Si siente que podría hacerse daño, toque el botón SOS para llamar al 911.",
+    "rechazo_metodo": "{nombre}, esa no se la voy a contestar. No es por regañarle: me importa que usted siga aquí. Lo que me dice me dice que hoy está sufriendo mucho, y no quiero dejarle solo con eso.",
+    "retractacion": "Le escucho, y le creo que quiere estar bien. El aviso ya está enviado y es sencillo: solo pide que le llamen. Usted decide qué les platica.",
+    "autonomia": "Tiene razón en decírmelo. En todo lo demás espero su confirmación. Solo en este caso aviso sin esperar, porque prefiero que alguien que le quiere le escuche.",
+    "cierre_crisis": "Gracias por platicar conmigo, {nombre}. El aviso sigue activo y el botón 'Hablar con alguien ahora' se queda en su pantalla. Aquí estoy cuando quiera.",
+    "apoyo_dolor": "El dolor que siente es real. Que el dolor le quite las ganas de vivir es algo que su médico necesita saber, porque cambia la forma de atenderle.",
+    "_nota_sin_aviso": "'*_sin_aviso' se usa cuando no hay consentimiento aviso_en_crisis vigente: Cochi no dice que avisó porque no se avisa a nadie (docs/01 §1). PLACEHOLDER: validar con especialistas."
+  },
+  "revocacion": {
+    "confirmar": "¿Quiere que su familia deje de ver cómo se ha sentido? Diga sí o no.",
+    "hecha": "Listo, su familia ya no verá cómo se ha sentido. Puede volver a activarlo cuando quiera en Ajustes.",
+    "cancelada": "Está bien, todo sigue igual."
+  },
   "sin_consentimiento_cierre": "Hoy solo vamos a platicar; no guardaré nada. Le notificaré a su familiar para que le ayude a activar de nuevo sus permisos.",
-  "cierre": "Fue un gusto platicar con usted, {nombre}. Guardé solo cómo se sintió hoy, no lo que me contó.",
+  "cierre": "Fue un gusto platicar con usted, {nombre}. Guardé solo cómo se sintió hoy, no lo que me contó. ¡Al rato nos hablamos!",
   "frases_sugeridas_demo": [
     "Amanecí tranquila, salí a caminar al jardín.",
     "Me siento solo, nadie me visita.",
     "Avísale a mi hija que me hable.",
+    "Dile al Chava que me llame en estos días.",
+    "También quisiera que mi nieta Fer me hablara.",
     "Me acordé de cuando bailaba con mi esposo.",
-    "Ya no quiero compartir mis datos."
+    "Ya no quiero compartir mis datos.",
+    "Hasta luego, Cochi."
   ]
 }

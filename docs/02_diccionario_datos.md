@@ -8,20 +8,22 @@ Si un elemento de pantalla no tiene fila aquí, **no se muestra**.
 ### CRM
 | Entidad | Campos | Notas |
 |---------|--------|-------|
-| `Persona` | id (`P-0012`), alias, nombre_pila, edad, alcaldia, telefono (ficticio), pausa_hasta (nullable), activa | ID seudónimo; nunca se envía nombre al proveedor de voz |
-| `Familiar` | id (`F-ANA`), nombre_pila, telefono (ficticio) | |
-| `Vinculo` | persona_id, familiar_id, parentesco, orden (1, 2, 3…; nulo mientras no esté aceptado), estado (`solicitud_pendiente`/`autorizado`/`aceptado`/`revocado`), fecha_estado | Jerarquía: `orden` único por persona; 1 = principal. Solo `aceptado` recibe datos. `autorizado` = la persona invitó y falta que el familiar acepte; si el familiar pidió acceso y la persona lo aprueba, pasa directo a `aceptado` al final de la jerarquía. `parentesco` sirve para entender "avísale a mi hija" (R1) |
-| `Consentimiento` | persona_id, tipo (`compartir_familiar`, `medicamentos`, `ubicacion`, `escalamiento_coordinacion`), vigente, otorgado_en, vence_en, revocado_en | Historial: cada cambio es una fila nueva. `vigente` se calcula con el reloj (otorgado, no revocado y `vence_en` posterior) |
+| `Persona` | id (`P-0012`), alias, nombre_pila, edad, alcaldia, telefono (ficticio), pausa_hasta (nullable), activa, contacto_dificil_tipo (`familiar`/`coordinacion`, nullable), contacto_dificil_id (nullable), domicilio_emergencia (texto ficticio, nullable) | ID seudónimo; nunca se envía nombre al proveedor de voz. `domicilio_emergencia` solo con consentimiento `domicilio_emergencia` y solo lo ve Coordinación en R4 inminente |
+| `Familiar` | id (`F-ANA`), nombre_pila, telefono (ficticio), **correo** (ficticio `@ejemplo.com`), **apodos** (lista) | Apodos los captura el familiar en el formulario de alta |
+| `Vinculo` | persona_id, familiar_id, parentesco, orden (1, 2, 3…; nulo mientras no esté autorizado), estado (`solicitud_pendiente`/`invitado`/`aceptado`/`autorizado`/`revocado`), alta_por (`persona`/`familiar_principal`), confirmacion_verbal_en (nullable), fecha_estado | Jerarquía: `orden` único por persona; 1 = principal. Flujo v2: `invitado` (se le envió el enlace) → `aceptado` (activó su cuenta, **sin acceso**) → `autorizado` (la persona lo confirmó por voz; **solo `autorizado` recibe datos** y entra a la jerarquía, al final). Si el familiar pidió acceso (`solicitud_pendiente`) y la persona lo aprueba, pasa a `autorizado`. `parentesco` y `apodos` sirven para resolver "dile al Chava" (`09` §1) |
+| `TokenActivacion` | id, familiar_id, hash_token, expira_en, usado_en | Un solo uso, ⚙ 72 h. Nunca se guarda el token en claro |
+| `Consentimiento` | persona_id, tipo (`compartir_familiar`, `medicamentos`, `ubicacion`, `escalamiento_coordinacion`, `aviso_en_crisis`, `domicilio_emergencia`), vigente, otorgado_en, vence_en, revocado_en | Historial: cada cambio es una fila nueva. `vigente` se calcula con el reloj (otorgado, no revocado y `vence_en` posterior) |
+| `RasgoFicha` | id, persona_id, campo (`nombre_preferido/trato/estilo/diccionario_personal/temas_que_alegran/temas_sensibles/habitual/preferencias`), valor, origen (`formulario/ia_primera_sesion/ia_semanal/familiar`), estado (`propuesto/editado/confirmado/rechazado`), editado_por, confirmado_en | Solo `confirmado` llega a Cochi. `valor` es una frase aprobada, nunca un fragmento literal de la plática |
 | `Coordinador` | id (`C-COY01`), nombre, horario_cobertura | Rol "seguimiento humano" del piloto |
 
 ### TPS
 | Entidad | Campos | Notas |
 |---------|--------|-------|
-| `Sesion` | id, persona_id, inicio, fin, duracion_seg, consentimiento_aplicado (bool), etiqueta, confianza (`baja/media/alta`), version_clasificador, experimental=true, corregida_por_persona (bool), regla_alerta (`0`/`R1`/`R2`/`R4`), alerta_id (nullable) | **Sin texto**. Una fila por plática. Con confianza `baja` se guarda la etiqueta y se muestra "inconcluso". `regla_alerta` = `0` si la sesión no aportó a ninguna alerta; si no, la regla que cumplió (evidencia). R3 no tiene sesión de origen. Si no hubo consentimiento no se crea Sesion, solo `EventoTecnico` |
+| `Sesion` | id, persona_id, inicio, fin, duracion_seg, consentimiento_aplicado (bool), etiqueta, confianza (`baja/media/alta`), subsenales (lista), senal_apertura, senal_cierre, hubo_malestar_fisico (bool), version_clasificador, experimental=true, corregida_por_persona (bool), regla_alerta (`0`/`R1`/`R2`/`R4`/`R5`), alerta_id (nullable) | **Sin texto**. Una fila por plática. Con confianza `baja` se guarda la etiqueta y se muestra "inconcluso". `regla_alerta` = `0` si la sesión no aportó a ninguna alerta; si no, la regla que cumplió (evidencia). R3 no tiene sesión de origen. `hubo_malestar_fisico` solo para la línea base (conteo de días), sin detalle. Si no hubo consentimiento no se crea Sesion, solo `EventoTecnico` |
 | `EventoTecnico` | id, persona_id, fecha, tipo (`sesion_sin_consentimiento`, `solicitud_acceso`, ...), motivo | Mínimo |
-| `Alerta` | id, persona_id, regla (`R1..R4`, la que la creó), nivel (`1/2/3`), estado, responsable_tipo (`familiar/coordinacion`), responsable_id, posicion_cadena (0, 1, 2…), inicio_responsable, creada_en, cerrada_en, cerrada_por, motivo_cierre | Una sola abierta por persona; el nivel solo sube. El plazo se calcula (`01` §6), no se guarda |
-| `EventoAlerta` | id, alerta_id, de_estado, a_estado, fecha, actor_id, motivo | Bitácora no borrable. También registra reasignaciones y subidas de nivel (`de_estado = a_estado`) |
-| `AccionFamiliar` | id, alerta_id, actor_id, tipo (`llame/visite/descarte/no_puedo_atender/intento_contacto/solicito_apoyo`), nota, fecha | No editable; se pueden agregar notas. También la registra Coordinación. `intento_contacto` no cambia el estado |
+| `Alerta` | id, persona_id, regla (`R1..R5`, la que la creó), nivel (`1/2/3/4`; R5 no usa nivel de bienestar), familiar_objetivo_id (R1: familiar nombrado; R5: a quién se pide; nullable), estado, responsable_tipo (`familiar/coordinacion`), responsable_id, posicion_cadena (0, 1, 2…), inicio_responsable, creada_en, cerrada_en, cerrada_por, motivo_cierre | Una sola alerta de bienestar (R1–R4) abierta por persona; el nivel solo sube. R5 va aparte. El plazo se calcula (`01` §6), no se guarda |
+| `EventoAlerta` | id, alerta_id, de_estado, a_estado, fecha, actor_id, motivo | Bitácora no borrable. También registra reasignaciones, subidas de nivel y avisos simultáneos de R4 inminente (`de_estado = a_estado`) |
+| `AccionFamiliar` | id, alerta_id, actor_id, tipo (`llame/visite/descarte/no_puedo_atender/intento_contacto/solicito_apoyo/agregue_contacto/llamo_911`), nota, fecha | No editable; se pueden agregar notas. También la registra Coordinación. `intento_contacto` no cambia el estado. `llamo_911` solo Coordinación |
 | `Medicamento` | id, persona_id, nombre, hora, activo | Sin dosis. Solo recordatorio |
 | `TomaMedicamento` | id, medicamento_id, fecha, confirmada (bool) | La persona confirma |
 
@@ -31,9 +33,14 @@ Si un elemento de pantalla no tiene fila aquí, **no se muestra**.
   el familiar **no** muestran la confianza; solo el resumen semanal.
 - `continuidad(persona)` → días con al menos una plática en los últimos 7 ("5 de 7").
 - `pendientes(familiar)` → alertas abiertas donde es responsable.
+- `linea_base(persona)` → tras ⚙ 14 días: frecuencia habitual por señal; cambios respecto a lo habitual (`09` §4).
+- `evolucion_sesion` → apertura vs. cierre ("la plática le ayudó" en N de 7 sesiones).
 
 ### Nunca se guarda
-Texto o audio de la conversación · ubicación · nombres de terceros mencionados en la charla · resúmenes libres generados por IA (fuera del MVP).
+Texto o audio de la conversación · ubicación · nombres de terceros mencionados en la charla (salvo para resolver un
+familiar ya registrado, en memoria) · resúmenes libres generados por IA · detalle de dolores o síntomas
+(`malestar_fisico` es solo un tema de respuesta) · rasgos de personalidad inferidos sin confirmar · cualquier detalle
+del protocolo de crisis más allá de nivel, hora y avisos enviados.
 
 ## 2. Trazabilidad pantalla → dato
 
@@ -45,7 +52,10 @@ Texto o audio de la conversación · ubicación · nombres de terceros mencionad
 | A | Botón "Dejar de compartir" | Acción → revoca `compartir_familiar` | Persona mayor |
 | A | Botón SOS | No usa datos; abre `tel:911` | Persona mayor |
 | Conversación | Burbujas de texto | Texto temporal en memoria de la app; se borra al cerrar | Solo la persona, durante la sesión |
-| A / cierre de plática | Banner discreto "Le avisamos a Ana…" | Alerta creada o con nivel subido (R1, R2, R4) + Vinculo `orden` 1 | Persona mayor |
+| A / cierre de plática | Banner discreto "Le avisamos a Ana…" | Alerta creada o con nivel subido (R1, R2) + primera persona de la cadena | Persona mayor |
+| Conversación | Confirmación de R1 "Listo, le aviso a Salvador que le llame" | Alerta R1 + Familiar resuelto (`09` §1) | Persona mayor |
+| Conversación (crisis) | Botón "Hablar con alguien ahora" (ancho completo, pulso lento) | Nivel R4 de la sesión (en memoria) + constante de copy | Persona mayor |
+| Conversación (crisis) | "Ya avisé a {contacto}" | Alerta R4 + Persona.contacto_dificil | Persona mayor |
 | B · Seguimiento | Fila de alerta: fecha, motivo, nivel (en lenguaje simple), estado, responsable, tiempo restante | Alerta + EventoAlerta + reloj | Familiares de la cadena que ya la recibieron |
 | B | Botones Llamé / Visité / Descarté / No puedo atender + nota | Crea AccionFamiliar y transición | Quien la tiene asignada y quienes la recibieron por vencimiento |
 | B | "Se avisó a Marco (contacto alterno) el 23/11 15:05" | EventoAlerta (→ Sin respuesta) + Vinculo `orden` siguiente | Familiares de la cadena, persona |
@@ -55,7 +65,15 @@ Texto o audio de la conversación · ubicación · nombres de terceros mencionad
 | C | "Días con plática: 5 de 7" | MIS.continuidad | Familiar, persona |
 | C | "Alertas pendientes: 1" | MIS.pendientes | Familiar |
 | C | Botones "Llamar" / "Solicitar apoyo humano" | AccionFamiliar (`solicito_apoyo`) | Familiar |
-| B / C | Aviso "{nombre} dejó de compartir el {fecha}" (y nada más) | Consentimiento `compartir_familiar`.revocado_en | Familiares |
+| B · Seguimiento | Alerta R4: "Conviene que hoy le llames" + nivel en lenguaje simple + guía breve de cómo abordar | Alerta.nivel + copy | Familiares avisados |
+| B · Seguimiento | Alerta R5: "Frank pidió agregar a Salvador" + botón "Agregar contacto" | Alerta R5 + familiar_objetivo | Familiar a quien se pidió (o el siguiente si escaló) |
+| Alta de contacto | Formulario: nombre, parentesco, teléfono, correo, apodos | Familiar + Vinculo `invitado` + TokenActivacion | Familiar principal |
+| Ficha de conversación | Rasgos propuestos/confirmados con botón editar | RasgoFicha | Familiar principal (editar), persona (ver/borrar) |
+| Ajustes (persona) | "Así me gusta platicar" (rasgos confirmados) | RasgoFicha `confirmado` | Persona mayor |
+| C · Decisión | "La plática le ayudó en 4 de 6 sesiones" | MIS.evolucion_sesion | Familiar `orden` 1 |
+| C · Decisión | "Comparado con su semana habitual: menos días con tranquilidad" | MIS.linea_base | Familiar `orden` 1 |
+| Coordinación (inminente) | Domicilio de emergencia + botón "Registré llamada al 911" | Persona.domicilio_emergencia (con consentimiento) + AccionFamiliar `llamo_911` | Coordinación, solo en R4 inminente abierta |
+| B / C | Aviso "{nombre} dejó de compartir el {fecha}" (y nada más, salvo una R4 abierta que haya recibido) | Consentimiento `compartir_familiar`.revocado_en | Familiares |
 | B / C | Aviso de permiso vencido con instrucciones (y nada más) | Consentimiento `compartir_familiar`.vence_en | Familiares |
 | Coordinación | Lista de pendientes: ID seudónimo, nombre de pila, teléfono, nivel, regla, fechas, intentos | Alerta en `Pendiente de seguimiento humano` + consentimiento `escalamiento_coordinacion`. El teléfono **solo** se ve en este estado | Coordinación |
 | Ajustes | Historial "Mis señales" con opción "No era así" | Sesion.etiqueta/confianza → `corregida_por_persona` | Persona mayor |
