@@ -36,8 +36,13 @@ def reglas(disparos):
 # --- Niveles ---------------------------------------------------------------------------------
 
 
-def test_el_nivel_de_cada_regla_sale_de_la_configuracion():
-    assert [nivel_de(r, CONFIG) for r in Regla] == [N.UNO, N.DOS, N.UNO, N.TRES]
+def test_el_nivel_de_cada_regla_de_bienestar_sale_de_la_configuracion():
+    bienestar = [Regla.R1, Regla.R2, Regla.R3, Regla.R4]
+    assert [nivel_de(r, CONFIG) for r in bienestar] == [N.UNO, N.DOS, N.UNO, N.TRES]
+
+
+def test_r5_no_tiene_nivel_de_bienestar():
+    assert Regla.R5 not in CONFIG.nivel_por_regla
 
 
 def test_r1_es_nivel_1_y_basta_la_frase_sin_confirmacion():

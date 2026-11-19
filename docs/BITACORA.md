@@ -163,8 +163,7 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   inicial o Ajustes; textos nuevos `crisis.*_sin_aviso`, `revocacion.*`, `R1.sin_familiares`; R4 alta sobre una
   alerta abierta se queda con quien la tiene.
 - **Decisiones pendientes**:
-  - Sin familiares: ¿R4 nivel 3 también va a Coordinación, o solo el nivel 4? (la decisión del 18/11 decía "el grado
-    más crítico" cuando el máximo era 3; hoy los docs dicen 3 o 4).
+  - ~~Sin familiares: ¿R4 nivel 3 también va a Coordinación?~~ → **resuelto por el equipo (19/11)**: desde el nivel 3.
   - `config_reglas.json` y `seed.json` (Don Frank, Chava, Toño, consentimientos v2) se integran en P12 junto con el código.
   - Validación con especialistas: léxico de crisis, textos de crisis (incluidos los nuevos `*_sin_aviso`), diccionario
     regional, metas de evaluación. Falta un conjunto de evaluación reservado.
@@ -172,3 +171,22 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   cumplida · `check_lenguaje` 0 errores en el guion.
 - **Uso de IA**: Claude Code revisó el paquete, comparó cada archivo contra el kit original (`b8309a8`) para aislar los
   cambios de v2 y redactó la integración; el equipo decidió los 4 choques con sus decisiones del 18/11.
+
+### 2026-11-19 · P12 paso 1 · Modelos y semilla v2
+- **Hecho**: enums v2 (`invitado`, `aviso_en_crisis`, `domicilio_emergencia`, R5, nivel 4, `agregue_contacto`,
+  `llamo_911`, subseñal, ficha); `Persona` con contacto para momentos difíciles y domicilio de emergencia;
+  `Familiar` con correo y apodos; `Vinculo` con `alta_por` y `confirmacion_verbal_en`; tablas `TokenActivacion` y
+  `RasgoFicha`; `Sesion` con subseñales, apertura, cierre y malestar físico; `Alerta` con `familiar_objetivo_id` y
+  nivel opcional (R5 no tiene nivel). `config_reglas.json` y `seed.json` integrados (Don Frank, Salvador, Toño).
+- **Decisiones**:
+  - Equipo (19/11): sin familiares, la alerta va a Coordinación **desde el nivel 3**. El código decía "el nivel máximo",
+    que con el nivel 4 habría dejado fuera al 3: ahora dice nivel 3 explícitamente.
+  - Solo un vínculo `autorizado` entra a la jerarquía y recibe datos (semántica v2); se adelantó a este paso para que
+    semilla y dominio no quedaran desalineados.
+  - `subsenales` se guarda como lista JSON, pero el cargador solo acepta valores de la enumeración `Subsenal`.
+- **Pruebas modificadas (avisado al equipo)**: conteos de la semilla, jerarquía con `autorizado`, versión
+  `demo-reglas-0.2`, columnas nuevas de `sesion`; `nivel_de` ya no recorre R5 (prueba nueva:
+  `test_r5_no_tiene_nivel_de_bienestar`). Fábricas de prueba: vínculo por defecto `autorizado`.
+- **Pruebas**: `pytest` 192 pasan (8 nuevas: Frank y Toño, domicilio solo con consentimiento, `aviso_en_crisis`,
+  correos y apodos, ficha, subseñales cerradas, contacto activado sin autorizar fuera de la jerarquía).
+- **Uso de IA**: Claude Code con `prompts/P12_cambio_requisito_v2.md` (paso 1 del plan aprobado).

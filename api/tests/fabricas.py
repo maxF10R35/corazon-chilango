@@ -77,7 +77,7 @@ ULTIMA_PLATICA_LUIS = el_dia(1, 18, 45)
 def vinculo(
     familiar_id: str,
     orden: int | None,
-    estado: EstadoVinculo = EstadoVinculo.ACEPTADO,
+    estado: EstadoVinculo = EstadoVinculo.AUTORIZADO,
     persona_id: str = LUIS,
 ) -> Vinculo:
     return Vinculo(

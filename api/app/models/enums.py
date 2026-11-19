@@ -4,10 +4,19 @@ from enum import IntEnum, StrEnum
 
 
 class EstadoVinculo(StrEnum):
+    """Flujo v2 (docs/09 §2): invitado → aceptado (activó su cuenta, sin acceso) → autorizado (la persona
+    lo confirmó; solo este recibe datos y entra a la jerarquía)."""
+
     SOLICITUD_PENDIENTE = "solicitud_pendiente"
-    AUTORIZADO = "autorizado"
+    INVITADO = "invitado"
     ACEPTADO = "aceptado"
+    AUTORIZADO = "autorizado"
     REVOCADO = "revocado"
+
+
+class AltaPor(StrEnum):
+    PERSONA = "persona"
+    FAMILIAR_PRINCIPAL = "familiar_principal"
 
 
 class TipoConsentimiento(StrEnum):
@@ -15,6 +24,8 @@ class TipoConsentimiento(StrEnum):
     MEDICAMENTOS = "medicamentos"
     UBICACION = "ubicacion"
     ESCALAMIENTO_COORDINACION = "escalamiento_coordinacion"
+    AVISO_EN_CRISIS = "aviso_en_crisis"
+    DOMICILIO_EMERGENCIA = "domicilio_emergencia"
 
 
 class Etiqueta(StrEnum):
@@ -36,11 +47,18 @@ class Confianza(StrEnum):
     ALTA = "alta"
 
 
+class Subsenal(StrEnum):
+    """Apoya reglas; no se muestra sola (docs/01 §8)."""
+
+    PERCEPCION_DE_CARGA = "percepcion_de_carga"
+
+
 class Regla(StrEnum):
     R1 = "R1"
     R2 = "R2"
     R3 = "R3"
     R4 = "R4"
+    R5 = "R5"  # solicitud administrativa: va aparte de las alertas de bienestar
 
 
 class ReglaAlerta(StrEnum):
@@ -50,12 +68,14 @@ class ReglaAlerta(StrEnum):
     R1 = "R1"
     R2 = "R2"
     R4 = "R4"
+    R5 = "R5"
 
 
 class NivelAlerta(IntEnum):
     UNO = 1
     DOS = 2
-    TRES = 3
+    TRES = 3  # R4 alta
+    CUATRO = 4  # R4 inminente
 
 
 class EstadoAlerta(StrEnum):
@@ -83,8 +103,37 @@ class TipoAccion(StrEnum):
     NO_PUEDO_ATENDER = "no_puedo_atender"
     INTENTO_CONTACTO = "intento_contacto"
     SOLICITO_APOYO = "solicito_apoyo"
+    AGREGUE_CONTACTO = "agregue_contacto"
+    LLAMO_911 = "llamo_911"  # solo Coordinación, en R4 inminente
 
 
 class TipoEventoTecnico(StrEnum):
     SESION_SIN_CONSENTIMIENTO = "sesion_sin_consentimiento"
     SOLICITUD_ACCESO = "solicitud_acceso"
+
+
+class CampoFicha(StrEnum):
+    """Ficha de conversación: cómo le gusta platicar a la persona (docs/09 §3)."""
+
+    NOMBRE_PREFERIDO = "nombre_preferido"
+    TRATO = "trato"
+    ESTILO = "estilo"
+    DICCIONARIO_PERSONAL = "diccionario_personal"
+    TEMAS_QUE_ALEGRAN = "temas_que_alegran"
+    TEMAS_SENSIBLES = "temas_sensibles"
+    HABITUAL = "habitual"
+    PREFERENCIAS = "preferencias"
+
+
+class OrigenRasgo(StrEnum):
+    FORMULARIO = "formulario"
+    IA_PRIMERA_SESION = "ia_primera_sesion"
+    IA_SEMANAL = "ia_semanal"
+    FAMILIAR = "familiar"
+
+
+class EstadoRasgo(StrEnum):
+    PROPUESTO = "propuesto"
+    EDITADO = "editado"
+    CONFIRMADO = "confirmado"
+    RECHAZADO = "rechazado"

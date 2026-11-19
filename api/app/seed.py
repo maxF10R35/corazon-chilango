@@ -19,16 +19,23 @@ from .models import (
     Familiar,
     Medicamento,
     Persona,
+    RasgoFicha,
     Sesion,
     Vinculo,
 )
 from .models.enums import (
+    AltaPor,
+    CampoFicha,
     Confianza,
+    EstadoRasgo,
     EstadoVinculo,
     Etiqueta,
+    OrigenRasgo,
     ReglaAlerta,
+    Subsenal,
     TipoConsentimiento,
     TipoEventoTecnico,
+    TipoResponsable,
 )
 
 
@@ -52,6 +59,15 @@ def _registros(semilla: dict[str, Any], clave: str) -> list[dict[str, Any]]:
     return [sin_claves_privadas(registro) for registro in semilla.get(clave, [])]
 
 
+def _etiqueta(valor: str | None) -> Etiqueta | None:
+    return None if valor is None else Etiqueta(valor)
+
+
+def _persona(r: dict[str, Any]) -> Persona:
+    tipo = r.get("contacto_dificil_tipo")
+    return Persona(**{**r, "contacto_dificil_tipo": TipoResponsable(tipo) if tipo else None})
+
+
 def cargar_semilla(session: Session) -> dict[str, int]:
     """Borra todo, recrea las tablas y carga la semilla. Devuelve los conteos por entidad."""
     semilla = leer_json_semilla("seed.json")
@@ -63,7 +79,7 @@ def cargar_semilla(session: Session) -> dict[str, int]:
     SQLModel.metadata.drop_all(motor)
     SQLModel.metadata.create_all(motor)
 
-    personas = [Persona(**r) for r in _registros(semilla, "personas")]
+    personas = [_persona(r) for r in _registros(semilla, "personas")]
     familiares = [Familiar(**r) for r in _registros(semilla, "familiares")]
     coordinadores = [Coordinador(**r) for r in _registros(semilla, "coordinacion")]
 
@@ -77,6 +93,7 @@ def cargar_semilla(session: Session) -> dict[str, int]:
             parentesco=r["parentesco"],
             orden=r["orden"],
             estado=EstadoVinculo(r["estado"]),
+            alta_por=AltaPor(r.get("alta_por", AltaPor.PERSONA)),
             fecha_estado=fecha_estado,
         )
         vinculos.append(vinculo)
@@ -123,15 +140,32 @@ def cargar_semilla(session: Session) -> dict[str, int]:
                 consentimiento_aplicado=True,
                 etiqueta=Etiqueta(r["etiqueta"]),
                 confianza=Confianza(r["confianza"]),
+                # Solo valores cerrados de la enumeración: nunca texto libre.
+                subsenales=[Subsenal(s).value for s in r.get("subsenales", [])],
+                senal_apertura=_etiqueta(r.get("senal_apertura")),
+                senal_cierre=_etiqueta(r.get("senal_cierre")),
+                hubo_malestar_fisico=r.get("hubo_malestar_fisico", False),
                 version_clasificador=version,
                 regla_alerta=ReglaAlerta.NINGUNA,
             )
         )
 
+    rasgos = [
+        RasgoFicha(
+            persona_id=r["persona_id"],
+            campo=CampoFicha(r["campo"]),
+            valor=r["valor"],
+            origen=OrigenRasgo(r["origen"]),
+            estado=EstadoRasgo(r["estado"]),
+            confirmado_en=ahora if r["estado"] == EstadoRasgo.CONFIRMADO else None,
+        )
+        for r in _registros(semilla, "rasgos_ficha")
+    ]
+
     # Primero las tablas referenciadas por llaves foráneas.
     session.add_all(personas + familiares + coordinadores)
     session.flush()
-    session.add_all(vinculos + consentimientos + medicamentos + sesiones + eventos)
+    session.add_all(vinculos + consentimientos + medicamentos + sesiones + eventos + rasgos)
     session.commit()
 
     return {
@@ -143,6 +177,7 @@ def cargar_semilla(session: Session) -> dict[str, int]:
         "medicamentos": len(medicamentos),
         "sesiones": len(sesiones),
         "eventos_tecnicos": len(eventos),
+        "rasgos_ficha": len(rasgos),
     }
 
 

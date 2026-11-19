@@ -105,8 +105,8 @@ def aplicar_disparo(
     """Crea la alerta y la notifica a la persona 1; si ya hay una abierta, la sube de nivel
     (si el nuevo es mayor) o solo agrega evidencia.
 
-    Devuelve None cuando no hay a quién avisar: sin familiares aceptados solo el nivel más alto
-    va a Coordinación (y solo con consentimiento de escalamiento); en los demás casos la
+    Devuelve None cuando no hay a quién avisar: sin familiares autorizados solo los niveles 3 y 4
+    van a Coordinación (y solo con consentimiento de escalamiento); en los demás casos la
     conversación sigue con mensajes de apoyo, sin alerta."""
     abierta = ctx.alerta_abierta
     if abierta is None:
@@ -125,7 +125,7 @@ def aplicar_disparo(
     return ResultadoDisparo(abierta, eventos, nueva=False)
 
 
-SIN_FAMILIARES = "Sin familiares registrados: nivel 3 directo a Coordinación"
+SIN_FAMILIARES = "Sin familiares registrados: directo a Coordinación"
 
 
 def _crear_alerta(
@@ -133,7 +133,8 @@ def _crear_alerta(
 ) -> ResultadoDisparo | None:
     cadena = ctx.cadena(ahora)
     hay_familiares = any(r.tipo == TipoResponsable.FAMILIAR for r in cadena)
-    if not hay_familiares and (disparo.nivel < max(NivelAlerta) or not cadena):
+    # Decisión del equipo (19/11): sin familiares, desde el nivel 3 va a Coordinación.
+    if not hay_familiares and (disparo.nivel < NivelAlerta.TRES or not cadena):
         return None
 
     primero = cadena[0] if hay_familiares else None

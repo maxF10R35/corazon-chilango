@@ -5,7 +5,7 @@ Privacidad (CLAUDE.md §3, regla 1): `Sesion` NO tiene ningún campo de texto de
 
 from datetime import datetime, time
 
-from sqlalchemy import Column, Integer
+from sqlalchemy import JSON, Column, Integer
 from sqlmodel import Field, SQLModel
 
 from .columnas import campo_enum
@@ -33,6 +33,11 @@ class Sesion(SQLModel, table=True):
     consentimiento_aplicado: bool
     etiqueta: Etiqueta = campo_enum(Etiqueta)
     confianza: Confianza = campo_enum(Confianza)
+    # Solo valores de la enumeración Subsenal; nunca texto libre.
+    subsenales: list[str] = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
+    senal_apertura: Etiqueta | None = campo_enum(Etiqueta, nullable=True, default=None)
+    senal_cierre: Etiqueta | None = campo_enum(Etiqueta, nullable=True, default=None)
+    hubo_malestar_fisico: bool = False  # solo para la línea base; sin detalle
     version_clasificador: str
     experimental: bool = True
     corregida_por_persona: bool = False
@@ -49,12 +54,15 @@ class EventoTecnico(SQLModel, table=True):
 
 
 class Alerta(SQLModel, table=True):
-    """Una sola abierta por persona; el nivel solo sube. El plazo se calcula, no se guarda."""
+    """Una sola alerta de bienestar (R1–R4) abierta por persona; el nivel solo sube.
+    R5 (solicitud administrativa) va aparte y no usa nivel. El plazo se calcula, no se guarda."""
 
     id: int | None = Field(default=None, primary_key=True)
     persona_id: str = Field(foreign_key="persona.id", index=True)
     regla: Regla = campo_enum(Regla)
-    nivel: NivelAlerta = Field(sa_column=Column(Integer, nullable=False))
+    nivel: NivelAlerta | None = Field(default=None, sa_column=Column(Integer, nullable=True))
+    # R1: familiar nombrado; R5: a quién se pide agregar al contacto.
+    familiar_objetivo_id: str | None = None
     estado: EstadoAlerta = campo_enum(EstadoAlerta)
     # Nulos solo en "Pendiente de seguimiento humano" sin consentimiento de escalamiento.
     responsable_tipo: TipoResponsable | None = campo_enum(

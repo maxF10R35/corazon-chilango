@@ -7,8 +7,8 @@ def test_reset_reinicia_reloj_y_carga_la_semilla(cliente_demo):
     assert respuesta.status_code == 200
     cuerpo = respuesta.json()
     assert cuerpo["reloj"] == "2026-11-23T09:00:00-06:00"
-    assert cuerpo["conteos"]["personas"] == 3
-    assert cuerpo["conteos"]["sesiones"] == 9
+    assert cuerpo["conteos"]["personas"] == 4
+    assert cuerpo["conteos"]["sesiones"] == 12
 
 
 def test_usuarios_demo_lista_los_perfiles_sin_comentarios(cliente_demo):
@@ -17,7 +17,7 @@ def test_usuarios_demo_lista_los_perfiles_sin_comentarios(cliente_demo):
     usuarios = respuesta.json()
     ids = [u["id"] for u in usuarios]
     assert ids[:3] == ["P-0012", "P-0007", "P-0021"]
-    assert {"F-ELENA", "C-COY01", "DEMO"} <= set(ids)
+    assert {"F-ELENA", "P-0031", "F-SALVADOR", "F-TONO", "C-COY01", "DEMO"} <= set(ids)
     assert all(set(u) == {"id", "rol", "etiqueta"} for u in usuarios)
 
 

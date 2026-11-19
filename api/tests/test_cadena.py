@@ -30,3 +30,8 @@ def test_solicitudes_pendientes_y_vinculos_revocados_no_entran_a_la_cadena():
         Responsable(TipoResponsable.FAMILIAR, ANA),
         Responsable(TipoResponsable.COORDINACION, COORD),
     ]
+
+
+def test_un_contacto_que_activo_su_cuenta_no_entra_hasta_que_la_persona_lo_autoriza():
+    ctx = contexto_luis(vinculos=[vinculo(ANA, 1), vinculo(MARCO, 2, EstadoVinculo.ACEPTADO)])
+    assert [r.id for r in ctx.cadena(INICIO)] == [ANA, COORD]

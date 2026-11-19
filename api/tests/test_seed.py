@@ -15,28 +15,33 @@ from app.models import (
     Familiar,
     Medicamento,
     Persona,
+    RasgoFicha,
     Sesion,
     Vinculo,
 )
 from app.models.enums import (
     Confianza,
+    EstadoRasgo,
     EstadoVinculo,
     Etiqueta,
     ReglaAlerta,
+    Subsenal,
     TipoConsentimiento,
     TipoEventoTecnico,
+    TipoResponsable,
 )
 from app.seed import cargar_semilla
 
 CONTEOS_ESPERADOS = {
-    "personas": 3,
-    "familiares": 6,
-    "vinculos": 6,
-    "consentimientos": 9,
+    "personas": 4,
+    "familiares": 8,
+    "vinculos": 8,
+    "consentimientos": 19,
     "coordinadores": 1,
-    "medicamentos": 2,
-    "sesiones": 9,
+    "medicamentos": 3,
+    "sesiones": 12,
     "eventos_tecnicos": 1,
+    "rasgos_ficha": 7,
 }
 
 
@@ -52,14 +57,15 @@ def consentimientos_de(session, persona_id):
 
 def test_conteos_por_entidad(session):
     assert cargar_semilla(session) == CONTEOS_ESPERADOS
-    assert contar(session, Persona) == 3
-    assert contar(session, Familiar) == 6
-    assert contar(session, Vinculo) == 6
-    assert contar(session, Consentimiento) == 9
+    assert contar(session, Persona) == 4
+    assert contar(session, Familiar) == 8
+    assert contar(session, Vinculo) == 8
+    assert contar(session, Consentimiento) == 19
     assert contar(session, Coordinador) == 1
-    assert contar(session, Medicamento) == 2
-    assert contar(session, Sesion) == 9
+    assert contar(session, Medicamento) == 3
+    assert contar(session, Sesion) == 12
     assert contar(session, EventoTecnico) == 1
+    assert contar(session, RasgoFicha) == 7
     assert contar(session, Alerta) == 0
 
 
@@ -90,7 +96,7 @@ def test_jerarquia_de_luis_ana_y_luego_marco(session):
     cargar_semilla(session)
     aceptados = session.exec(
         select(Vinculo)
-        .where(Vinculo.persona_id == "P-0007", Vinculo.estado == EstadoVinculo.ACEPTADO)
+        .where(Vinculo.persona_id == "P-0007", Vinculo.estado == EstadoVinculo.AUTORIZADO)
         .order_by(col(Vinculo.orden))
     ).all()
     assert [(v.familiar_id, v.orden) for v in aceptados] == [("F-ANA", 1), ("F-MARCO", 2)]
@@ -129,7 +135,7 @@ def test_sesiones_semilla_marcadas_como_experimentales_y_sin_alerta(session):
     for s in session.exec(select(Sesion)).all():
         assert s.experimental and s.consentimiento_aplicado and not s.corregida_por_persona
         assert s.regla_alerta == ReglaAlerta.NINGUNA and s.alerta_id is None
-        assert s.version_clasificador == "demo-reglas-0.1"
+        assert s.version_clasificador == "demo-reglas-0.2"
 
 
 def test_telefonos_son_ficticios(session):
@@ -152,6 +158,10 @@ def test_la_tabla_sesion_no_tiene_columnas_de_texto_libre(motor):
         "consentimiento_aplicado",
         "etiqueta",
         "confianza",
+        "subsenales",
+        "senal_apertura",
+        "senal_cierre",
+        "hubo_malestar_fisico",
         "version_clasificador",
         "experimental",
         "corregida_por_persona",
@@ -160,10 +170,72 @@ def test_la_tabla_sesion_no_tiene_columnas_de_texto_libre(motor):
     }
     de_texto = {nombre for nombre, tipo in columnas.items() if isinstance(tipo, String)}
     # Solo identificadores y valores cerrados (enum o versión), nunca texto libre.
-    assert de_texto <= {"persona_id", "etiqueta", "confianza", "version_clasificador", "regla_alerta"}
+    assert de_texto <= {
+        "persona_id",
+        "etiqueta",
+        "confianza",
+        "senal_apertura",
+        "senal_cierre",
+        "version_clasificador",
+        "regla_alerta",
+    }
 
 
 def test_cargar_dos_veces_no_duplica(session):
     cargar_semilla(session)
     assert cargar_semilla(session) == CONTEOS_ESPERADOS
-    assert contar(session, Sesion) == 9
+    assert contar(session, Sesion) == 12
+
+
+# --- Semilla v2 (Don Frank, contactos, crisis y ficha) --------------------------------------------
+
+
+def test_frank_tiene_a_tono_como_contacto_para_momentos_dificiles_y_en_su_jerarquia(session):
+    cargar_semilla(session)
+    frank = session.get(Persona, "P-0031")
+    assert (frank.contacto_dificil_tipo, frank.contacto_dificil_id) == (TipoResponsable.FAMILIAR, "F-TONO")
+    tono = session.get(Vinculo, ("P-0031", "F-TONO"))
+    assert (tono.estado, tono.orden) == (EstadoVinculo.AUTORIZADO, 2)
+
+
+def test_el_domicilio_de_emergencia_solo_existe_con_su_consentimiento(session):
+    cargar_semilla(session)
+    for persona in session.exec(select(Persona)).all():
+        permitido = vigente_por_tipo(
+            consentimientos_de(session, persona.id), TipoConsentimiento.DOMICILIO_EMERGENCIA, clock.ahora()
+        )
+        assert (persona.domicilio_emergencia is not None) == permitido, persona.id
+
+
+def test_aviso_en_crisis_vigente_para_carmen_luis_y_frank_pero_no_para_rosa(session):
+    cargar_semilla(session)
+    vigentes = {
+        p.id: vigente_por_tipo(consentimientos_de(session, p.id), TipoConsentimiento.AVISO_EN_CRISIS, clock.ahora())
+        for p in session.exec(select(Persona)).all()
+    }
+    assert vigentes == {"P-0012": True, "P-0007": True, "P-0021": False, "P-0031": True}
+
+
+def test_familiares_con_correo_ficticio_y_apodos(session):
+    cargar_semilla(session)
+    familiares = session.exec(select(Familiar)).all()
+    assert all(f.correo.endswith("@ejemplo.com") for f in familiares)
+    assert "Chava" in session.get(Familiar, "F-SALVADOR").apodos
+
+
+def test_la_ficha_de_frank_tiene_rasgos_confirmados_y_propuestos(session):
+    cargar_semilla(session)
+    rasgos = session.exec(select(RasgoFicha).where(RasgoFicha.persona_id == "P-0031")).all()
+    confirmados = [r for r in rasgos if r.estado == EstadoRasgo.CONFIRMADO]
+    assert len(confirmados) == 3 and all(r.confirmado_en is not None for r in confirmados)
+    assert sum(r.estado == EstadoRasgo.PROPUESTO for r in rasgos) == 4
+
+
+def test_las_subsenales_solo_tienen_valores_cerrados(session):
+    cargar_semilla(session)
+    sesiones = session.exec(select(Sesion)).all()
+    validas = {s.value for s in Subsenal}
+    assert all(set(s.subsenales) <= validas for s in sesiones)
+    frank = [s for s in sesiones if s.persona_id == "P-0031"]
+    assert sum(Subsenal.PERCEPCION_DE_CARGA.value in s.subsenales for s in frank) == 2
+    assert all(s.hubo_malestar_fisico for s in frank)

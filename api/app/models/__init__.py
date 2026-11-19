@@ -1,6 +1,14 @@
 """Modelo de datos. Importar este paquete registra todas las tablas en SQLModel.metadata."""
 
-from .crm import Consentimiento, Coordinador, Familiar, Persona, Vinculo
+from .crm import (
+    Consentimiento,
+    Coordinador,
+    Familiar,
+    Persona,
+    RasgoFicha,
+    TokenActivacion,
+    Vinculo,
+)
 from .tps import (
     AccionFamiliar,
     Alerta,
@@ -21,7 +29,9 @@ __all__ = [
     "Familiar",
     "Medicamento",
     "Persona",
+    "RasgoFicha",
     "Sesion",
+    "TokenActivacion",
     "TomaMedicamento",
     "Vinculo",
 ]

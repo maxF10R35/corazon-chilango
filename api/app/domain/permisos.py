@@ -106,8 +106,8 @@ def _familiar(actor: Actor, accion: Accion, r: Recurso) -> bool:
     vinculo = ctx.vinculo_de(actor.id)
     if accion == A.SOLICITAR_ACCESO:
         return vinculo is None or vinculo.estado == EstadoVinculo.REVOCADO
-    # Solo un vínculo aceptado y con permiso de compartir vigente ve algo (revocación o vencimiento: nada).
-    if vinculo is None or vinculo.estado != EstadoVinculo.ACEPTADO or not ctx.compartir_vigente(r.ahora):
+    # Solo un vínculo autorizado y con permiso de compartir vigente ve algo (revocación o vencimiento: nada).
+    if vinculo is None or vinculo.estado != EstadoVinculo.AUTORIZADO or not ctx.compartir_vigente(r.ahora):
         return False
     posicion = _posicion_en_cadena(ctx, actor.id, r.ahora)
     if posicion is None:
