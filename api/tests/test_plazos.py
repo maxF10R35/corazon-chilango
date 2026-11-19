@@ -6,6 +6,7 @@ import pytest
 
 from app.domain.plazos import esta_vencida, revisar_reloj, tolerancia, vence_en
 from app.models.enums import EstadoAlerta as E
+from app.models.enums import EstadoVinculo
 from app.models.enums import NivelAlerta as N
 from app.models.enums import Regla
 from tests.fabricas import (
@@ -13,11 +14,13 @@ from tests.fabricas import (
     CONFIG,
     COORD,
     MARCO,
+    ROBERTO,
     ULTIMA_PLATICA_LUIS,
     alerta,
     alerta_en,
     contexto_luis,
     en,
+    vinculo,
 )
 
 
@@ -99,6 +102,12 @@ def test_las_alertas_cerradas_no_se_tocan():
     a = alerta(E.ATENDIDA)
     resultado = revisar_reloj([contexto_luis(alertas=[a])], en(48), CONFIG)
     assert resultado.eventos == [] and a.estado == E.ATENDIDA
+
+
+def test_sin_familiares_la_inactividad_no_crea_alerta():
+    ctx = contexto_luis(vinculos=[vinculo(ROBERTO, None, EstadoVinculo.SOLICITUD_PENDIENTE)])
+    resultado = revisar_reloj([ctx], ULTIMA_PLATICA_LUIS + timedelta(days=3), CONFIG)
+    assert resultado.alertas_nuevas == [] and ctx.alertas == []
 
 
 def test_revisar_el_reloj_crea_la_alerta_r3_una_sola_vez():

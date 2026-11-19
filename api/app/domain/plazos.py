@@ -51,6 +51,8 @@ def revisar_reloj(
         disparo = evaluar_r3(ctx, ahora, config)
         if disparo is not None:
             aplicado = aplicar_disparo(ctx, disparo, ahora, config)
+            if aplicado is None:
+                continue  # sin familiares, R3 (nivel 1) no crea alerta
             resultado.eventos += aplicado.eventos
             if aplicado.nueva:
                 resultado.alertas_nuevas.append(aplicado.alerta)

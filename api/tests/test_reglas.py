@@ -8,12 +8,14 @@ from app.models.enums import Confianza as C
 from app.models.enums import EstadoAlerta as E
 from app.models.enums import Etiqueta as Et
 from app.models.enums import NivelAlerta as N
-from app.models.enums import Regla, ReglaAlerta
+from app.models.enums import EstadoVinculo, Regla, ReglaAlerta
 from tests.fabricas import (
     ANA,
     CONFIG,
+    COORD,
     INICIO,
     MARCO,
+    ROBERTO,
     ULTIMA_PLATICA_LUIS,
     alerta,
     alerta_en,
@@ -21,6 +23,7 @@ from tests.fabricas import (
     en,
     sesion,
     sesiones_semilla_luis,
+    vinculo,
 )
 
 ABIERTOS = {E.NUEVA, E.NOTIFICADA, E.EN_REVISION, E.SIN_RESPUESTA, E.PENDIENTE_SEGUIMIENTO_HUMANO}
@@ -191,6 +194,42 @@ def test_cerrada_la_alerta_una_regla_nueva_crea_otra():
     ctx = contexto_luis(alertas=[alerta(E.ATENDIDA)])
     resultado = aplicar_disparo(ctx, Disparo(Regla.R1, N.UNO, None), en(1), CONFIG)
     assert resultado.nueva and len(ctx.alertas) == 2
+
+
+# --- Sin familiares aceptados (decisión del equipo, 2026-11-18) ------------------------------------
+
+
+def contexto_sin_familiares(**kwargs):
+    return contexto_luis(
+        vinculos=[vinculo(ROBERTO, None, EstadoVinculo.SOLICITUD_PENDIENTE)], **kwargs
+    )
+
+
+def test_sin_familiares_una_alerta_de_nivel_3_va_directo_a_coordinacion():
+    ctx = contexto_sin_familiares()
+    resultado = aplicar_disparo(ctx, Disparo(Regla.R4, N.TRES, None), INICIO, CONFIG)
+    a = resultado.alerta
+    assert (a.estado, a.responsable_id, a.nivel) == (E.PENDIENTE_SEGUIMIENTO_HUMANO, COORD, N.TRES)
+    assert [(e.de_estado, e.a_estado) for e in resultado.eventos] == [
+        (None, E.NUEVA),
+        (E.NUEVA, E.NOTIFICADA),
+        (E.NOTIFICADA, E.SIN_RESPUESTA),
+        (E.SIN_RESPUESTA, E.PENDIENTE_SEGUIMIENTO_HUMANO),
+    ]
+    assert "Sin familiares" in resultado.eventos[-1].motivo
+    assert vence_en(a, CONFIG) == en(1.5)
+
+
+def test_sin_familiares_los_niveles_1_y_2_no_crean_alerta():
+    ctx = contexto_sin_familiares()
+    assert aplicar_disparo(ctx, Disparo(Regla.R1, N.UNO, None), INICIO, CONFIG) is None
+    assert aplicar_disparo(ctx, Disparo(Regla.R2, N.DOS, None), INICIO, CONFIG) is None
+    assert ctx.alertas == []
+
+
+def test_sin_familiares_ni_consentimiento_de_escalamiento_no_se_crea_alerta():
+    ctx = contexto_sin_familiares(escalamiento=False)
+    assert aplicar_disparo(ctx, Disparo(Regla.R4, N.TRES, None), INICIO, CONFIG) is None
 
 
 # --- R3: deja de usar la app ---------------------------------------------------------------------

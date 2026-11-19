@@ -136,9 +136,10 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   - Solo se "abre" una alerta en estado Notificada (no existe "En revisión" para quien la recibe en "Sin respuesta").
   - Con varias reglas a la vez se aplica primero la de mayor nivel; la sesión guarda la primera regla a la que aportó.
 - **Decisiones pendientes** (para el equipo/docente):
-  - Si se cumple una regla y la persona no tiene ningún familiar aceptado, hoy se lanza un error (no hay a quién
-    avisar). No ocurre con la semilla; definir si debe ir directo a Coordinación.
-  - La R3 se crea a la hora de la revisión, no en el instante exacto en que se cumplieron los 3 días.
+  - ~~Si se cumple una regla y la persona no tiene ningún familiar aceptado~~ → **resuelto por el equipo
+    (2026-11-18)**: solo el nivel 3 va directo a Coordinación (con consentimiento de escalamiento); niveles 1 y 2
+    no crean alerta y la conversación sigue con apoyo. Implementado con 4 pruebas nuevas (184 en total).
+  - ~~La R3 se crea a la hora de la revisión~~ → **aceptado por el equipo**.
 - **Pruebas**: `pytest` 180 pasan (152 nuevas: estados, reglas, plazos, permisos, clasificación y cadena).
   Prueba de mutaciones: se rompieron 10 reglas a propósito en una copia y todas fueron detectadas; una sobrevivía
   al inicio (Coordinación sin consentimiento de escalamiento) y se agregó la prueba que faltaba.

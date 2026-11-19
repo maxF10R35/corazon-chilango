@@ -9,7 +9,14 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from ..models import Alerta, EventoAlerta, Sesion
-from ..models.enums import EstadoAlerta, NivelAlerta, Regla, ReglaAlerta, TipoConsentimiento
+from ..models.enums import (
+    EstadoAlerta,
+    NivelAlerta,
+    Regla,
+    ReglaAlerta,
+    TipoConsentimiento,
+    TipoResponsable,
+)
 from .clasificacion import senales_por_dia
 from .config_reglas import ConfigReglas
 from .contexto import ContextoPersona
@@ -94,9 +101,13 @@ def _ultima_actividad(ctx: ContextoPersona) -> datetime | None:
 
 def aplicar_disparo(
     ctx: ContextoPersona, disparo: Disparo, ahora: datetime, config: ConfigReglas
-) -> ResultadoDisparo:
+) -> ResultadoDisparo | None:
     """Crea la alerta y la notifica a la persona 1; si ya hay una abierta, la sube de nivel
-    (si el nuevo es mayor) o solo agrega evidencia."""
+    (si el nuevo es mayor) o solo agrega evidencia.
+
+    Devuelve None cuando no hay a quién avisar: sin familiares aceptados solo el nivel más alto
+    va a Coordinación (y solo con consentimiento de escalamiento); en los demás casos la
+    conversación sigue con mensajes de apoyo, sin alerta."""
     abierta = ctx.alerta_abierta
     if abierta is None:
         return _crear_alerta(ctx, disparo, ahora)
@@ -114,24 +125,36 @@ def aplicar_disparo(
     return ResultadoDisparo(abierta, eventos, nueva=False)
 
 
-def _crear_alerta(ctx: ContextoPersona, disparo: Disparo, ahora: datetime) -> ResultadoDisparo:
+SIN_FAMILIARES = "Sin familiares registrados: nivel 3 directo a Coordinación"
+
+
+def _crear_alerta(
+    ctx: ContextoPersona, disparo: Disparo, ahora: datetime
+) -> ResultadoDisparo | None:
     cadena = ctx.cadena(ahora)
-    if not cadena:
-        raise ValueError(f"{ctx.persona_id} no tiene a quién avisar (sin familiares aceptados).")
-    primero = cadena[0]
+    hay_familiares = any(r.tipo == TipoResponsable.FAMILIAR for r in cadena)
+    if not hay_familiares and (disparo.nivel < max(NivelAlerta) or not cadena):
+        return None
+
+    primero = cadena[0] if hay_familiares else None
     alerta = Alerta(
         persona_id=ctx.persona_id,
         regla=disparo.regla,
         nivel=disparo.nivel,
         estado=EstadoAlerta.NUEVA,
-        responsable_tipo=primero.tipo,
-        responsable_id=primero.id,
-        posicion_cadena=0,
+        responsable_tipo=primero.tipo if primero else None,
+        responsable_id=primero.id if primero else None,
+        posicion_cadena=0 if primero else -1,  # sin familiares, Coordinación es la posición 0
         inicio_responsable=ahora,
         creada_en=ahora,
     )
     eventos = [nuevo_evento(alerta, None, EstadoAlerta.NUEVA, SISTEMA, ahora, f"Regla {disparo.regla}")]
     eventos += transicionar(alerta, EventoTransicion.NOTIFICAR, SISTEMA, ahora)
+    if not hay_familiares:
+        # Mismas flechas que "sin contacto alterno": Notificada → Sin respuesta → Pendiente.
+        eventos += transicionar(
+            alerta, EventoTransicion.VENCER, SISTEMA, ahora, cadena=cadena, motivo=SIN_FAMILIARES
+        )
     ctx.alertas.append(alerta)
     _marcar_evidencia(disparo, alerta)
     return ResultadoDisparo(alerta, eventos, nueva=True)

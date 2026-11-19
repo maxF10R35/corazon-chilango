@@ -66,7 +66,12 @@ Reglas de operación:
 - **Una sola alerta abierta por persona.** Si se cumple una regla de nivel mayor, la alerta abierta **sube de nivel**
   (nunca baja) y el plazo de quien la tiene en ese momento se reinicia con la tolerancia del nuevo nivel (§6).
   Si la regla es del mismo nivel o menor, solo se agrega como evidencia. En ambos casos queda un `EventoAlerta`.
-- R3 no se dispara si la persona activó "Pausa / estoy de viaje" (⚙ máx. 14 días).
+- **Sin familiares aceptados**: solo una alerta de **nivel 3** se crea, y va directo a Coordinación
+  (`Notificada → Sin respuesta → Pendiente de seguimiento humano` en el mismo momento, con motivo "Sin familiares
+  registrados"), siempre que haya consentimiento `escalamiento_coordinacion`. Los niveles 1 y 2 no crean alerta:
+  el asistente sigue la conversación con mensajes de apoyo y temas que distraigan.
+- R3 no se dispara si la persona activó "Pausa / estoy de viaje" (⚙ máx. 14 días). Se crea a la hora en que se
+  revisa el reloj, no en el instante exacto en que se cumplieron los 3 días.
 - R4: el asistente responde con apoyo, sin minimizar; menciona la Línea de la Vida (800 911 2000, 24 h, gratuita),
   que en una emergencia llame al 911 y que la app no es un servicio de emergencia.
 

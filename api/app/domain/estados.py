@@ -106,7 +106,7 @@ def transicionar(
         case Ev.SUBIR_NIVEL:
             return [_subir_nivel(alerta, nivel, ahora, motivo)]
         case Ev.VENCER:
-            base = f"Venció el plazo de {alerta.responsable_id}"
+            base = motivo or f"Venció el plazo de {alerta.responsable_id}"
             return _pasar_al_siguiente(alerta, actor_id, ahora, cadena, base)
         case Ev.NO_PUEDO_ATENDER:
             base = f"{actor_id} no puede atender"
