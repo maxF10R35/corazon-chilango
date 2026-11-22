@@ -16,6 +16,9 @@ import type {
   EleccionContactoDificil,
   EstadoConsentimiento,
   RasgoFicha,
+  RespuestaCierre,
+  RespuestaInicio,
+  RespuestaTurno,
   ResumenPersona,
   Salud,
   TipoConsentimiento,
@@ -125,4 +128,10 @@ export const api = {
     pedir<{ medicamento_id: number; fecha: string }>('POST', `${persona(id)}/medicamentos/${medicamentoId}/tomas`),
   borrarHistorial: (id: string) => pedir<{ sesiones_borradas: number }>('DELETE', `${persona(id)}/historial`),
   alertas: () => pedir<{ alertas: AlertaVista[] }>('GET', '/alertas'),
+
+  iniciarPlatica: () => pedir<RespuestaInicio>('POST', '/sesiones/iniciar'),
+  turno: (sesionId: string, texto: string) =>
+    pedir<RespuestaTurno>('POST', `/sesiones/${encodeURIComponent(sesionId)}/turno`, { texto }),
+  terminarPlatica: (sesionId: string) =>
+    pedir<RespuestaCierre>('POST', `/sesiones/${encodeURIComponent(sesionId)}/terminar`),
 };

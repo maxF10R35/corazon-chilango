@@ -6,6 +6,9 @@ import type {
   AlertaVista,
   ContactoDificil,
   EstadoConsentimiento,
+  RespuestaCierre,
+  RespuestaInicio,
+  RespuestaTurno,
   ResumenPersona,
   TipoConsentimiento,
   UsuarioDemo,
@@ -24,6 +27,23 @@ const HOY = '2026-11-23T09:00:00-06:00';
 const EN_UN_ANIO = '2027-11-23T09:00:00-06:00';
 
 export type Llamada = { metodo: string; ruta: string; cuerpo?: unknown };
+
+export const FRASES = ['Amanecí tranquila, salí a caminar al jardín.', 'Avísale a mi hija que me hable.'];
+
+/** Plática simulada: lo que contesta Cochi lo decide cada prueba (`responder`). */
+export type Platica = {
+  inicio: Partial<RespuestaInicio>;
+  responder: (texto: string) => Partial<RespuestaTurno> | Promise<Partial<RespuestaTurno>>;
+  cierre: Partial<RespuestaCierre>;
+};
+
+const turno = (respuesta: string): RespuestaTurno => ({
+  respuesta,
+  modo_crisis: false,
+  nivel_crisis: 'ninguno',
+  banner: null,
+  esperando_confirmacion: false,
+});
 
 export function permiso(tipo: TipoConsentimiento, vigente: boolean, extra: Partial<EstadoConsentimiento> = {}) {
   return {
@@ -53,14 +73,21 @@ export function persona(id: string, nombre: string, activos: TipoConsentimiento[
     consentimientos: TIPOS.map(t => permiso(t, activos.includes(t))) as EstadoConsentimiento[],
     vinculos: [] as VinculoPersona[],
     alertas: [] as AlertaVista[],
+    platica: {
+      inicio: {},
+      responder: () => ({}),
+      cierre: {},
+    } as Platica,
     sesiones: 3, // pláticas guardadas (sin texto), para «Borrar mi historial»
   };
 }
 
 export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: UsuarioDemo[] = []) {
-  const estado = structuredClone(inicial);
+  const { platica, ...datos } = inicial;
+  const estado = { ...structuredClone(datos), platica }; // la plática (con funciones) va por referencia
   const llamadas: Llamada[] = [];
   const fallas = new Map<string, number>(); // ruta → código de error que responde
+  let sesiones = 0;
   const id = estado.resumen.id;
   const base = `/personas/${id}`;
 
@@ -120,6 +147,30 @@ export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: Usu
       return responder(201, { id: 1, ...cuerpo, origen: 'formulario', estado: 'confirmado', editado_por: null, confirmado_en: HOY });
     }
     if (metodo === 'POST' && ruta === `${base}/contactos`) return responder(201, { familiar_id: 'F-NUEVO', estado: 'invitado' });
+    if (metodo === 'POST' && ruta === '/sesiones/iniciar') {
+      sesiones += 1;
+      return responder(200, {
+        sesion_id: `s${sesiones}`,
+        saludo: `¡Hola, ${estado.resumen.nombre}! ¿Cómo amaneció?`,
+        consentimiento: true,
+        esperando_confirmacion: false,
+        frases_sugeridas: FRASES,
+        ...estado.platica.inicio,
+      });
+    }
+    const enPlatica = ruta.match(/^\/sesiones\/([^/]+)\/(turno|terminar)$/);
+    if (metodo === 'POST' && enPlatica?.[2] === 'turno') {
+      return responder(200, { ...turno('Qué gusto platicar con usted.'), ...(await estado.platica.responder(cuerpo.texto)) });
+    }
+    if (metodo === 'POST' && enPlatica?.[2] === 'terminar') {
+      return responder(200, {
+        cierre: 'Guardé solo cómo se sintió hoy, no lo que me contó.',
+        guardada: true,
+        modo_crisis: false,
+        banner: null,
+        ...estado.platica.cierre,
+      });
+    }
     const toma = ruta.match(/^\/personas\/[^/]+\/medicamentos\/(\d+)\/tomas$/);
     if (metodo === 'POST' && toma) {
       if (estado.resumen.proximo_recordatorio?.medicamento_id === Number(toma[1])) estado.resumen.proximo_recordatorio.confirmada = true;

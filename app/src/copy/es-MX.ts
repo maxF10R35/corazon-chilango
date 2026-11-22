@@ -182,6 +182,25 @@ export const copy = {
     bannerCoordinacion: 'Coordinación del piloto',
   },
 
+  /** Plática con Cochi (docs/04 §3, punto 5). Las respuestas de Cochi vienen del guion por la API. */
+  conversacion: {
+    sinGuardar: 'Hoy no se guardará nada.',
+    vozDeCochi: 'Voz de {asistente}',
+    burbujaCochi: '{asistente} dice: {texto}',
+    burbujaPersona: 'Usted dijo: {texto}',
+    ultimoDeCochi: 'lo último que dijo {asistente}',
+    escribir: 'Escriba aquí lo que quiere decir',
+    ejemplo: 'Escriba o toque una frase',
+    enviar: 'Enviar',
+    frases: 'O toque una frase:',
+    verFrases: 'Ver frases sugeridas',
+    ocultarFrases: 'Ocultar frases sugeridas',
+    terminar: 'Terminar plática',
+    volver: 'Volver a Platicar',
+    terminada: 'Esta plática ya terminó.',
+    otraPlatica: 'Empezar otra plática',
+  },
+
   /** Botón de crisis (D8): Línea de la Vida, gratuita (docs/04 §3, punto 5). */
   crisis: {
     etiqueta: 'Hablar con alguien ahora: llamar a la Línea de la Vida, 800 911 2000',

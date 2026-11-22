@@ -82,3 +82,20 @@ export type BannerAviso = { regla: string; para: 'familiar' | 'coordinacion'; no
 
 /** Lo que la persona ve de sus alertas (solo para saber si hay una R4 abierta). */
 export type AlertaVista = { id: number; regla: string; nivel: number | null; estado: string; abierta: boolean };
+
+/** Plática con Cochi: el texto del turno va a la API y no se guarda en ningún lado (docs/02 §1). */
+export type RespuestaInicio = {
+  sesion_id: string;
+  saludo: string;
+  consentimiento: boolean;
+  esperando_confirmacion: boolean;
+  frases_sugeridas: string[];
+};
+export type RespuestaTurno = {
+  respuesta: string;
+  modo_crisis: boolean;
+  nivel_crisis: string;
+  banner: BannerAviso | null;
+  esperando_confirmacion: boolean;
+};
+export type RespuestaCierre = { cierre: string; guardada: boolean; modo_crisis: boolean; banner: BannerAviso | null };
