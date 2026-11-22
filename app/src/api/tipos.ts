@@ -99,3 +99,15 @@ export type RespuestaTurno = {
   esperando_confirmacion: boolean;
 };
 export type RespuestaCierre = { cierre: string; guardada: boolean; modo_crisis: boolean; banner: BannerAviso | null };
+
+/** «Mis señales»: una por plática, sin texto (docs/02 §1). */
+export type SenalPlatica = {
+  sesion_id: number;
+  fecha: string;
+  senal: string;
+  confianza: 'baja' | 'media' | 'alta';
+  mostrar_como: 'senal' | 'inconcluso';
+  corregida_por_persona: boolean;
+};
+
+export type DecisionVinculo = 'aprobar' | 'rechazar' | 'autorizar' | 'revocar';

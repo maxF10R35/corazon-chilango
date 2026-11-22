@@ -6,10 +6,12 @@ import type {
   AlertaVista,
   ContactoDificil,
   EstadoConsentimiento,
+  RasgoFicha,
   RespuestaCierre,
   RespuestaInicio,
   RespuestaTurno,
   ResumenPersona,
+  SenalPlatica,
   TipoConsentimiento,
   UsuarioDemo,
   VinculoPersona,
@@ -73,6 +75,8 @@ export function persona(id: string, nombre: string, activos: TipoConsentimiento[
     consentimientos: TIPOS.map(t => permiso(t, activos.includes(t))) as EstadoConsentimiento[],
     vinculos: [] as VinculoPersona[],
     alertas: [] as AlertaVista[],
+    senales: [] as SenalPlatica[],
+    ficha: [] as RasgoFicha[],
     platica: {
       inicio: {},
       responder: () => ({}),
@@ -113,6 +117,8 @@ export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: Usu
       if (ruta === `${base}/consentimientos`) return responder(200, estado.consentimientos);
       if (ruta === `${base}/vinculos`) return responder(200, estado.vinculos);
       if (ruta === '/alertas') return responder(200, { alertas: estado.alertas });
+      if (ruta === `${base}/senales`) return responder(200, estado.senales);
+      if (ruta === `${base}/ficha`) return responder(200, estado.ficha);
     }
     const cambio = ruta.match(/^\/personas\/[^/]+\/consentimientos\/(\w+)$/);
     if (metodo === 'PUT' && cambio) {
@@ -147,6 +153,38 @@ export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: Usu
       return responder(201, { id: 1, ...cuerpo, origen: 'formulario', estado: 'confirmado', editado_por: null, confirmado_en: HOY });
     }
     if (metodo === 'POST' && ruta === `${base}/contactos`) return responder(201, { familiar_id: 'F-NUEVO', estado: 'invitado' });
+    const vinculo = ruta.match(/^\/personas\/[^/]+\/vinculos\/([^/]+)$/);
+    if (metodo === 'PUT' && vinculo) {
+      const v = estado.vinculos.find(x => x.familiar_id === vinculo[1])!;
+      const siguiente = Math.max(0, ...estado.vinculos.map(x => (x.estado === 'autorizado' ? (x.orden ?? 0) : 0))) + 1;
+      if (cuerpo.decision === 'rechazar' || cuerpo.decision === 'revocar') Object.assign(v, { estado: 'revocado', orden: null });
+      else Object.assign(v, { estado: 'autorizado', orden: siguiente });
+      return responder(200, { familiar_id: v.familiar_id, estado: v.estado, orden: v.orden });
+    }
+    if (metodo === 'POST' && ruta === `${base}/solicitudes-contacto`) {
+      const principal = estado.vinculos.find(x => x.estado === 'autorizado' && x.orden === 1)?.nombre_pila;
+      return responder(201, { alerta_id: 9, principal });
+    }
+    if (metodo === 'PUT' && ruta === `${base}/pausa`) {
+      const dia = 24 * 60 * 60 * 1000;
+      estado.resumen.pausa_hasta = cuerpo.dias ? new Date(Date.parse(HOY) + cuerpo.dias * dia).toISOString() : null;
+      return responder(200, { pausa_hasta: estado.resumen.pausa_hasta });
+    }
+    const correccion = ruta.match(/^\/personas\/[^/]+\/senales\/(\d+)\/no-era-asi$/);
+    if (metodo === 'PUT' && correccion) {
+      estado.senales.find(s => s.sesion_id === Number(correccion[1]))!.corregida_por_persona = true;
+      return responder(200, { sesion_id: Number(correccion[1]), corregida_por_persona: true });
+    }
+    const rasgo = ruta.match(/^\/personas\/[^/]+\/ficha\/(\d+)(?:\/(confirmar|rechazar))?$/);
+    if (rasgo && metodo === 'POST') {
+      const r = estado.ficha.find(x => x.id === Number(rasgo[1]))!;
+      r.estado = rasgo[2] === 'confirmar' ? 'confirmado' : 'rechazado';
+      return responder(200, r);
+    }
+    if (rasgo && metodo === 'DELETE') {
+      estado.ficha = estado.ficha.filter(x => x.id !== Number(rasgo[1]));
+      return responder(204);
+    }
     if (metodo === 'POST' && ruta === '/sesiones/iniciar') {
       sesiones += 1;
       return responder(200, {

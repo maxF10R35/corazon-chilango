@@ -1,0 +1,115 @@
+import { render, screen, userEvent } from '@testing-library/react-native';
+
+import type { UsuarioDemo, VinculoPersona } from '../src/api/client';
+import { copy, formatear } from '../src/copy/es-MX';
+import { Navegacion } from '../src/navigation/Navegacion';
+import { ProveedorSesion } from '../src/state/sesion';
+import { crearApiFalsa, persona } from './apiFalsa';
+
+const t = copy.miFamilia;
+const f = copy.configuracion;
+const LUIS: UsuarioDemo = { id: 'P-0007', rol: 'persona_mayor', etiqueta: 'Don Luis' };
+const CHELO: UsuarioDemo = { id: 'P-0044', rol: 'persona_mayor', etiqueta: 'Doña Chelo' };
+
+const vinculo = (familiar_id: string, nombre_pila: string, parentesco: string, estado: VinculoPersona['estado'], orden: number | null) =>
+  ({ familiar_id, nombre_pila, parentesco, estado, orden, alta_por: 'persona' }) as VinculoPersona;
+
+function luis(activos: Parameters<typeof persona>[2] = ['compartir_familiar']) {
+  const datos = persona('P-0007', 'Luis', activos);
+  datos.vinculos = [
+    vinculo('F-ANA', 'Ana', 'hija', 'autorizado', 1),
+    vinculo('F-MARCO', 'Marco', 'vecino de confianza', 'autorizado', 2),
+    vinculo('F-ROBERTO', 'Roberto', 'sobrino', 'solicitud_pendiente', null),
+    vinculo('F-FER', 'Fer', 'nieta', 'aceptado', null),
+    vinculo('F-PATY', 'Paty', 'nuera', 'invitado', null),
+  ];
+  return datos;
+}
+
+async function abrirMiFamilia(usuario: UsuarioDemo) {
+  await render(
+    <ProveedorSesion usuarioInicial={usuario}>
+      <Navegacion />
+    </ProveedorSesion>,
+  );
+  const u = userEvent.setup();
+  await u.press(await screen.findByLabelText(copy.navegacion.miFamilia));
+  await screen.findByRole('header', { name: t.titulo });
+  return u;
+}
+
+test('familiares en orden, quién falta por activar y sin botón «Agregar» porque ya tiene familiares', async () => {
+  crearApiFalsa(luis());
+  await abrirMiFamilia(LUIS);
+  expect(screen.getByText('Ana · hija')).toBeOnTheScreen();
+  expect(screen.getByText(t.primero)).toBeOnTheScreen();
+  expect(screen.getByText(formatear(t.despues, { orden: 2 }))).toBeOnTheScreen();
+  expect(screen.getByText(formatear(t.pendienteActivar, { nombre: 'Paty' }))).toBeOnTheScreen();
+  expect(screen.queryByLabelText(t.agregar)).toBeNull();
+  expect(screen.getByText(formatear(t.pedir, { principal: 'Ana' }))).toBeOnTheScreen();
+});
+
+test('aprobar o rechazar la solicitud de Roberto', async () => {
+  const api = crearApiFalsa(luis());
+  const u = await abrirMiFamilia(LUIS);
+  expect(screen.getByText(formatear(t.pidioVer, { nombre: 'Roberto', parentesco: 'sobrino' }))).toBeOnTheScreen();
+  await u.press(screen.getByLabelText(formatear(t.aprobarEtiqueta, { nombre: 'Roberto' })));
+  expect(api.cambios()).toEqual([{ metodo: 'PUT', ruta: '/personas/P-0007/vinculos/F-ROBERTO', cuerpo: { decision: 'aprobar' } }]);
+  expect(await screen.findByText('Roberto · sobrino')).toBeOnTheScreen();
+  expect(screen.getByText(formatear(t.despues, { orden: 3 }))).toBeOnTheScreen();
+});
+
+test('el contacto que ya activó su cuenta: Cochi pregunta y con «Sí» queda autorizado; «Ahora no» no cambia nada', async () => {
+  const api = crearApiFalsa(luis());
+  const u = await abrirMiFamilia(LUIS);
+  expect(screen.getByText(formatear(t.activoCuenta, { nombre: 'Fer' }))).toBeOnTheScreen();
+  await u.press(screen.getByLabelText(t.ahoraNo));
+  expect(screen.queryByText(formatear(t.activoCuenta, { nombre: 'Fer' }))).toBeNull();
+  expect(api.cambios()).toEqual([]);
+});
+
+test('con «Sí» el contacto nuevo queda autorizado al final de la jerarquía', async () => {
+  const api = crearApiFalsa(luis());
+  const u = await abrirMiFamilia(LUIS);
+  await u.press(screen.getByRole('button', { name: copy.comun.si }));
+  expect(api.cambios()).toEqual([{ metodo: 'PUT', ruta: '/personas/P-0007/vinculos/F-FER', cuerpo: { decision: 'autorizar' } }]);
+  expect(await screen.findByText(formatear(t.autorizado, { nombre: 'Fer' }))).toBeOnTheScreen();
+});
+
+test('pedir a su principal que agregue a alguien: escribe el nombre, confirma y se crea la R5', async () => {
+  const api = crearApiFalsa(luis());
+  const u = await abrirMiFamilia(LUIS);
+  await u.type(screen.getByLabelText(t.pedirNombre), 'Lupita');
+  await u.press(screen.getByLabelText(formatear(t.pedirBoton, { principal: 'Ana' })));
+  expect(screen.getByText(formatear(t.pedirConfirmar.mensaje, { principal: 'Ana', nombre: 'Lupita' }))).toBeOnTheScreen();
+  await u.press(screen.getByLabelText(t.pedirConfirmar.confirmar));
+  expect(api.cambios()).toEqual([{ metodo: 'POST', ruta: '/personas/P-0007/solicitudes-contacto', cuerpo: { nombre: 'Lupita' } }]);
+  expect(await screen.findByText(formatear(t.pedido, { principal: 'Ana', nombre: 'Lupita' }))).toBeOnTheScreen();
+});
+
+test('sin el permiso de compartir no se puede pedir, y la app dice por qué', async () => {
+  crearApiFalsa(luis([]));
+  await abrirMiFamilia(LUIS);
+  expect(screen.getByText(t.pedirNecesita)).toBeOnTheScreen();
+  expect(screen.queryByLabelText(t.pedirNombre)).toBeNull();
+});
+
+test('sin familiares (caso C): «Agregar a alguien de su familia» con el formulario', async () => {
+  const api = crearApiFalsa(persona('P-0044', 'Chelo', ['compartir_familiar']));
+  const u = await abrirMiFamilia(CHELO);
+  expect(screen.getByText(t.sinFamiliares)).toBeOnTheScreen();
+  await u.press(screen.getByLabelText(t.agregar));
+  await u.type(screen.getByLabelText(f.familiarNombre), 'Paty');
+  await u.type(screen.getByLabelText(f.familiarParentesco), 'hija');
+  await u.type(screen.getByLabelText(f.familiarTelefono), '+52 55 0000 0441');
+  await u.type(screen.getByLabelText(f.familiarCorreo), 'paty@ejemplo.com');
+  await u.press(screen.getByLabelText(f.familiarGuardar));
+  expect(api.cambios()).toEqual([
+    {
+      metodo: 'POST',
+      ruta: '/personas/P-0044/contactos',
+      cuerpo: { nombre_pila: 'Paty', parentesco: 'hija', telefono: '+52 55 0000 0441', correo: 'paty@ejemplo.com' },
+    },
+  ]);
+  expect(await screen.findByText(formatear(t.agregado, { nombre: 'Paty' }))).toBeOnTheScreen();
+});

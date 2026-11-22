@@ -15,12 +15,14 @@ import type {
   CampoFormulario,
   EleccionContactoDificil,
   EstadoConsentimiento,
+  DecisionVinculo,
   RasgoFicha,
   RespuestaCierre,
   RespuestaInicio,
   RespuestaTurno,
   ResumenPersona,
   Salud,
+  SenalPlatica,
   TipoConsentimiento,
   UsuarioDemo,
   VinculoPersona,
@@ -128,6 +130,23 @@ export const api = {
     pedir<{ medicamento_id: number; fecha: string }>('POST', `${persona(id)}/medicamentos/${medicamentoId}/tomas`),
   borrarHistorial: (id: string) => pedir<{ sesiones_borradas: number }>('DELETE', `${persona(id)}/historial`),
   alertas: () => pedir<{ alertas: AlertaVista[] }>('GET', '/alertas'),
+  decidirVinculo: (id: string, familiarId: string, decision: DecisionVinculo) =>
+    pedir<{ familiar_id: string; estado: string; orden: number | null }>(
+      'PUT',
+      `${persona(id)}/vinculos/${encodeURIComponent(familiarId)}`,
+      { decision },
+    ),
+  pedirContacto: (id: string, nombre: string) =>
+    pedir<{ alerta_id: number; principal: string }>('POST', `${persona(id)}/solicitudes-contacto`, { nombre }),
+  pausar: (id: string, dias: number | null) =>
+    pedir<{ pausa_hasta: string | null }>('PUT', `${persona(id)}/pausa`, dias === null ? {} : { dias }),
+  senales: (id: string) => pedir<SenalPlatica[]>('GET', `${persona(id)}/senales`),
+  noEraAsi: (id: string, sesionId: number) =>
+    pedir<{ sesion_id: number; corregida_por_persona: boolean }>('PUT', `${persona(id)}/senales/${sesionId}/no-era-asi`),
+  ficha: (id: string) => pedir<RasgoFicha[]>('GET', `${persona(id)}/ficha`),
+  decidirRasgo: (id: string, rasgoId: number, decision: 'confirmar' | 'rechazar') =>
+    pedir<RasgoFicha>('POST', `${persona(id)}/ficha/${rasgoId}/${decision}`),
+  borrarRasgo: (id: string, rasgoId: number) => pedir<void>('DELETE', `${persona(id)}/ficha/${rasgoId}`),
 
   iniciarPlatica: () => pedir<RespuestaInicio>('POST', '/sesiones/iniciar'),
   turno: (sesionId: string, texto: string) =>

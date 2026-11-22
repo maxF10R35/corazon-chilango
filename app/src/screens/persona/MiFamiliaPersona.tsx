@@ -1,12 +1,243 @@
-import { Pantalla } from '../../components/Pantalla';
-import { Provisional } from '../../components/Provisional';
-import { copy } from '../../copy/es-MX';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useState } from 'react';
+import { View } from 'react-native';
 
-/** Mi familia (provisional): se completa en el paso D de P07. */
+import { api, type VinculoPersona } from '../../api/client';
+import { BotonEscuchar } from '../../components/BotonEscuchar';
+import { BotonGrande } from '../../components/BotonGrande';
+import { CampoTexto } from '../../components/CampoTexto';
+import { Chip } from '../../components/Chip';
+import { useConfirmacion } from '../../components/Dialogo';
+import { Cargando, ErrorCarga } from '../../components/EstadoCarga';
+import { FormularioFamiliar } from '../../components/FormularioFamiliar';
+import { Pantalla } from '../../components/Pantalla';
+import { Tarjeta } from '../../components/Tarjeta';
+import { Texto } from '../../components/Texto';
+import { copy, formatear } from '../../copy/es-MX';
+import { useSesion } from '../../state/sesion';
+import { useCarga } from '../../state/useCarga';
+import { useTema } from '../../theme/TemaContext';
+import { mensajeDeError } from './permisos';
+
+const t = copy.miFamilia;
+
+type Datos = { vinculos: VinculoPersona[]; comparte: boolean };
+
+/**
+ * Mi familia (docs/04 §3, punto 6; D10, D11): familiares en orden de jerarquía, solicitudes de acceso, contactos
+ * que ya activaron su cuenta (Cochi pregunta si pueden ver cómo ha estado) y agregar o pedir que agreguen a
+ * alguien. Sin botón «Agregar» si ya tiene familiares: en su lugar «Pedir a {principal}…» (R5).
+ */
 export function MiFamiliaPersona() {
+  const tema = useTema();
+  const id = useSesion().usuario?.id ?? '';
+  const { carga, recargar, actualizar } = useCarga<Datos>(async () => {
+    const [vinculos, resumen] = await Promise.all([api.vinculos(id), api.persona(id)]);
+    return { vinculos, comparte: resumen.permisos_activos.includes('compartir_familiar') };
+  }, [id]);
+  const { confirmar, dialogo } = useConfirmacion();
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [formulario, setFormulario] = useState(false);
+  const [nombre, setNombre] = useState('');
+  const [ocultos, setOcultos] = useState<string[]>([]); // «Ahora no»: se vuelve a preguntar otro día
+
+  useFocusEffect(
+    useCallback(() => {
+      void actualizar();
+    }, [actualizar]),
+  );
+
+  const ejecutar = async (accion: () => Promise<string | null>) => {
+    setOcupado(true);
+    setError(null);
+    setAviso(null);
+    try {
+      const resultado = await accion();
+      if (resultado) setAviso(resultado);
+      await actualizar();
+    } catch (e) {
+      setError(mensajeDeError(e));
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  if (carga.estado === 'cargando') return <Pantalla><Cargando /></Pantalla>;
+  if (carga.estado === 'error') return <Pantalla><ErrorCarga error={carga.error} reintentar={recargar} /></Pantalla>;
+
+  const { vinculos, comparte } = carga.datos;
+  const autorizados = vinculos.filter(v => v.estado === 'autorizado').sort((a, b) => (a.orden ?? 99) - (b.orden ?? 99));
+  const activaron = vinculos.filter(v => v.estado === 'aceptado' && !ocultos.includes(v.familiar_id));
+  const invitados = vinculos.filter(v => v.estado === 'invitado');
+  const solicitudes = vinculos.filter(v => v.estado === 'solicitud_pendiente');
+  const principal = autorizados[0]?.nombre_pila;
+
+  const pedir = () =>
+    ejecutar(async () => {
+      const limpio = nombre.trim();
+      if (!principal || !(await confirmar({ ...t.pedirConfirmar, mensaje: formatear(t.pedirConfirmar.mensaje, { principal, nombre: limpio }) }))) {
+        return null;
+      }
+      await api.pedirContacto(id, limpio);
+      setNombre('');
+      return formatear(t.pedido, { principal, nombre: limpio });
+    });
+
   return (
     <Pantalla>
-      <Provisional titulo={copy.provisional.miFamilia.titulo} descripcion={copy.provisional.miFamilia.descripcion} fase={7} />
+      <Texto tamano="titulo" peso="extra" accessibilityRole="header">
+        {t.titulo}
+      </Texto>
+      <Texto>{autorizados.length > 0 ? t.intro : t.sinFamiliares}</Texto>
+
+      {aviso && (
+        <Tarjeta acento="terciario">
+          <Texto peso="negrita" accessibilityLiveRegion="polite">
+            {aviso}
+          </Texto>
+        </Tarjeta>
+      )}
+      {error && (
+        <Tarjeta acento="accionBorde">
+          <Texto peso="negrita" accessibilityRole="alert">
+            {error}
+          </Texto>
+        </Tarjeta>
+      )}
+
+      {autorizados.map(v => (
+        <Tarjeta key={v.familiar_id} acento="primario">
+          <Texto tamano="subtitulo" peso="extra">
+            {formatear(t.familiar, { nombre: v.nombre_pila, parentesco: v.parentesco })}
+          </Texto>
+          <Chip
+            texto={v.orden === 1 ? t.primero : formatear(t.despues, { orden: v.orden ?? '' })}
+            icono="format-list-numbered"
+            tono="primario"
+          />
+        </Tarjeta>
+      ))}
+
+      {activaron.map(v => {
+        const pregunta = formatear(t.activoCuenta, { nombre: v.nombre_pila });
+        return (
+          <Tarjeta key={v.familiar_id} acento="accionBorde">
+            <Texto tamano="subtitulo" peso="extra">
+              {pregunta}
+            </Texto>
+            <BotonEscuchar texto={pregunta} tema={v.nombre_pila} />
+            <BotonGrande
+              texto={copy.comun.si}
+              icono="check"
+              deshabilitado={ocupado}
+              onPress={() =>
+                ejecutar(async () => {
+                  await api.decidirVinculo(id, v.familiar_id, 'autorizar');
+                  return formatear(t.autorizado, { nombre: v.nombre_pila });
+                })
+              }
+            />
+            <BotonGrande
+              texto={t.ahoraNo}
+              variante="secundario"
+              deshabilitado={ocupado}
+              onPress={() => setOcultos(actuales => [...actuales, v.familiar_id])}
+            />
+          </Tarjeta>
+        );
+      })}
+
+      {invitados.map(v => (
+        <Tarjeta key={v.familiar_id} acento="borde">
+          <Texto peso="negrita">{formatear(t.familiar, { nombre: v.nombre_pila, parentesco: v.parentesco })}</Texto>
+          <Chip texto={formatear(t.pendienteActivar, { nombre: v.nombre_pila })} icono="email-outline" />
+        </Tarjeta>
+      ))}
+
+      {solicitudes.length > 0 && (
+        <Texto tamano="subtitulo" peso="extra" accessibilityRole="header">
+          {t.solicitudes}
+        </Texto>
+      )}
+      {solicitudes.map(v => (
+        <Tarjeta key={v.familiar_id} acento="accionBorde">
+          <Texto peso="negrita">{formatear(t.pidioVer, { nombre: v.nombre_pila, parentesco: v.parentesco })}</Texto>
+          <View style={{ flexDirection: 'row', gap: tema.espacios.s }}>
+            <View style={{ flex: 1 }}>
+              <BotonGrande
+                texto={t.aprobar}
+                etiqueta={formatear(t.aprobarEtiqueta, { nombre: v.nombre_pila })}
+                icono="check"
+                deshabilitado={ocupado}
+                onPress={() =>
+                  ejecutar(async () => {
+                    await api.decidirVinculo(id, v.familiar_id, 'aprobar');
+                    return null;
+                  })
+                }
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <BotonGrande
+                texto={t.rechazar}
+                etiqueta={formatear(t.rechazarEtiqueta, { nombre: v.nombre_pila })}
+                icono="close"
+                variante="secundario"
+                deshabilitado={ocupado}
+                onPress={() =>
+                  ejecutar(async () => {
+                    await api.decidirVinculo(id, v.familiar_id, 'rechazar');
+                    return null;
+                  })
+                }
+              />
+            </View>
+          </View>
+        </Tarjeta>
+      ))}
+
+      {principal ? (
+        <Tarjeta>
+          <Texto tamano="subtitulo" peso="extra" accessibilityRole="header">
+            {formatear(t.pedir, { principal })}
+          </Texto>
+          {comparte ? (
+            <>
+              <CampoTexto etiqueta={t.pedirNombre} ayuda={t.pedirAyuda} valor={nombre} onCambio={setNombre} maxLength={40} />
+              <BotonGrande
+                texto={formatear(t.pedirBoton, { principal })}
+                icono="account-plus-outline"
+                deshabilitado={ocupado || nombre.trim() === ''}
+                onPress={pedir}
+              />
+            </>
+          ) : (
+            <Texto>{t.pedirNecesita}</Texto>
+          )}
+        </Tarjeta>
+      ) : formulario ? (
+        <Tarjeta>
+          <Texto tamano="subtitulo" peso="extra" accessibilityRole="header">
+            {t.agregar}
+          </Texto>
+          <FormularioFamiliar
+            ocupado={ocupado}
+            onCancelar={() => setFormulario(false)}
+            onGuardar={datos =>
+              ejecutar(async () => {
+                await api.darDeAltaContacto(id, datos);
+                setFormulario(false);
+                return formatear(t.agregado, { nombre: datos.nombre_pila });
+              })
+            }
+          />
+        </Tarjeta>
+      ) : (
+        <BotonGrande texto={t.agregar} icono="account-plus-outline" onPress={() => setFormulario(true)} />
+      )}
+      {dialogo}
     </Pantalla>
   );
 }

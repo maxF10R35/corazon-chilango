@@ -3,7 +3,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { api, type ContactoNuevo, type TipoConsentimiento } from '../../api/client';
+import { api, type TipoConsentimiento } from '../../api/client';
 import { BotonEscuchar } from '../../components/BotonEscuchar';
 import { BotonGrande } from '../../components/BotonGrande';
 import { CampoTexto } from '../../components/CampoTexto';
@@ -11,6 +11,7 @@ import { Chip } from '../../components/Chip';
 import { CuentaDemo } from '../../components/CuentaDemo';
 import { useConfirmacion } from '../../components/Dialogo';
 import { Cargando, ErrorCarga } from '../../components/EstadoCarga';
+import { FormularioFamiliar } from '../../components/FormularioFamiliar';
 import { Icono } from '../../components/Icono';
 import { Opcion } from '../../components/Opcion';
 import { Pantalla } from '../../components/Pantalla';
@@ -40,7 +41,6 @@ type Paso =
 
 const t = copy.configuracion;
 const p = copy.permisos;
-const FAMILIAR_VACIO: ContactoNuevo = { nombre_pila: '', parentesco: '', telefono: '', correo: '' };
 
 /** Orden de docs/04 §3, punto 3; el alta del primer familiar solo si no tiene ninguno autorizado (caso C). */
 function pasosPara(datos: DatosPersona): Paso[] {
@@ -85,7 +85,7 @@ function Asistente({ id, datos, actualizar }: { id: string; datos: DatosPersona;
   const [domicilio, setDomicilio] = useState<string | null>(null);
   const [nombre, setNombre] = useState(datos.resumen.nombre);
   const [temas, setTemas] = useState('');
-  const [familiar, setFamiliar] = useState<ContactoNuevo | null>(null);
+  const [formulario, setFormulario] = useState(false);
   const [agregado, setAgregado] = useState<string | null>(null);
 
   const paso = pasos[indice];
@@ -219,36 +219,24 @@ function Asistente({ id, datos, actualizar }: { id: string; datos: DatosPersona;
         );
       case 'familiar':
         if (agregado !== null) return <BotonGrande texto={t.siguiente} icono="arrow-right" onPress={avanzar} />;
-        if (familiar === null) return siNo(() => setFamiliar(FAMILIAR_VACIO), avanzar);
+        if (!formulario) return siNo(() => setFormulario(true), avanzar);
         return (
-          <>
-            <CampoTexto etiqueta={t.familiarNombre} valor={familiar.nombre_pila}
-              onCambio={v => setFamiliar({ ...familiar, nombre_pila: v })} autoCapitalize="words" />
-            <CampoTexto etiqueta={t.familiarParentesco} valor={familiar.parentesco}
-              onCambio={v => setFamiliar({ ...familiar, parentesco: v })} />
-            <CampoTexto etiqueta={t.familiarTelefono} valor={familiar.telefono} keyboardType="phone-pad"
-              onCambio={v => setFamiliar({ ...familiar, telefono: v })} />
-            <CampoTexto etiqueta={t.familiarCorreo} ayuda={t.familiarAyuda} valor={familiar.correo}
-              keyboardType="email-address" autoCapitalize="none"
-              onCambio={v => setFamiliar({ ...familiar, correo: v })} />
-            <BotonGrande
-              texto={t.familiarGuardar}
-              deshabilitado={ocupado || Object.values(familiar).some(v => typeof v === 'string' && v.trim() === '')}
-              onPress={async () => {
-                setOcupado(true);
-                setError(null);
-                try {
-                  await api.darDeAltaContacto(id, { ...familiar, nombre_pila: familiar.nombre_pila.trim() });
-                  setAgregado(familiar.nombre_pila.trim());
-                } catch (e) {
-                  setError(mensajeDeError(e));
-                } finally {
-                  setOcupado(false);
-                }
-              }}
-            />
-            <BotonGrande texto={copy.comun.cancelar} variante="secundario" onPress={() => setFamiliar(null)} />
-          </>
+          <FormularioFamiliar
+            ocupado={ocupado}
+            onCancelar={() => setFormulario(false)}
+            onGuardar={async datosFamiliar => {
+              setOcupado(true);
+              setError(null);
+              try {
+                await api.darDeAltaContacto(id, datosFamiliar);
+                setAgregado(datosFamiliar.nombre_pila);
+              } catch (e) {
+                setError(mensajeDeError(e));
+              } finally {
+                setOcupado(false);
+              }
+            }}
+          />
         );
       case 'fin':
         return <BotonGrande texto={t.irInicio} icono="home-heart" onPress={terminar} />;

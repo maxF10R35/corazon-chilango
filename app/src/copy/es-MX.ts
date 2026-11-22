@@ -132,10 +132,6 @@ export const copy = {
       titulo: 'Pendientes de seguimiento humano',
       descripcion: 'Aquí estarán las alertas que nadie de la familia atendió a tiempo.',
     },
-    miFamilia: {
-      titulo: 'Mi familia',
-      descripcion: 'Aquí estarán sus familiares, las solicitudes para ver su resumen y la opción de agregar a alguien.',
-    },
     conversacion: {
       titulo: 'Platicar con {asistente}',
       descripcion: 'Aquí estará la plática con {asistente}: sus mensajes, las frases sugeridas y la lectura en voz alta.',
@@ -208,6 +204,108 @@ export const copy = {
     sinMarcador: 'Si su teléfono no abrió el marcador, marque el 800 911 2000.',
   },
 
+  /** Mi familia (docs/04 §3, punto 6; D10, D11). */
+  miFamilia: {
+    titulo: 'Mi familia',
+    intro: 'Su familia en la app, en el orden en que les aviso.',
+    familiar: '{nombre} · {parentesco}',
+    primero: 'Le aviso primero',
+    despues: 'Le aviso en el lugar {orden}',
+    sinFamiliares: 'Todavía no tiene a nadie de su familia en la app.',
+    pendienteActivar: '{nombre} todavía no activa su cuenta.',
+    activoCuenta: '{nombre} ya activó su cuenta. ¿Quiere que vea cómo ha estado?',
+    ahoraNo: 'Ahora no',
+    autorizado: 'Listo, {nombre} ya podrá ver cómo ha estado.',
+    solicitudes: 'Solicitudes',
+    pidioVer: '{nombre} ({parentesco}) pidió ver su resumen.',
+    aprobar: 'Aprobar',
+    aprobarEtiqueta: 'Aprobar a {nombre}',
+    rechazar: 'Rechazar',
+    rechazarEtiqueta: 'Rechazar a {nombre}',
+    agregar: 'Agregar a alguien de su familia',
+    agregado:
+      'Listo. Le mandamos a {nombre} un enlace para activar su cuenta. Cuando lo haga, le preguntaré si quiere que vea cómo ha estado.',
+    pedir: 'Pedir a {principal} que agregue a alguien',
+    pedirNombre: 'Nombre o apodo de la persona',
+    pedirAyuda: 'Escriba solo el nombre o el apodo, por ejemplo: Fer.',
+    pedirBoton: 'Pedírselo a {principal}',
+    pedirConfirmar: {
+      titulo: 'Pedir que agreguen a alguien',
+      mensaje: '¿Le pido a {principal} que agregue a {nombre}?',
+      confirmar: 'Sí, pedírselo',
+      cancelar: 'Cancelar',
+    },
+    pedido: 'Listo, le pedí a {principal} que agregue a {nombre}. Cuando quede, le pregunto si quiere que vea cómo ha estado.',
+    pedirNecesita: 'Para pedirlo, active «Compartir con mi familia» en Ajustes → Permisos.',
+  },
+
+  /** «Estoy de viaje» (docs/01 §3): mientras dure no se avisa por tres días sin platicar. */
+  viaje: {
+    titulo: 'Estoy de viaje',
+    explicacion: 'Mientras esté de viaje, no le aviso a su familia si pasan tres días sin platicar. Dura como máximo 2 semanas.',
+    activa: 'Estoy de viaje hasta el {fecha}.',
+    inactiva: 'No tiene una pausa activa.',
+    opciones: { 3: '3 días', 7: '1 semana', 14: '2 semanas' },
+    quitar: 'Ya regresé: quitar la pausa',
+  },
+
+  /** «Mis señales»: cada plática con su señal; la persona puede decir «No era así». */
+  senales: {
+    titulo: 'Mis señales',
+    intro: 'Así me pareció que se sentía en cada plática. Si no era así, dígamelo y no contará.',
+    vacio: 'Todavía no hay señales guardadas.',
+    linea: '{senal} · confianza {confianza}',
+    etiquetas: {
+      tranquilidad: 'Tranquilidad',
+      'alegría': 'Alegría',
+      nostalgia: 'Nostalgia',
+      tristeza: 'Tristeza',
+      soledad: 'Soledad',
+      inquietud: 'Inquietud',
+      enojo: 'Enojo',
+      inconcluso: 'Señal inconclusa',
+    } as Record<string, string>,
+    confianzas: { baja: 'baja', media: 'media', alta: 'alta' },
+    noEraAsi: 'No era así',
+    noEraAsiEtiqueta: 'No era así: plática del {fecha}',
+    corregida: 'Usted dijo que no era así.',
+    confirmarNoEraAsi: {
+      titulo: 'No era así',
+      mensaje: 'Esta plática ya no contará en su resumen ni en los avisos a su familia.',
+      confirmar: 'Sí, no era así',
+      cancelar: 'Cancelar',
+    },
+  },
+
+  /** «Así me gusta platicar» (D11): solo lo confirmado llega a Cochi; la persona puede borrar cualquier rasgo. */
+  ficha: {
+    titulo: 'Así me gusta platicar',
+    intro: 'Esto es lo que sé de cómo le gusta platicar. Solo uso lo que usted me confirmó.',
+    vacio: 'Todavía no hay nada aquí.',
+    campos: {
+      nombre_preferido: 'Cómo le llamo',
+      trato: 'Cómo le hablo',
+      estilo: 'Cómo le gusta platicar',
+      diccionario_personal: 'Palabras suyas',
+      temas_que_alegran: 'Temas que le alegran',
+      temas_sensibles: 'Temas que prefiere no tocar',
+      habitual: 'De qué platica seguido',
+      preferencias: 'Sus preferencias',
+    } as Record<string, string>,
+    tratos: { usted: 'De usted', 'tú': 'De tú' } as Record<string, string>,
+    rasgo: '{campo}: {valor}',
+    porConfirmar: 'Por confirmar',
+    pregunta: '¿Es así? {campo}: «{valor}».',
+    borrar: 'Borrar',
+    borrarEtiqueta: 'Borrar: {campo}',
+    confirmarBorrar: {
+      titulo: 'Borrar de su ficha',
+      mensaje: 'Ya no lo voy a tomar en cuenta cuando platiquemos.',
+      confirmar: 'Sí, borrar',
+      cancelar: 'Cancelar',
+    },
+  },
+
   /** «Borrar mi historial» (decisión del equipo en P07): en dos pasos. */
   historial: {
     preguntaTrasRevocar: {
@@ -221,7 +319,7 @@ export const copy = {
       titulo: 'Borrar mi historial',
       mensaje:
         'Se borrarán las señales de cómo se sintió en sus pláticas. Los avisos a su familia y sus permisos se conservan.',
-      confirmar: 'Borrar mi historial',
+      confirmar: 'Sí, borrar mi historial',
       cancelar: 'Cancelar',
     },
     segundoPaso: {
@@ -239,6 +337,10 @@ export const copy = {
     permisosAyuda: 'Qué se comparte y con quién',
     repasar: 'Repasar mis permisos con {asistente}',
     repasarAyuda: '{asistente} le explica cada permiso en voz alta',
+    viaje: 'Estoy de viaje',
+    senales: 'Mis señales',
+    ficha: 'Así me gusta platicar',
+    borrarHistorial: 'Borrar mi historial',
     volver: 'Volver',
   },
 

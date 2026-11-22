@@ -8,7 +8,10 @@ import { Pantalla } from '../components/Pantalla';
 import { ASSISTANT_NAME, copy, formatear } from '../copy/es-MX';
 import { ConfiguracionCochi } from '../screens/persona/ConfiguracionCochi';
 import { ConversacionPersona } from '../screens/persona/ConversacionPersona';
+import { FichaPersona } from '../screens/persona/FichaPersona';
 import { PermisosPersona } from '../screens/persona/PermisosPersona';
+import { SenalesPersona } from '../screens/persona/SenalesPersona';
+import { ViajePersona } from '../screens/persona/ViajePersona';
 import { useSesion } from '../state/sesion';
 import { useCarga } from '../state/useCarga';
 import { useTema } from '../theme/TemaContext';
@@ -49,6 +52,9 @@ export function AreaPersonaMayor() {
         options={{ title: formatear(copy.navegacion.conversacion, { asistente: ASSISTANT_NAME }) }}
       />
       <Area.Screen name="Permisos" component={PermisosPersona} options={{ title: copy.permisos.titulo }} />
+      <Area.Screen name="Viaje" component={ViajePersona} options={{ title: copy.viaje.titulo }} />
+      <Area.Screen name="Senales" component={SenalesPersona} options={{ title: copy.senales.titulo }} />
+      <Area.Screen name="Ficha" component={FichaPersona} options={{ title: copy.ficha.titulo }} />
       <Area.Screen
         name="Configuracion"
         component={ConfiguracionCochi}

@@ -16,6 +16,9 @@ export type PersonaMayorAreaParams = {
   Conversacion: undefined;
   Permisos: undefined;
   Configuracion: undefined;
+  Viaje: undefined;
+  Senales: undefined;
+  Ficha: undefined;
 };
 /** Barra inferior de la persona mayor (P07): Platicar · Mi familia · Ajustes. */
 export type PersonaMayorParams = { Platicar: undefined; MiFamilia: undefined; Ajustes: undefined };
