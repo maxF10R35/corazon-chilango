@@ -154,7 +154,7 @@ export const copy = {
     toqueEtiqueta: 'Toque y hable: platicar con {asistente}',
     estados: {
       lista: 'Lista para escucharle',
-      escuchando: 'Escuchando',
+      escuchando: 'Escribiendo', // sin reconocimiento de voz en la demo: no hay micrófono que escuche
       pensando: 'Pensando',
     },
     permisosActivos: 'Sus permisos activos',

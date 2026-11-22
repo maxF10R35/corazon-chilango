@@ -62,7 +62,7 @@ momentos difíciles (su compadre Toño), plazo de 1.5 h. Luego Frank: "nonono, n
    **en la misma respuesta**: "Listo, Frank: le aviso a Salvador que le gustaría que le llamara…" → R1 nivel 1 con
    Salvador como primera persona; banner discreto.
 2. Frank: "También quisiera que mi nieta Fer me hablara." → Fer no está en su lista (caso B) → Cochi: "Fer no está en su
-   lista. ¿Quiere que le pida a Salvador que la agregue?" → "sí" → R5 a Salvador (72 h, aparte de la R1).
+   lista. ¿Quiere que le pida a Salvador que agregue a Fer?" → "sí" → R5 a Salvador (72 h, aparte de la R1).
 3. Entrar como Salvador → ve la R1 y la R5 → atiende R5 con el formulario (correo, apodos "Fer") → Panel de demo muestra
    el enlace de activación simulado → activar como Fer → Fer ve "Ya estás en la lista de Frank…", sin datos.
 4. Frank inicia sesión → Cochi: "Ya quedó Fer en su lista. ¿Quiere que también vea cómo ha estado?" → "sí" → Fer

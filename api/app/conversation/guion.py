@@ -50,9 +50,10 @@ class GuionDemo:
         return temas[indice % len(temas)]
 
     def respuesta(self, resultado: ResultadoTurno | None, indice_tema: int) -> tuple[str, bool]:
-        """Devuelve (texto, usó_un_tema). Sin resultado (sin consentimiento no se clasifica): escucha y tema."""
+        """Devuelve (texto, usó_un_tema). Sin resultado (sin consentimiento no se clasifica) solo escucha: sin saber
+        cómo se siente, cambiar de tema podría minimizar una tristeza (revisión de lenguaje de P07)."""
         if resultado is None:
-            return f"{self._g['sin_consentimiento_reaccion']} {self.tema(indice_tema)}", True
+            return self._g["sin_consentimiento_reaccion"], False
         if Subsenal.PERCEPCION_DE_CARGA in resultado.subsenales:
             return self._g["respuestas_por_tema"]["percepcion_de_carga"], False
         senal = resultado.senal

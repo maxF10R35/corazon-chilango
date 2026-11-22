@@ -53,7 +53,7 @@ texto del turno (solo en memoria)
 | Nivel | Disparador | Avisos | Plazo | Qué hace Cochi |
 |-------|-----------|--------|-------|----------------|
 | R4 · alta = **nivel 3** | Ideación ("a veces quisiera ya no estar vivo") | Primero el contacto para momentos difíciles (elegido por la persona; si no hay, el orden 1); después sigue la jerarquía (`01` §4) | ⚙ 1.5 h, 1 h menos por salto (mín. 30 min) | Valida sin minimizar · pregunta directa: "¿ha pensado en quitarse la vida o hacerse daño?" · dice con transparencia que avisó · ofrece Línea de la Vida · muestra el botón de crisis |
-| R4 · inminente = **nivel 4** | Plan, medio a la mano, búsqueda de método, o ideación + "estoy solo" | Contacto difícil + toda la jerarquía + **Coordinación**, simultáneo; Coordinación es responsable desde el inicio | ⚙ 15 min | Pregunta solo "¿está solo?" y "¿está a salvo ahorita?" · invita a **moverse a otro lugar de la casa** y respirar · pide contestar el teléfono/puerta · 911 · botón de crisis · no cierra la sesión |
+| R4 · inminente = **nivel 4** | Plan, medio a la mano, búsqueda de método, o ideación + "estoy solo" | Contacto difícil + toda la jerarquía + **Coordinación**, simultáneo; Coordinación es responsable desde el inicio | ⚙ 15 min | Pregunta solo "¿hay alguien con usted?" y "¿está a salvo ahorita?" · invita a **moverse a otro lugar de la casa** y respirar · pide contestar el teléfono/puerta · 911 · botón de crisis · no cierra la sesión |
 
 Integración con las decisiones del 18/11 (ver `CAMBIOS_v2.md` §Integración): en crisis Cochi **sí** dice en la
 plática que avisó (transparencia del protocolo); fuera de crisis el aviso a la persona es el banner discreto.

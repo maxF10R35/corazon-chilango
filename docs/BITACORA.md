@@ -391,3 +391,101 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
 - **Uso de IA**: Claude Code con `prompts/P06_app_base.md` (más D1 y D13 de v2) y `/revisar-lenguaje`. El equipo
   aprobó el plan, la persona nueva para el primer uso y los 14 cambios de lenguaje. Claude generó el código, las
   pruebas y los textos.
+
+### 2026-11-22 · Fase 7 · App de la persona mayor: Platicar, plática con Cochi, Mi familia y Ajustes (P07 + v2)
+- **Hecho**:
+  - **A · API**:
+    - `iniciar` devuelve las frases sugeridas del guion.
+    - El recordatorio trae `medicamento_id`, `es_hoy` y `confirmada`.
+    - La pausa se pide en días.
+    - `POST /solicitudes-contacto` crea la R5 desde la app.
+    - La plática entiende «agrega a…».
+    - `DELETE /historial` borra las señales.
+  - **B · Platicar**:
+    - Saludo, «Toque y hable», estado, permisos activos, recordatorio con «Ya me la tomé», «Dejar de compartir» en
+      dos pasos y luego «¿conservar o borrar su historial?», banner, SOS.
+    - Botón de crisis (D8). Voz es-MX con `expo-speech`; reconocimiento de voz con interfaz preparada y TODO.
+  - **C · Plática**:
+    - Burbujas grandes, frases sugeridas, «Voz de Cochi» y «Escuchar», Sí/No cuando Cochi espera respuesta.
+    - R1 confirmada en la burbuja más el banner (D9); R2 al cerrar; «Hoy no se guardará nada» sin consentimiento.
+    - Modo crisis (D6) sin «Terminar plática»; si la persona sale, la plática se cierra en segundo plano.
+    - Las burbujas viven solo en memoria.
+  - **D · Mi familia y Ajustes**:
+    - Mi familia: familiares en orden, solicitudes, contactos que ya activaron su cuenta (Cochi pregunta) y
+      «Agregar» o «Pedir a {principal}…» (D11).
+    - Ajustes: Estoy de viaje, Mis señales («Señal inconclusa», leyenda, «No era así»), Así me gusta platicar
+      (Cochi pregunta lo pendiente; lo confirmado se borra) y Borrar mi historial.
+    - Recorrido en el navegador y revisión de lenguaje.
+- **Decisiones**:
+  - Equipo:
+    - «Borrar mi historial» borra solo las señales (`Sesion`). Se conservan alertas, acciones, permisos, tomas y
+      ficha. Queda el evento `historial_borrado` y R3 cuenta desde ahí: sin esto, R3 se habría disparado al
+      instante.
+    - «Pedir a {principal} que agregue a alguien» funciona por los dos caminos. El botón es la vía segura. La
+      plática reconoce «agrega a…»: si falta el nombre, Cochi lo pregunta y, si no lo entiende, remite a Mi familia.
+      Las frases viven en `lexico_clasificador.json` y exigen la «a» personal, así que «agrega pan a mi lista» no
+      cuenta.
+  - Plan aprobado:
+    - Barra inferior Platicar · Mi familia · Ajustes.
+    - R1 según D9: el prompt de P07, anterior a v2, decía lo contrario.
+    - La plática se cierra sola si la persona sale.
+    - El botón de crisis se queda en Platicar con una R4 abierta o si hubo crisis en la sesión de la app (texto de
+      cierre del guion).
+    - Los rasgos pendientes los pregunta Cochi en Ajustes.
+    - «Estoy de viaje» por opciones de días.
+  - Revisión de lenguaje (11 filas aprobadas):
+    - Sin masculino genérico en el guion: «escucharle»; «que agregue a {nombre}»; tres textos de crisis («sin
+      compañía», «¿hay alguien con usted?»).
+    - La crisis inminente ya no promete que alguien «venga».
+    - Sin consentimiento, Cochi escucha sin cambiar de tema (antes brincaba a «¿cómo están sus plantas?» después
+      de una tristeza).
+    - Se borró la sección `configuracion_inicial` del guion, que no se usaba y ya no coincidía con la app.
+    - «hojita» → «si lleva un registro».
+    - «Escribiendo» en lugar de «Escuchando» mientras no haya micrófono.
+    - «ahorita» y «despacito» se quedan (español de México).
+    - Se alinearon docs/02, 04, 05, 08, 09 y CAMBIOS_v2 (D6).
+- **Recorrido en el navegador** (Chromium sin interfaz con Playwright; las librerías que faltaban se extrajeron de sus
+  `.deb` en el scratchpad, sin `sudo`). Escenarios 1, 3 y 4 de la persona mayor, más el 6; lo que todavía no tiene
+  pantalla (familiar, Panel de demo) se comprobó contra la API.
+  - **E1**: «¡Hola, Carmen!», recordatorio «19:30 · Calcio».
+    - Cochi saluda («¿Cómo amaneció hoy?») y responde a la frase con «¿Cómo están sus plantas?».
+    - El cierre incluye «Guardé solo cómo se sintió hoy, no lo que me contó».
+    - La señal se guardó como tranquilidad · media; Lucía tiene 6 de 7 días y ninguna alerta.
+  - **E3**: Rosa ve «Sin permisos activos» y «Hoy no se guardará nada»; el cierre «Hoy solo vamos a platicar…».
+    - Solo queda el evento `sesion_sin_consentimiento`: ni alertas ni señales.
+    - Elena ve solo el aviso de permiso vencido.
+  - **E4**: R1 con la confirmación de Cochi y el banner «Le avisamos a Lucía que le gustaría platicar.», que sigue
+    en Platicar.
+    - «Dejar de compartir» → confirmación → «¿conservar o borrar?».
+    - La bitácora muestra R1 Nueva → Notificada → Cerrada por revocación.
+    - Lucía ve solo «dejó de compartir»: ninguna alerta, y la tendencia responde 403.
+  - **E6**: crisis con botón de crisis y sin «Terminar plática»; el botón se queda en Platicar. Sin errores en la
+    página.
+  - **Lo que encontró y se corrigió**:
+    - Había **dos botones de crisis**: Platicar seguía montada debajo de la plática. En el teléfono, además, vibraba
+      dos veces.
+    - La respuesta de Cochi quedaba **fuera de la vista**, debajo de las frases sugeridas.
+    - Una frase larga se salía de la pantalla.
+    - El estado quedaba oculto.
+    - El interruptor decía solo «Encendido».
+    - Las pruebas no los detectaban: Testing Library ignora lo oculto al lector de pantalla. Ahora se cuentan
+      también los elementos ocultos.
+- **Decisiones pendientes** (para el equipo/docente):
+  - Validar con especialistas los textos de crisis que cambiaron (filas 4–7 de la revisión).
+  - La respuesta de crisis del E6 es un solo bloque muy largo (agradecimiento, aviso, dolor, pregunta directa,
+    Línea de la Vida): revisar si conviene partirla.
+  - Revisar periódicamente las frases de «agrega a…».
+  - Siguen abiertas: trato al familiar (P08), horario de Coordinación, hallazgo 4, reconocimiento de voz real.
+  - Probar en un teléfono la vibración, «reducir movimiento» y la voz es-MX: aquí solo se probaron con simulacros y
+    en Chromium.
+- **Pruebas**:
+  - `pytest`: 610 pasan (32 nuevas), 7 xfail, 1 saltada; la evaluación de crisis sigue en 33/33.
+  - `jest`: 145 pasan (38 nuevas).
+  - Mutaciones: rompí a propósito 24 comportamientos (3 en el paso A, 6 en el B, 7 en el C, 6 en el D y 2 del
+    recorrido en el navegador) y las pruebas detectaron los 24. La del botón de crisis duplicado sobrevivió la
+    primera vez y llevó a corregir la prueba.
+  - `tsc`, `expo-doctor` (20/20), `check_lenguaje` (0 y 0, también en el guion) y la exportación web OK.
+  - Se actualizaron `test_api_sesiones.py` (campo nuevo) y `test_guion.py` (textos aprobados).
+- **Uso de IA**: Claude Code con `prompts/P07_app_persona_mayor.md` (más D1, D6, D8, D9 y D11) y `/revisar-lenguaje`.
+  El equipo aprobó el plan, el alcance de «Borrar mi historial», los dos caminos para pedir que agreguen a alguien y
+  las 11 filas de lenguaje. Claude generó el código, las pruebas, el recorrido en el navegador y los textos.

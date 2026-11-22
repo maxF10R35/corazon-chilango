@@ -46,7 +46,8 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
    **aviso en crisis** (con la explicación de la excepción), **contacto para momentos difíciles**, **domicilio de
    emergencia**. Después, preguntas de la ficha de conversación ("¿Cómo le gusta que le llame?"). Si no hay familiares,
    alta del primero por voz (caso C). En Ajustes: los mismos interruptores, uno por tipo, con "Escuchar".
-4. **A · Operación** — "¡Hola, Carmen!", botón "Toque y hable", estado (Lista para escucharle / Escuchando / Pensando),
+4. **A · Operación** — "¡Hola, Carmen!", botón "Toque y hable", estado (Lista para escucharle / Escuchando / Pensando;
+   en la demo, sin reconocimiento de voz, "Escribiendo" en lugar de "Escuchando" para no sugerir que hay un micrófono),
    chips de permisos activos, próximo recordatorio, "Dejar de compartir", SOS. Banner discreto arriba cuando se
    avisó a su familia (ver §4).
 5. **Conversación con Cochi** — burbujas, frases sugeridas (guion), lectura en voz alta, botón "Terminar plática".

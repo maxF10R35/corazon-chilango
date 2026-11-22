@@ -92,7 +92,7 @@ del protocolo de crisis más allá de nivel, hora y avisos enviados.
 | Coordinación | Lista de pendientes: ID seudónimo, nombre de pila, teléfono, nivel, regla, fechas, intentos | Alerta en `Pendiente de seguimiento humano` + consentimiento `escalamiento_coordinacion`. El teléfono **solo** se ve en este estado | Coordinación |
 | Ajustes | Historial "Mis señales" con opción "No era así" | Sesion.etiqueta/confianza → `corregida_por_persona` | Persona mayor |
 | Ajustes | Solicitudes de acceso ("Roberto pidió ver su resumen") | Vinculo `solicitud_pendiente` + EventoTecnico `solicitud_acceso` | Persona mayor |
-| A | "¿Qué desea hacer hoy?" y estado (Lista para escucharle / Escuchando / Pensando) | No usa datos: estado de la pantalla | Persona mayor |
+| A | "¿Qué desea hacer hoy?" y estado (Lista para escucharle / Escribiendo / Pensando) | No usa datos: estado de la pantalla | Persona mayor |
 | A | "Ya me la tomé" | TomaMedicamento (fecha, confirmada) | Persona mayor |
 | Conversación | Frases sugeridas (simulan la voz en la demo) | `conversacion_guion.json` → `frases_sugeridas_demo` | Persona mayor |
 | Conversación | Aviso "Hoy no se guardará nada" | Consentimiento `compartir_familiar` no vigente | Persona mayor |

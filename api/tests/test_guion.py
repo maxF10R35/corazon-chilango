@@ -29,7 +29,7 @@ def test_saludo_segun_la_hora_y_con_su_nombre():
 
 def test_una_senal_tranquila_reacciona_y_propone_un_tema():
     texto, uso_tema = g.respuesta(clasificar("Amanecí tranquila, salí a caminar al jardín."), 0)
-    assert texto == "Qué bueno escucharlo. ¿Cómo están sus plantas?" and uso_tema
+    assert texto == "Qué bueno escucharle. ¿Cómo están sus plantas?" and uso_tema
 
 
 def test_una_senal_dificil_responde_con_empatia_sin_cambiar_de_tema():
@@ -43,9 +43,10 @@ def test_la_percepcion_de_carga_tiene_su_propia_respuesta():
     assert "llamar a la familia no es molestar" in texto
 
 
-def test_sin_consentimiento_solo_escucha_y_sigue_platicando():
+def test_sin_consentimiento_solo_escucha_sin_cambiar_de_tema():
+    """Sin clasificar no sabe si la persona está triste: no brinca a otro tema (revisión de lenguaje de P07)."""
     texto, uso_tema = g.respuesta(None, 1)
-    assert texto == "Le escucho. ¿Qué receta le sale mejor que a nadie?" and uso_tema
+    assert texto == "Le escucho. Cuénteme más, si quiere." and not uso_tema
 
 
 def test_crisis_alta_dice_que_aviso_pregunta_directo_y_ofrece_la_linea_de_la_vida():
