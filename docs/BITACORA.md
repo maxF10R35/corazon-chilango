@@ -213,3 +213,40 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
 - **Pruebas**: `pytest` 237 pasan (45 nuevas). Mutaciones: 10 reglas nuevas rotas a propósito, todas detectadas
   (una sobrevivía al inicio — domicilio con consentimiento retirado — y se agregó su prueba).
 - **Uso de IA**: Claude Code con `prompts/P12_cambio_requisito_v2.md` (paso 2 del plan aprobado).
+
+### 2026-11-21 · Fase 4 · Pipeline de sesión, Cochi y privacidad (P04 + v2)
+- **Hecho**:
+  - Capa 1 `domain/lexico_crisis.py`: igual a la referencia de v2 (33/33 casos del conjunto de evaluación).
+  - Capa 2 `domain/clasificador.py` + `intenciones.py`: palabras clave con reglas de contexto (contraste ×2,
+    negación a 3 palabras, negación anulada, "inquieto" positivo, chilanguismos, fe, malestar físico con atribución,
+    percepción de carga → soledad media). `ClasificadorLLM` preparado sin implementar.
+  - `domain/familiares.py`: casos A, B, D por nombre, apodo (`apodos.json`) o parentesco.
+  - Capa 3 `conversation/guion.py` (reacción + tema) y `crisis.py` (protocolo con textos fijos); capa 4
+    `filtro_salida.py` (lenguaje prohibido, promesas, dosis).
+  - `conversation/sesiones.py`: memoria sin texto; R1 confirmada en la plática, R5 con confirmación, crisis con o sin
+    `aviso_en_crisis`, revocación por voz en dos pasos, apertura/cierre/subseñales/malestar en la sesión.
+  - `POST /sesiones/iniciar`, `/{id}/turno`, `/{id}/terminar` con `X-Demo-User`; errores 422 sin el texto enviado.
+- **Decisiones** (aprobadas en el plan de P04 o tomadas al implementar):
+  - Duración con tiempo real transcurrido (el reloj simulado no avanza durante la plática).
+  - Evento técnico de "sin consentimiento" al iniciar la plática; si revoca a mitad, al terminar no se guarda la sesión.
+  - R1 sin mencionar a nadie ("avísale que me hable") va al orden 1.
+  - Se agregaron "me hablara" y "me llamara" a las frases de R1 de `lexico_clasificador.json` (Escenario 7; ningún caso
+    de evaluación las usa).
+  - Textos nuevos del guion: `cierre_sin_guardar`, `respaldo`, `sin_consentimiento_reaccion`.
+- **Auditoría de privacidad** (`/verificar-privacidad`): sin texto en BD, logs, respuestas, memoria ni errores 422.
+  Hallazgos: (2) palabras comunes tomadas como nombre en R5 y (3) pláticas abandonadas en memoria → **corregidos** con
+  pruebas. (1) Nombres hacia un proveedor de IA → el equipo pidió conservar nombres y apodos protegidos; se resolvió
+  con **seudonimización reversible** (`domain/seudonimos.py`: fichas `[PERSONA]`, `[FAMILIAR_n]` + parentesco; la tabla
+  solo vive en memoria). Cifrar no sirve para este caso porque el modelo necesita leer el texto en claro.
+- **Decisiones pendientes** (para el equipo/docente):
+  - (Hallazgo 4) docs/02 dice que no se guardan rasgos inferidos sin confirmar, pero v2 guarda los `propuesto` para que
+    el familiar los revise (4 en la semilla). El cifrado no resuelve la contradicción (seguirían guardados): queda
+    **pospuesto** hasta que el equipo decida entre guardarlos como propuesta borrable o no guardarlos.
+  - Cifrado en reposo de nombres, apodos, teléfonos y domicilio en la BD: medida para producción, no para la demo con
+    datos ficticios.
+  - "padre" en el léxico de alegría también significa "papá": validar el léxico con hablantes de CDMX.
+- **Pruebas**: `pytest` 377 pasan · `check_lenguaje` 0 errores (guion y `app/src`) · `eval_lexico_crisis` meta cumplida.
+  Verificado contra el servidor: Luis con "Me siento solo, nadie me visita" → R2 nivel 2 `Notificada` a Ana, banner
+  al cerrar, 0 líneas de log con el texto.
+- **Uso de IA**: Claude Code con `prompts/P04_pipeline_sesion_conversacion.md` y `/verificar-privacidad`; el equipo
+  aprobó el plan, decidió R1 con alerta abierta, el nombre en R5 y la protección de nombres hacia la IA.

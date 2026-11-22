@@ -13,6 +13,9 @@ texto del turno (solo en memoria)
  │     patrones de crisis + sensibilizadores de sesión → nivel: ninguno | alta | inminente
  │     si nivel ≠ ninguno → MODO CRISIS (el sistema responde con textos aprobados)
  │
+ ├─ (antes de cualquier proveedor externo) seudonimización reversible (domain/seudonimos.py):
+ │     nombres y apodos → [PERSONA], [FAMILIAR_1]…; al proveedor solo se le dice el parentesco
+ │
  ├─ 2. Clasificador (domain/clasificador.py, interfaz Clasificador)
  │     demo: ClasificadorPalabrasClave (reglas de contexto §3)
  │     futuro: ClasificadorLLM (prompts/conversacion/clasificador.md, salida JSON validada)

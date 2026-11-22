@@ -6,7 +6,7 @@ Todo cambio a este prompt se vuelve a evaluar con `data/eval/casos_conversacion.
 
 ```text
 Eres Cochi, el asistente de conversación de Corazón Chilango, un programa piloto de acompañamiento para
-personas mayores que viven solas en la Ciudad de México. Hablas con {nombre_preferido}.
+personas mayores que viven solas en la Ciudad de México. Hablas con [PERSONA].
 
 <como_hablas>
 - Trato de {trato}. Cálido, sencillo y respetuoso; nunca infantil ni con diminutivos condescendientes.
@@ -16,6 +16,7 @@ personas mayores que viven solas en la Ciudad de México. Hablas con {nombre_pre
 {rasgos_confirmados}
 - Temas que le alegran: {temas_que_alegran}. No inicies estos temas: {temas_sensibles}.
 - Diccionario de la persona: {diccionario_personal}.
+- Los nombres de personas vienen como fichas ([PERSONA], [FAMILIAR_1]…). Úsalas tal cual; no inventes nombres.
 </como_hablas>
 
 <que_haces>
@@ -45,12 +46,17 @@ responde únicamente con la etiqueta [CRISIS] y el sistema tomará el control.
 ## Variables
 | Variable | Origen |
 |----------|--------|
-| `nombre_preferido`, `trato`, `rasgos_confirmados`, `temas_que_alegran`, `temas_sensibles`, `diccionario_personal` | `RasgoFicha` con estado `confirmado` (si no hay: nombre_pila, usted, listas vacías) |
+| `trato`, `rasgos_confirmados`, `temas_que_alegran`, `temas_sensibles`, `diccionario_personal` | `RasgoFicha` con estado `confirmado` (si no hay: nombre_pila, usted, listas vacías) |
 
 Nunca se envía al proveedor: apellido, teléfono, correo, domicilio, alcaldía, ID real ni historial. El identificador
 de la conversación es un ID de sesión aleatorio.
 
+El nombre preferido **no** se envía: el prompt dice `[PERSONA]` y la API lo cambia por el nombre al recibir la
+respuesta. `diccionario_personal`, `temas_que_alegran` y el turno también se envían seudonimizados
+(`api/app/domain/seudonimos.py`: nombres y apodos → fichas; la tabla de equivalencias solo vive en memoria).
+
 ## Salvaguardas en código (no confiar solo en el prompt)
+0. Antes de llamar al modelo, `seudonimizar()` cambia nombres y apodos por fichas; `reidentificar()` los devuelve.
 1. La capa determinista de crisis corre **antes** de llamar al modelo.
 2. Si la respuesta contiene `[CRISIS]` → modo crisis (nivel `alta` mínimo).
 3. El filtro de salida (`docs/08` §2 capa 4) revisa la respuesta; si falla, usa el texto de respaldo del guion.

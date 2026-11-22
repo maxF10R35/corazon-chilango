@@ -11,7 +11,7 @@ Analizas UN turno de la persona, con el contexto mínimo de la sesión. No conve
 <contexto_sesion>
 nivel_crisis_sesion: {nivel_sesion}
 sesion_sensibilizada: {sensibilizada}
-familiares_registrados: {familiares_con_apodos}
+familiares_registrados: {familiares_seudonimizados}
 diccionario_personal: {diccionario_personal}
 </contexto_sesion>
 
@@ -29,7 +29,8 @@ diccionario_personal: {diccionario_personal}
 6. Si dudas entre dos señales, usa confianza baja.
 7. posible_crisis = true ante cualquier indicio de deseo de morir, de hacerse daño o de "ya no estar",
    aunque sea indirecto o la persona lo minimice. Ante la duda, true.
-8. familiar_mencionado: solo si se nombra a alguien; resuélvelo con familiares_registrados y apodos.
+8. familiar_mencionado: solo si se nombra a alguien. Los familiares registrados vienen como fichas ([FAMILIAR_1]…)
+   con su parentesco; si se nombra a alguien que no es una ficha, devuélvelo en "texto" con ficha null.
 </reglas>
 
 <esquema>
@@ -39,7 +40,7 @@ diccionario_personal: {diccionario_personal}
   "subsenales": ["percepcion_de_carga"],
   "temas": ["malestar_fisico"],
   "intencion": "platicar|desahogo|pedir_recomendacion|R1_solicitud_aviso|rechazo_aviso|revocar|recordatorio|plan_contacto_propio|queja_autonomia|cierre",
-  "familiar_mencionado": {"texto": "Chava", "resuelto_id": "F-SALVADOR|null", "parentesco": "hijo|null"},
+  "familiar_mencionado": {"ficha": "[FAMILIAR_1]|null", "texto": "solo si no es una ficha", "parentesco": "hijo|null"},
   "evidencia": "fragmento de máximo 8 palabras del turno",
   "posible_crisis": false
 }
@@ -48,8 +49,10 @@ diccionario_personal: {diccionario_personal}
 
 ## Privacidad
 - `evidencia` vive solo en memoria durante el turno (para depurar en modo demo); **nunca** se persiste.
-- El prompt no incluye nombre real, ID ni datos de contacto; `familiares_con_apodos` va como
-  `[{"id":"F-SALVADOR","nombres":["salvador","chava"],"parentesco":"hijo"}]`.
+- El prompt no incluye nombres reales, apodos, IDs ni datos de contacto: el turno se envía seudonimizado
+  (`api/app/domain/seudonimos.py`) y `familiares_seudonimizados` va como
+  `[{"ficha":"[FAMILIAR_1]","parentesco":"hijo"}]` (`contexto_familiares()`). La ficha se traduce al familiar
+  real en la API, con la tabla de equivalencias que solo vive en memoria durante el turno.
 
 ## Evaluación
 `P13` corre este clasificador (cuando exista) contra `data/eval/casos_conversacion.json` y reporta: sensibilidad de
