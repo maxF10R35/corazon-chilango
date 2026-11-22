@@ -415,6 +415,66 @@ export const copy = {
     r4Guia:
       'Pregúntele cómo está y escúchele sin juzgar. Si está con {nombre} y hay algo con lo que pudiera hacerse daño, póngalo fuera de su alcance. Si hay peligro, llame al 911.',
     r4TrasRevocar: 'Este aviso sigue abierto porque fue por un momento difícil.',
+    agregarContacto: 'Agregar contacto',
+    agregarContactoAyuda: 'Abre el formulario para agregar a {nombre}',
+  },
+
+  /** Contactos del familiar principal (D10, docs/09 §1–2). */
+  contactos: {
+    titulo: 'Contactos de {nombre}',
+    intro: 'En este orden se avisa cuando {nombre} lo pide o cuando nadie responde a tiempo.',
+    orden: 'Se avisa en el lugar {orden}',
+    primero: 'Primera persona a la que se avisa',
+    estados: {
+      autorizado: 'Recibe avisos',
+      aceptado: 'Activó su cuenta; falta que {nombre} le dé acceso',
+      invitado: 'Todavía no activa su cuenta',
+      solicitud_pendiente: 'Pidió ver el resumen; {nombre} decide',
+      revocado: 'Sin acceso',
+    } as Record<string, string>,
+    familiar: '{nombre} · {parentesco}',
+    agregar: 'Agregar contacto',
+    altaTitulo: 'Agregar a alguien',
+    altaIntro: 'Le mandamos un enlace para activar su cuenta. Entra sin acceso: {nombre} decide si puede ver cómo ha estado.',
+    paraSolicitud: '{nombre} pidió agregar a esta persona.',
+    apodos: 'Apodos (separados por comas)',
+    apodosAyuda: 'Para que {asistente} la reconozca cuando {nombre} la mencione. Por ejemplo: Fer, Ferchis.',
+    listo: 'Listo. Le mandamos a {contacto} un enlace para activar su cuenta. {nombre} decidirá si puede ver cómo ha estado.',
+  },
+
+  /** Ficha de conversación para el familiar principal (D11, docs/09 §3): editar o descartar lo propuesto. */
+  fichaFamiliar: {
+    titulo: 'Cómo le gusta platicar a {nombre}',
+    abrir: 'Cómo le gusta platicar a {nombre}',
+    leyenda: '{nombre} confirmará cada rasgo con {asistente}.',
+    vacio: 'Todavía no hay nada en su ficha.',
+    campos: {
+      nombre_preferido: 'Cómo le gusta que le llamen',
+      trato: 'Trato',
+      estilo: 'Estilo de plática',
+      diccionario_personal: 'Palabras suyas',
+      temas_que_alegran: 'Temas que le alegran',
+      temas_sensibles: 'Temas que prefiere no tocar',
+      habitual: 'De qué platica seguido',
+      preferencias: 'Preferencias',
+    } as Record<string, string>,
+    estados: {
+      confirmado: 'Lo confirmó {nombre}',
+      propuesto: 'Propuesto por {asistente}',
+      editado: 'Espera que {nombre} lo confirme',
+    } as Record<string, string>,
+    editar: 'Editar',
+    editarEtiqueta: 'Editar: {campo}',
+    guardar: 'Guardar',
+    avisoConfirmado: 'Si lo cambia, {nombre} tendrá que confirmarlo de nuevo.',
+    descartar: 'Descartar',
+    descartarEtiqueta: 'Descartar: {campo}',
+    confirmarDescartar: {
+      titulo: 'Descartar',
+      mensaje: '{asistente} no lo usará y no se lo preguntará a {nombre}.',
+      confirmar: 'Sí, descartar',
+      cancelar: 'Cancelar',
+    },
   },
 
   /** «Borrar mi historial» (decisión del equipo en P07): en dos pasos. */

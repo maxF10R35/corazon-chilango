@@ -77,6 +77,8 @@ export type ContactoNuevo = {
   telefono: string;
   correo: string;
   apodos?: string[];
+  /** Si se agrega atendiendo una R5 (D10): la solicitud queda atendida. */
+  alerta_r5_id?: number;
 };
 
 /** Aviso discreto a la persona fuera de crisis (docs/04 §4): la app arma el texto. */

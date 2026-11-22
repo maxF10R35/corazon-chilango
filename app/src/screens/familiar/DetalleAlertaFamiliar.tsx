@@ -29,7 +29,7 @@ const ACCIONES = ['llame', 'visite', 'descarte'] as const;
  * Detalle de una alerta (docs/04 §3, puntos 7 y 8d). Al entrar se abre (Notificada → En revisión) si le toca a
  * quien la ve. Las acciones son las que permite la API; si marcó «No puedo atender», solo lectura.
  */
-export function DetalleAlertaFamiliar({ route }: NativeStackScreenProps<FamiliarAreaParams, 'DetalleAlerta'>) {
+export function DetalleAlertaFamiliar({ route, navigation }: NativeStackScreenProps<FamiliarAreaParams, 'DetalleAlerta'>) {
   const tema = useTema();
   const { alertaId } = route.params;
   const { persona } = usePersonaSeguida();
@@ -71,7 +71,10 @@ export function DetalleAlertaFamiliar({ route }: NativeStackScreenProps<Familiar
   if (carga.estado === 'error') return <Pantalla><ErrorCarga error={carga.error} reintentar={recargar} /></Pantalla>;
 
   const d: DetalleAlerta = carga.datos;
-  const permitidas = ACCIONES.filter(t => d.acciones_permitidas.includes(t));
+  // R5 (D10) es una solicitud administrativa: se atiende agregando el contacto, o se descarta con motivo.
+  const esR5 = d.regla === 'R5';
+  const permitidas = ACCIONES.filter(t => d.acciones_permitidas.includes(t) && (!esR5 || t === 'descarte'));
+  const puedeAgregar = esR5 && d.abierta && persona.principal && d.acciones_permitidas.includes('llame');
   const puedePasarla = d.acciones_permitidas.includes('no_puedo_atender');
   const marcoNoPuedo = d.acciones.some(acc => acc.tipo === 'no_puedo_atender' && acc.actor_id === yo);
   const nivel = nivelDe(d);
@@ -117,6 +120,15 @@ export function DetalleAlertaFamiliar({ route }: NativeStackScreenProps<Familiar
             {aviso}
           </Texto>
         </Tarjeta>
+      )}
+
+      {puedeAgregar && (
+        <BotonGrande
+          texto={a.agregarContacto}
+          ayuda={formatear(a.agregarContactoAyuda, { nombre: d.contacto_solicitado ?? '' })}
+          icono="account-plus-outline"
+          onPress={() => navigation.navigate('AltaContacto', { alertaR5Id: d.id, nombre: d.contacto_solicitado ?? undefined })}
+        />
       )}
 
       {permitidas.length > 0 ? (

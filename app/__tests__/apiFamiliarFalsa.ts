@@ -6,7 +6,9 @@ import type {
   LineaBase,
   MedicamentosDeHoy,
   PersonaDeFamiliar,
+  RasgoFicha,
   Tendencia,
+  VinculoPersona,
   VistaAlerta,
 } from '../src/api/client';
 
@@ -26,6 +28,8 @@ export type DatosFamiliar = {
   pendientes: number[];
   apoyo: 200 | 409;
   fallaMedicamentos?: boolean; // el servidor responde 500
+  vinculos: VinculoPersona[];
+  ficha: RasgoFicha[];
 };
 
 export const CARMEN_DE_LUCIA: PersonaDeFamiliar = {
@@ -72,6 +76,8 @@ export function crearApiFamiliarFalsa(parcial: Partial<DatosFamiliar> = {}) {
     mis: { 'P-0012': misDeCarmen() },
     alertas: [],
     detalles: {},
+    vinculos: [],
+    ficha: [],
     pendientes: [],
     apoyo: 200,
     ...parcial,
@@ -115,6 +121,19 @@ export function crearApiFamiliarFalsa(parcial: Partial<DatosFamiliar> = {}) {
       const de = datos.mis[mis[2]];
       const clave = { tendencia: 'tendencia', continuidad: 'continuidad', 'linea-base': 'lineaBase', evolucion: 'evolucion' }[mis[1]] as keyof MisDePersona;
       return de ? responder(200, de[clave]) : responder(403, { detail: 'x' });
+    }
+    if (/^\/personas\/[^/]+\/vinculos$/.test(ruta)) return responder(200, datos.vinculos);
+    if (/^\/personas\/[^/]+\/contactos$/.test(ruta) && metodo === 'POST') {
+      datos.vinculos.push({ familiar_id: 'F-NUEVO', nombre_pila: cuerpo.nombre_pila, parentesco: cuerpo.parentesco, estado: 'invitado', orden: null, alta_por: 'familiar_principal' });
+      return responder(201, { familiar_id: 'F-NUEVO', estado: 'invitado' });
+    }
+    if (/^\/personas\/[^/]+\/ficha$/.test(ruta)) return responder(200, datos.ficha);
+    const rasgo = ruta.match(/^\/personas\/[^/]+\/ficha\/(\d+)(\/descartar)?$/);
+    if (rasgo) {
+      const r = datos.ficha.find(x => x.id === Number(rasgo[1]))!;
+      if (rasgo[2]) Object.assign(r, { estado: 'rechazado', editado_por: usuario });
+      else Object.assign(r, { valor: cuerpo.valor, estado: 'editado', editado_por: usuario, confirmado_en: null });
+      return responder(200, r);
     }
     const meds = ruta.match(/^\/personas\/([^/]+)\/medicamentos$/);
     if (meds) {

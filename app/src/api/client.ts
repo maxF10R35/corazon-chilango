@@ -160,6 +160,9 @@ export const api = {
   decidirRasgo: (id: string, rasgoId: number, decision: 'confirmar' | 'rechazar') =>
     pedir<RasgoFicha>('POST', `${persona(id)}/ficha/${rasgoId}/${decision}`),
   borrarRasgo: (id: string, rasgoId: number) => pedir<void>('DELETE', `${persona(id)}/ficha/${rasgoId}`),
+  editarRasgo: (id: string, rasgoId: number, valor: string) =>
+    pedir<RasgoFicha>('PUT', `${persona(id)}/ficha/${rasgoId}`, { valor }),
+  descartarRasgo: (id: string, rasgoId: number) => pedir<RasgoFicha>('POST', `${persona(id)}/ficha/${rasgoId}/descartar`),
 
   familiarPersonas: () => pedir<PersonaDeFamiliar[]>('GET', '/familiar/personas'),
   tendencia: (id: string) => pedir<Tendencia>('GET', `/mis/tendencia/${encodeURIComponent(id)}`),

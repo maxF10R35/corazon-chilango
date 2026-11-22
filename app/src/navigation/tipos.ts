@@ -23,6 +23,12 @@ export type PersonaMayorAreaParams = {
 /** Barra inferior de la persona mayor (P07): Platicar · Mi familia · Ajustes. */
 export type PersonaMayorParams = { Platicar: undefined; MiFamilia: undefined; Ajustes: undefined };
 /** Área del familiar (P08): sus pestañas y, encima, el detalle de una alerta, la ficha y el alta de contacto. */
-export type FamiliarAreaParams = { Aviso: undefined; Pestanas: undefined; DetalleAlerta: { alertaId: number } };
+export type FamiliarAreaParams = {
+  Aviso: undefined;
+  Pestanas: undefined;
+  DetalleAlerta: { alertaId: number };
+  Ficha: undefined;
+  AltaContacto: { alertaR5Id?: number; nombre?: string };
+};
 export type FamiliarParams = { Alertas: undefined; Resumen: undefined; Contactos: undefined; Cuenta: undefined };
 export type CoordinacionParams = { Pendientes: undefined; Cuenta: undefined };

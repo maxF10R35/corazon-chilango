@@ -1,4 +1,5 @@
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useState } from 'react';
 import { Linking, View } from 'react-native';
 
@@ -14,6 +15,7 @@ import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
 import { copy, formatear } from '../../copy/es-MX';
 import { diaCorto } from '../../copy/fechas';
+import type { FamiliarAreaParams } from '../../navigation/tipos';
 import { usePersonaSeguida } from '../../state/personaSeguida';
 import { useCarga } from '../../state/useCarga';
 import { useTema } from '../../theme/TemaContext';
@@ -70,6 +72,7 @@ export function ResumenFamiliar() {
   const tema = useTema();
   const { persona } = usePersonaSeguida();
   const id = persona.persona_id;
+  const navegacion = useNavigation<NativeStackNavigationProp<FamiliarAreaParams>>();
   const { carga, recargar, actualizar } = useCarga(() => cargarResumen(id), [id]);
   const { confirmar, dialogo } = useConfirmacion();
   const [aviso, setAviso] = useState<string | null>(null);
@@ -234,6 +237,12 @@ export function ResumenFamiliar() {
               <Texto tamano="chico" color="textoSecundario">
                 {d.conAlertaAbierta ? formatear(f.apoyoAyuda, { nombre: persona.nombre_pila }) : f.apoyoSinAlerta}
               </Texto>
+              <BotonGrande
+                texto={formatear(copy.fichaFamiliar.abrir, { nombre: persona.nombre_pila })}
+                variante="secundario"
+                icono="account-heart-outline"
+                onPress={() => navegacion.navigate('Ficha')}
+              />
             </>
           );
         })()}

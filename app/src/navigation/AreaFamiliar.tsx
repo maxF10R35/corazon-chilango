@@ -11,7 +11,9 @@ import { Texto } from '../components/Texto';
 import { CuentaDemo } from '../components/CuentaDemo';
 import { copy } from '../copy/es-MX';
 import { AvisoFamiliar } from '../screens/familiar/AvisoFamiliar';
+import { AltaContactoFamiliar } from '../screens/familiar/AltaContactoFamiliar';
 import { DetalleAlertaFamiliar } from '../screens/familiar/DetalleAlertaFamiliar';
+import { FichaFamiliar } from '../screens/familiar/FichaFamiliar';
 import { SeleccionPersona } from '../screens/familiar/SeleccionPersona';
 import { PersonaSeguidaContext } from '../state/personaSeguida';
 import { useCarga } from '../state/useCarga';
@@ -91,6 +93,8 @@ export function AreaFamiliar() {
           <Area.Screen name="Aviso" component={AvisoFamiliar} />
         )}
         <Area.Screen name="DetalleAlerta" component={DetalleAlertaFamiliar} options={{ title: copy.alertas.titulo }} />
+        <Area.Screen name="Ficha" component={FichaFamiliar} options={{ title: copy.ficha.titulo }} />
+        <Area.Screen name="AltaContacto" component={AltaContactoFamiliar} options={{ title: copy.contactos.altaTitulo }} />
       </Area.Navigator>
     </PersonaSeguidaContext.Provider>
   );
