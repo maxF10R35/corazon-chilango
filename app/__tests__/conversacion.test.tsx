@@ -141,13 +141,22 @@ test('modo crisis: botón de crisis, sin «Terminar plática» ni frases; el bot
   await u.type(screen.getByLabelText(t.escribir), 'Ya no quiero vivir');
   await u.press(screen.getByLabelText(t.enviar));
   expect(await screen.findByText(CRISIS)).toBeOnTheScreen();
-  expect(screen.getByLabelText(copy.crisis.etiqueta)).toBeOnTheScreen();
+  // Un solo botón (Platicar sigue montada debajo) y una sola vibración (D8).
+  expect(screen.getAllByLabelText(copy.crisis.etiqueta, { includeHiddenElements: true })).toHaveLength(1);
+  expect(Vibration.vibrate).toHaveBeenCalledTimes(1);
   expect(screen.queryByLabelText(t.terminar)).toBeNull();
-  expect(screen.queryByRole('button', { name: FRASES[1] })).toBeNull();
+  expect(screen.queryByLabelText(t.verFrases)).toBeNull(); // en crisis no hay frases sugeridas
   expect(screen.getByLabelText(t.escribir)).toBeOnTheScreen(); // la plática sigue
+
+  await u.type(screen.getByLabelText(t.escribir), 'No sé');
+  await u.press(screen.getByLabelText(t.enviar));
+  await screen.findAllByText(CRISIS);
+  expect(Vibration.vibrate).toHaveBeenCalledTimes(1); // no vuelve a vibrar en cada turno de la crisis
 
   await u.press(screen.getByLabelText(copy.ajustes.volver));
   expect(await screen.findByLabelText(copy.crisis.etiqueta)).toBeOnTheScreen(); // aunque la API no tenga R4 abierta
+  expect(screen.getAllByLabelText(copy.crisis.etiqueta, { includeHiddenElements: true })).toHaveLength(1);
+  expect(Vibration.vibrate).toHaveBeenCalledTimes(1);
 });
 
 test('si la plática ya no existe (se purgó), lo dice y deja empezar otra', async () => {
@@ -159,4 +168,14 @@ test('si la plática ya no existe (se purgó), lo dice y deja empezar otra', asy
   await u.press(screen.getByLabelText(t.otraPlatica));
   expect(await screen.findByText(SALUDO)).toBeOnTheScreen();
   expect(api.llamadas.filter(l => l.ruta === '/sesiones/iniciar')).toHaveLength(2);
+});
+
+test('después de cada mensaje las frases se pliegan para que se vea la respuesta, y se pueden volver a abrir', async () => {
+  preparar();
+  const u = await abrirPlatica();
+  await u.press(screen.getByRole('button', { name: FRASES[0] }));
+  await screen.findByText('Qué gusto platicar con usted.');
+  expect(screen.queryByRole('button', { name: FRASES[1] })).toBeNull();
+  await u.press(screen.getByLabelText(t.verFrases));
+  expect(screen.getByRole('button', { name: FRASES[1] })).toBeOnTheScreen();
 });

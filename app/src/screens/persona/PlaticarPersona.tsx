@@ -1,4 +1,4 @@
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
@@ -78,7 +78,9 @@ export function PlaticarPersona() {
       await actualizar();
     });
 
-  const conCrisis = sesion.huboCrisis || (carga.estado === 'ok' && carga.datos.r4Abierta);
+  // Solo al frente: con la plática encima, esta pantalla sigue montada y no debe dibujar un segundo botón.
+  const enfocada = useIsFocused();
+  const conCrisis = enfocada && (sesion.huboCrisis || (carga.estado === 'ok' && carga.datos.r4Abierta));
 
   return (
     <Pantalla pie={conCrisis ? <BotonCrisis /> : undefined}>

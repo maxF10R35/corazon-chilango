@@ -111,14 +111,14 @@ describe('botón de crisis (D8)', () => {
     return datos;
   };
 
-  test('con una R4 abierta se queda en Platicar, vibra una vez y abre la Línea de la Vida', async () => {
+  test('con una R4 abierta se queda en Platicar y abre la Línea de la Vida, sin volver a vibrar', async () => {
     const vibrar = jest.spyOn(Vibration, 'vibrate').mockImplementation(() => undefined);
     const abrirUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     crearApiFalsa(conR4());
     const u = await abrir();
     await u.press(await screen.findByLabelText(copy.crisis.etiqueta));
     expect(abrirUrl).toHaveBeenCalledWith('tel:8009112000'); // Línea de la Vida, 800 911 2000
-    expect(vibrar).toHaveBeenCalledTimes(1);
+    expect(vibrar).not.toHaveBeenCalled(); // la vibración es al empezar la crisis en la plática
     expect(screen.getByText(copy.crisis.numero)).toBeOnTheScreen();
   });
 

@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, Vibration, View } from 'react-native';
 
 import { ErrorApi, api, type BannerAviso as Aviso } from '../../api/client';
 import { BannerAviso } from '../../components/BannerAviso';
@@ -39,6 +39,7 @@ export function ConversacionPersona() {
 
   const sesionId = useRef<string | null>(null);
   const terminadaRef = useRef(false);
+  const enCrisisRef = useRef(false);
   const silencioRef = useRef(sesion.silencio);
   silencioRef.current = sesion.silencio;
   const { mostrarBanner, marcarCrisis } = sesion;
@@ -109,6 +110,7 @@ export function ConversacionPersona() {
     if (!limpio || !id || pensando) return;
     setTexto('');
     setError(null);
+    setVerFrases(false); // así lo último que dijo Cochi queda a la vista
     setBurbujas(actuales => [...actuales, { de: 'persona', texto: limpio }]);
     setPensando(true);
     try {
@@ -116,7 +118,9 @@ export function ConversacionPersona() {
       deCochi(respuesta.respuesta);
       setEsperando(respuesta.esperando_confirmacion);
       recibirAviso(respuesta.banner);
-      if (respuesta.modo_crisis) {
+      if (respuesta.modo_crisis && !enCrisisRef.current) {
+        enCrisisRef.current = true;
+        Vibration.vibrate(200); // D8: vibración suave una sola vez, cuando aparece el botón de crisis
         setEnCrisis(true);
         marcarCrisis();
       }
@@ -169,9 +173,9 @@ export function ConversacionPersona() {
         )}
         {aviso && <BannerAviso aviso={aviso} />}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.espacios.s }}>
-          <View accessibilityLiveRegion="polite">
-            <Chip texto={estado} icono={pensando ? 'dots-horizontal' : 'ear-hearing'} tono="primario" />
-          </View>
+          <Texto peso="negrita" importantForAccessibility="no" accessibilityElementsHidden>
+            {formatear(t.vozDeCochi, { asistente: ASSISTANT_NAME })}
+          </Texto>
           <InterruptorGrande
             etiqueta={formatear(t.vozDeCochi, { asistente: ASSISTANT_NAME })}
             activo={!sesion.silencio}
@@ -253,6 +257,9 @@ export function ConversacionPersona() {
                   </View>
                 </View>
               )}
+              <View accessibilityLiveRegion="polite">
+                <Chip texto={estado} icono={pensando ? 'dots-horizontal' : 'ear-hearing'} tono="primario" />
+              </View>
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: tema.espacios.s }}>
                 <View style={{ flex: 1 }}>
                   <CampoTexto
@@ -343,8 +350,10 @@ function FraseSugerida({ frase, deshabilitada, onPress }: { frase: string; desha
       accessibilityLabel={frase}
       style={{
         minHeight: tema.tactil,
+        maxWidth: '100%',
         justifyContent: 'center',
         paddingHorizontal: tema.espacios.m,
+        paddingVertical: tema.espacios.xs,
         borderWidth: tema.bordes.delgado,
         borderColor: tema.colores.primario,
         borderRadius: tema.bordes.radio,
@@ -352,7 +361,7 @@ function FraseSugerida({ frase, deshabilitada, onPress }: { frase: string; desha
         opacity: deshabilitada ? 0.55 : 1,
       }}
     >
-      <Texto tamano="chico" peso="seminegrita">
+      <Texto tamano="chico" peso="seminegrita" style={{ flexShrink: 1 }}>
         {frase}
       </Texto>
     </Pressable>

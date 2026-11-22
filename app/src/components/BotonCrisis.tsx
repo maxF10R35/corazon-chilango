@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Linking, Platform, Vibration } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Linking, Platform } from 'react-native';
 
 import { copy } from '../copy/es-MX';
 import { BotonGrande } from './BotonGrande';
@@ -11,16 +11,13 @@ export const PULSO = { escala: 1.06, cicloMs: 1750 } as const;
 
 /**
  * «Hablar con alguien ahora» (D8): ancho completo, abre el marcador con la Línea de la Vida. Con «reducir
- * movimiento» no se anima. Vibra una sola vez al aparecer. No llama solo: la persona confirma en su teléfono.
+ * movimiento» no se anima. No llama solo: la persona confirma en su teléfono. La vibración única no va aquí sino
+ * en la plática, cuando empieza el modo crisis: este botón también se dibuja después en Platicar.
  */
 export function BotonCrisis() {
   const escala = useRef(new Animated.Value(1)).current;
   const [reducirMovimiento, setReducirMovimiento] = useState<boolean | null>(null);
   const [sinMarcador, setSinMarcador] = useState(false);
-
-  useEffect(() => {
-    Vibration.vibrate(200);
-  }, []);
 
   useEffect(() => {
     let vigente = true;
