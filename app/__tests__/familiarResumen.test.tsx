@@ -53,6 +53,12 @@ describe('C · Resumen del principal', () => {
     }
   });
 
+  test('«le ayudó en 0 de 1 plática», en singular', async () => {
+    crearApiFamiliarFalsa({ mis: { 'P-0012': { ...misDeCarmen(), evolucion: { ayudo: 0, de: 1 } } } });
+    await abrirResumen();
+    expect(screen.getByText('La plática le ayudó en 0 de 1 plática')).toBeOnTheScreen();
+  });
+
   test('«Llamar a Carmen» abre el marcador con su teléfono ficticio', async () => {
     const abrirUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     crearApiFamiliarFalsa();

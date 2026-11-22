@@ -183,7 +183,9 @@ export function ResumenFamiliar() {
                 <Texto>{formatear(f.alertasPendientes, { n: d.pendientes })}</Texto>
                 {d.evolucion.de > 0 && (
                   <>
-                    <Texto>{formatear(f.leAyudo, { ayudo: d.evolucion.ayudo, de: d.evolucion.de })}</Texto>
+                    <Texto>
+                      {formatear(d.evolucion.de === 1 ? f.leAyudoDeUna : f.leAyudo, { ayudo: d.evolucion.ayudo, de: d.evolucion.de })}
+                    </Texto>
                     <Texto tamano="chico" color="textoSecundario">
                       {f.leAyudoDetalle}
                     </Texto>

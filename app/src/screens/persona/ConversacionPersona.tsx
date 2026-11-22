@@ -155,23 +155,26 @@ export function ConversacionPersona() {
 
   return (
     <View style={{ flex: 1, backgroundColor: tema.colores.fondo }}>
+      {(sinConsentimiento || aviso) && (
+        // Fijos arriba (docs/04 §3, punto 5): la plática se desplaza sola hasta el final y se perderían de vista.
+        <View style={{ padding: tema.espacios.s, gap: tema.espacios.s, backgroundColor: tema.colores.superficie }}>
+          {sinConsentimiento && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: tema.espacios.s, paddingHorizontal: tema.espacios.s }}>
+              <Icono nombre="information-outline" tamano={tema.tamanos.subtitulo} color={tema.colores.texto} />
+              <Texto peso="negrita" style={{ flexShrink: 1 }}>
+                {t.sinGuardar}
+              </Texto>
+            </View>
+          )}
+          {aviso && <BannerAviso aviso={aviso} />}
+        </View>
+      )}
       <ScrollView
         ref={lista}
         onContentSizeChange={() => lista.current?.scrollToEnd({ animated: false })}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: tema.espacios.m, gap: tema.espacios.m }}
       >
-        {sinConsentimiento && (
-          <Tarjeta acento="borde">
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: tema.espacios.s }}>
-              <Icono nombre="information-outline" tamano={tema.tamanos.subtitulo} color={tema.colores.texto} />
-              <Texto peso="negrita" style={{ flexShrink: 1 }}>
-                {t.sinGuardar}
-              </Texto>
-            </View>
-          </Tarjeta>
-        )}
-        {aviso && <BannerAviso aviso={aviso} />}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.espacios.s }}>
           <Texto peso="negrita" importantForAccessibility="no" accessibilityElementsHidden>
             {formatear(t.vozDeCochi, { asistente: ASSISTANT_NAME })}

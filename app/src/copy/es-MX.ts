@@ -337,6 +337,7 @@ export const copy = {
     diasConPlatica: 'Días con plática: {dias} de {de}',
     alertasPendientes: 'Alertas pendientes: {n}',
     leAyudo: 'La plática le ayudó en {ayudo} de {de} pláticas',
+    leAyudoDeUna: 'La plática le ayudó en {ayudo} de 1 plática',
     leAyudoDetalle: 'Pláticas que empezaron con tristeza, soledad, inquietud o enojo y terminaron con tranquilidad, alegría o nostalgia.',
     habitual: 'Comparado con su semana habitual',
     habitualMas: 'Más días con {senal}: {esta} esta semana; de costumbre, {habitual}.',

@@ -47,8 +47,8 @@ esperar el vencimiento, y Ana la ve solo en lectura.
 
 ## Escenario 5 · Dos familiares, uno autorizado (Don Luis)
 1. Roberto (sobrino) entra → "Su solicitud está pendiente". No ve nada.
-2. Luis → Ajustes → ve "Roberto pidió ver su resumen" (aprobar/rechazar). Si aprueba, Roberto queda `aceptado` con
-   orden 3 (después de Marco). Queda registrado.
+2. Luis → Mi familia → ve "Roberto (sobrino) pidió ver su resumen" (Aprobar/Rechazar). Si aprueba, Roberto queda
+   `autorizado` con orden 3 (después de Marco): ve solo las alertas que le lleguen, no el Resumen. Queda registrado.
 
 ## Escenario 6 (opcional, con cuidado) · R4 alta, nivel 3
 Mostrar solo con una frase de prueba del léxico, acordada con el docente: Don Frank (P-0031) dice
@@ -64,7 +64,7 @@ momentos difíciles (su compadre Toño), plazo de 1.5 h. Luego Frank: "nonono, n
 2. Frank: "También quisiera que mi nieta Fer me hablara." → Fer no está en su lista (caso B) → Cochi: "Fer no está en su
    lista. ¿Quiere que le pida a Salvador que agregue a Fer?" → "sí" → R5 a Salvador (72 h, aparte de la R1).
 3. Entrar como Salvador → ve la R1 y la R5 → atiende R5 con el formulario (correo, apodos "Fer") → Panel de demo muestra
-   el enlace de activación simulado → activar como Fer → Fer ve "Ya está en la lista de Frank…", sin datos.
+   el enlace de activación simulado → activar como Fer → Fer ve "Ya está en la lista de Francisco…" (nombre de pila: el nombre preferido es de la ficha, que solo ve el principal), sin datos.
 4. Frank inicia sesión → Cochi: "Ya quedó Fer en su lista. ¿Quiere que también vea cómo ha estado?" → "sí" → Fer
    `autorizado`, al final de la jerarquía.
 

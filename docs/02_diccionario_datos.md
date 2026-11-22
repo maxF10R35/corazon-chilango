@@ -77,6 +77,7 @@ del protocolo de crisis más allá de nivel, hora y avisos enviados.
 | C | Resumen "Señales de tristeza en 3 de 7 días · confianza media" | MIS.tendencia_semanal (moda) | Familiar `orden` 1 |
 | C | Leyenda fija "Resultado experimental. No es un diagnóstico." | Constante de copy | Familiar |
 | C | "Días con plática: 5 de 7" | MIS.continuidad | Familiar, persona |
+| C | "Última plática: {día}" (en lugar de "Monitoreando" o "Activa hace 20 min") | MIS.tendencia_semanal (último día con plática) | Familiar `orden` 1 |
 | C | "Alertas pendientes: 1" | MIS.pendientes | Familiar |
 | C | Botones "Llamar a {nombre}" / "Solicitar apoyo humano" | Persona.telefono (ficticio, solo al principal con permiso vigente) / AccionFamiliar (`solicito_apoyo`) | Familiar `orden` 1 |
 | B · Seguimiento | Alerta R4: "Conviene que hoy le llame" + nivel en lenguaje simple + guía breve de cómo abordar | Alerta.nivel + copy | Familiares avisados |
