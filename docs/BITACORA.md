@@ -316,3 +316,78 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
 - **Uso de IA**: Claude Code con `prompts/P05_api_permisos_bitacora.md`. El equipo aprobó el plan por pasos (A–D) y las
   decisiones de la línea base, de "No era así" y del apoyo humano. Claude generó el código, las pruebas y el script de
   `docs/API.md`.
+
+### 2026-11-21 · Fase 6 · App base: tema, textos, entrada por perfil, permisos y configuración con Cochi (P06 + v2)
+- **Hecho** (4 pasos, un commit cada uno):
+  - **A · API para D13**:
+    - Endpoints nuevos: contacto para momentos difíciles (familiar autorizado, o Coordinación con su aviso),
+      domicilio de emergencia (solo con su permiso) y respuestas del formulario de la ficha (`confirmado`).
+    - `GET /personas/{id}` agrega `configuracion_pendiente`.
+    - Un «no» queda como fila sin otorgar.
+    - Doña Chelo (P-0044) entra a la semilla en su primer uso (escenario 10).
+  - **B · Base de la app**:
+    - Tema con paleta normal (AA) y de alto contraste (7:1); Nunito a 20 pt para la persona mayor y 18 pt en general.
+    - Botones de 64 y 56 dp.
+    - `es-MX.ts` con `ASSISTANT_NAME`, estados, niveles y textos fijos.
+    - Cliente con `X-Demo-User` y errores en español.
+    - Componentes accesibles: botón grande, tarjeta, chips con texto e ícono, leyenda, SOS, Escuchar y encabezado.
+  - **C · Entrada y navegación**:
+    - Perfil (paso 1 de 2) y usuario de prueba (paso 2 de 2), con el teléfono +52 solo de muestra y el aviso
+      «Acceso simulado con datos ficticios».
+    - Pestañas por perfil; pantallas provisionales para P07–P09; Panel de demo con el estado del servidor.
+  - **D · Permisos y configuración con Cochi**:
+    - Ajustes → Permisos: un interruptor por permiso, con explicación, «Escuchar» y vigencia.
+    - Confirmar al dejar de compartir. Segunda confirmación al quitar el aviso en crisis: la pide la API con un 409.
+    - El domicilio se escribe antes de activar su permiso; contacto para momentos difíciles; declaración de qué
+      recibe un servicio externo de voz.
+    - Configuración inicial: Cochi lee cada paso y la persona toca Sí o No. Cubre los permisos, el contacto, el
+      domicilio, el nombre, el trato, los temas y, sin familiares autorizados, el alta del primero (caso C).
+    - Abre sola en el primer uso y se puede repasar desde Ajustes.
+- **Decisiones** (aprobadas en el plan de P06 o en la revisión de lenguaje):
+  - Primero el perfil y luego el usuario de prueba (la captura dice «Paso 1 de 2: Tu perfil»).
+  - React Navigation, no Expo Router.
+  - Texto base de 18 pt para el familiar: docs/04 §6 manda sobre el prompt, que decía 16.
+  - El chip de estado muestra el nombre válido (CLAUDE.md §4) y una línea en lenguaje simple.
+  - La ubicación aparece apagada y no se puede activar: la app no la usa y docs/02 dice que nunca se guarda.
+  - Los errores se traducen por tipo; la app no muestra el `detail` del servidor.
+  - El trato «tú» de la ficha cambia solo cómo habla Cochi; las pantallas siguen en usted.
+  - SOS: abre el marcador y muestra el aviso al mismo tiempo. El marcador no llama solo, así que no se agregó otra
+    confirmación.
+  - Las explicaciones de los permisos las dice Cochi y declaran también los avisos que salen sin que la persona los
+    pida (R2 y R3), porque es consentimiento informado.
+  - Revisión de lenguaje (`/revisar-lenguaje`): el equipo aprobó 14 cambios.
+    - Sin promesa de «mandar ayuda» en el domicilio.
+    - Coordinación «en su horario de atención».
+    - «noto tristeza o soledad» en lugar de presentarlo como hecho.
+    - Qué se guarda, completo.
+    - Pendiente de seguimiento humano sin dar por hecho que la tiene Coordinación.
+    - Sin masculino genérico («seguro», «usted mismo», «cuidador»).
+    - «Letra grande y voz» en lugar de «Modo fácil»; temas sin suponer nietos.
+    - «conectarnos» en lugar de «servidor»; «Encendido/Apagado».
+    - docs/04 §3 actualizado: «Soy familiar o persona cuidadora».
+- **Decisiones pendientes** (para el equipo/docente):
+  - Trato al familiar: docs/03, docs/09 y 04 §3 (8d) lo tutean, docs/04 §4 le habla de usted. Se decide en P08.
+  - Horario de Coordinación: el texto ya dice «en su horario de atención», pero falta la regla y qué pasa fuera
+    de horario.
+  - El texto fijo de cierre «Guardé solo cómo se sintió hoy…» también presenta la emoción como hecho. No se
+    cambió porque está aprobado en docs/04 §4.
+  - Pasan a P07:
+    - «Conservar o borrar el historial» al revocar: hoy no hay endpoint para borrarlo.
+    - Que Cochi confirme por voz los rasgos de la ficha.
+    - Reconocimiento de voz real (opcional).
+  - Validar con especialistas la explicación del aviso en crisis, junto con los demás textos de crisis.
+- **Pruebas**:
+  - `pytest`: 578 pasan (21 nuevas), 7 xfail y 1 saltada.
+  - `jest`: 107 pasan. Cubren el contraste WCAG por par de colores, los textos fijos contra docs/04, los estados
+    contra CLAUDE.md §4, el tuteo, el cliente, los componentes, la navegación, Permisos y la configuración (con una
+    API falsa en memoria).
+  - Mutaciones: rompí a propósito 16 comportamientos (5 en el paso B, 3 en el C y 8 en el D: SOS, `X-Demo-User`,
+    contraste, filtro por perfil, SOS en vistas del familiar, segunda confirmación, dejar de compartir, voz antes del
+    primer toque, primer uso, ubicación, Coordinación sin aviso, entre otros) y las pruebas detectaron los 16. Una mutación mal planteada dejó ver una
+    prueba que faltaba: que un error distinto del 409 no abra el diálogo de crisis. Se agregó.
+  - `tsc`, `expo-doctor` (20/20), `check_lenguaje` (0 errores y 0 advertencias) y `expo export --platform web` OK.
+  - No se revisó a ojo en un navegador (la sesión no tiene uno): queda para el equipo con
+    `npx expo start --web`.
+- **Uso de IA**: Claude Code con `prompts/P06_app_base.md` (más D1 y D13 de v2) y `/revisar-lenguaje`. El equipo
+  aprobó el plan, la persona nueva para el primer uso y los 14 cambios de lenguaje. Claude generó el código, las
+  pruebas y los textos.

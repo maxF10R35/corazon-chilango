@@ -40,9 +40,10 @@ test('los estados de alerta son exactamente los de CLAUDE.md §4 y cada uno tien
   expect(Object.keys(copy.estadosAlerta).sort()).toEqual([...ESTADOS_ALERTA].sort());
 });
 
-test('trato de usted: ningún texto usa formas de tú', () => {
+test('trato de usted: ningún texto usa formas de tú (salvo la opción «De tú» de la ficha)', () => {
   const tuteo = new Set(['tú', 'tu', 'tus', 'te', 'ti', 'contigo', 'tienes', 'puedes', 'quieres', 'necesitas', 'deseas', 'estás', 'eres', 'tuyo', 'tuya']);
-  const conTuteo = cadenas(copy).filter(t =>
+  const permitidos = new Set<string>([copy.configuracion.tratoTu]);
+  const conTuteo = cadenas(copy).filter(t => !permitidos.has(t)).filter(t =>
     t
       .toLowerCase()
       .split(/[^\p{L}]+/u)

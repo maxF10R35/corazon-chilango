@@ -17,8 +17,11 @@ const SesionContext = createContext<Sesion | null>(null);
  * Usuario de prueba elegido (autenticación simulada) y preferencia de alto contraste. Vive en memoria: al
  * recargar se vuelve a elegir usuario. La escala de letra grande aplica a la persona mayor y a la entrada.
  */
-export function ProveedorSesion({ children }: { children: ReactNode }) {
-  const [usuario, setUsuario] = useState<UsuarioDemo | null>(null);
+export function ProveedorSesion({ children, usuarioInicial = null }: { children: ReactNode; usuarioInicial?: UsuarioDemo | null }) {
+  const [usuario, setUsuario] = useState<UsuarioDemo | null>(() => {
+    fijarUsuario(usuarioInicial?.id ?? null);
+    return usuarioInicial;
+  });
   const [altoContraste, setAltoContraste] = useState(false);
 
   const entrar = useCallback((elegido: UsuarioDemo) => {

@@ -40,7 +40,7 @@ export const copy = {
     titulo: 'SOS · 911',
     aviso: 'Llame al 911 desde su teléfono. {app} no monitorea esta llamada.',
     numero: 'Número de emergencias: 911',
-    sinMarcador: 'Si su teléfono no abrió el marcador, marque el 911 usted mismo.',
+    sinMarcador: 'Si su teléfono no abrió el marcador, marque el 911 directamente.',
   },
 
   escuchar: {
@@ -64,11 +64,11 @@ export const copy = {
     perfiles: {
       persona_mayor: {
         titulo: 'Soy persona mayor',
-        marca: 'Modo fácil',
+        marca: 'Letra grande y voz',
         descripcion: 'Letra y botones grandes, y lectura en voz alta.',
       },
       familiar: {
-        titulo: 'Soy familiar o cuidador',
+        titulo: 'Soy familiar o persona cuidadora',
         marca: 'Seguimiento',
         descripcion: 'Alertas y resumen semanal de la persona que acompaña.',
       },
@@ -140,6 +140,136 @@ export const copy = {
     saludo: '¡Hola, {nombre}!',
   },
 
+  ajustes: {
+    titulo: 'Ajustes',
+    permisos: 'Permisos',
+    permisosAyuda: 'Qué se comparte y con quién',
+    repasar: 'Repasar mis permisos con {asistente}',
+    repasarAyuda: '{asistente} le explica cada permiso en voz alta',
+    volver: 'Volver',
+  },
+
+  /**
+   * Permisos (docs/04 §3, punto 3; docs/01 §1 y §7). Las explicaciones las dice Cochi en primera persona, en
+   * Ajustes y en la configuración inicial. Dicen también qué avisos salen sin que la persona los pida.
+   */
+  permisos: {
+    titulo: 'Permisos',
+    intro: 'Usted decide qué se comparte. Puede cambiarlo cuando quiera.',
+    activo: 'Encendido',
+    apagado: 'Apagado',
+    activoHasta: 'Encendido hasta el {fecha}',
+    apagadoDesde: 'Apagado desde el {fecha}',
+    vencio: 'Venció el {fecha}. Puede activarlo de nuevo.',
+    guardando: 'Guardando…',
+    tipos: {
+      compartir_familiar: {
+        titulo: 'Compartir con mi familia',
+        pregunta: '¿Quiere que su familia vea un resumen de cómo se ha sentido?',
+        explicacion:
+          'Su familia verá un resumen de cómo se ha sentido en nuestras pláticas, nunca lo que me cuenta. También le avisaré cuando usted me lo pida, si en varias pláticas noto tristeza o soledad, o si pasan tres días sin platicar.',
+      },
+      medicamentos: {
+        titulo: 'Recordatorios de medicamentos',
+        pregunta: '¿Quiere que le recuerde sus medicamentos?',
+        explicacion:
+          'Le recuerdo sus medicamentos a la hora, sin dosis. Su familiar principal puede ver si confirmó cada toma.',
+      },
+      ubicacion: {
+        titulo: 'Ubicación',
+        pregunta: 'Sobre su ubicación',
+        explicacion: 'No uso su ubicación. Este permiso queda apagado.',
+      },
+      escalamiento_coordinacion: {
+        titulo: 'Aviso a Coordinación',
+        pregunta: '¿Quiere que avise a Coordinación si nadie de su familia responde?',
+        explicacion:
+          'Si nadie de su familia responde a un aviso a tiempo, le aviso a Coordinación del piloto en Coyoacán, que puede llamarle en su horario de atención.',
+      },
+      aviso_en_crisis: {
+        titulo: 'Aviso en momentos difíciles',
+        pregunta: '¿Está de acuerdo en que avise en ese caso?',
+        explicacion:
+          'Si un día me dice que no quiere vivir, avisaré a su contacto para momentos difíciles (si no tiene, a su familia o a Coordinación) aunque después me pida que no.',
+      },
+      domicilio_emergencia: {
+        titulo: 'Domicilio para emergencias',
+        pregunta: '¿Quiere registrar su domicilio para emergencias?',
+        explicacion:
+          'Solo en un momento difícil muy urgente, si nadie de su familia responde, Coordinación del piloto podrá ver su domicilio para dárselo al 911. Nadie más lo ve.',
+      },
+    },
+    confirmarCompartir: {
+      titulo: 'Dejar de compartir',
+      mensaje:
+        'Su familia dejará de ver su resumen y los avisos abiertos se cerrarán. Un aviso por un momento difícil sigue abierto hasta que alguien lo atienda. Puede volver a activarlo cuando quiera.',
+      confirmar: 'Dejar de compartir',
+      cancelar: 'Seguir compartiendo',
+    },
+    confirmarCrisis: {
+      titulo: 'Quitar el aviso en momentos difíciles',
+      mensaje: 'Si un día me dice que no quiere vivir, no podré avisar a nadie. ¿De verdad quiere quitarlo?',
+      confirmar: 'Sí, quitar el aviso',
+      cancelar: 'Mantener el aviso',
+    },
+    domicilio: {
+      etiqueta: 'Su domicilio',
+      ayuda: 'En la demostración escriba un domicilio inventado.',
+      ejemplo: 'Calle Ficticia 44, Col. Ejemplo, Coyoacán',
+      registrado: 'Domicilio registrado: {domicilio}',
+      falta: 'Todavía no hay un domicilio registrado.',
+      escribir: 'Escribir domicilio',
+      cambiar: 'Cambiar domicilio',
+      guardar: 'Guardar domicilio',
+    },
+    contacto: {
+      titulo: 'Contacto para momentos difíciles',
+      pregunta: '¿A quién le aviso primero si un día me dice que no quiere vivir?',
+      explicacion:
+        'Es la primera persona a la que aviso en ese caso. Puede ser alguien de su familia o Coordinación del piloto.',
+      ninguno: 'Nadie por ahora',
+      coordinacion: 'Coordinación del piloto',
+      coordinacionNecesita: 'Para elegir a Coordinación, active primero el aviso a Coordinación.',
+      familiar: '{nombre} ({parentesco})',
+    },
+    voz: {
+      titulo: 'Qué pasa con lo que platica',
+      texto:
+        'En esta demostración, mi voz la produce su propio teléfono y no se graba audio. Lo que usted escribe o dice se usa solo durante la plática y luego se borra: {app} guarda solo la fecha, cuánto duró, una señal experimental de cómo se sintió y si mencionó algún malestar (sí o no); nunca sus palabras. Si más adelante se usa un servicio externo de voz o de conversación, recibiría un número de identificación sin su nombre y el texto de cada turno con los nombres cambiados, y tendría que borrarlo en un máximo de 24 horas.',
+    },
+  },
+
+  /** Configuración inicial con Cochi (D13): un permiso por paso, leído en voz alta; la persona toca Sí o No. */
+  configuracion: {
+    titulo: 'Configuración con {asistente}',
+    paso: 'Paso {actual} de {total}',
+    bienvenida:
+      'Hola, soy {asistente}. Antes de platicar quiero preguntarle unas cosas, una por una. Puede cambiar cualquier respuesta después en Ajustes.',
+    empezar: 'Empezar',
+    siguiente: 'Siguiente',
+    guardar: 'Guardar',
+    omitir: 'Prefiero no decir',
+    nombrePregunta: '¿Cómo le gusta que le llame?',
+    nombreEtiqueta: 'Cómo le llamo',
+    tratoPregunta: '¿Cómo prefiere que le hable?',
+    tratoUsted: 'De usted',
+    tratoTu: 'De tú',
+    temasPregunta: '¿De qué le gusta platicar? Por ejemplo, de su familia, de música o de su colonia.',
+    temasEtiqueta: 'Temas que le alegran',
+    familiarPregunta: 'Todavía no tiene a nadie de su familia en la app. ¿Quiere agregar a alguien?',
+    familiarNombre: 'Nombre',
+    familiarParentesco: 'Parentesco, por ejemplo: hija',
+    familiarTelefono: 'Teléfono',
+    familiarCorreo: 'Correo',
+    familiarAyuda:
+      'En la demostración use un teléfono como +52 55 0000 0441 y un correo que termine en @ejemplo.com.',
+    familiarGuardar: 'Agregar',
+    familiarListo:
+      'Listo. Le mandamos a {nombre} un enlace para activar su cuenta. Cuando lo haga, le preguntaré si quiere que vea cómo ha estado.',
+    fin: 'Listo, {nombre}. Ya puede platicar conmigo cuando quiera. Si cambia de opinión, todo está en Ajustes.',
+    irInicio: 'Ir al inicio',
+  },
+
   cuenta: {
     usuarioActual: 'Usuario de prueba: {etiqueta}',
     cambiarUsuario: 'Cambiar de usuario',
@@ -148,7 +278,7 @@ export const copy = {
 
   /** Errores de la API por tipo; la app no muestra el `detail` que manda el servidor. */
   errores: {
-    red: 'No pudimos conectar con el servidor. Revise su conexión e intente de nuevo.',
+    red: 'No pudimos conectarnos. Revise su internet e intente de nuevo.',
     sinUsuario: 'Elija un usuario de prueba para entrar.',
     sinPermiso: 'No tiene permiso para ver o cambiar esto.',
     noExiste: 'No encontramos esa información.',
@@ -165,7 +295,7 @@ export const copy = {
     Atendida: 'Alguien registró que llamó o visitó.',
     Descartada: 'Alguien la cerró y escribió el motivo.',
     'Sin respuesta': 'Nadie respondió a tiempo; pasó a la siguiente persona.',
-    'Pendiente de seguimiento humano': 'La tiene Coordinación del piloto.',
+    'Pendiente de seguimiento humano': 'Nadie de la familia respondió a tiempo; necesita seguimiento de una persona.',
     'Cerrada por revocación': 'Se cerró porque dejó de compartir.',
   } satisfies Record<EstadoAlerta, string>,
   etiquetaEstado: 'Estado: {estado}. {explicacion}',

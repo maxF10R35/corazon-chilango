@@ -8,8 +8,9 @@ import { BotonSOS } from './BotonSOS';
 import { Icono } from './Icono';
 import { Texto } from './Texto';
 
-/** Encabezado con el nombre de la app, el alto contraste y, en las vistas de la persona mayor, el SOS. */
-export function Encabezado({ conSOS = true }: { conSOS?: boolean }) {
+/** Encabezado con el nombre de la app, el alto contraste y, en las vistas de la persona mayor, el SOS.
+ * Con `alVolver` muestra el botón para regresar a la pantalla anterior. */
+export function Encabezado({ conSOS = true, alVolver }: { conSOS?: boolean; alVolver?: () => void }) {
   const tema = useTema();
   const { altoContraste, alternarContraste } = useSesion();
   const margenes = useSafeAreaInsets();
@@ -27,7 +28,26 @@ export function Encabezado({ conSOS = true }: { conSOS?: boolean }) {
         borderBottomColor: tema.colores.bordeFuerte,
       }}
     >
-      <Icono nombre="heart-pulse" tamano={tema.tamanos.titulo} color={tema.colores.primario} />
+      {alVolver ? (
+        <Pressable
+          onPress={alVolver}
+          accessibilityRole="button"
+          accessibilityLabel={copy.ajustes.volver}
+          style={{
+            width: tema.tactil,
+            height: tema.tactil,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: tema.bordes.grueso,
+            borderColor: tema.colores.bordeFuerte,
+            borderRadius: tema.bordes.radio,
+          }}
+        >
+          <Icono nombre="arrow-left" tamano={tema.tamanos.subtitulo} color={tema.colores.texto} />
+        </Pressable>
+      ) : (
+        <Icono nombre="heart-pulse" tamano={tema.tamanos.titulo} color={tema.colores.primario} />
+      )}
       <Texto tamano="subtitulo" peso="extra" color="primario" accessibilityRole="header" style={{ flex: 1 }}>
         {APP_NAME}
       </Texto>

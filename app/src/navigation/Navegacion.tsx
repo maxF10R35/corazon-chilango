@@ -9,7 +9,8 @@ import { InicioSesion } from '../screens/entrada/InicioSesion';
 import { SeleccionPerfil } from '../screens/entrada/SeleccionPerfil';
 import { useSesion } from '../state/sesion';
 import { useTema } from '../theme/TemaContext';
-import { PestanasCoordinacion, PestanasFamiliar, PestanasPersonaMayor } from './Pestanas';
+import { AreaPersonaMayor } from './AreaPersonaMayor';
+import { PestanasCoordinacion, PestanasFamiliar } from './Pestanas';
 import { temaDeNavegacion } from './temaNavegacion';
 import type { RaizParams } from './tipos';
 
@@ -42,7 +43,7 @@ export function Navegacion() {
             <Raiz.Screen name="InicioSesion" component={InicioSesion} options={{ title: copy.navegacion.entrar }} />
           </>
         ) : usuario.rol === 'persona_mayor' ? (
-          <Raiz.Screen name="PersonaMayor" component={PestanasPersonaMayor} options={{ headerShown: false }} />
+          <Raiz.Screen name="PersonaMayor" component={AreaPersonaMayor} options={{ headerShown: false }} />
         ) : usuario.rol === 'familiar' ? (
           <Raiz.Screen name="Familiar" component={PestanasFamiliar} options={{ headerShown: false }} />
         ) : usuario.rol === 'coordinacion' ? (

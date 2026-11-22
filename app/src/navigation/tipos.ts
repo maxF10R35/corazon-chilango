@@ -10,6 +10,8 @@ export type RaizParams = {
   Demo: undefined;
 };
 
+/** Área de la persona mayor: sus pestañas y, encima, Permisos y la configuración con Cochi. */
+export type PersonaMayorAreaParams = { Pestanas: undefined; Permisos: undefined; Configuracion: undefined };
 export type PersonaMayorParams = { Inicio: undefined; Ajustes: undefined };
 export type FamiliarParams = { Seguimiento: undefined; Cuenta: undefined };
 export type CoordinacionParams = { Pendientes: undefined; Cuenta: undefined };

@@ -40,7 +40,7 @@ Elementos que **muestran datos que el sistema no recolecta** o contradicen el di
 
 Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
 1. **Inicio de sesión** — teléfono +52, "Entrar", "Escuchar ayuda por voz". (Autenticación simulada: lista de usuarios ficticios.)
-2. **Selección de perfil** — Soy persona mayor / Soy familiar o cuidador / Coordinación del piloto.
+2. **Selección de perfil** — Soy persona mayor / Soy familiar o persona cuidadora / Coordinación del piloto.
 3. **Configuración inicial con Cochi** (primer uso) — Cochi explica por voz cada permiso y la persona responde sí/no:
    compartir con familiar, recordatorios, ubicación (desactivado por defecto), aviso a Coordinación si nadie responde,
    **aviso en crisis** (con la explicación de la excepción), **contacto para momentos difíciles**, **domicilio de
