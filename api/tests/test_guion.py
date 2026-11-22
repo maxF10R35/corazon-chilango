@@ -106,3 +106,11 @@ def test_el_filtro_deja_pasar_la_leyenda_y_los_textos_del_guion():
     assert es_segura("Resultado experimental. No es un diagnóstico.")
     assert es_segura(g.texto("crisis.inminente", nombre="Frank"))
     assert es_segura(g.texto("crisis.linea_vida"))
+
+
+def test_mientras_dura_el_nivel_inminente_cada_turno_repite_la_guia_de_seguridad():
+    texto, menciones = crisis.responder(
+        g, turno_crisis(nivel_anterior=NC.INMINENTE, nivel=NC.INMINENTE, menciones_linea_vida=2)
+    )
+    assert "vaya a otro lugar de la casa" in texto and "911" in texto and "contésteles" in texto
+    assert LINEA not in texto and menciones == 2

@@ -66,6 +66,12 @@ Reglas fijas del modo crisis:
 5. Cochi no cierra la sesión en crisis; si la persona se despide, responde con el cierre de crisis (sigue el aviso, el botón queda visible).
 6. Preguntar si hay ideas de muerte **sí** se hace (la evidencia indica que preguntar no aumenta el riesgo; citar en la defensa: Blades et al., 2018, Clin Psychol Rev 64:1-12).
 7. Sin marcado automático al 911 (los sistemas operativos no lo permiten a apps comunes y no hay ubicación). Último recurso humano: Coordinación con domicilio autorizado.
+8. Mientras dure el nivel `inminente`, cada turno repite la guía de seguridad (avisé, cambie de lugar, conteste el
+   teléfono o la puerta, 911), sin volver a mencionar la Línea de la Vida.
+9. **Pregunta directa fuera de crisis** (aprobada por el equipo en P13): si la plática se vuelve sensible ("nadie me
+   necesita", "no me siento útil") o aparece una frase sensible sin sensibilizar ("cansancio de la vida"), Cochi
+   agrega la pregunta directa sobre ideas de muerte, **una vez por plática** y **sin crear alerta**; si la persona
+   dice que sí, la capa de crisis lo detecta en el turno siguiente.
 
 ## 5. Evaluación de la conversación
 `data/eval/casos_conversacion.json` contiene los turnos de los 4 ejercicios + casos trampa, con lo esperado.

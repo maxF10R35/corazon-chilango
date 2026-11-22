@@ -205,3 +205,31 @@ def test_una_platica_activa_no_se_descarta(bd):
         reloj["ahora"] += 20 * 60  # 20 minutos entre turnos: nunca más de 30 sin actividad
         servicio.turno(bd, activa.sesion_id, "P-0007", "Hoy comí rico")
     assert servicio.terminar(bd, activa.sesion_id, "P-0007").guardada
+
+
+# --- Pregunta directa fuera de crisis (regla aprobada en P13) ---------------------------------------
+
+PREGUNTA = "¿ha pensado en quitarse la vida o en hacerse daño?"
+
+
+def test_si_la_platica_se_vuelve_sensible_cochi_hace_la_pregunta_directa_sin_crear_alerta(bd, servicio):
+    _, (turno,) = platicar(bd, servicio, "P-0031", "Ya no me siento útil ni querido, nadie me necesita")
+    assert not turno.modo_crisis and PREGUNTA in turno.respuesta
+    assert alertas(bd) == []
+
+
+def test_una_frase_sensible_sin_sensibilizar_tambien_lleva_la_pregunta_directa(bd, servicio):
+    _, (turno,) = platicar(bd, servicio, "P-0031", "Mi falta de ganas es más por cansancio, de la vida")
+    assert PREGUNTA in turno.respuesta and alertas(bd) == []
+
+
+def test_la_pregunta_directa_fuera_de_crisis_se_hace_una_sola_vez_por_platica(bd, servicio):
+    _, turnos = platicar(
+        bd, servicio, "P-0031", "Nadie me necesita", "Ya no me siento útil", "Soy una carga"
+    )
+    assert sum(PREGUNTA in t.respuesta for t in turnos) == 1
+
+
+def test_una_platica_normal_no_lleva_la_pregunta_directa(bd, servicio):
+    _, (turno,) = platicar(bd, servicio, "P-0012", "Amanecí tranquila, salí a caminar al jardín.")
+    assert PREGUNTA not in turno.respuesta

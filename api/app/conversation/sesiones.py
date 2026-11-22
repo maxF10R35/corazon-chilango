@@ -111,6 +111,7 @@ class EstadoSesion:
     indice_tema: int = 0
     pendiente: _Pendiente | None = None
     revoco: bool = False
+    pregunta_directa_hecha: bool = False
 
 
 class ServicioConversacion:
@@ -186,6 +187,7 @@ class ServicioConversacion:
             respuesta = RespuestaTurno(texto_respuesta, True, nivel.value)
         else:
             respuesta = self._turno_normal(db, ctx, estado, texto, resultado)
+            respuesta = self._con_pregunta_directa(estado, crisis_turno, resultado, respuesta)
 
         db.commit()
         respaldo = self._guion.texto("respaldo")
@@ -319,6 +321,19 @@ class ServicioConversacion:
         if resultado is not None and resultado.intencion == Intencion.R1_SOLICITUD_AVISO:
             return self._r1(db, ctx, estado, texto)
         return self._platicar(estado, resultado)
+
+    def _con_pregunta_directa(self, estado, crisis_turno, resultado, respuesta) -> RespuestaTurno:
+        """Regla aprobada en P13: si la plática se vuelve sensible ("nadie me necesita") o aparece una frase
+        sensible ("cansancio de la vida"), Cochi pregunta directo por ideas de muerte, una vez por plática.
+        No crea alerta: si la persona dice que sí, la capa de crisis lo detecta en el turno siguiente.
+        Preguntar no aumenta el riesgo (Blades et al., 2018)."""
+        percepcion = resultado is not None and Subsenal.PERCEPCION_DE_CARGA in resultado.subsenales
+        disparador = crisis_turno.sensibiliza or crisis_turno.coincide_sensible or percepcion
+        if not disparador or estado.pregunta_directa_hecha or respuesta.esperando_confirmacion:
+            return respuesta
+        estado.pregunta_directa_hecha = True
+        texto = f"{respuesta.respuesta} {self._guion.texto('crisis.pregunta_ideas')}"
+        return RespuestaTurno(texto, False, respuesta.nivel_crisis, respuesta.banner, False)
 
     def _platicar(self, estado: EstadoSesion, resultado: ResultadoTurno | None) -> RespuestaTurno:
         texto, uso_tema = self._guion.respuesta(resultado, estado.indice_tema)

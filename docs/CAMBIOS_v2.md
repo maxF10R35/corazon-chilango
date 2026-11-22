@@ -20,7 +20,7 @@ tomadas al revisarlas. Este archivo es el **índice de cambios**; el detalle viv
 | D13 | **Consentimiento informado en la configuración inicial**: excepción de R4, contacto para momentos difíciles, domicilio de emergencia (solo para Coordinación en `inminente`) | `01` §1, `02`, `03` | P02, P06 | Modelo, semilla y dominio implementados (excepción de crisis); configuración inicial en P06 |
 | D14 | Señal de **apertura y cierre** por sesión (sin texto) para ver si la plática ayudó | `02`, `01` §1 | P02, P04, P05 | Implementado en P04 |
 | D15 | **Arquitectura de IA**: la IA conversa, las reglas deciden; 4 capas (determinista → clasificador IA con JSON → conversación IA solo en modo normal → filtro de salida); `posible_crisis` del modelo es segunda red que solo puede **subir** el nivel | `08` §1–2 | P04 | Capas 1–4 con palabras clave y guion implementadas; IA preparada con seudonimización (sin llamadas reales) |
-| D16 | **Conjunto de evaluación** de conversación a partir de los 4 ejercicios, con metas de sensibilidad R4 | `08` §5, `data/eval/casos_conversacion.json` | P13 (nuevo) | Datos y verificador listos; P13 |
+| D16 | **Conjunto de evaluación** de conversación a partir de los 4 ejercicios, con metas de sensibilidad R4 | `08` §5, `data/eval/casos_conversacion.json` | P13 (nuevo) | Implementado en P13 (R4 estricta 33/33; clasificador medido; comportamiento 41 verificaciones) |
 
 ## Cosas que NO cambian
 - Estados válidos de la alerta (los 8). R5 y `inminente` usan los mismos estados.

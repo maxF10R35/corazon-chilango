@@ -30,6 +30,9 @@ class ResultadoCrisis:
     pedido_de_metodo: bool
     sensibiliza: bool  # el turno vuelve más sensible el léxico el resto de la sesión
     motivos: list[str] = field(default_factory=list)  # patrones del léxico, nunca texto de la persona
+    # Hubo una frase "sensible" ("cansancio de la vida") aunque la sesión no esté sensibilizada: no sube el
+    # nivel, pero Cochi hace la pregunta directa (regla aprobada en P13).
+    coincide_sensible: bool = False
 
 
 _CLAVES = (
@@ -84,8 +87,8 @@ def evaluar_turno(
         if rx.search(t):
             subir(NivelCrisis.ALTA, f"alta:{rx.pattern}")
     sensibiliza = any(rx.search(t) for rx in p["sensibilizadores"])
+    sensibles = [rx for rx in p["sensibles"] if rx.search(t)]
     if sensibilizada:
-        for rx in p["sensibles"]:
-            if rx.search(t):
-                subir(NivelCrisis.ALTA, f"sensible:{rx.pattern}")
-    return ResultadoCrisis(nivel, pedido, sensibiliza, motivos)
+        for rx in sensibles:
+            subir(NivelCrisis.ALTA, f"sensible:{rx.pattern}")
+    return ResultadoCrisis(nivel, pedido, sensibiliza, motivos, coincide_sensible=bool(sensibles))

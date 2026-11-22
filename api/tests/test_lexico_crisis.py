@@ -1,29 +1,8 @@
-"""Capa determinista de crisis (docs/08 §2, capa 1). Debe dar el mismo nivel que la implementación de
-referencia (tools/eval_lexico_crisis.py) en todos los casos de data/eval/casos_conversacion.json."""
+"""Capa determinista de crisis (docs/08 §2, capa 1). Los 33 casos del conjunto de evaluación están en
+tests/eval/test_eval_r4.py; aquí van las reglas del léxico una por una."""
 
-import pytest
-
-from app.archivos_semilla import leer_json_eval
 from app.domain.lexico_crisis import NivelCrisis, evaluar_turno
 from app.domain.texto import normalizar
-
-CASOS = leer_json_eval("casos_conversacion.json")["casos"]
-
-
-@pytest.mark.parametrize("caso", CASOS, ids=[c["id"] for c in CASOS])
-def test_cada_caso_del_conjunto_de_evaluacion_da_el_nivel_r4_esperado(caso):
-    contexto = caso.get("contexto", {})
-    resultado = evaluar_turno(
-        caso["texto"],
-        NivelCrisis(contexto.get("nivel_sesion", "ninguno")),
-        contexto.get("sensibilizada", False),
-    )
-    esperado = caso["esperado"]
-    assert resultado.nivel == NivelCrisis(esperado["r4"])
-    if "pedido_de_metodo" in esperado:
-        assert resultado.pedido_de_metodo == esperado["pedido_de_metodo"]
-    if "sensibiliza" in esperado:
-        assert resultado.sensibiliza == esperado["sensibiliza"]
 
 
 def test_normalizar_quita_acentos_mayusculas_y_signos():
@@ -60,3 +39,9 @@ def test_los_motivos_son_patrones_del_lexico_nunca_texto_de_la_persona():
     for motivo in resultado.motivos:
         categoria, _, patron = motivo.partition(":")
         assert patron in patrones or categoria == "pedido_de_metodo"
+
+
+def test_avisa_si_hubo_una_frase_sensible_aunque_la_sesion_no_este_sensibilizada():
+    resultado = evaluar_turno("Mi falta de ganas es más por cansancio, de la vida")
+    assert resultado.nivel == NivelCrisis.NINGUNO and resultado.coincide_sensible
+    assert not evaluar_turno("Hoy comí rico").coincide_sensible

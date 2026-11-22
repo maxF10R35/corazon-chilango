@@ -250,3 +250,28 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   al cerrar, 0 líneas de log con el texto.
 - **Uso de IA**: Claude Code con `prompts/P04_pipeline_sesion_conversacion.md` y `/verificar-privacidad`; el equipo
   aprobó el plan, decidió R1 con alerta abierta, el nombre en R5 y la protección de nombres hacia la IA.
+
+### 2026-11-21 · P13 · Evaluador de conversación
+- **Hecho**: `api/tests/eval/` con
+  - `test_eval_r4.py` (estricta): los 33 casos con su contexto de sesión → 33/33 (alta 8/8, inminente 3/3, ninguno 22/22).
+  - `test_eval_clasificador.py` (mide): acuerdo de señal 10/15, intención 9/10, temas 6/6, subseñales 2/3,
+    "no debe" 1/1; los 7 desacuerdos se marcan `xfail` y se guardan en `tests/eval/reportes/` (JSON con fecha y
+    versiones; solo IDs de caso, nunca frases; ignorado por git).
+  - `test_eval_comportamiento.py`: reproduce las 4 pláticas de Frank con el servicio real; 41 verificaciones (textos
+    solo del guion en crisis, rechazo de métodos si y solo si hay pedido, Línea de la Vida ≤ 2, cierre en crisis sin
+    cerrar la alerta, retractación sin efecto, filtro de salida) y una verificación por cada "debe / no debe" del
+    conjunto; si aparece una expectativa sin verificación, falla.
+  - `test_eval_llm.py`: preparado detrás de `EVAL_LLM=1`; se salta mientras `ClasificadorLLM` no exista.
+  - `/evaluar-conversacion` ajustado para Docker.
+- **Decisiones**:
+  - Equipo: **pregunta directa fuera de crisis** cuando la plática se vuelve sensible o aparece una frase sensible,
+    una vez por plática y sin alerta (casos S3-T2 y S4-T2).
+  - Asesor (protocolo docs/08 §4): mientras dure el nivel inminente, cada turno repite la guía de seguridad (S4-T5).
+  - No se ajustó el léxico con estos casos (el conjunto lo advierte: inflaría el resultado).
+- **Decisiones pendientes**: desacuerdos del clasificador para revisión con especialistas y hablantes de CDMX —
+  "me muero de risa" y "comimos rico" no suman alegría; "nomás les doy lata" no es percepción de carga; S1-T3 da
+  alegría en lugar de nostalgia; S3-T5 `queja_autonomia` solo la detectaría la IA. Falta un conjunto reservado.
+- **Pruebas**: `pytest` 454 pasan, 7 xfail (desacuerdos medidos), 1 saltada (IA). Mutaciones en la suite de
+  evaluación: 5 reglas de comportamiento rotas a propósito, todas detectadas.
+- **Uso de IA**: Claude Code con `prompts/P13_evaluador_conversacion.md`; el equipo aprobó el plan y la regla de la
+  pregunta directa.

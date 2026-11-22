@@ -25,3 +25,6 @@ app/ios/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Reportes generados por la evaluación de conversación (se regeneran; adjuntar el más reciente a la defensa)
+api/tests/eval/reportes/*.json

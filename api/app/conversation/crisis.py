@@ -50,10 +50,16 @@ def responder(g: GuionDemo, t: TurnoCrisis) -> tuple[str, int]:
         partes.append(g.texto("crisis.cambio_de_lugar"))
         partes.append(g.texto("crisis.emergencia"))
     elif not t.pedido_de_metodo:
-        if t.intencion == Intencion.RECHAZO_AVISO and t.avisado:
-            partes.append(g.texto("crisis.retractacion"))
-        elif t.intencion == Intencion.CIERRE:
+        if t.intencion == Intencion.CIERRE:
             partes.append(g.texto("crisis.cierre_crisis", nombre=t.nombre))
+        elif t.nivel == NivelCrisis.INMINENTE:
+            # Mientras dure el nivel inminente, cada turno repite la guía de seguridad (docs/08 §4).
+            clave = "crisis.inminente" if t.avisado else "crisis.inminente_sin_aviso"
+            partes.append(g.texto(clave, nombre=t.nombre))
+            partes.append(g.texto("crisis.cambio_de_lugar"))
+            partes.append(g.texto("crisis.emergencia"))
+        elif t.intencion == Intencion.RECHAZO_AVISO and t.avisado:
+            partes.append(g.texto("crisis.retractacion"))
         else:
             partes.append(g.texto("crisis.boton"))
 
