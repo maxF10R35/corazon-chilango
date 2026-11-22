@@ -46,6 +46,9 @@ ROLES: dict[tuple[str, str], str] = {
     ("PUT", "/personas/{persona_id}/pausa"): "Persona mayor",
     ("GET", "/personas/{persona_id}/consentimientos"): "Persona mayor",
     ("PUT", "/personas/{persona_id}/consentimientos/{tipo}"): "Persona mayor (nadie más cambia un consentimiento)",
+    ("PUT", "/personas/{persona_id}/contacto-dificil"): "Persona mayor (familiar autorizado, o Coordinación con su aviso vigente)",
+    ("PUT", "/personas/{persona_id}/domicilio-emergencia"): "Persona mayor (con el permiso `domicilio_emergencia` vigente)",
+    ("POST", "/personas/{persona_id}/ficha"): "Persona mayor (formulario inicial: nombre, trato y temas que le alegran)",
     ("GET", "/personas/{persona_id}/vinculos"): "Persona mayor",
     ("PUT", "/personas/{persona_id}/vinculos/{familiar_id}"): "Persona mayor",
     ("POST", "/personas/{persona_id}/solicitudes"): "Familiar sin vínculo (o con vínculo revocado)",
@@ -154,6 +157,17 @@ def recorrer(r: Recorrido) -> None:
     r("PUT", "/personas/{persona_id}/senales/{sesion_id}/no-era-asi", "P-0012", persona_id="P-0012", sesion_id=senal)
     r("PUT", "/personas/{persona_id}/consentimientos/{tipo}", "P-0021", {"vigente": True},
       persona_id="P-0021", tipo="compartir_familiar")
+
+    # Escenario 10: primer uso de Doña Chelo con Cochi (configuración inicial, D13).
+    r("GET", "/personas/{persona_id}", "P-0044", persona_id="P-0044")
+    r("PUT", "/personas/{persona_id}/consentimientos/{tipo}", "P-0044", {"vigente": False},
+      persona_id="P-0044", tipo="ubicacion")
+    for tipo in ("compartir_familiar", "escalamiento_coordinacion", "aviso_en_crisis", "domicilio_emergencia"):
+        r("PUT", "/personas/{persona_id}/consentimientos/{tipo}", "P-0044", {"vigente": True}, persona_id="P-0044", tipo=tipo)
+    r("PUT", "/personas/{persona_id}/contacto-dificil", "P-0044", {"tipo": "coordinacion"}, persona_id="P-0044")
+    r("PUT", "/personas/{persona_id}/domicilio-emergencia", "P-0044",
+      {"domicilio": "Calle Ficticia 44, Col. Ejemplo, Coyoacán (dato ficticio)"}, persona_id="P-0044")
+    r("POST", "/personas/{persona_id}/ficha", "P-0044", {"campo": "nombre_preferido", "valor": "Chelo"}, persona_id="P-0044")
 
     # Escenario 5: Luis aprueba a Roberto; otro familiar pide acceso.
     r("GET", "/personas/{persona_id}/vinculos", "P-0007", persona_id="P-0007")

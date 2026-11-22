@@ -4,7 +4,14 @@ from datetime import time, timedelta
 
 import pytest
 
-from app.domain.consentimientos import otorgar, revocar, vigente_por_tipo
+from app.domain.consentimientos import (
+    configuracion_pendiente,
+    declinar,
+    otorgar,
+    revocar,
+    ultimo_por_tipo,
+    vigente_por_tipo,
+)
 from app.domain.medicamentos import proximo_recordatorio, tomas_de_hoy
 from app.domain.vinculos import CambioInvalido, Decision, decidir
 from app.models import Medicamento, TomaMedicamento
@@ -74,6 +81,22 @@ def test_revocar_agrega_una_fila_nueva_y_conserva_el_historial():
     revocar(filas, "P-0007", T.ESCALAMIENTO_COORDINACION, en(1))
     assert len(filas) == antes + 1
     assert not vigente_por_tipo(filas, T.ESCALAMIENTO_COORDINACION, en(1))
+
+
+def test_declinar_en_la_configuracion_inicial_registra_el_no_sin_fechas():
+    filas = []
+    fila = declinar(filas, "P-0044", T.COMPARTIR_FAMILIAR)
+    assert filas == [fila] and ultimo_por_tipo(filas, T.COMPARTIR_FAMILIAR) is fila
+    assert (fila.vigente, fila.otorgado_en, fila.vence_en, fila.revocado_en) == (False, None, None, None)
+    assert not vigente_por_tipo(filas, T.COMPARTIR_FAMILIAR, en(1))
+
+
+def test_la_configuracion_esta_pendiente_mientras_no_haya_ninguna_respuesta():
+    assert configuracion_pendiente([])
+    filas = []
+    declinar(filas, "P-0044", T.MEDICAMENTOS)
+    assert not configuracion_pendiente(filas)
+    assert not configuracion_pendiente(consentimientos_luis())
 
 
 # --- Medicamentos --------------------------------------------------------------------------------------

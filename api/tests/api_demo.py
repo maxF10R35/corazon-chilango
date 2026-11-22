@@ -1,6 +1,8 @@
 """Usuarios sembrados y ayudas para recorrer la demo por la API en las pruebas."""
 
-CARMEN, LUIS, ROSA, FRANK = ({"X-Demo-User": i} for i in ("P-0012", "P-0007", "P-0021", "P-0031"))
+CARMEN, LUIS, ROSA, FRANK, CHELO = (
+    {"X-Demo-User": i} for i in ("P-0012", "P-0007", "P-0021", "P-0031", "P-0044")
+)
 LUCIA, ANA, MARCO, ROBERTO, ELENA = ({"X-Demo-User": i} for i in ("F-LUCIA", "F-ANA", "F-MARCO", "F-ROBERTO", "F-ELENA"))
 SALVADOR, TONO, COORD, DEMO = ({"X-Demo-User": i} for i in ("F-SALVADOR", "F-TONO", "C-COY01", "DEMO"))
 FER = {"nombre_pila": "Fer", "parentesco": "nieta", "telefono": "+52 55 0000 0403", "correo": "fer@ejemplo.com"}

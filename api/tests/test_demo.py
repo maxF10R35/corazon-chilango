@@ -7,7 +7,7 @@ def test_reset_reinicia_reloj_y_carga_la_semilla(cliente_demo):
     assert respuesta.status_code == 200
     cuerpo = respuesta.json()
     assert cuerpo["reloj"] == "2026-11-23T09:00:00-06:00"
-    assert cuerpo["conteos"]["personas"] == 4
+    assert cuerpo["conteos"]["personas"] == 5
     assert cuerpo["conteos"]["sesiones"] == 26
 
 

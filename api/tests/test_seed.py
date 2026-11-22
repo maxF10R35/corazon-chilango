@@ -33,7 +33,7 @@ from app.models.enums import (
 from app.seed import cargar_semilla
 
 CONTEOS_ESPERADOS = {
-    "personas": 4,
+    "personas": 5,
     "familiares": 8,
     "vinculos": 8,
     "consentimientos": 19,
@@ -57,7 +57,7 @@ def consentimientos_de(session, persona_id):
 
 def test_conteos_por_entidad(session):
     assert cargar_semilla(session) == CONTEOS_ESPERADOS
-    assert contar(session, Persona) == 4
+    assert contar(session, Persona) == 5
     assert contar(session, Familiar) == 8
     assert contar(session, Vinculo) == 8
     assert contar(session, Consentimiento) == 19
@@ -216,7 +216,7 @@ def test_aviso_en_crisis_vigente_para_carmen_luis_y_frank_pero_no_para_rosa(sess
         p.id: vigente_por_tipo(consentimientos_de(session, p.id), TipoConsentimiento.AVISO_EN_CRISIS, clock.ahora())
         for p in session.exec(select(Persona)).all()
     }
-    assert vigentes == {"P-0012": True, "P-0007": True, "P-0021": False, "P-0031": True}
+    assert vigentes == {"P-0012": True, "P-0007": True, "P-0021": False, "P-0031": True, "P-0044": False}
 
 
 def test_familiares_con_correo_ficticio_y_apodos(session):
@@ -242,3 +242,12 @@ def test_las_subsenales_solo_tienen_valores_cerrados(session):
     frank = [s for s in sesiones if s.persona_id == "P-0031"]
     assert sum(Subsenal.PERCEPCION_DE_CARGA.value in s.subsenales for s in frank) == 2
     assert all(s.hubo_malestar_fisico for s in frank)
+
+
+def test_doña_chelo_esta_en_su_primer_uso_sin_permisos_familiares_ni_platicas(session):
+    cargar_semilla(session)
+    chelo = session.get(Persona, "P-0044")
+    assert (chelo.contacto_dificil_tipo, chelo.domicilio_emergencia) == (None, None)
+    for modelo in (Consentimiento, Vinculo, Sesion, Medicamento, RasgoFicha):
+        assert session.exec(select(modelo).where(modelo.persona_id == "P-0044")).all() == [], modelo.__name__
+

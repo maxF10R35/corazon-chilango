@@ -83,6 +83,16 @@ directa a `Pendiente de seguimiento humano` con Coordinación (mismas flechas en
 Coordinación ve el domicilio de emergencia y puede registrar `llamo_911`; Cochi no pregunta métodos, rechaza pedidos
 de métodos, invita a cambiar de lugar y no cierra la sesión.
 
+## Escenario 10 · Primer uso con Cochi (Doña Chelo, P-0044)
+Doña Chelo no ha respondido ningún permiso, no tiene familiares ni pláticas (agregada en P06, D13).
+1. Entrar como Doña Chelo → la app abre la **configuración inicial**: Cochi lee cada permiso en voz alta y ella toca
+   Sí o No (compartir con su familia, recordatorios, aviso a Coordinación, aviso en crisis con su explicación,
+   domicilio de emergencia). La ubicación aparece apagada: la app no la usa.
+2. Contacto para momentos difíciles: sin familiares autorizados, solo puede elegir a Coordinación (si aceptó ese aviso).
+3. Ficha: "¿Cómo le gusta que le llame?" → "Chelo"; trato de usted; un tema que le alegra.
+4. Sin familiares: alta del primero (caso C de `09`) → el Panel de demo muestra el enlace de activación simulado.
+5. Al terminar, la pantalla de inicio la saluda como "Chelo". En Ajustes puede repasar todo con Cochi.
+
 ## Pregunta de defensa oral
 "¿Quién confirma la atención de una alerta y qué pasa si nadie responde?" → se responde **con el Escenario 2 en pantalla**:
 responsable identificado en cada momento (Ana 6 h → Marco 5 h → Coordinación 4 h), permisos distintos y bitácora con

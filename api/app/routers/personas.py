@@ -1,4 +1,5 @@
-"""Persona mayor y su CRM (docs/02, docs/03): resumen, pausa, consentimientos, vínculos, contactos y medicamentos.
+"""Persona mayor y su CRM (docs/02, docs/03): resumen, pausa, configuración inicial, consentimientos, vínculos,
+contactos, medicamentos, señales y ficha.
 Todas las rutas pasan por permisos.puede(); la API entrega datos y la app arma las frases."""
 
 import re
@@ -13,13 +14,21 @@ from .. import repositorio as repo
 from ..archivos_semilla import leer_json_semilla
 from ..domain import clock
 from ..domain.config_reglas import cargar_config
-from ..domain.consentimientos import otorgar, revocar, ultimo_por_tipo
+from ..domain.consentimientos import configuracion_pendiente, declinar, otorgar, revocar, ultimo_por_tipo
 from ..domain.medicamentos import proximo_recordatorio, tomas_de_hoy
 from ..domain.permisos import Accion
 from ..domain.revocacion import revocar_compartir
 from ..domain.vinculos import CambioInvalido, Decision, decidir
-from ..models import Alerta, EventoTecnico, Familiar, Medicamento, RasgoFicha, TomaMedicamento, Vinculo
-from ..models.enums import EstadoRasgo, EstadoVinculo, TipoConsentimiento, TipoEventoTecnico
+from ..models import Alerta, EventoTecnico, Familiar, Medicamento, Persona, RasgoFicha, TomaMedicamento, Vinculo
+from ..models.enums import (
+    CampoFicha,
+    EstadoRasgo,
+    EstadoVinculo,
+    OrigenRasgo,
+    TipoConsentimiento,
+    TipoEventoTecnico,
+    TipoResponsable,
+)
 from ..servicios import alertas as servicio_alertas
 from ..servicios import contactos
 from ..servicios.reloj import revisar_y_guardar
@@ -54,6 +63,9 @@ def resumen(persona_id: str, actor: ActorActual, db: BD) -> dict[str, Any]:
         "permisos_activos": [t.value for t in TipoConsentimiento if ctx.vigente(t, ahora)],
         "proximo_recordatorio": recordatorio,
         "pausa_hasta": iso(ctx.persona.pausa_hasta) if ctx.persona.pausa_hasta and ctx.persona.pausa_hasta > ahora else None,
+        "configuracion_pendiente": configuracion_pendiente(ctx.consentimientos),
+        "contacto_dificil": _contacto_dificil(db, ctx.persona),
+        "domicilio_emergencia": ctx.persona.domicilio_emergencia,
     }
 
 
@@ -111,6 +123,9 @@ def cambiar_consentimiento(
     exigir(actor, Accion.MODIFICAR_CONSENTIMIENTO, recurso(ctx), "Solo la persona puede cambiar sus permisos.")
     ahora = clock.ahora()
     if cambio.vigente == ctx.vigente(tipo, ahora):
+        if not cambio.vigente and ultimo_por_tipo(ctx.consentimientos, tipo) is None:
+            db.add(declinar(ctx.consentimientos, persona_id, tipo))  # un "no" de la configuración inicial
+            db.commit()
         return _estado_consentimiento(ctx, tipo)
     if cambio.vigente:
         vigencia = leer_json_semilla("config_reglas.json")["consentimientos"]["vigencia_dias"]
@@ -137,6 +152,71 @@ def cambiar_consentimiento(
             db.add(ctx.persona)
     db.commit()
     return _estado_consentimiento(ctx, tipo)
+
+
+# --- Configuración inicial (D13): contacto para momentos difíciles y domicilio de emergencia ---------------
+
+
+def _contacto_dificil(db, persona: Persona) -> dict[str, Any] | None:
+    if persona.contacto_dificil_tipo is None:
+        return None
+    familiar = db.get(Familiar, persona.contacto_dificil_id) if persona.contacto_dificil_tipo == TipoResponsable.FAMILIAR else None
+    return {
+        "tipo": persona.contacto_dificil_tipo.value,
+        "id": persona.contacto_dificil_id,
+        "nombre_pila": familiar.nombre_pila if familiar else None,
+    }
+
+
+class ContactoDificil(BaseModel):
+    tipo: TipoResponsable | None  # null = sin contacto para momentos difíciles
+    familiar_id: str | None = None
+
+
+@router.put("/{persona_id}/contacto-dificil")
+def elegir_contacto_dificil(persona_id: str, cuerpo: ContactoDificil, actor: ActorActual, db: BD) -> dict[str, Any] | None:
+    """Quién recibe primero una R4 alta (docs/01 §4): un familiar autorizado o Coordinación (con su aviso vigente)."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.MODIFICAR_CONSENTIMIENTO, recurso(ctx), "Solo la persona elige su contacto para momentos difíciles.")
+    persona = ctx.persona
+    if cuerpo.tipo is None:
+        persona.contacto_dificil_tipo, persona.contacto_dificil_id = None, None
+    elif cuerpo.tipo == TipoResponsable.FAMILIAR:
+        vinculo = ctx.vinculo_de(cuerpo.familiar_id) if cuerpo.familiar_id else None
+        if vinculo is None or vinculo.estado != EstadoVinculo.AUTORIZADO:
+            raise HTTPException(422, "Solo puede elegir a un familiar autorizado.")
+        persona.contacto_dificil_tipo, persona.contacto_dificil_id = TipoResponsable.FAMILIAR, cuerpo.familiar_id
+    else:
+        if not ctx.vigente(TipoConsentimiento.ESCALAMIENTO_COORDINACION, clock.ahora()) or ctx.coordinador_id is None:
+            raise HTTPException(409, "Para elegir a Coordinación, primero active el aviso a Coordinación.")
+        persona.contacto_dificil_tipo, persona.contacto_dificil_id = TipoResponsable.COORDINACION, ctx.coordinador_id
+    db.add(persona)
+    db.commit()
+    return _contacto_dificil(db, persona)
+
+
+class DomicilioEmergencia(BaseModel):
+    domicilio: str = Field(min_length=1, max_length=200)
+
+    @field_validator("domicilio")
+    @classmethod
+    def sin_espacios_sueltos(cls, valor: str) -> str:
+        if not valor.strip():
+            raise ValueError("El domicilio está vacío.")
+        return valor.strip()
+
+
+@router.put("/{persona_id}/domicilio-emergencia")
+def registrar_domicilio(persona_id: str, cuerpo: DomicilioEmergencia, actor: ActorActual, db: BD) -> dict[str, str]:
+    """Solo con el consentimiento `domicilio_emergencia` vigente; solo lo ve Coordinación en R4 inminente."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.MODIFICAR_CONSENTIMIENTO, recurso(ctx), "Solo la persona registra su domicilio de emergencia.")
+    if not ctx.vigente(TipoConsentimiento.DOMICILIO_EMERGENCIA, clock.ahora()):
+        raise HTTPException(409, "Primero active el permiso de domicilio de emergencia.")
+    ctx.persona.domicilio_emergencia = cuerpo.domicilio
+    db.add(ctx.persona)
+    db.commit()
+    return {"domicilio_emergencia": cuerpo.domicilio}
 
 
 # --- Vínculos y solicitudes --------------------------------------------------------------------------------
@@ -352,6 +432,42 @@ def ficha(persona_id: str, actor: ActorActual, db: BD) -> list[dict[str, Any]]:
     exigir(actor, Accion.VER_FICHA, recurso(ctx), "No tiene permiso para ver la ficha de conversación.")
     rasgos = db.exec(select(RasgoFicha).where(RasgoFicha.persona_id == persona_id)).all()
     return [_vista_rasgo(r) for r in rasgos]
+
+
+# Formulario inicial (docs/09 §3): lo que la persona dice de sí misma queda confirmado.
+CAMPOS_DEL_FORMULARIO = {CampoFicha.NOMBRE_PREFERIDO, CampoFicha.TRATO, CampoFicha.TEMAS_QUE_ALEGRAN}
+CAMPOS_DE_UN_VALOR = {CampoFicha.NOMBRE_PREFERIDO, CampoFicha.TRATO}
+TRATOS = {"usted", "tú"}
+
+
+class RespuestaFormulario(BaseModel):
+    campo: CampoFicha
+    valor: str = Field(min_length=1, max_length=200)
+
+
+@router.post("/{persona_id}/ficha", status_code=201)
+def responder_formulario(persona_id: str, cuerpo: RespuestaFormulario, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """Respuesta de la persona en la configuración inicial: `confirmado` con origen `formulario`. Nombre y trato
+    reemplazan al rasgo anterior del mismo campo; los temas se acumulan."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.CONFIRMAR_RASGO, recurso(ctx), "Solo la persona llena su formulario.")
+    valor = cuerpo.valor.strip()
+    if cuerpo.campo not in CAMPOS_DEL_FORMULARIO or not valor:
+        raise HTTPException(422, "Ese dato no se pregunta en el formulario inicial.")
+    if cuerpo.campo == CampoFicha.TRATO and valor not in TRATOS:
+        raise HTTPException(422, "El trato es «usted» o «tú».")
+    rasgo = RasgoFicha(persona_id=persona_id, campo=cuerpo.campo, valor=valor, origen=OrigenRasgo.FORMULARIO, estado=EstadoRasgo.CONFIRMADO)
+    if cuerpo.campo in CAMPOS_DE_UN_VALOR:
+        anteriores = db.exec(
+            select(RasgoFicha).where(RasgoFicha.persona_id == persona_id, RasgoFicha.campo == cuerpo.campo)
+        ).all()
+        for anterior in anteriores:
+            db.delete(anterior)
+    rasgo.confirmado_en = clock.ahora()
+    db.add(rasgo)
+    db.commit()
+    db.refresh(rasgo)
+    return _vista_rasgo(rasgo)
 
 
 class EdicionRasgo(BaseModel):

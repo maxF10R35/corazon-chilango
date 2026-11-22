@@ -66,3 +66,18 @@ def revocar(
     )
     consentimientos.append(fila)
     return fila
+
+
+def declinar(
+    consentimientos: list[Consentimiento], persona_id: str, tipo: TipoConsentimiento
+) -> Consentimiento:
+    """Un "no" en la configuración inicial (D13): fila sin otorgar y sin fechas, como las de la semilla.
+    Así queda registrado que la persona respondió, aunque no haya nada que revocar."""
+    fila = Consentimiento(persona_id=persona_id, tipo=tipo, vigente=False)
+    consentimientos.append(fila)
+    return fila
+
+
+def configuracion_pendiente(consentimientos: Iterable[Consentimiento]) -> bool:
+    """Primer uso: la persona todavía no ha respondido ningún permiso (ni sí ni no)."""
+    return not any(True for _ in consentimientos)

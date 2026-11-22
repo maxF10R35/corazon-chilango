@@ -30,6 +30,8 @@
 | `PUT` | `/personas/{persona_id}/pausa` | Persona mayor |
 | `GET` | `/personas/{persona_id}/consentimientos` | Persona mayor |
 | `PUT` | `/personas/{persona_id}/consentimientos/{tipo}` | Persona mayor (nadie más cambia un consentimiento) |
+| `PUT` | `/personas/{persona_id}/contacto-dificil` | Persona mayor (familiar autorizado, o Coordinación con su aviso vigente) |
+| `PUT` | `/personas/{persona_id}/domicilio-emergencia` | Persona mayor (con el permiso `domicilio_emergencia` vigente) |
 | `GET` | `/personas/{persona_id}/vinculos` | Persona mayor |
 | `PUT` | `/personas/{persona_id}/vinculos/{familiar_id}` | Persona mayor |
 | `POST` | `/personas/{persona_id}/solicitudes` | Familiar sin vínculo (o con vínculo revocado) |
@@ -40,6 +42,7 @@
 | `GET` | `/personas/{persona_id}/senales` | Persona mayor |
 | `PUT` | `/personas/{persona_id}/senales/{sesion_id}/no-era-asi` | Persona mayor |
 | `GET` | `/personas/{persona_id}/ficha` | Persona mayor · Familiar principal |
+| `POST` | `/personas/{persona_id}/ficha` | Persona mayor (formulario inicial: nombre, trato y temas que le alegran) |
 | `PUT` | `/personas/{persona_id}/ficha/{rasgo_id}` | Familiar principal (queda `editado`) |
 | `DELETE` | `/personas/{persona_id}/ficha/{rasgo_id}` | Persona mayor |
 | `POST` | `/personas/{persona_id}/ficha/{rasgo_id}/{decision}` | Persona mayor (`confirmar` o `rechazar`) |
@@ -105,7 +108,7 @@ Respuesta `200`:
     "rol": "persona_mayor",
     "etiqueta": "Doña Rosa (persona mayor, permiso vencido)"
   },
-  "… 11 más"
+  "… 12 más"
 ]
 ```
 
@@ -201,7 +204,10 @@ Respuesta `200`:
     "hora": "08:00",
     "cuando": "2026-11-24T08:00:00-06:00"
   },
-  "pausa_hasta": null
+  "pausa_hasta": null,
+  "configuracion_pendiente": false,
+  "contacto_dificil": null,
+  "domicilio_emergencia": null
 }
 ```
 
@@ -285,6 +291,52 @@ Respuesta `200`:
   "otorgado_en": "2026-11-23T20:00:00-06:00",
   "vence_en": "2027-11-23T20:00:00-06:00",
   "revocado_en": null
+}
+```
+
+### `PUT /personas/{persona_id}/contacto-dificil`
+
+**Quién la usa:** Persona mayor (familiar autorizado, o Coordinación con su aviso vigente)
+
+Ejemplo: `PUT /personas/P-0044/contacto-dificil` · `X-Demo-User: P-0044`
+
+Cuerpo:
+
+```json
+{
+  "tipo": "coordinacion"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "tipo": "coordinacion",
+  "id": "C-COY01",
+  "nombre_pila": null
+}
+```
+
+### `PUT /personas/{persona_id}/domicilio-emergencia`
+
+**Quién la usa:** Persona mayor (con el permiso `domicilio_emergencia` vigente)
+
+Ejemplo: `PUT /personas/P-0044/domicilio-emergencia` · `X-Demo-User: P-0044`
+
+Cuerpo:
+
+```json
+{
+  "domicilio": "Calle Ficticia 44, Col. Ejemplo, Coyoacán (dato ficticio)"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "domicilio_emergencia": "Calle Ficticia 44, Col. Ejemplo, Coyoacán (dato ficticio)"
 }
 ```
 
@@ -590,6 +642,35 @@ Respuesta `200`:
   },
   "… 4 más"
 ]
+```
+
+### `POST /personas/{persona_id}/ficha`
+
+**Quién la usa:** Persona mayor (formulario inicial: nombre, trato y temas que le alegran)
+
+Ejemplo: `POST /personas/P-0044/ficha` · `X-Demo-User: P-0044`
+
+Cuerpo:
+
+```json
+{
+  "campo": "nombre_preferido",
+  "valor": "Chelo"
+}
+```
+
+Respuesta `201`:
+
+```json
+{
+  "id": 8,
+  "campo": "nombre_preferido",
+  "valor": "Chelo",
+  "origen": "formulario",
+  "estado": "confirmado",
+  "editado_por": null,
+  "confirmado_en": "2026-11-23T20:00:00-06:00"
+}
 ```
 
 ### `PUT /personas/{persona_id}/ficha/{rasgo_id}`
@@ -1067,7 +1148,7 @@ Respuesta `200`:
     "rol": "persona_mayor",
     "etiqueta": "Doña Rosa (persona mayor, permiso vencido)"
   },
-  "… 11 más"
+  "… 12 más"
 ]
 ```
 
@@ -1083,7 +1164,7 @@ Respuesta `200`:
 {
   "reloj": "2026-11-23T09:00:00-06:00",
   "conteos": {
-    "personas": 4,
+    "personas": 5,
     "familiares": 8,
     "vinculos": 8,
     "consentimientos": 19,
