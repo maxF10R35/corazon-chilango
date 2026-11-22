@@ -323,8 +323,8 @@ export const copy = {
     verA: 'Ver a {alias}',
     cambiarPersona: 'Ver a otra persona',
     pendiente: 'Su solicitud está pendiente',
-    pendienteDetalle: 'Cuando {nombre} le dé acceso, aquí verá su resumen.',
-    sinAcceso: 'Ya está en la lista de {nombre}. Le avisaremos cuando le dé acceso.',
+    pendienteDetalle: 'Cuando {nombre} le dé acceso, aquí verá los avisos que le lleguen.',
+    sinAcceso: 'Ya está en la lista de {nombre}. Cuando le dé acceso, lo verá aquí.',
     llamar: 'Llamar a {nombre}',
     llamarEtiqueta: 'Llamar a {nombre} al {telefono}',
     ultimaPlatica: 'Última plática: {fecha}',
@@ -338,20 +338,24 @@ export const copy = {
     alertasPendientes: 'Alertas pendientes: {n}',
     leAyudo: 'La plática le ayudó en {ayudo} de {de} pláticas',
     leAyudoDeUna: 'La plática le ayudó en {ayudo} de 1 plática',
-    leAyudoDetalle: 'Pláticas que empezaron con tristeza, soledad, inquietud o enojo y terminaron con tranquilidad, alegría o nostalgia.',
+    leAyudoDetalle:
+      'Pláticas que empezaron con señales de tristeza, soledad, inquietud o enojo y terminaron con señales de tranquilidad, alegría o nostalgia.',
     habitual: 'Comparado con su semana habitual',
-    habitualMas: 'Más días con {senal}: {esta} esta semana; de costumbre, {habitual}.',
-    habitualMenos: 'Menos días con {senal}: {esta} esta semana; de costumbre, {habitual}.',
+    habitualMas: 'Más días con señales de {senal}: {esta} esta semana; de costumbre, {habitual}.',
+    habitualMenos: 'Menos días con señales de {senal}: {esta} esta semana; de costumbre, {habitual}.',
+    habitualMasMalestar: 'Más días en que mencionó algún malestar: {esta} esta semana; de costumbre, {habitual}.',
+    habitualMenosMalestar: 'Menos días en que mencionó algún malestar: {esta} esta semana; de costumbre, {habitual}.',
     habitualSinCambios: 'Una semana parecida a las de costumbre.',
     habitualPronto: 'La comparación con su semana habitual aparece cuando haya 14 días con plática.',
     malestar: 'algún malestar',
     tomasHoy: 'Tomas confirmadas hoy: {confirmadas} de {programadas}',
     apoyo: 'Solicitar apoyo humano',
-    apoyoAyuda: 'Coordinación del piloto toma el aviso abierto y puede llamarle a {nombre}.',
+    apoyoAyuda: 'Coordinación del piloto toma el aviso abierto y puede llamarle a {nombre} en su horario de atención.',
     apoyoSinAlerta: 'Disponible cuando haya un aviso abierto.',
     apoyoConfirmar: {
       titulo: 'Solicitar apoyo humano',
-      mensaje: 'Coordinación del piloto tomará el aviso abierto de {nombre} y podrá llamarle. ¿Lo solicita?',
+      mensaje:
+        'Coordinación del piloto tomará el aviso abierto de {nombre} y podrá llamarle en su horario de atención. ¿Lo solicita?',
       confirmar: 'Sí, solicitar apoyo',
       cancelar: 'Cancelar',
     },
@@ -406,7 +410,7 @@ export const copy = {
     registrado: 'Listo, quedó registrado.',
     noPuedoConfirmar: {
       titulo: 'No puedo atender',
-      mensaje: 'La alerta pasará a la siguiente persona. Usted podrá seguir viéndola.',
+      mensaje: 'La alerta pasará a quien sigue. Usted podrá seguir viéndola.',
       confirmar: 'Sí, no puedo atender',
       cancelar: 'Cancelar',
     },
@@ -423,7 +427,7 @@ export const copy = {
   /** Contactos del familiar principal (D10, docs/09 §1–2). */
   contactos: {
     titulo: 'Contactos de {nombre}',
-    intro: 'En este orden se avisa cuando {nombre} lo pide o cuando nadie responde a tiempo.',
+    intro: 'En este orden pasa un aviso cuando nadie responde a tiempo.',
     orden: 'Se avisa en el lugar {orden}',
     primero: 'Primera persona a la que se avisa',
     estados: {
@@ -439,7 +443,7 @@ export const copy = {
     altaIntro: 'Le mandamos un enlace para activar su cuenta. Entra sin acceso: {nombre} decide si puede ver cómo ha estado.',
     paraSolicitud: '{nombre} pidió agregar a esta persona.',
     apodos: 'Apodos (separados por comas)',
-    apodosAyuda: 'Para que {asistente} la reconozca cuando {nombre} la mencione. Por ejemplo: Fer, Ferchis.',
+    apodosAyuda: 'Para que {asistente} sepa a quién se refiere {nombre}. Por ejemplo: Fer, Ferchis.',
     listo: 'Listo. Le mandamos a {contacto} un enlace para activar su cuenta. {nombre} decidirá si puede ver cómo ha estado.',
   },
 

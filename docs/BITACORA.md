@@ -489,3 +489,93 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
 - **Uso de IA**: Claude Code con `prompts/P07_app_persona_mayor.md` (más D1, D6, D8, D9 y D11) y `/revisar-lenguaje`.
   El equipo aprobó el plan, el alcance de «Borrar mi historial», los dos caminos para pedir que agreguen a alguien y
   las 11 filas de lenguaje. Claude generó el código, las pruebas, el recorrido en el navegador y los textos.
+
+### 2026-11-22 · Fase 8 · App del familiar: Alertas, Resumen, Contactos y Ficha (P08 + v2)
+- **Hecho**:
+  - **A · API**:
+    - «Solicitar apoyo humano» solo a Coordinación (transición `APOYO_HUMANO`). Si después llega una R4
+      inminente, se avisa a toda la familia.
+    - Contactos (`vinculos`) también para el principal, sin teléfonos.
+    - Teléfono ficticio solo al principal con permiso vigente.
+    - `actor_tipo` y `actor_nombre` en el historial de la alerta.
+    - El principal descarta rasgos propuestos.
+  - **B · Área del familiar y Resumen (C)**:
+    - Elige persona si acompaña a varias.
+    - Sin acceso (solicitud pendiente, contacto sin autorizar, revocación, permiso vencido) ve solo el aviso.
+    - El principal tiene Alertas, Resumen, Contactos y Cuenta; los demás autorizados, Alertas y Cuenta.
+    - Resumen:
+      - leyenda fija arriba, avatar con iniciales, «Última plática» y «Llamar a {nombre}»;
+      - la semana con ícono y palabra (sin confianza);
+      - resumen con confianza, días con plática, alertas pendientes, «le ayudó», semana habitual;
+      - tomas de hoy (con permiso) y «Solicitar apoyo humano».
+      - Se actualiza al entrar y cada 30 s.
+  - **C · Alertas (B)**:
+    - Lista con fecha, motivo por regla, nivel en lenguaje simple, estado con ícono, responsable, «vence en…» y «Se
+      avisó a Marco el…».
+    - El detalle se abre una sola vez y tiene acciones con motivo obligatorio para «Descarté», «No puedo atender»
+      con confirmación, solo lectura e historial con nombres.
+    - R4 (8d) con la guía y «Llamar». Tras revocar, solo la R4 que recibió.
+  - **D · Contactos y Ficha**:
+    - Contactos: lista en orden y alta con correo y apodos. «Agregar contacto» desde la R5 queda ligado a la
+      solicitud y la deja atendida.
+    - Ficha: editar, y descartar lo propuesto; lo confirmado es de la persona.
+- **Decisiones del equipo**:
+  - Al familiar se le habla **de usted** en toda la app. Se alinearon docs/03, 04 (guía R4 con su nombre en lugar
+    de «él/ella»), 05 y 06.
+  - «Solicitar apoyo humano» llega **solo a Coordinación**; quien ya la tenía la sigue viendo y puede atenderla.
+  - Revisión de lenguaje (9 filas aprobadas):
+    - Sin promesas que el sistema no cumple: «verá los avisos que le lleguen»; «Cuando le dé acceso, lo verá aquí»
+      en lugar de «Le avisaremos»; docs/03 alineado.
+    - «señales de» en lugar de presentar la emoción como hecho.
+    - Del malestar, «mencionó algún malestar».
+    - Coordinación «en su horario de atención».
+    - «pasará a quien sigue»; el orden de los contactos explicado sin simplificar de más.
+    - Apodos sin suponer el género.
+- **Decisiones mías al implementar** (documentadas):
+  - Para Fer y Roberto se usa el nombre de pila («Ya está en la lista de Francisco…»). El nombre preferido está en
+    la ficha, que solo ve el principal. docs/05 se ajustó.
+  - Una R5 se atiende agregando el contacto o se descarta con motivo; sin «Llamé/Visité».
+  - Los avisos «Le avisamos a…» y «Hoy no se guardará nada» quedan fijos arriba de la plática.
+- **Recorrido en el navegador** (Chromium sin interfaz).
+  - Escenario 2:
+    - Luis cierra la plática y ve el banner «Le avisamos a Ana…».
+    - Ana ve «Notificada · Conviene actuar hoy · La tiene: Ana · Vence en 6 h».
+    - Tras +6 h ve «Sin respuesta · La tiene: Marco · Vence en 5 h · Se avisó a Marco el 23 nov, 15:00».
+    - Marco ve solo esa alerta y no tiene Resumen.
+  - Escenario 3: Elena ve solo el aviso de permiso vencido.
+  - Escenario 5: Roberto ve «Su solicitud está pendiente». Luis lo aprueba en Mi familia y Roberto queda en el
+    lugar 3, con Alertas y sin Resumen.
+  - Escenario 7:
+    - Salvador ve la R1 y la R5.
+    - «Agregar contacto» abre el formulario con «Fer» ya escrito, y la R5 queda «Atendida».
+    - Fer activa su cuenta y ve «Ya está en la lista de Francisco…».
+  - **Comparación con `vista_familiar.png`**, fila por fila de docs/04 §1 y §2:
+    - semáforo, «Bajo riesgo», «Ansiedad/apatía», 85 %, la gráfica 1–10 y «Óptimo» → señales descriptivas con
+      confianza y leyenda;
+    - «Monitoreando / Activa hace 20 min» → «Última plática»;
+    - «En casa», «Tono de voz», «Adherencia 92 %» y «Objetivo semanal» → fuera, o «Tomas confirmadas hoy» y «Días
+      con plática» sin meta;
+    - foto → iniciales;
+    - estados de alerta válidos con responsable y tiempo;
+    - sin recomendación de la IA ni marco de fotos.
+  - **Lo que encontró y se corrigió**:
+    - El banner de R2 quedaba fuera de la vista al cerrar la plática.
+    - «0 de 1 pláticas» estaba en plural.
+  - **Aviso:** el recorrido usó el `expo start --web` y el contenedor de la API que el equipo tenía corriendo, y
+    **reinició los datos de la demo** varias veces. La segunda verificación ya usó una API aparte (puerto 8001,
+    base temporal).
+- **Decisiones pendientes** (para el equipo/docente):
+  - «La plática le ayudó en N de M» supone que la plática causó la mejoría; está aprobado en docs/04 y docs/02.
+  - El horario de Coordinación (sin regla).
+  - El hallazgo 4.
+  - Activar la cuenta de un contacto desde la app llega con el Panel de demo (P09).
+- **Pruebas**:
+  - `pytest`: 625 pasan (12 nuevas más 3 casos parametrizados), 7 xfail, 1 saltada.
+  - `jest`: 185 pasan (40 nuevas).
+  - Mutaciones: rompí a propósito 22 comportamientos. Las pruebas detectaron 21. Una, «abrir la alerta dos
+    veces», es equivalente en la práctica: la API ya no la ofrece. Otra, un error 500 de medicamentos escondido
+    como «sin permiso», sobrevivió primero y llevó a agregar la prueba.
+  - `tsc`, `expo-doctor` (20/20), `check_lenguaje` (0 y 0) y la exportación web OK.
+- **Uso de IA**: Claude Code con `prompts/P08_app_familiar.md` (más D10, D11 y la guía R4) y `/revisar-lenguaje`.
+  El equipo aprobó el plan, el trato de usted, el apoyo solo a Coordinación y las 9 filas de lenguaje. Claude
+  generó el código, las pruebas, el recorrido en el navegador y los textos.

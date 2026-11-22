@@ -40,7 +40,7 @@ describe('C · Resumen del principal', () => {
     expect(screen.getByText('Días con plática: 6 de 7')).toBeOnTheScreen();
     expect(screen.getByText('Alertas pendientes: 1')).toBeOnTheScreen();
     expect(screen.getByText('La plática le ayudó en 1 de 2 pláticas')).toBeOnTheScreen();
-    expect(screen.getByText('Menos días con tranquilidad: 3 esta semana; de costumbre, 4.5.')).toBeOnTheScreen();
+    expect(screen.getByText('Menos días con señales de tranquilidad: 3 esta semana; de costumbre, 4.5.')).toBeOnTheScreen();
     expect(screen.getByText('Tomas confirmadas hoy: 1 de 2')).toBeOnTheScreen();
     expect(screen.getByText(formatear(f.ultimaPlatica, { fecha: 'lun 23' }))).toBeOnTheScreen();
   });
@@ -51,6 +51,13 @@ describe('C · Resumen del principal', () => {
     for (const prohibido of [/%/, /\/10/, /sem[aá]foro/i, /riesgo/i, /monitore/i, /en casa/i, /telemetr/i, /[óo]ptimo/i, /positividad/i]) {
       expect(screen.queryAllByText(prohibido)).toEqual([]);
     }
+  });
+
+  test('del malestar dice «mencionó», no «señales de»', async () => {
+    const lineaBase = { disponible: true, cambios: [{ senal: 'malestar_fisico', esta_semana: 2, habitual: 0.5, cambio: 'mas' as const }] };
+    crearApiFamiliarFalsa({ mis: { 'P-0012': { ...misDeCarmen(), lineaBase } } });
+    await abrirResumen();
+    expect(screen.getByText('Más días en que mencionó algún malestar: 2 esta semana; de costumbre, 0.5.')).toBeOnTheScreen();
   });
 
   test('«le ayudó en 0 de 1 plática», en singular', async () => {
@@ -145,7 +152,7 @@ describe('quién ve qué (docs/03)', () => {
 
   test.each([
     ['solicitud pendiente', { estado_vinculo: 'solicitud_pendiente', orden: null, principal: false }, f.pendiente],
-    ['contacto que aún no tiene acceso', { estado_vinculo: 'aceptado', orden: null, principal: false }, 'Ya está en la lista de Carmen. Le avisaremos cuando le dé acceso.'],
+    ['contacto que aún no tiene acceso', { estado_vinculo: 'aceptado', orden: null, principal: false }, 'Ya está en la lista de Carmen. Cuando le dé acceso, lo verá aquí.'],
     ['revocación', { aviso: { tipo: 'revocacion', fecha: '2026-11-23T09:00:00-06:00' } }, 'Carmen dejó de compartir el 23 de noviembre de 2026.'],
     [
       'permiso vencido',

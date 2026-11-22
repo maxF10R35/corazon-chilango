@@ -210,15 +210,21 @@ export function ResumenFamiliar() {
                 ) : d.lineaBase.cambios.length === 0 ? (
                   <Texto>{f.habitualSinCambios}</Texto>
                 ) : (
-                  d.lineaBase.cambios.map(c => (
-                    <Texto key={c.senal}>
-                      {formatear(c.cambio === 'mas' ? f.habitualMas : f.habitualMenos, {
-                        senal: senalEnFrase(c.senal),
-                        esta: c.esta_semana,
-                        habitual: c.habitual,
-                      })}
-                    </Texto>
-                  ))
+                  d.lineaBase.cambios.map(c => {
+                    // Del malestar solo se guarda si lo mencionó (sí/no): no es una «señal» (docs/02 §1).
+                    const malestar = c.senal === 'malestar_fisico';
+                    const mas = malestar ? f.habitualMasMalestar : f.habitualMas;
+                    const menos = malestar ? f.habitualMenosMalestar : f.habitualMenos;
+                    return (
+                      <Texto key={c.senal}>
+                        {formatear(c.cambio === 'mas' ? mas : menos, {
+                          senal: senalEnFrase(c.senal),
+                          esta: c.esta_semana,
+                          habitual: c.habitual,
+                        })}
+                      </Texto>
+                    );
+                  })
                 )}
               </Tarjeta>
 
