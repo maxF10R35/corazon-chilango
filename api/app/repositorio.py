@@ -1,15 +1,15 @@
-"""Lectura y escritura en la BD para la conversación. El dominio no consulta la BD; aquí se arma su contexto."""
+"""Lectura y escritura en la BD. El dominio no consulta la BD: aquí se arma su contexto y se guarda lo que devuelve."""
 
 from collections.abc import Iterable
 from datetime import datetime
 
 from sqlmodel import Session, col, select
 
-from ..domain.cadena import Responsable
-from ..domain.contexto import ContextoPersona
-from ..domain.familiares import FamiliarConocido
-from ..domain.reglas import ResultadoDisparo
-from ..models import (
+from .domain.cadena import Responsable
+from .domain.contexto import ContextoPersona
+from .domain.familiares import FamiliarConocido
+from .domain.reglas import ResultadoDisparo
+from .models import (
     AccionFamiliar,
     Alerta,
     Consentimiento,
@@ -21,7 +21,11 @@ from ..models import (
     Sesion,
     Vinculo,
 )
-from ..models.enums import CampoFicha, EstadoRasgo, TipoResponsable
+from .models.enums import CampoFicha, EstadoRasgo, TipoResponsable
+
+
+def cargar_contextos(db: Session) -> list[ContextoPersona]:
+    return [cargar_contexto(db, persona.id) for persona in db.exec(select(Persona)).all()]
 
 
 def cargar_contexto(db: Session, persona_id: str) -> ContextoPersona:

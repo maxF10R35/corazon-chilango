@@ -35,7 +35,7 @@ from ..models.enums import (
     TipoResponsable,
 )
 from . import crisis
-from . import repositorio as repo
+from .. import repositorio as repo
 from .filtro_salida import filtrar
 from .guion import GuionDemo
 
@@ -243,6 +243,10 @@ class ServicioConversacion:
             guardada = False
         db.commit()
         return RespuestaCierre(self._guion.texto(clave, nombre=estado.nombre), guardada, en_crisis, banner)
+
+    def reiniciar(self) -> None:
+        """Al reiniciar la demo se olvidan las pláticas en curso (apuntaban a datos que ya no existen)."""
+        self._sesiones.clear()
 
     def estados_en_memoria(self) -> list[EstadoSesion]:
         """Solo para pruebas de privacidad."""

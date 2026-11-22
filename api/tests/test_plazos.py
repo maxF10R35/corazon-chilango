@@ -140,3 +140,15 @@ def test_r5_tambien_pasa_al_siguiente_cuando_vence():
     a = alerta(regla=Regla.R5, nivel=None)
     revisar_reloj([contexto_luis(alertas=[a])], en(72), CONFIG)
     assert (a.estado, a.responsable_id) == (E.SIN_RESPUESTA, MARCO)
+
+
+def test_revisar_el_reloj_agrupa_los_eventos_por_alerta_para_poder_guardarlos():
+    vencida = alerta(E.NOTIFICADA, id=7)
+    ctx_luis = contexto_luis(alertas=[vencida])
+    ctx_sin_alertas = contexto_luis()
+    momento = ULTIMA_PLATICA_LUIS + timedelta(days=3)
+    resultado = revisar_reloj([ctx_luis, ctx_sin_alertas], momento, CONFIG)
+    (nueva,) = resultado.alertas_nuevas  # R3 del segundo contexto
+    por_alerta = {id(a): eventos for a, eventos in resultado.por_alerta}
+    assert set(por_alerta) == {id(vencida), id(nueva)}
+    assert sum(len(e) for e in por_alerta.values()) == len(resultado.eventos)

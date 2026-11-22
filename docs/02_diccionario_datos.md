@@ -33,8 +33,15 @@ Si un elemento de pantalla no tiene fila aquí, **no se muestra**.
   el familiar **no** muestran la confianza; solo el resumen semanal.
 - `continuidad(persona)` → días con al menos una plática en los últimos 7 ("5 de 7").
 - `pendientes(familiar)` → alertas abiertas donde es responsable.
-- `linea_base(persona)` → tras ⚙ 14 días: frecuencia habitual por señal; cambios respecto a lo habitual (`09` §4).
-- `evolucion_sesion` → apertura vs. cierre ("la plática le ayudó" en N de 7 sesiones).
+- `linea_base(persona)` → con ⚙ 14 días o más con plática: días de cada señal en los últimos 7 contra el promedio
+  semanal de los días anteriores; se reporta "más" o "menos" si la diferencia es de 1 día o más (`09` §4). Antes de
+  los 14 días: "Aún conociendo su forma de platicar". (Fórmula aprobada por el equipo en P05.)
+- `evolucion_sesion` → de las sesiones de los últimos 7 días que **empezaron** con una señal difícil (tristeza, soledad,
+  inquietud, enojo), cuántas **terminaron** con tranquilidad, alegría o nostalgia ("la plática le ayudó en N de M").
+
+La API entrega **datos, no frases**: segundos restantes, señal, días, confianza. Las frases ("vence en 5 h",
+"Señales de tristeza en 3 de 7 días · confianza media") las arma la app con `app/src/copy/es-MX.ts`, donde corre la
+revisión de lenguaje prohibido (regla 7 de CLAUDE.md; decisión del equipo en P05).
 
 ### Nunca se guarda
 Texto o audio de la conversación · ubicación · nombres de terceros mencionados en la charla (salvo para resolver un

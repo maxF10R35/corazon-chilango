@@ -1,26 +1,102 @@
-"""Panel de demo. Solo se registra con MODO=demo (ver main.py)."""
+"""Panel de demo (docs/04 §3). Solo se registra con MODO=demo y solo lo usa el usuario DEMO,
+salvo la lista de usuarios, que el login necesita sin encabezado."""
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends
-from sqlmodel import Session
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlmodel import Session, col, select
 
 from ..db import get_session
 from ..domain import clock
+from ..domain.permisos import Accion, Recurso
+from ..models import Alerta, EventoAlerta, EventoTecnico
 from ..seed import cargar_semilla, usuarios_demo
+from ..servicios.reloj import proximo_vencimiento, revisar_y_guardar
+from . import sesiones as router_sesiones
+from .dependencias import ActorActual, exigir
 
 router = APIRouter(prefix="/demo", tags=["demo"])
+BD = Annotated[Session, Depends(get_session)]
 
 
-@router.post("/reset")
-def reiniciar_demo(session: Annotated[Session, Depends(get_session)]) -> dict[str, Any]:
-    """Reinicia el reloj simulado a reloj_inicio y vuelve a cargar la semilla."""
-    clock.reiniciar()
-    conteos = cargar_semilla(session)
-    return {"reloj": clock.ahora().isoformat(), "conteos": conteos}
+def _panel(actor, accion: Accion) -> None:
+    exigir(actor, accion, Recurso(ctx=None, ahora=clock.ahora()))
+
+
+class Adelanto(BaseModel):
+    horas: float = Field(gt=0, le=24 * 30)
+
+
+def _iso(fecha) -> str:
+    return clock.en_cdmx(fecha).isoformat()
 
 
 @router.get("/usuarios")
 def listar_usuarios_demo() -> list[dict[str, Any]]:
-    """Usuarios ficticios para la autenticación simulada (encabezado X-Demo-User)."""
+    """Usuarios ficticios para la autenticación simulada (igual que GET /auth/demo)."""
     return usuarios_demo()
+
+
+@router.post("/reset")
+def reiniciar_demo(actor: ActorActual, db: BD) -> dict[str, Any]:
+    """Reinicia el reloj simulado, vuelve a cargar la semilla y olvida las pláticas en curso."""
+    _panel(actor, Accion.REINICIAR_DEMO)
+    clock.reiniciar()
+    conteos = cargar_semilla(db)
+    router_sesiones.servicio.reiniciar()
+    return {"reloj": _iso(clock.ahora()), "conteos": conteos}
+
+
+@router.get("/reloj")
+def ver_reloj(actor: ActorActual) -> dict[str, str]:
+    _panel(actor, Accion.ADELANTAR_RELOJ)
+    return {"ahora": _iso(clock.ahora())}
+
+
+@router.post("/reloj")
+def adelantar_reloj(adelanto: Adelanto, actor: ActorActual, db: BD) -> dict[str, Any]:
+    _panel(actor, Accion.ADELANTAR_RELOJ)
+    clock.adelantar(adelanto.horas)
+    resultado = revisar_y_guardar(db)
+    return {"ahora": _iso(clock.ahora()), "eventos_aplicados": len(resultado.eventos)}
+
+
+@router.post("/reloj/proximo-vencimiento")
+def ir_al_proximo_vencimiento(actor: ActorActual, db: BD) -> dict[str, Any]:
+    _panel(actor, Accion.ADELANTAR_RELOJ)
+    revisar_y_guardar(db)
+    destino = proximo_vencimiento(db)
+    if destino is None:
+        raise HTTPException(409, "No hay vencimientos pendientes.")
+    clock.fijar(max(destino, clock.ahora()))
+    resultado = revisar_y_guardar(db)
+    return {"ahora": _iso(clock.ahora()), "eventos_aplicados": len(resultado.eventos)}
+
+
+@router.get("/bitacora")
+def bitacora(actor: ActorActual, db: BD) -> dict[str, list[dict[str, Any]]]:
+    """Eventos de alerta y técnicos, en orden. Sin texto de conversación (no existe en la BD)."""
+    _panel(actor, Accion.VER_BITACORA)
+    reglas = {a.id: a for a in db.exec(select(Alerta)).all()}
+    eventos = db.exec(select(EventoAlerta).order_by(col(EventoAlerta.fecha), col(EventoAlerta.id))).all()
+    tecnicos = db.exec(select(EventoTecnico).order_by(col(EventoTecnico.fecha), col(EventoTecnico.id))).all()
+    return {
+        "alertas": [
+            {
+                "fecha": _iso(e.fecha),
+                "alerta_id": e.alerta_id,
+                "persona_id": reglas[e.alerta_id].persona_id,
+                "regla": reglas[e.alerta_id].regla.value,
+                "de_estado": e.de_estado.value if e.de_estado else None,
+                "a_estado": e.a_estado.value,
+                "actor_id": e.actor_id,
+                "motivo": e.motivo,
+            }
+            for e in eventos
+        ],
+        "tecnicos": [
+            {"fecha": _iso(t.fecha), "persona_id": t.persona_id, "tipo": t.tipo.value, "motivo": t.motivo}
+            for t in tecnicos
+        ],
+    }

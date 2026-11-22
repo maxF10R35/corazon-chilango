@@ -3,7 +3,7 @@ no se registra en logs ni se devuelve en errores (ver main.py, manejo de errores
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlmodel import Session
 
@@ -16,21 +16,17 @@ from ..conversation.sesiones import (
     servicio,
 )
 from ..db import get_session
-from ..seed import usuarios_demo
+from ..domain.permisos import Rol
+from .dependencias import ActorActual
 
 router = APIRouter(prefix="/sesiones", tags=["conversación"])
 
 
-def persona_mayor_actual(x_demo_user: Annotated[str | None, Header()] = None) -> str:
-    """Autenticación simulada (CLAUDE.md §2): el encabezado X-Demo-User debe ser una persona mayor."""
-    if not x_demo_user:
-        raise HTTPException(401, "Falta el encabezado X-Demo-User (autenticación simulada).")
-    usuario = next((u for u in usuarios_demo() if u["id"] == x_demo_user), None)
-    if usuario is None:
-        raise HTTPException(401, "Usuario de demo desconocido.")
-    if usuario["rol"] != "persona_mayor":
+def persona_mayor_actual(actor: ActorActual) -> str:
+    """Solo la persona mayor platica con Cochi, y solo en su propia sesión."""
+    if actor.rol != Rol.PERSONA_MAYOR:
         raise HTTPException(403, "Solo la persona mayor puede platicar con Cochi.")
-    return x_demo_user
+    return actor.id
 
 
 class Turno(BaseModel):

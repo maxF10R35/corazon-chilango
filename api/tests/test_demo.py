@@ -3,7 +3,7 @@ from app.domain import clock
 
 def test_reset_reinicia_reloj_y_carga_la_semilla(cliente_demo):
     clock.adelantar(30)
-    respuesta = cliente_demo.post("/demo/reset")
+    respuesta = cliente_demo.post("/demo/reset", headers={"X-Demo-User": "DEMO"})
     assert respuesta.status_code == 200
     cuerpo = respuesta.json()
     assert cuerpo["reloj"] == "2026-11-23T09:00:00-06:00"

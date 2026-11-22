@@ -69,6 +69,9 @@ momentos difíciles (su compadre Toño), plazo de 1.5 h. Luego Frank: "nonono, n
    `autorizado`, al final de la jerarquía.
 
 ## Escenario 8 · Ficha de conversación
+> En P05 solo se implementa la ficha con los rasgos de la semilla (ver, editar, confirmar, borrar). El paso 1
+> ("Generar propuesta") queda **pospuesto** hasta resolver el hallazgo 4 de la auditoría de privacidad.
+
 1. Panel de demo → "Generar propuesta de ficha" (simula la propuesta de la IA para Frank: "le gusta bromear",
    "habla de sus dolores casi a diario", "Chava = Salvador").
 2. Salvador edita "le gusta bromear" → "le gusta bromear y que le hablen derecho".

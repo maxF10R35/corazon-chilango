@@ -19,8 +19,8 @@ Routers:
                     Antes de responder cualquier GET, ejecutar revisar_reloj(ahora).
                     Tras revocación o con permiso vencido: solo el aviso correspondiente.
 - /mis/tendencia/{persona_id}   tendencia semanal descriptiva (docs/02 §1 MIS): por día
-                    {fecha, señal, mostrar_como: "señal"|"inconcluso"} SIN confianza + resumen en
-                    texto con confianza ("Señales de tristeza en 3 de 7 días · confianza media").
+                    {fecha, señal, mostrar_como: "señal"|"inconcluso"} SIN confianza + resumen como
+                    DATOS con confianza ({senal, dias, de: 7, confianza}); la frase la arma la app.
                     Sin números de puntaje.
 - /mis/continuidad/{persona_id} y /mis/pendientes
 - /medicamentos     GET (persona; familiar solo con permiso), POST confirmar toma.
@@ -28,8 +28,8 @@ Routers:
                     /demo/reset; /demo/bitacora (eventos de alerta y técnicos).
                     Solo disponibles si MODO=demo.
 
-Formato: respuestas con fechas ISO y además un campo "texto_relativo" en español
-("vence en 18 h", "hace 2 días") calculado con el reloj simulado.
+Formato: respuestas con fechas ISO y datos para que la app arme las frases (p. ej. "segundos_restantes"
+calculado con el reloj simulado). La API no redacta frases visibles (decisión del equipo en P05).
 
 Pruebas: los casos de docs/03 "Casos que la demo debe probar" como pruebas de API (TestClient),
 y el escenario 2 completo (Ana 6 h → Marco 5 h → Coordinación) usando /demo/reloj.

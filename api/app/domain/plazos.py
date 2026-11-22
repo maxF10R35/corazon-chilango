@@ -43,6 +43,8 @@ def esta_vencida(alerta: Alerta, ahora: datetime, config: ConfigReglas) -> bool:
 class ResultadoRevision:
     eventos: list[EventoAlerta] = field(default_factory=list)
     alertas_nuevas: list[Alerta] = field(default_factory=list)
+    # Los mismos eventos agrupados por su alerta, para guardarlos ligados (las R3 nuevas aún no tienen id).
+    por_alerta: list[tuple[Alerta, list[EventoAlerta]]] = field(default_factory=list)
 
 
 def revisar_reloj(
@@ -54,11 +56,15 @@ def revisar_reloj(
     for ctx in contextos:
         for alerta in list(ctx.alertas):
             cadena = ctx.cadena_para(alerta, ahora)
+            de_esta_alerta: list[EventoAlerta] = []
             while alerta.estado in VENCIBLES and esta_vencida(alerta, ahora, config):
                 momento = vence_en(alerta, config)
-                resultado.eventos += transicionar(
+                de_esta_alerta += transicionar(
                     alerta, EventoTransicion.VENCER, SISTEMA, momento, cadena=cadena
                 )
+            if de_esta_alerta:
+                resultado.eventos += de_esta_alerta
+                resultado.por_alerta.append((alerta, de_esta_alerta))
 
         disparo = evaluar_r3(ctx, ahora, config)
         if disparo is not None:
@@ -66,6 +72,7 @@ def revisar_reloj(
             if aplicado is None:
                 continue  # sin familiares, R3 (nivel 1) no crea alerta
             resultado.eventos += aplicado.eventos
+            resultado.por_alerta.append((aplicado.alerta, aplicado.eventos))
             if aplicado.nueva:
                 resultado.alertas_nuevas.append(aplicado.alerta)
     return resultado
