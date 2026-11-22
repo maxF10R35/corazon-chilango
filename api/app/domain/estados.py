@@ -29,6 +29,9 @@ class EventoTransicion(StrEnum):
     # R4 inminente: toda la familia queda notificada y la toma Coordinación de inmediato.
     # No es un estado nuevo: recorre Sin respuesta → Pendiente de seguimiento humano en el mismo momento.
     ESCALAR_A_COORDINACION = "escalar_a_coordinacion"
+    # «Solicitar apoyo humano» (decisión del equipo en P08): mismas flechas, pero solo la recibe Coordinación;
+    # la posición en la cadena no cambia, así que nadie más de la familia queda como que «ya la recibió».
+    APOYO_HUMANO = "apoyo_humano"
 
 
 class TransicionInvalida(Exception):
@@ -53,8 +56,9 @@ _ORIGENES: dict[EventoTransicion, frozenset[EstadoAlerta]] = {
     Ev.REVOCAR: ESTADOS_ABIERTOS,
     Ev.SUBIR_NIVEL: ESTADOS_ABIERTOS,
     Ev.ESCALAR_A_COORDINACION: VENCIBLES,
+    Ev.APOYO_HUMANO: VENCIBLES,
 }
-_SOLO_SISTEMA = frozenset({Ev.NOTIFICAR, Ev.VENCER, Ev.SUBIR_NIVEL, Ev.ESCALAR_A_COORDINACION})
+_SOLO_SISTEMA = frozenset({Ev.NOTIFICAR, Ev.VENCER, Ev.SUBIR_NIVEL, Ev.ESCALAR_A_COORDINACION, Ev.APOYO_HUMANO})
 _SOLO_PERSONAS = frozenset({Ev.ABRIR, Ev.ATENDER, Ev.DESCARTAR, Ev.NO_PUEDO_ATENDER})
 
 
@@ -121,6 +125,8 @@ def transicionar(
             alerta.posicion_cadena = familiares - 1
             base = motivo or "Aviso simultáneo a la familia y a Coordinación"
             return _pasar_al_siguiente(alerta, actor_id, ahora, cadena, base)
+        case Ev.APOYO_HUMANO:
+            return _apoyo_humano(alerta, actor_id, ahora, cadena, motivo or "Apoyo humano solicitado")
     raise TransicionInvalida(f"Evento desconocido: {evento}")  # pragma: no cover
 
 
@@ -188,3 +194,22 @@ def _pasar_al_siguiente(
         motivo = f"{base}; sin consentimiento de escalamiento a Coordinación, queda sin asignar"
     eventos.append(_cambiar(alerta, E.PENDIENTE_SEGUIMIENTO_HUMANO, actor_id, ahora, motivo))
     return eventos
+
+
+def _apoyo_humano(
+    alerta: Alerta, actor_id: str, ahora: datetime, cadena: Sequence[Responsable], base: str
+) -> list[EventoAlerta]:
+    """Sin respuesta → Pendiente con Coordinación como responsable, sin mover la posición en la cadena."""
+    coordinacion = next((r for r in cadena if r.tipo == TipoResponsable.COORDINACION), None)
+    if coordinacion is None:
+        raise TransicionInvalida("Sin consentimiento de escalamiento no hay Coordinación a quien pasarla.")
+    eventos = []
+    if alerta.estado != E.SIN_RESPUESTA:
+        eventos.append(_cambiar(alerta, E.SIN_RESPUESTA, actor_id, ahora, base))
+    alerta.responsable_tipo, alerta.responsable_id = coordinacion.tipo, coordinacion.id
+    alerta.inicio_responsable = ahora
+    eventos.append(
+        _cambiar(alerta, E.PENDIENTE_SEGUIMIENTO_HUMANO, actor_id, ahora, f"{base}; pasa a Coordinación ({coordinacion.id})")
+    )
+    return eventos
+

@@ -255,9 +255,10 @@ def registrar_domicilio(persona_id: str, cuerpo: DomicilioEmergencia, actor: Act
 
 @router.get("/{persona_id}/vinculos")
 def vinculos(persona_id: str, actor: ActorActual, db: BD) -> list[dict[str, Any]]:
-    """Mis familiares (en orden de jerarquía) y solicitudes de acceso."""
+    """Familiares en orden de jerarquía y solicitudes: la persona (Mi familia) y el familiar principal (Contactos, P08).
+    Sin teléfonos ni correos."""
     ctx = contexto(db, persona_id)
-    exigir(actor, Accion.VER_RESUMEN_PERSONA, recurso(ctx))
+    exigir(actor, Accion.VER_CONTACTOS, recurso(ctx), "Solo la persona y su familiar principal ven los contactos.")
     salida = []
     for v in sorted(ctx.vinculos, key=lambda v: (v.orden is None, v.orden or 0, v.familiar_id)):
         familiar = db.get(Familiar, v.familiar_id)
@@ -579,10 +580,20 @@ def editar_rasgo(persona_id: str, rasgo_id: int, cuerpo: EdicionRasgo, actor: Ac
 
 @router.post("/{persona_id}/ficha/{rasgo_id}/{decision}")
 def decidir_rasgo(persona_id: str, rasgo_id: int, decision: str, actor: ActorActual, db: BD) -> dict[str, Any]:
-    """La persona confirma o rechaza un rasgo (normalmente por voz con Cochi)."""
-    if decision not in ("confirmar", "rechazar"):
+    """La persona confirma o rechaza un rasgo; el familiar principal descarta uno propuesto (P08)."""
+    if decision not in ("confirmar", "rechazar", "descartar"):
         raise HTTPException(404, "Decisión desconocida.")
     ctx = contexto(db, persona_id)
+    rasgo = _rasgo(db, persona_id, rasgo_id) if decision == "descartar" else None
+    if rasgo is not None:
+        # P08 (docs/04 §3, 8c): el familiar principal descarta lo propuesto; lo confirmado es de la persona.
+        exigir(actor, Accion.EDITAR_FICHA, recurso(ctx), "Solo el familiar principal descarta rasgos propuestos.")
+        if rasgo.estado not in (EstadoRasgo.PROPUESTO, EstadoRasgo.EDITADO):
+            raise HTTPException(409, "Lo que la persona confirmó solo ella lo puede borrar.")
+        rasgo.estado, rasgo.editado_por, rasgo.confirmado_en = EstadoRasgo.RECHAZADO, actor.id, None
+        db.add(rasgo)
+        db.commit()
+        return _vista_rasgo(rasgo)
     exigir(actor, Accion.CONFIRMAR_RASGO, recurso(ctx), "Solo la persona confirma los rasgos de su ficha.")
     rasgo = _rasgo(db, persona_id, rasgo_id)
     if decision == "confirmar":

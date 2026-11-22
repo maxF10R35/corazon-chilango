@@ -146,6 +146,8 @@ def aplicar_disparo(
             cadena=ctx.cadena_para(abierta, ahora),
             motivo=AVISO_SIMULTANEO,
         )
+    elif disparo.nivel == config.r4_nivel_inminente:
+        eventos += _avisar_a_toda_la_familia(ctx, abierta, ahora)
     if disparo.regla == Regla.R1 and disparo.familiar_objetivo_id:
         eventos += _notificar_tambien(ctx, abierta, disparo.familiar_objetivo_id, ahora)
     _marcar_evidencia(disparo, abierta)
@@ -239,6 +241,16 @@ def _notificar_tambien(
     alerta.notificados_adicionales = [*alerta.notificados_adicionales, familiar_id]
     texto = f"Se avisó también a {familiar_id} (la persona lo pidió)"
     return [nuevo_evento(alerta, alerta.estado, alerta.estado, SISTEMA, ahora, texto)]
+
+
+def _avisar_a_toda_la_familia(ctx: ContextoPersona, alerta: Alerta, ahora: datetime) -> list[EventoAlerta]:
+    """R4 inminente sobre una alerta que ya tiene Coordinación (p. ej. tras «Solicitar apoyo humano», que solo se la
+    pasó a Coordinación): toda la familia queda avisada, como en cualquier inminente (docs/01 §3)."""
+    familiares = sum(1 for r in ctx.cadena_para(alerta, ahora) if r.tipo == TipoResponsable.FAMILIAR)
+    if alerta.posicion_cadena >= familiares - 1:
+        return []
+    alerta.posicion_cadena = familiares - 1
+    return [nuevo_evento(alerta, alerta.estado, alerta.estado, SISTEMA, ahora, AVISO_SIMULTANEO)]
 
 
 def _marcar_evidencia(disparo: Disparo, alerta: Alerta) -> None:

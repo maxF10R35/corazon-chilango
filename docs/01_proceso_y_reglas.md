@@ -187,10 +187,12 @@ alerta abierta R1, R2, R3 o R5 ──(la persona revoca compartir_familiar)─�
   (eventos registrados; en inminente los familiares quedan notificados en paralelo y cualquiera puede registrar acción).
 - Si no hay contacto alterno aceptado: de `Notificada/En revisión` al vencer pasa directo a `Sin respuesta`
   y en el mismo momento a `Pendiente de seguimiento humano` (dos eventos registrados).
-- **"Solicitar apoyo humano"** (pantalla C del familiar; decisión del equipo en P05): si hay una alerta de bienestar
-  abierta, se registra la acción `solicito_apoyo` y la alerta pasa a Coordinación de inmediato, por las mismas flechas
-  que R4 inminente. Si no hay alerta abierta, o la persona no dio consentimiento de escalamiento, no se hace nada y se
-  explica por qué (el botón aparece deshabilitado).
+- **"Solicitar apoyo humano"** (pantalla C del familiar principal; decisiones del equipo en P05 y P08): si hay una
+  alerta de bienestar abierta, se registra la acción `solicito_apoyo` y la alerta pasa a Coordinación de inmediato
+  (`Sin respuesta` → `Pendiente de seguimiento humano`). **Solo la recibe Coordinación**: quienes ya la tenían la siguen
+  viendo, pero no se avisa a nadie más de la familia. Si después llega una R4 inminente, se avisa a toda la familia
+  como en cualquier inminente. Si no hay alerta abierta, o la persona no dio consentimiento de escalamiento, no se
+  hace nada y se explica por qué.
 - Si no hay consentimiento `escalamiento_coordinacion`: la alerta queda en `Pendiente de seguimiento humano`
   visible para persona mayor y familiares, **sin** asignarse a Coordinación (se registra el motivo).
 - La revocación de `compartir_familiar` **no** cierra una R4 abierta (la cierra una persona).

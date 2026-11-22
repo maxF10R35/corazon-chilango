@@ -32,7 +32,7 @@
 | `PUT` | `/personas/{persona_id}/consentimientos/{tipo}` | Persona mayor (nadie más cambia un consentimiento) |
 | `PUT` | `/personas/{persona_id}/contacto-dificil` | Persona mayor (familiar autorizado, o Coordinación con su aviso vigente) |
 | `PUT` | `/personas/{persona_id}/domicilio-emergencia` | Persona mayor (con el permiso `domicilio_emergencia` vigente) |
-| `GET` | `/personas/{persona_id}/vinculos` | Persona mayor |
+| `GET` | `/personas/{persona_id}/vinculos` | Persona mayor · Familiar principal (Contactos, sin teléfonos) |
 | `PUT` | `/personas/{persona_id}/vinculos/{familiar_id}` | Persona mayor |
 | `POST` | `/personas/{persona_id}/solicitudes` | Familiar sin vínculo (o con vínculo revocado) |
 | `POST` | `/personas/{persona_id}/contactos` | Familiar principal · Persona mayor sin ningún familiar (caso C) |
@@ -40,14 +40,14 @@
 | `DELETE` | `/personas/{persona_id}/historial` | Persona mayor (borra las señales de sus pláticas) |
 | `GET` | `/personas/{persona_id}/medicamentos` | Persona mayor · Familiar principal con el permiso `medicamentos` |
 | `POST` | `/personas/{persona_id}/medicamentos/{medicamento_id}/tomas` | Persona mayor |
-| `POST` | `/personas/{persona_id}/apoyo-humano` | Familiar principal (con alerta abierta y permiso de escalamiento) |
+| `POST` | `/personas/{persona_id}/apoyo-humano` | Familiar principal (con alerta abierta y permiso de escalamiento; solo la recibe Coordinación) |
 | `GET` | `/personas/{persona_id}/senales` | Persona mayor |
 | `PUT` | `/personas/{persona_id}/senales/{sesion_id}/no-era-asi` | Persona mayor |
 | `GET` | `/personas/{persona_id}/ficha` | Persona mayor · Familiar principal |
 | `POST` | `/personas/{persona_id}/ficha` | Persona mayor (formulario inicial: nombre, trato y temas que le alegran) |
 | `PUT` | `/personas/{persona_id}/ficha/{rasgo_id}` | Familiar principal (queda `editado`) |
 | `DELETE` | `/personas/{persona_id}/ficha/{rasgo_id}` | Persona mayor |
-| `POST` | `/personas/{persona_id}/ficha/{rasgo_id}/{decision}` | Persona mayor (`confirmar` o `rechazar`) |
+| `POST` | `/personas/{persona_id}/ficha/{rasgo_id}/{decision}` | Persona mayor (`confirmar` o `rechazar`) · Familiar principal (`descartar` lo propuesto) |
 | `POST` | `/contactos/activar` | Contacto nuevo (sin encabezado, con el token del correo simulado) |
 | `GET` | `/familiar/personas` | Familiar |
 | `GET` | `/alertas` | Familiar · Coordinación · Persona mayor (las suyas) |
@@ -358,7 +358,7 @@ Respuesta `200`:
 
 ### `GET /personas/{persona_id}/vinculos`
 
-**Quién la usa:** Persona mayor
+**Quién la usa:** Persona mayor · Familiar principal (Contactos, sin teléfonos)
 
 Ejemplo: `GET /personas/P-0007/vinculos` · `X-Demo-User: P-0007`
 
@@ -554,7 +554,7 @@ Respuesta `201`:
 
 ### `POST /personas/{persona_id}/apoyo-humano`
 
-**Quién la usa:** Familiar principal (con alerta abierta y permiso de escalamiento)
+**Quién la usa:** Familiar principal (con alerta abierta y permiso de escalamiento; solo la recibe Coordinación)
 
 Ejemplo: `POST /personas/P-0031/apoyo-humano` · `X-Demo-User: F-SALVADOR`
 
@@ -579,16 +579,12 @@ Respuesta `200`:
     {
       "id": "F-SALVADOR",
       "nombre": "Salvador"
-    },
-    {
-      "id": "F-TONO",
-      "nombre": "Antonio"
     }
   ],
   "creada_en": "2026-11-23T20:00:00-06:00",
   "inicio_responsable": "2026-11-23T20:00:00-06:00",
-  "vence_en": "2026-11-24T18:00:00-06:00",
-  "segundos_restantes": 79200,
+  "vence_en": "2026-11-24T20:00:00-06:00",
+  "segundos_restantes": 86400,
   "cerrada_en": null,
   "cerrada_por": null,
   "motivo_cierre": null,
@@ -764,7 +760,7 @@ Respuesta `204` sin cuerpo.
 
 ### `POST /personas/{persona_id}/ficha/{rasgo_id}/{decision}`
 
-**Quién la usa:** Persona mayor (`confirmar` o `rechazar`)
+**Quién la usa:** Persona mayor (`confirmar` o `rechazar`) · Familiar principal (`descartar` lo propuesto)
 
 Ejemplo: `POST /personas/P-0031/ficha/6/confirmar` · `X-Demo-User: P-0031`
 
@@ -825,7 +821,8 @@ Respuesta `200`:
     "estado_vinculo": "autorizado",
     "orden": 1,
     "principal": true,
-    "aviso": null
+    "aviso": null,
+    "telefono": "+52 55 0000 0012"
   }
 ]
 ```
@@ -936,6 +933,8 @@ Respuesta `200`:
       "de_estado": null,
       "a_estado": "Nueva",
       "actor_id": "sistema",
+      "actor_tipo": "sistema",
+      "actor_nombre": null,
       "motivo": "Regla R2"
     },
     {
@@ -943,6 +942,8 @@ Respuesta `200`:
       "de_estado": "Nueva",
       "a_estado": "Notificada",
       "actor_id": "sistema",
+      "actor_tipo": "sistema",
+      "actor_nombre": null,
       "motivo": null
     },
     {
@@ -950,6 +951,8 @@ Respuesta `200`:
       "de_estado": "Notificada",
       "a_estado": "En revisión",
       "actor_id": "F-ANA",
+      "actor_tipo": "familiar",
+      "actor_nombre": "Ana",
       "motivo": null
     }
   ],

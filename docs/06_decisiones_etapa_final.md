@@ -58,7 +58,7 @@ la bitácora mínima (fechas, estados, quién cerró) para trazabilidad, sin con
 responsable del tratamiento (el proyecto). Revisar con la ley de protección de datos vigente 🔎.
 
 **3. Dos familiares piden acceso y la persona solo autorizó a uno.**
-El autorizado ve tendencia semanal y alertas de las que es responsable. El otro ve únicamente "Tu solicitud está
+El autorizado ve tendencia semanal y alertas de las que es responsable. El otro ve únicamente "Su solicitud está
 pendiente" y nada de la persona. La solicitud queda registrada en el CRM (evento con fecha) y aparece en Ajustes de la
 persona mayor para aprobar o rechazar; su decisión también se registra. (Demostrado en el Escenario 5.)
 

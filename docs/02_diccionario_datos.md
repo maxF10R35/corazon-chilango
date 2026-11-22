@@ -78,11 +78,13 @@ del protocolo de crisis más allá de nivel, hora y avisos enviados.
 | C | Leyenda fija "Resultado experimental. No es un diagnóstico." | Constante de copy | Familiar |
 | C | "Días con plática: 5 de 7" | MIS.continuidad | Familiar, persona |
 | C | "Alertas pendientes: 1" | MIS.pendientes | Familiar |
-| C | Botones "Llamar" / "Solicitar apoyo humano" | AccionFamiliar (`solicito_apoyo`) | Familiar |
-| B · Seguimiento | Alerta R4: "Conviene que hoy le llames" + nivel en lenguaje simple + guía breve de cómo abordar | Alerta.nivel + copy | Familiares avisados |
+| C | Botones "Llamar a {nombre}" / "Solicitar apoyo humano" | Persona.telefono (ficticio, solo al principal con permiso vigente) / AccionFamiliar (`solicito_apoyo`) | Familiar `orden` 1 |
+| B · Seguimiento | Alerta R4: "Conviene que hoy le llame" + nivel en lenguaje simple + guía breve de cómo abordar | Alerta.nivel + copy | Familiares avisados |
+| B · Seguimiento | Historial de la alerta: quién hizo qué y cuándo | EventoAlerta + AccionFamiliar (fecha, `actor_tipo`, `actor_nombre`; la app no muestra IDs ni motivos internos) | Familiares que la recibieron, Coordinación en Pendiente |
 | B · Seguimiento | Alerta R5: "Frank pidió agregar a Salvador" + botón "Agregar contacto" | Alerta R5 + familiar_objetivo | Familiar a quien se pidió (o el siguiente si escaló) |
+| Contactos | Lista en orden de jerarquía y su estado (sin teléfonos) | Vinculo (`orden`, `estado`, parentesco) + Familiar.nombre_pila | Familiar principal |
 | Alta de contacto | Formulario: nombre, parentesco, teléfono, correo, apodos | Familiar + Vinculo `invitado` + TokenActivacion | Familiar principal |
-| Ficha de conversación | Rasgos propuestos/confirmados con botón editar | RasgoFicha | Familiar principal (editar), persona (ver/borrar) |
+| Ficha de conversación | Rasgos propuestos/confirmados con Editar; Descartar solo lo propuesto | RasgoFicha (`descartar` → `rechazado`, con `editado_por`) | Familiar principal (editar/descartar), persona (ver/borrar) |
 | Ajustes (persona) | "Así me gusta platicar" (rasgos confirmados) | RasgoFicha `confirmado` | Persona mayor |
 | C · Decisión | "La plática le ayudó en 4 de 6 sesiones" | MIS.evolucion_sesion | Familiar `orden` 1 |
 | C · Decisión | "Comparado con su semana habitual: menos días con tranquilidad" | MIS.linea_base | Familiar `orden` 1 |

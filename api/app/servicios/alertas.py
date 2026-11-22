@@ -14,7 +14,7 @@ from ..domain.contexto import ESTADOS_ABIERTOS, ContextoPersona
 from ..domain.estados import SISTEMA, EventoTransicion, TransicionInvalida, transicionar
 from ..domain.permisos import Accion, Actor, Recurso, puede
 from ..domain.plazos import vence_en
-from ..models import AccionFamiliar, Alerta, EventoAlerta, Familiar
+from ..models import AccionFamiliar, Alerta, Coordinador, EventoAlerta, Familiar, Persona
 from ..models.enums import EstadoAlerta, TipoAccion, TipoConsentimiento, TipoResponsable
 from ..routers.formato import iso
 
@@ -37,6 +37,19 @@ def _nombre(db: Session, tipo: TipoResponsable | None, responsable_id: str | Non
         return "Coordinación"
     familiar = db.get(Familiar, responsable_id)
     return familiar.nombre_pila if familiar else responsable_id
+
+
+def _actor(db: Session, actor_id: str | None) -> dict[str, str | None]:
+    """Quién hizo algo en la alerta, como datos (P08): la app arma «Ana marcó…», nunca muestra IDs."""
+    if actor_id is None or actor_id == SISTEMA:
+        return {"actor_tipo": "sistema", "actor_nombre": None}
+    if (familiar := db.get(Familiar, actor_id)) is not None:
+        return {"actor_tipo": "familiar", "actor_nombre": familiar.nombre_pila}
+    if (persona := db.get(Persona, actor_id)) is not None:
+        return {"actor_tipo": "persona", "actor_nombre": persona.nombre_pila}
+    if db.get(Coordinador, actor_id) is not None:
+        return {"actor_tipo": "coordinacion", "actor_nombre": None}
+    return {"actor_tipo": "sistema", "actor_nombre": None}
 
 
 def visibles(db: Session, actor: Actor, ahora: datetime) -> list[tuple[ContextoPersona, Alerta]]:
@@ -118,12 +131,13 @@ def detalle(db: Session, ctx: ContextoPersona, alerta: Alerta, actor: Actor, aho
                 "de_estado": e.de_estado.value if e.de_estado else None,
                 "a_estado": e.a_estado.value,
                 "actor_id": e.actor_id,
+                **_actor(db, e.actor_id),
                 "motivo": e.motivo,
             }
             for e in eventos
         ],
         "acciones": [
-            {"tipo": a.tipo.value, "actor_id": a.actor_id, "nota": a.nota, "fecha": iso(a.fecha)}
+            {"tipo": a.tipo.value, "actor_id": a.actor_id, **_actor(db, a.actor_id), "nota": a.nota, "fecha": iso(a.fecha)}
             for a in sorted(acciones, key=lambda a: a.fecha)
         ],
     }
@@ -151,7 +165,8 @@ def registrar_accion(
 
 
 def solicitar_apoyo(db: Session, ctx: ContextoPersona, actor: Actor, ahora: datetime) -> Alerta:
-    """"Solicitar apoyo humano" (decisión del equipo en P05): la alerta abierta pasa a Coordinación de inmediato."""
+    """"Solicitar apoyo humano" (decisiones del equipo en P05 y P08): la alerta abierta pasa de inmediato a
+    Coordinación, y solo a Coordinación: no se suma a nadie más de la familia."""
     if not puede(actor, Accion.SOLICITAR_APOYO, Recurso(ctx=ctx, ahora=ahora)):
         raise HTTPException(403, "Solo el familiar principal puede pedir apoyo humano.")
     abierta = ctx.alerta_abierta
@@ -163,7 +178,7 @@ def solicitar_apoyo(db: Session, ctx: ContextoPersona, actor: Actor, ahora: date
     if abierta.estado != EstadoAlerta.PENDIENTE_SEGUIMIENTO_HUMANO:
         eventos = transicionar(
             abierta,
-            EventoTransicion.ESCALAR_A_COORDINACION,
+            EventoTransicion.APOYO_HUMANO,
             SISTEMA,
             ahora,
             cadena=ctx.cadena_para(abierta, ahora),

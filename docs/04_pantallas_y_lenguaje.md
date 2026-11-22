@@ -77,9 +77,10 @@ Perfil **Familiar**:
    parentesco, teléfono, correo, apodos); atender R5 desde aquí.
 8c. **Ficha de conversación** (solo principal) — rasgos propuestos por la IA con Editar / Descartar; leyenda
    "{persona} confirmará cada rasgo con Cochi".
-8d. **Alerta R4** — encabezado "Conviene que hoy le llames", nivel en lenguaje simple, guía breve: "Pregúntale cómo
-   está, escúchale sin juzgar; si estás con él/ella y hay algo con lo que pudiera hacerse daño, ponlo fuera de su
-   alcance; si hay peligro, llama al 911".
+8d. **Alerta R4** — encabezado "Conviene que hoy le llame", nivel en lenguaje simple, guía breve: "Pregúntele cómo
+   está y escúchele sin juzgar. Si está con {nombre} y hay algo con lo que pudiera hacerse daño, póngalo fuera de su
+   alcance. Si hay peligro, llame al 911". Al familiar se le habla **de usted**, igual que en el resto de la app
+   (decisión del equipo en P08).
 
 Perfil **Coordinación**:
 9. **Pendientes de seguimiento humano** — lista (R4 inminente arriba, con contador de minutos), detalle, registrar

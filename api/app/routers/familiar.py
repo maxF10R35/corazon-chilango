@@ -8,7 +8,7 @@ from sqlmodel import select
 
 from ..domain import clock
 from ..domain.consentimientos import ultimo_por_tipo
-from ..domain.permisos import Rol
+from ..domain.permisos import Accion, Recurso, Rol, puede
 from ..models import Persona, Vinculo
 from ..models.enums import EstadoVinculo, TipoConsentimiento
 from .. import repositorio as repo
@@ -40,9 +40,13 @@ def mis_personas(actor: ActorActual, db: BD) -> list[dict[str, Any]]:
         if v.estado == EstadoVinculo.REVOCADO:
             continue
         persona = db.get(Persona, v.persona_id)
-        aviso = None
+        aviso, telefono = None, None
         if v.estado == EstadoVinculo.AUTORIZADO:
-            aviso = aviso_de_permiso(repo.cargar_contexto(db, v.persona_id), ahora)
+            ctx = repo.cargar_contexto(db, v.persona_id)
+            aviso = aviso_de_permiso(ctx, ahora)
+            # «Llamar a {nombre}» (P08): solo el principal con el permiso vigente (teléfono ficticio).
+            if puede(actor, Accion.VER_TELEFONO, Recurso(ctx=ctx, ahora=ahora)):
+                telefono = ctx.persona.telefono
         salida.append(
             {
                 "persona_id": persona.id,
@@ -53,6 +57,7 @@ def mis_personas(actor: ActorActual, db: BD) -> list[dict[str, Any]]:
                 "orden": v.orden,
                 "principal": v.orden == 1,
                 "aviso": aviso,
+                "telefono": telefono,
             }
         )
     return salida
