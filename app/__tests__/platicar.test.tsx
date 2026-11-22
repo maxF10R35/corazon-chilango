@@ -107,7 +107,7 @@ test('después de dejar de compartir puede borrar su historial, con segunda conf
 describe('botón de crisis (D8)', () => {
   const conR4 = () => {
     const datos = carmen();
-    datos.alertas = [{ id: 7, regla: 'R4', nivel: 3, estado: 'Notificada', abierta: true }];
+    datos.alertas = [{ id: 7, persona_id: 'P-0012', regla: 'R4', nivel: 3, estado: 'Notificada', abierta: true }];
     return datos;
   };
 

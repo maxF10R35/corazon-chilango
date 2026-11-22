@@ -81,7 +81,14 @@ export type ContactoNuevo = {
 export type BannerAviso = { regla: string; para: 'familiar' | 'coordinacion'; nombre: string | null };
 
 /** Lo que la persona ve de sus alertas (solo para saber si hay una R4 abierta). */
-export type AlertaVista = { id: number; regla: string; nivel: number | null; estado: string; abierta: boolean };
+export type AlertaVista = {
+  id: number;
+  persona_id: string;
+  regla: string;
+  nivel: number | null;
+  estado: string;
+  abierta: boolean;
+};
 
 /** Plática con Cochi: el texto del turno va a la API y no se guarda en ningún lado (docs/02 §1). */
 export type RespuestaInicio = {
@@ -111,3 +118,33 @@ export type SenalPlatica = {
 };
 
 export type DecisionVinculo = 'aprobar' | 'rechazar' | 'autorizar' | 'revocar';
+
+/** Lo que el familiar sabe de cada persona que acompaña (GET /familiar/personas). */
+export type PersonaDeFamiliar = {
+  persona_id: string;
+  alias: string;
+  nombre_pila: string;
+  parentesco: string;
+  estado_vinculo: VinculoPersona['estado'];
+  orden: number | null;
+  principal: boolean;
+  aviso: { tipo: 'revocacion' | 'permiso_vencido'; fecha: string } | null;
+  telefono: string | null;
+};
+
+/** MIS: la API calcula y entrega datos; la app arma las frases (docs/02 §1). */
+export type Tendencia = {
+  dias: { fecha: string; senal: string | null; mostrar_como: 'senal' | 'inconcluso' | 'sin_platica' }[];
+  resumen: { senal: string; dias: number; de: number; confianza: 'baja' | 'media' | 'alta' } | null;
+};
+export type Continuidad = { dias_con_platica: number; de: number };
+export type LineaBase = {
+  disponible: boolean;
+  cambios: { senal: string; esta_semana: number; habitual: number; cambio: 'mas' | 'menos' }[];
+};
+export type Evolucion = { ayudo: number; de: number };
+export type Pendientes = { pendientes: number; alertas: number[] };
+export type MedicamentosDeHoy = {
+  medicamentos: { id: number; nombre: string; hora: string; activo: boolean }[];
+  hoy: { confirmadas: number; programadas: number };
+};

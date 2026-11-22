@@ -1,0 +1,29 @@
+import type { PersonaDeFamiliar } from '../../api/client';
+import { Avatar } from '../../components/Avatar';
+import { BotonGrande } from '../../components/BotonGrande';
+import { CuentaDemo } from '../../components/CuentaDemo';
+import { Pantalla } from '../../components/Pantalla';
+import { Tarjeta } from '../../components/Tarjeta';
+import { Texto } from '../../components/Texto';
+import { copy, formatear } from '../../copy/es-MX';
+
+/** Si el familiar acompaña a más de una persona, primero elige a quién ver. */
+export function SeleccionPersona({ personas, onElegir }: { personas: PersonaDeFamiliar[]; onElegir: (id: string) => void }) {
+  return (
+    <Pantalla>
+      <Texto tamano="titulo" peso="extra" accessibilityRole="header">
+        {copy.familiar.elegirPersona}
+      </Texto>
+      {personas.map(p => (
+        <Tarjeta key={p.persona_id} acento="primario">
+          <Avatar nombre={p.alias} />
+          <Texto tamano="subtitulo" peso="extra">
+            {p.alias}
+          </Texto>
+          <BotonGrande texto={formatear(copy.familiar.verA, { alias: p.alias })} icono="arrow-right" onPress={() => onElegir(p.persona_id)} />
+        </Tarjeta>
+      ))}
+      <CuentaDemo />
+    </Pantalla>
+  );
+}

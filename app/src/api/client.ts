@@ -11,10 +11,16 @@ import { copy } from '../copy/es-MX';
 import type {
   AlertaVista,
   ContactoDificil,
+  Continuidad,
   ContactoNuevo,
   CampoFormulario,
   EleccionContactoDificil,
   EstadoConsentimiento,
+  Evolucion,
+  LineaBase,
+  MedicamentosDeHoy,
+  Pendientes,
+  PersonaDeFamiliar,
   DecisionVinculo,
   RasgoFicha,
   RespuestaCierre,
@@ -23,6 +29,7 @@ import type {
   ResumenPersona,
   Salud,
   SenalPlatica,
+  Tendencia,
   TipoConsentimiento,
   UsuarioDemo,
   VinculoPersona,
@@ -147,6 +154,15 @@ export const api = {
   decidirRasgo: (id: string, rasgoId: number, decision: 'confirmar' | 'rechazar') =>
     pedir<RasgoFicha>('POST', `${persona(id)}/ficha/${rasgoId}/${decision}`),
   borrarRasgo: (id: string, rasgoId: number) => pedir<void>('DELETE', `${persona(id)}/ficha/${rasgoId}`),
+
+  familiarPersonas: () => pedir<PersonaDeFamiliar[]>('GET', '/familiar/personas'),
+  tendencia: (id: string) => pedir<Tendencia>('GET', `/mis/tendencia/${encodeURIComponent(id)}`),
+  continuidad: (id: string) => pedir<Continuidad>('GET', `/mis/continuidad/${encodeURIComponent(id)}`),
+  lineaBase: (id: string) => pedir<LineaBase>('GET', `/mis/linea-base/${encodeURIComponent(id)}`),
+  evolucion: (id: string) => pedir<Evolucion>('GET', `/mis/evolucion/${encodeURIComponent(id)}`),
+  pendientes: () => pedir<Pendientes>('GET', '/mis/pendientes'),
+  medicamentos: (id: string) => pedir<MedicamentosDeHoy>('GET', `${persona(id)}/medicamentos`),
+  apoyoHumano: (id: string) => pedir<AlertaVista>('POST', `${persona(id)}/apoyo-humano`),
 
   iniciarPlatica: () => pedir<RespuestaInicio>('POST', '/sesiones/iniciar'),
   turno: (sesionId: string, texto: string) =>

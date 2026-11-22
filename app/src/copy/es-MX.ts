@@ -110,6 +110,9 @@ export const copy = {
     conversacion: 'Platicar con {asistente}',
     ajustes: 'Ajustes',
     seguimiento: 'Seguimiento',
+    alertas: 'Alertas',
+    resumen: 'Resumen',
+    contactos: 'Contactos',
     pendientes: 'Pendientes',
     cuenta: 'Cuenta',
     panel: 'Panel de demo',
@@ -124,9 +127,13 @@ export const copy = {
       titulo: 'Platicar con {asistente}',
       descripcion: 'Aquí estarán el botón «Toque y hable», sus permisos activos y su próximo recordatorio.',
     },
-    familiar: {
-      titulo: 'Seguimiento',
-      descripcion: 'Aquí estarán las alertas que le lleguen, el resumen semanal y sus contactos.',
+    alertas: {
+      titulo: 'Alertas',
+      descripcion: 'Aquí estarán las alertas que le lleguen, con su estado, quién la tiene y cuánto tiempo queda.',
+    },
+    contactos: {
+      titulo: 'Contactos',
+      descripcion: 'Aquí estarán los contactos en orden y el formulario para agregar a alguien.',
     },
     coordinacion: {
       titulo: 'Pendientes de seguimiento humano',
@@ -304,6 +311,51 @@ export const copy = {
       confirmar: 'Sí, borrar',
       cancelar: 'Cancelar',
     },
+  },
+
+  /**
+   * Familiar (docs/04 §3, puntos 7 y 8). Trato de usted, como en el resto de la app (decisión del equipo en P08).
+   * Sin semáforo, puntajes ni porcentajes (docs/04 §1 y §2): señales descriptivas y la leyenda fija.
+   */
+  familiar: {
+    sinPersonas: 'Todavía no acompaña a ninguna persona en la app.',
+    elegirPersona: '¿A quién quiere ver?',
+    verA: 'Ver a {alias}',
+    cambiarPersona: 'Ver a otra persona',
+    pendiente: 'Su solicitud está pendiente',
+    pendienteDetalle: 'Cuando {nombre} le dé acceso, aquí verá su resumen.',
+    sinAcceso: 'Ya está en la lista de {nombre}. Le avisaremos cuando le dé acceso.',
+    llamar: 'Llamar a {nombre}',
+    llamarEtiqueta: 'Llamar a {nombre} al {telefono}',
+    ultimaPlatica: 'Última plática: {fecha}',
+    sinPlaticaSemana: 'Sin pláticas esta semana',
+    semana: 'Esta semana',
+    sinPlatica: 'Sin plática',
+    dia: '{dia}: {senal}',
+    resumen: 'Señales de {senal} en {dias} de {de} días · confianza {confianza}',
+    sinResumen: 'Todavía no hay señales esta semana.',
+    diasConPlatica: 'Días con plática: {dias} de {de}',
+    alertasPendientes: 'Alertas pendientes: {n}',
+    leAyudo: 'La plática le ayudó en {ayudo} de {de} pláticas',
+    leAyudoDetalle: 'Pláticas que empezaron con tristeza, soledad, inquietud o enojo y terminaron con tranquilidad, alegría o nostalgia.',
+    habitual: 'Comparado con su semana habitual',
+    habitualMas: 'Más días con {senal}: {esta} esta semana; de costumbre, {habitual}.',
+    habitualMenos: 'Menos días con {senal}: {esta} esta semana; de costumbre, {habitual}.',
+    habitualSinCambios: 'Una semana parecida a las de costumbre.',
+    habitualPronto: 'La comparación con su semana habitual aparece cuando haya 14 días con plática.',
+    malestar: 'algún malestar',
+    tomasHoy: 'Tomas confirmadas hoy: {confirmadas} de {programadas}',
+    apoyo: 'Solicitar apoyo humano',
+    apoyoAyuda: 'Coordinación del piloto toma el aviso abierto y puede llamarle a {nombre}.',
+    apoyoSinAlerta: 'Disponible cuando haya un aviso abierto.',
+    apoyoConfirmar: {
+      titulo: 'Solicitar apoyo humano',
+      mensaje: 'Coordinación del piloto tomará el aviso abierto de {nombre} y podrá llamarle. ¿Lo solicita?',
+      confirmar: 'Sí, solicitar apoyo',
+      cancelar: 'Cancelar',
+    },
+    apoyoListo: 'Listo: Coordinación del piloto ya tiene el aviso.',
+    apoyoNoSePudo: 'No se pudo: {nombre} no autorizó el aviso a Coordinación, o ya no hay un aviso abierto.',
   },
 
   /** «Borrar mi historial» (decisión del equipo en P07): en dos pasos. */

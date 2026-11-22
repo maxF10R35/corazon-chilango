@@ -37,6 +37,22 @@ beforeEach(() => {
     '/demo/usuarios': { estado: 200, cuerpo: USUARIOS },
     '/personas/P-0012': { estado: 200, cuerpo: CARMEN },
     '/alertas': { estado: 200, cuerpo: { alertas: [] } },
+    '/familiar/personas': {
+      estado: 200,
+      cuerpo: [
+        {
+          persona_id: 'P-0012',
+          alias: 'Doña Carmen',
+          nombre_pila: 'Carmen',
+          parentesco: 'hija',
+          estado_vinculo: 'autorizado',
+          orden: 1,
+          principal: true,
+          aviso: null,
+          telefono: '+52 55 0000 0012',
+        },
+      ],
+    },
     '/health': { estado: 200, cuerpo: { status: 'ok', app: 'Corazón Chilango', modo: 'demo' } },
   };
   fetchFalso.mockClear();
@@ -95,12 +111,11 @@ test('cambiar de usuario desde Ajustes regresa a la entrada', async () => {
   expect(screen.getByText(t.tituloPerfil)).toBeOnTheScreen();
 });
 
-test('el familiar entra a su seguimiento, sin SOS en el encabezado', async () => {
+test('el familiar entra a sus alertas, sin SOS en el encabezado', async () => {
   const usuario = await abrir();
   await usuario.press(elegirPerfil(t.perfiles.familiar.titulo));
   await usuario.press(await entrarComo('Lucía (hija de Carmen)'));
-  expect(screen.getByText(copy.provisional.familiar.descripcion)).toBeOnTheScreen();
-  expect(screen.getByText(formatear(copy.provisional.llegaEn, { fase: 8 }))).toBeOnTheScreen();
+  expect(await screen.findByLabelText(copy.navegacion.resumen)).toBeOnTheScreen(); // es la principal de Carmen
   expect(screen.queryByLabelText(copy.sos.etiqueta)).toBeNull();
 });
 

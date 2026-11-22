@@ -6,7 +6,11 @@ import { Icono, type NombreIcono } from '../components/Icono';
 import { copy } from '../copy/es-MX';
 import { Cuenta } from '../screens/Cuenta';
 import { PendientesCoordinacion } from '../screens/coordinacion/PendientesCoordinacion';
-import { SeguimientoFamiliar } from '../screens/familiar/SeguimientoFamiliar';
+import { AlertasFamiliar } from '../screens/familiar/AlertasFamiliar';
+import { ContactosFamiliar } from '../screens/familiar/ContactosFamiliar';
+import { CuentaFamiliar } from '../screens/familiar/CuentaFamiliar';
+import { ResumenFamiliar } from '../screens/familiar/ResumenFamiliar';
+import { usePersonaSeguida } from '../state/personaSeguida';
 import { AjustesPersona } from '../screens/persona/AjustesPersona';
 import { MiFamiliaPersona } from '../screens/persona/MiFamiliaPersona';
 import { PlaticarPersona } from '../screens/persona/PlaticarPersona';
@@ -66,18 +70,34 @@ export function PestanasPersonaMayor() {
 
 const Familiar = createBottomTabNavigator<FamiliarParams>();
 
+/** Familiar (P08): Alertas para todos; Resumen y Contactos solo para el principal (docs/03). */
 export function PestanasFamiliar() {
   const opciones = useOpcionesPestanas(false);
+  const { persona } = usePersonaSeguida();
   return (
     <Familiar.Navigator screenOptions={opciones}>
       <Familiar.Screen
-        name="Seguimiento"
-        component={SeguimientoFamiliar}
-        options={{ title: copy.navegacion.seguimiento, tabBarAccessibilityLabel: copy.navegacion.seguimiento, tabBarIcon: icono('bell-outline') }}
+        name="Alertas"
+        component={AlertasFamiliar}
+        options={{ title: copy.navegacion.alertas, tabBarAccessibilityLabel: copy.navegacion.alertas, tabBarIcon: icono('bell-outline') }}
       />
+      {persona.principal && (
+        <>
+          <Familiar.Screen
+            name="Resumen"
+            component={ResumenFamiliar}
+            options={{ title: copy.navegacion.resumen, tabBarAccessibilityLabel: copy.navegacion.resumen, tabBarIcon: icono('calendar-week') }}
+          />
+          <Familiar.Screen
+            name="Contactos"
+            component={ContactosFamiliar}
+            options={{ title: copy.navegacion.contactos, tabBarAccessibilityLabel: copy.navegacion.contactos, tabBarIcon: icono('account-group-outline') }}
+          />
+        </>
+      )}
       <Familiar.Screen
         name="Cuenta"
-        component={Cuenta}
+        component={CuentaFamiliar}
         options={{ title: copy.navegacion.cuenta, tabBarAccessibilityLabel: copy.navegacion.cuenta, tabBarIcon: icono('account-circle-outline') }}
       />
     </Familiar.Navigator>

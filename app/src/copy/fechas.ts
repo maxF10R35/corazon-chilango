@@ -13,3 +13,14 @@ export function fechaLarga(iso: string): string {
     return iso.slice(0, 10);
   }
 }
+
+const DIA = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', timeZone: 'America/Mexico_City' });
+
+/** «lun 17» para una fecha de calendario (AAAA-MM-DD) de la semana del MIS. */
+export function diaCorto(fecha: string): string {
+  try {
+    return DIA.format(new Date(`${fecha}T12:00:00-06:00`)).replace(/\./g, '');
+  } catch {
+    return fecha;
+  }
+}
