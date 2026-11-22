@@ -275,3 +275,44 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   evaluación: 5 reglas de comportamiento rotas a propósito, todas detectadas.
 - **Uso de IA**: Claude Code con `prompts/P13_evaluador_conversacion.md`; el equipo aprobó el plan y la regla de la
   pregunta directa.
+
+### 2026-11-21 · Fase 5 · API por rol (P05 + v2)
+- **Hecho** (4 pasos, un commit cada uno):
+  - **A**: `X-Demo-User` → actor con rol; `exigir()` responde 403 con motivo en español. `/auth/demo`, Panel de demo
+    (`/demo/reloj`, `/demo/reloj/proximo-vencimiento`, `/demo/bitacora`, `/demo/reset`, solo para el usuario DEMO);
+    `servicios/reloj.py` aplica vencimientos y R3 y guarda los eventos.
+  - **B**: `/personas/{id}` (resumen, pausa, consentimientos, vínculos, solicitudes, contactos, medicamentos) y
+    `/familiar/personas`. D10: alta con correo, token de un solo uso (en la BD solo su hash), buzón simulado
+    (`/demo/enlaces`), `/contactos/activar` y autorización por voz con Cochi.
+  - **C**: `/alertas` por rol (lista, detalle, abrir, acciones), "Solicitar apoyo humano", `/mis` (tendencia,
+    continuidad, pendientes, línea base, evolución), "Mis señales" con "No era así" y ficha de conversación.
+  - **D**: los 11 casos de docs/03 en `tests/test_casos_docs03.py`. Los escenarios 1–9 de docs/05 por la API: 3, 6, 8 y 9
+    en `tests/test_api_escenarios.py`; los demás en `test_api_alertas.py` y `test_api_crm.py`. `docs/API.md` se genera
+    con `scripts/generar_api_md.py`: recorre la demo y documenta los 40 endpoints, cada uno con su rol y una respuesta
+    real. Si un endpoint queda sin documentar, `test_api_md.py` falla.
+- **Decisiones** (aprobadas en el plan de P05):
+  - La API entrega datos, no frases; la app arma los textos con `es-MX.ts` (salvo la conversación, que sale del guion).
+  - Ficha: solo los rasgos de la semilla (ver, editar, confirmar, rechazar, borrar); sin "Generar propuesta" hasta
+    resolver el hallazgo 4.
+  - "Solicitar apoyo humano": la alerta de bienestar abierta pasa a Coordinación de inmediato. Responde 409 si no hay
+    alerta abierta o si no hay consentimiento de escalamiento.
+  - Línea base (D12): compara los últimos 7 días con el promedio semanal de los días anteriores. Se informa si la
+    diferencia es de 1 día o más, y pide al menos 14 días con plática. Para eso Carmen tiene 14 días ficticios más
+    (de hace 7 a hace 20 días).
+  - "La plática le ayudó" (D14): pláticas que abrieron con señal difícil y cerraron con tranquilidad, alegría o nostalgia.
+  - Asesor: lo marcado "No era así" no cuenta en el MIS ni en R2.
+  - Tras revocar, la lista de alertas del familiar solo muestra una R4 que haya recibido. Se corrigió en el paso C: antes
+    abría la lista completa.
+- **Decisiones pendientes** (para el equipo/docente):
+  - "Solicitar apoyo humano" usa las mismas flechas que R4 inminente (docs/01 §4). Por eso el resto de la familia
+    queda como "ya la recibió" y puede verla y registrar acción. En el ejemplo de `docs/API.md`, Toño aparece en la R1
+    de Frank aunque solo Salvador pidió apoyo. ¿Se quiere así, o solo Coordinación debe recibirla?
+  - Escenario 8, paso 3: Cochi todavía no confirma los rasgos por voz. Por ahora la persona los confirma con
+    `POST /personas/{id}/ficha/{rasgo}/confirmar`; la confirmación por voz queda para P07.
+  - Siguen abiertas: hallazgo 4 (rasgos `propuesto`), etiquetas visibles de los niveles, justificación de los plazos,
+    horario de Coordinación, validación del léxico y de los textos de crisis, conjunto reservado de evaluación.
+- **Pruebas**: `pytest` 557 pasan, 7 xfail, 1 saltada · `check_lenguaje` 0 errores (`app/src` y `docs/API.md`).
+  `docs/API.md` sale idéntico en dos corridas.
+- **Uso de IA**: Claude Code con `prompts/P05_api_permisos_bitacora.md`. El equipo aprobó el plan por pasos (A–D) y las
+  decisiones de la línea base, de "No era así" y del apoyo humano. Claude generó el código, las pruebas y el script de
+  `docs/API.md`.

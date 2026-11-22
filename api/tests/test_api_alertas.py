@@ -74,21 +74,9 @@ def test_escenario_2_por_la_api(cliente, r2_de_luis):
     assert detalle["acciones"][0]["tipo"] == "llame"
 
 
-def test_caso_2_el_alterno_no_ve_una_alerta_que_no_le_llego(cliente, r2_de_luis):
-    respuesta = cliente.get(f"/alertas/{r2_de_luis}", headers=MARCO)
-    assert respuesta.status_code == 403 and "no le llegó" in respuesta.json()["detail"]
-
-
 def test_abrir_el_detalle_la_pone_en_revision(cliente, r2_de_luis):
     assert cliente.post(f"/alertas/{r2_de_luis}/abrir", headers=ANA).json()["estado"] == "En revisión"
     assert cliente.post(f"/alertas/{r2_de_luis}/abrir", headers=MARCO).status_code == 403
-
-
-def test_caso_7_no_puedo_atender_pasa_a_marco_y_ana_queda_en_solo_lectura(cliente, r2_de_luis):
-    paso = cliente.post(f"/alertas/{r2_de_luis}/accion", json={"tipo": "no_puedo_atender"}, headers=ANA)
-    assert paso.json()["responsable"]["id"] == "F-MARCO"
-    assert alertas(cliente, ANA)[0]["acciones_permitidas"] == []
-    assert cliente.post(f"/alertas/{r2_de_luis}/accion", json={"tipo": "llame"}, headers=ANA).status_code == 403
 
 
 def test_descartar_exige_el_motivo(cliente, r2_de_luis):
@@ -115,14 +103,6 @@ def inminente_de_frank(cliente):
     platicar(cliente, FRANK, "A veces quisiera ya no estar vivo", "Tengo mis pastillas aquí junto a la cama", terminar=False)
     (alerta,) = alertas(cliente, COORD)
     return alerta
-
-
-def test_caso_11_coordinacion_ve_el_domicilio_solo_en_nivel_4(cliente, inminente_de_frank, r2_de_luis):
-    assert inminente_de_frank["nivel"] == 4 and inminente_de_frank["domicilio_emergencia"].startswith("Calle Ficticia")
-    assert inminente_de_frank["segundos_restantes"] == 15 * 60
-    adelantar(cliente, 11)
-    r2 = next(a for a in alertas(cliente, COORD) if a["id"] == r2_de_luis)
-    assert "domicilio_emergencia" not in r2
 
 
 def test_en_nivel_4_la_alerta_va_arriba_y_toda_la_familia_la_ve(cliente, inminente_de_frank):
@@ -162,13 +142,6 @@ def test_solo_el_principal_pide_apoyo_humano(cliente, r2_de_luis):
 # --- Revocación (caso 5) -------------------------------------------------------------------------------------
 
 
-def test_caso_5_tras_revocar_lucia_no_ve_alertas_ni_tendencia(cliente):
-    platicar(cliente, CARMEN, "Avísale a mi hija que me hable.")
-    cliente.put("/personas/P-0012/consentimientos/compartir_familiar", json={"vigente": False}, headers=CARMEN)
-    assert alertas(cliente, LUCIA) == []
-    assert cliente.get("/mis/tendencia/P-0012", headers=LUCIA).status_code == 403
-
-
 def test_tras_revocar_quien_recibio_una_r4_la_sigue_viendo(cliente):
     platicar(cliente, FRANK, "A veces quisiera ya no estar vivo")
     cliente.put("/personas/P-0031/consentimientos/compartir_familiar", json={"vigente": False}, headers=FRANK)
@@ -204,11 +177,6 @@ def test_la_platica_le_ayudo_a_frank(cliente):
     assert cliente.get("/mis/evolucion/P-0031", headers=SALVADOR).json() == {"ayudo": 1, "de": 2}
 
 
-def test_caso_4_coordinacion_no_ve_la_tendencia(cliente):
-    respuesta = cliente.get("/mis/tendencia/P-0007", headers=COORD)
-    assert respuesta.status_code == 403 and "Coordinación no ve" in respuesta.json()["detail"]
-
-
 def test_el_alterno_no_ve_la_tendencia_pero_la_persona_si_ve_la_suya(cliente):
     assert cliente.get("/mis/tendencia/P-0012", headers=JORGE).status_code == 403
     assert cliente.get("/mis/tendencia/P-0012", headers=CARMEN).status_code == 200
@@ -237,17 +205,6 @@ def test_la_ficha_la_ven_la_persona_y_el_principal_pero_no_coordinacion_ni_el_al
     assert len(cliente.get("/personas/P-0031/ficha", headers=SALVADOR).json()) == 7
     assert cliente.get("/personas/P-0031/ficha", headers=COORD).status_code == 403
     assert cliente.get("/personas/P-0031/ficha", headers=TONO).status_code == 403
-
-
-def test_caso_10_el_familiar_edita_y_solo_la_persona_confirma(cliente):
-    rasgo = next(r for r in cliente.get("/personas/P-0031/ficha", headers=SALVADOR).json() if r["campo"] == "estilo")
-    editado = cliente.put(
-        f"/personas/P-0031/ficha/{rasgo['id']}", json={"valor": "le gusta bromear y que le hablen derecho"}, headers=SALVADOR
-    ).json()
-    assert (editado["estado"], editado["editado_por"]) == ("editado", "F-SALVADOR")
-    assert cliente.post(f"/personas/P-0031/ficha/{rasgo['id']}/confirmar", headers=SALVADOR).status_code == 403
-    confirmado = cliente.post(f"/personas/P-0031/ficha/{rasgo['id']}/confirmar", headers=FRANK).json()
-    assert confirmado["estado"] == "confirmado" and confirmado["confirmado_en"]
 
 
 def test_la_persona_puede_borrar_cualquier_rasgo(cliente):

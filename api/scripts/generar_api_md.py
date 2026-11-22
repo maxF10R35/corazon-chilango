@@ -1,0 +1,280 @@
+"""Genera docs/API.md: cada endpoint, el rol que lo usa y un ejemplo de respuesta real.
+
+Recorre la demo con la semilla en una base en memoria (TestClient), en un orden que deja cada endpoint
+con datos (escenario 2 completo, R1 de Frank, alta de Fer, ficha). Falla si algún endpoint de la app queda
+sin documentar o si un ejemplo no responde 2xx. Uso, desde la raíz del repositorio:
+
+    docker compose run --rm -T api python -m scripts.generar_api_md > docs/API.md
+"""
+
+import json
+import sys
+from dataclasses import dataclass
+from datetime import timedelta
+from typing import Any
+
+from fastapi.testclient import TestClient
+from sqlalchemy.pool import StaticPool
+from sqlmodel import Session, SQLModel, create_engine
+
+from app import models  # noqa: F401  (registra todas las tablas)
+from app.config import APP_NAME
+from app.db import get_session
+from app.domain import clock
+from app.main import create_app
+from app.seed import cargar_semilla
+
+# Rol que usa cada endpoint (docs/03). La API revisa el permiso en cada llamada con permisos.puede().
+ROLES: dict[tuple[str, str], str] = {
+    ("GET", "/health"): "Cualquiera (sin encabezado)",
+    ("GET", "/auth/demo"): "Pantalla de entrada (sin encabezado)",
+    ("GET", "/demo/usuarios"): "Panel de demo (sin encabezado)",
+    ("POST", "/sesiones/iniciar"): "Persona mayor",
+    ("POST", "/sesiones/{sesion_id}/turno"): "Persona mayor (solo su plática)",
+    ("POST", "/sesiones/{sesion_id}/terminar"): "Persona mayor (solo su plática)",
+    ("GET", "/alertas"): "Familiar · Coordinación · Persona mayor (las suyas)",
+    ("GET", "/alertas/{alerta_id}"): "Quien recibió la alerta · Coordinación en Pendiente · Persona mayor",
+    ("POST", "/alertas/{alerta_id}/abrir"): "Familiar que la tiene asignada (Notificada → En revisión)",
+    ("POST", "/alertas/{alerta_id}/accion"): "Familiar que la recibió · Coordinación en Pendiente (`llamo_911` solo en nivel 4)",
+    ("GET", "/mis/pendientes"): "Familiar · Coordinación (alertas donde es responsable)",
+    ("GET", "/mis/tendencia/{persona_id}"): "Familiar principal · Persona mayor (la suya)",
+    ("GET", "/mis/continuidad/{persona_id}"): "Familiar principal · Persona mayor (la suya)",
+    ("GET", "/mis/linea-base/{persona_id}"): "Familiar principal · Persona mayor (la suya)",
+    ("GET", "/mis/evolucion/{persona_id}"): "Familiar principal · Persona mayor (la suya)",
+    ("GET", "/familiar/personas"): "Familiar",
+    ("GET", "/personas/{persona_id}"): "Persona mayor (la propia)",
+    ("PUT", "/personas/{persona_id}/pausa"): "Persona mayor",
+    ("GET", "/personas/{persona_id}/consentimientos"): "Persona mayor",
+    ("PUT", "/personas/{persona_id}/consentimientos/{tipo}"): "Persona mayor (nadie más cambia un consentimiento)",
+    ("GET", "/personas/{persona_id}/vinculos"): "Persona mayor",
+    ("PUT", "/personas/{persona_id}/vinculos/{familiar_id}"): "Persona mayor",
+    ("POST", "/personas/{persona_id}/solicitudes"): "Familiar sin vínculo (o con vínculo revocado)",
+    ("POST", "/personas/{persona_id}/contactos"): "Familiar principal · Persona mayor sin ningún familiar (caso C)",
+    ("GET", "/personas/{persona_id}/medicamentos"): "Persona mayor · Familiar principal con el permiso `medicamentos`",
+    ("POST", "/personas/{persona_id}/medicamentos/{medicamento_id}/tomas"): "Persona mayor",
+    ("POST", "/personas/{persona_id}/apoyo-humano"): "Familiar principal (con alerta abierta y permiso de escalamiento)",
+    ("GET", "/personas/{persona_id}/senales"): "Persona mayor",
+    ("PUT", "/personas/{persona_id}/senales/{sesion_id}/no-era-asi"): "Persona mayor",
+    ("GET", "/personas/{persona_id}/ficha"): "Persona mayor · Familiar principal",
+    ("PUT", "/personas/{persona_id}/ficha/{rasgo_id}"): "Familiar principal (queda `editado`)",
+    ("POST", "/personas/{persona_id}/ficha/{rasgo_id}/{decision}"): "Persona mayor (`confirmar` o `rechazar`)",
+    ("DELETE", "/personas/{persona_id}/ficha/{rasgo_id}"): "Persona mayor",
+    ("POST", "/contactos/activar"): "Contacto nuevo (sin encabezado, con el token del correo simulado)",
+    ("GET", "/demo/reloj"): "Panel de demo",
+    ("POST", "/demo/reloj"): "Panel de demo",
+    ("POST", "/demo/reloj/proximo-vencimiento"): "Panel de demo",
+    ("GET", "/demo/bitacora"): "Panel de demo",
+    ("GET", "/demo/enlaces"): "Panel de demo",
+    ("POST", "/demo/reset"): "Panel de demo",
+}
+
+# En este orden aparecen en el documento.
+SECCIONES = {
+    "/health": "Sistema y entrada",
+    "/auth": "Sistema y entrada",
+    "/sesiones": "Conversación con Cochi",
+    "/personas": "Persona mayor y su red",
+    "/contactos": "Persona mayor y su red",
+    "/familiar": "Familiar",
+    "/alertas": "Alertas",
+    "/mis": "MIS (se calcula, no se guarda)",
+    "/demo": "Panel de demo (simulado)",
+}
+OCULTOS = {"sesion_id": "<id temporal de la plática>", "token": "<token de un solo uso>", "enlace": "/contactos/activar?token=<token>"}
+MAX_LISTA = 3
+
+
+@dataclass
+class Ejemplo:
+    metodo: str
+    plantilla: str
+    ruta: str
+    quien: str | None
+    cuerpo: dict[str, Any] | None
+    estado: int
+    respuesta: Any
+
+
+class Recorrido:
+    def __init__(self, cliente: TestClient) -> None:
+        self.cliente = cliente
+        self.ejemplos: dict[tuple[str, str], Ejemplo] = {}
+
+    def __call__(self, metodo: str, plantilla: str, quien: str | None = None, cuerpo: dict | None = None, **valores) -> Any:
+        ruta = plantilla.format(**valores)
+        # La ruta que se muestra no lleva el id temporal de la plática (cambia en cada corrida).
+        visible = plantilla.format(**{k: OCULTOS[k] if k in OCULTOS and isinstance(v, str) else v for k, v in valores.items()})
+        encabezados = {"X-Demo-User": quien} if quien else {}
+        respuesta = self.cliente.request(metodo, ruta, headers=encabezados, json=cuerpo)
+        if not 200 <= respuesta.status_code < 300:
+            sys.exit(f"{metodo} {ruta} como {quien}: {respuesta.status_code} {respuesta.text}")
+        datos = respuesta.json() if respuesta.content else None
+        self.ejemplos.setdefault(
+            (metodo, plantilla), Ejemplo(metodo, plantilla, visible, quien, cuerpo, respuesta.status_code, datos)
+        )
+        return datos
+
+
+def recorrer(r: Recorrido) -> None:
+    r("GET", "/health")
+    r("GET", "/auth/demo")
+    r("GET", "/demo/usuarios")
+
+    # Escenario 2: Luis platica de soledad (R2 nivel 2) y nadie de la familia atiende.
+    sesion = r("POST", "/sesiones/iniciar", "P-0007")["sesion_id"]
+    r("POST", "/sesiones/{sesion_id}/turno", "P-0007", {"texto": "Me siento solo, nadie me visita."}, sesion_id=sesion)
+    r("POST", "/sesiones/{sesion_id}/terminar", "P-0007", sesion_id=sesion)
+    alerta = r("GET", "/alertas", "F-ANA")["alertas"][0]["id"]
+    r("POST", "/alertas/{alerta_id}/abrir", "F-ANA", alerta_id=alerta)
+    r("GET", "/alertas/{alerta_id}", "F-ANA", alerta_id=alerta)
+    r("GET", "/mis/pendientes", "F-ANA")
+    r("POST", "/demo/reloj", "DEMO", {"horas": 6})  # Ana → Marco
+    r("POST", "/demo/reloj/proximo-vencimiento", "DEMO")  # Marco → Coordinación
+    r("GET", "/demo/reloj", "DEMO")
+    r("GET", "/alertas", "C-COY01")
+    nota = "Llamé a Don Luis; está bien y su hija lo visita el sábado."
+    r("POST", "/alertas/{alerta_id}/accion", "C-COY01", {"tipo": "llame", "nota": nota}, alerta_id=alerta)
+    r("GET", "/demo/bitacora", "DEMO")
+
+    # Vista del familiar y MIS (Lucía y Carmen).
+    r("GET", "/familiar/personas", "F-LUCIA")
+    for vista in ("tendencia", "continuidad", "linea-base", "evolucion"):
+        r("GET", f"/mis/{vista}/{{persona_id}}", "F-LUCIA", persona_id="P-0012")
+    r("GET", "/personas/{persona_id}/medicamentos", "F-LUCIA", persona_id="P-0012")
+
+    # La persona mayor en Ajustes (Carmen y Rosa).
+    r("GET", "/personas/{persona_id}", "P-0012", persona_id="P-0012")
+    r("GET", "/personas/{persona_id}/consentimientos", "P-0012", persona_id="P-0012")
+    hasta = (clock.ahora() + timedelta(days=5)).isoformat()
+    r("PUT", "/personas/{persona_id}/pausa", "P-0012", {"hasta": hasta}, persona_id="P-0012")
+    medicamento = r("GET", "/personas/{persona_id}/medicamentos", "P-0012", persona_id="P-0012")["medicamentos"][0]["id"]
+    r("POST", "/personas/{persona_id}/medicamentos/{medicamento_id}/tomas", "P-0012",
+      persona_id="P-0012", medicamento_id=medicamento)
+    senal = r("GET", "/personas/{persona_id}/senales", "P-0012", persona_id="P-0012")[0]["sesion_id"]
+    r("PUT", "/personas/{persona_id}/senales/{sesion_id}/no-era-asi", "P-0012", persona_id="P-0012", sesion_id=senal)
+    r("PUT", "/personas/{persona_id}/consentimientos/{tipo}", "P-0021", {"vigente": True},
+      persona_id="P-0021", tipo="compartir_familiar")
+
+    # Escenario 5: Luis aprueba a Roberto; otro familiar pide acceso.
+    r("GET", "/personas/{persona_id}/vinculos", "P-0007", persona_id="P-0007")
+    r("PUT", "/personas/{persona_id}/vinculos/{familiar_id}", "P-0007", {"decision": "aprobar"},
+      persona_id="P-0007", familiar_id="F-ROBERTO")
+    r("POST", "/personas/{persona_id}/solicitudes", "F-ELENA", {"parentesco": "sobrina"}, persona_id="P-0012")
+
+    # Escenario 7: R1 de Frank a Salvador, apoyo humano y alta de Fer.
+    sesion = r("POST", "/sesiones/iniciar", "P-0031")["sesion_id"]
+    r("POST", "/sesiones/{sesion_id}/turno", "P-0031", {"texto": "Dile al Chava que me llame en estos días."}, sesion_id=sesion)
+    r("POST", "/sesiones/{sesion_id}/terminar", "P-0031", sesion_id=sesion)
+    r("POST", "/personas/{persona_id}/apoyo-humano", "F-SALVADOR", persona_id="P-0031")
+    fer = {"nombre_pila": "Fer", "parentesco": "nieta", "telefono": "+52 55 0000 0403", "correo": "fer@ejemplo.com", "apodos": ["Fer"]}
+    r("POST", "/personas/{persona_id}/contactos", "F-SALVADOR", fer, persona_id="P-0031")
+    token = r("GET", "/demo/enlaces", "DEMO")[0]["token"]
+    r("POST", "/contactos/activar", None, {"token": token})
+
+    # Escenario 8: ficha de conversación.
+    rasgos = {x["campo"]: x["id"] for x in r("GET", "/personas/{persona_id}/ficha", "F-SALVADOR", persona_id="P-0031")}
+    r("PUT", "/personas/{persona_id}/ficha/{rasgo_id}", "F-SALVADOR", {"valor": "le gusta bromear y que le hablen derecho"},
+      persona_id="P-0031", rasgo_id=rasgos["estilo"])
+    r("POST", "/personas/{persona_id}/ficha/{rasgo_id}/{decision}", "P-0031",
+      persona_id="P-0031", rasgo_id=rasgos["estilo"], decision="confirmar")
+    r("DELETE", "/personas/{persona_id}/ficha/{rasgo_id}", "P-0031", persona_id="P-0031", rasgo_id=rasgos["habitual"])
+
+    r("POST", "/demo/reset", "DEMO")
+
+
+def ocultar(valor: Any) -> Any:
+    """Quita lo que cambia en cada corrida (id de plática, token) y recorta las listas largas de registros."""
+    if isinstance(valor, dict):
+        return {k: OCULTOS[k] if k in OCULTOS and isinstance(v, str) else ocultar(v) for k, v in valor.items()}
+    if isinstance(valor, list):
+        largo = MAX_LISTA if valor and isinstance(valor[0], dict) else len(valor)
+        recortada = [ocultar(v) for v in valor[:largo]]
+        if len(valor) > largo:
+            recortada.append(f"… {len(valor) - MAX_LISTA} más")
+        return recortada
+    return valor
+
+
+def bloque_json(valor: Any) -> str:
+    return "```json\n" + json.dumps(ocultar(valor), ensure_ascii=False, indent=2) + "\n```"
+
+
+def seccion_de(plantilla: str) -> str:
+    return next(nombre for prefijo, nombre in SECCIONES.items() if plantilla.startswith(prefijo))
+
+
+def documento(rutas: list[tuple[str, str]], ejemplos: dict[tuple[str, str], Ejemplo]) -> str:
+    lineas = [
+        f"# API de {APP_NAME}",
+        "",
+        "> Generado con `docker compose run --rm -T api python -m scripts.generar_api_md > docs/API.md`.",
+        "> No se edita a mano: los ejemplos son respuestas reales de la API con la semilla ficticia. El reloj",
+        "> simulado empieza el lunes 23/11/2026 a las 09:00 (CDMX) y el recorrido lo adelanta como en el escenario 2.",
+        "",
+        "## Convenciones",
+        "",
+        "- **Autenticación simulada**: cada llamada lleva `X-Demo-User: <id>` con un usuario de `GET /auth/demo`.",
+        "  Sin encabezado responde 401; con un permiso que no corresponde, 403 con `detail` en español.",
+        "- **La API devuelve datos, no frases**: la app arma los textos con `app/src/copy/es-MX.ts`. La excepción es",
+        "  la conversación, cuyas respuestas salen del guion aprobado (`conversacion_guion.json`).",
+        "- **Privacidad**: el texto de un turno entra en `POST /sesiones/{id}/turno` y no sale de ahí; no se guarda ni",
+        "  regresa en respuestas ni en errores (los 422 no incluyen `input`).",
+        "- **Fechas** en ISO 8601 con zona de CDMX (`-06:00`). `segundos_restantes` usa el reloj simulado.",
+        "- **Errores**: 403 sin permiso, 404 no existe, 409 el estado no lo permite (p. ej. transición inválida),",
+        "  422 datos incompletos.",
+        "- Las listas de registros de los ejemplos se recortan a 3.",
+        "",
+        "## Índice",
+        "",
+        "| Método | Ruta | Quién la usa |",
+        "|---|---|---|",
+    ]
+    lineas += [f"| `{m}` | `{p}` | {ROLES[(m, p)]} |" for m, p in rutas]
+    actual = None
+    for metodo, plantilla in rutas:
+        if seccion_de(plantilla) != actual:
+            actual = seccion_de(plantilla)
+            lineas += ["", f"## {actual}"]
+        ejemplo = ejemplos[(metodo, plantilla)]
+        lineas += ["", f"### `{metodo} {plantilla}`", "", f"**Quién la usa:** {ROLES[(metodo, plantilla)]}", ""]
+        encabezado = f"X-Demo-User: {ejemplo.quien}" if ejemplo.quien else "(sin encabezado)"
+        lineas += [f"Ejemplo: `{metodo} {ejemplo.ruta}` · `{encabezado}`"]
+        if ejemplo.cuerpo is not None:
+            lineas += ["", "Cuerpo:", "", bloque_json(ejemplo.cuerpo)]
+        lineas += ["", f"Respuesta `{ejemplo.estado}`:" if ejemplo.respuesta is not None else f"Respuesta `{ejemplo.estado}` sin cuerpo."]
+        if ejemplo.respuesta is not None:
+            lineas += ["", bloque_json(ejemplo.respuesta)]
+    return "\n".join(lineas) + "\n"
+
+
+def rutas_de(app) -> list[tuple[str, str]]:
+    """Del esquema OpenAPI: en FastAPI 0.165 los routers incluidos ya no aparecen como APIRoute en app.routes."""
+    return [(metodo.upper(), ruta) for ruta, metodos in app.openapi()["paths"].items() for metodo in metodos]
+
+
+def generar() -> str:
+    motor = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    SQLModel.metadata.create_all(motor)
+    clock.reiniciar()
+    with Session(motor) as bd:
+        cargar_semilla(bd)
+    app = create_app()
+
+    def sesion_en_memoria():
+        with Session(motor) as bd:
+            yield bd
+
+    app.dependency_overrides[get_session] = sesion_en_memoria
+    recorrido = Recorrido(TestClient(app))
+    recorrer(recorrido)
+
+    orden = list(dict.fromkeys(SECCIONES.values()))
+    rutas = sorted(rutas_de(app), key=lambda r: orden.index(seccion_de(r[1])))
+    faltan = [r for r in rutas if r not in recorrido.ejemplos or r not in ROLES]
+    if faltan:
+        sys.exit(f"Endpoints sin ejemplo o sin rol: {faltan}")
+    return documento(rutas, recorrido.ejemplos)
+
+
+if __name__ == "__main__":
+    sys.stdout.write(generar())

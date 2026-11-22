@@ -1,0 +1,1222 @@
+# API de Corazón Chilango
+
+> Generado con `docker compose run --rm -T api python -m scripts.generar_api_md > docs/API.md`.
+> No se edita a mano: los ejemplos son respuestas reales de la API con la semilla ficticia. El reloj
+> simulado empieza el lunes 23/11/2026 a las 09:00 (CDMX) y el recorrido lo adelanta como en el escenario 2.
+
+## Convenciones
+
+- **Autenticación simulada**: cada llamada lleva `X-Demo-User: <id>` con un usuario de `GET /auth/demo`.
+  Sin encabezado responde 401; con un permiso que no corresponde, 403 con `detail` en español.
+- **La API devuelve datos, no frases**: la app arma los textos con `app/src/copy/es-MX.ts`. La excepción es
+  la conversación, cuyas respuestas salen del guion aprobado (`conversacion_guion.json`).
+- **Privacidad**: el texto de un turno entra en `POST /sesiones/{id}/turno` y no sale de ahí; no se guarda ni
+  regresa en respuestas ni en errores (los 422 no incluyen `input`).
+- **Fechas** en ISO 8601 con zona de CDMX (`-06:00`). `segundos_restantes` usa el reloj simulado.
+- **Errores**: 403 sin permiso, 404 no existe, 409 el estado no lo permite (p. ej. transición inválida),
+  422 datos incompletos.
+- Las listas de registros de los ejemplos se recortan a 3.
+
+## Índice
+
+| Método | Ruta | Quién la usa |
+|---|---|---|
+| `GET` | `/health` | Cualquiera (sin encabezado) |
+| `GET` | `/auth/demo` | Pantalla de entrada (sin encabezado) |
+| `POST` | `/sesiones/iniciar` | Persona mayor |
+| `POST` | `/sesiones/{sesion_id}/turno` | Persona mayor (solo su plática) |
+| `POST` | `/sesiones/{sesion_id}/terminar` | Persona mayor (solo su plática) |
+| `GET` | `/personas/{persona_id}` | Persona mayor (la propia) |
+| `PUT` | `/personas/{persona_id}/pausa` | Persona mayor |
+| `GET` | `/personas/{persona_id}/consentimientos` | Persona mayor |
+| `PUT` | `/personas/{persona_id}/consentimientos/{tipo}` | Persona mayor (nadie más cambia un consentimiento) |
+| `GET` | `/personas/{persona_id}/vinculos` | Persona mayor |
+| `PUT` | `/personas/{persona_id}/vinculos/{familiar_id}` | Persona mayor |
+| `POST` | `/personas/{persona_id}/solicitudes` | Familiar sin vínculo (o con vínculo revocado) |
+| `POST` | `/personas/{persona_id}/contactos` | Familiar principal · Persona mayor sin ningún familiar (caso C) |
+| `GET` | `/personas/{persona_id}/medicamentos` | Persona mayor · Familiar principal con el permiso `medicamentos` |
+| `POST` | `/personas/{persona_id}/medicamentos/{medicamento_id}/tomas` | Persona mayor |
+| `POST` | `/personas/{persona_id}/apoyo-humano` | Familiar principal (con alerta abierta y permiso de escalamiento) |
+| `GET` | `/personas/{persona_id}/senales` | Persona mayor |
+| `PUT` | `/personas/{persona_id}/senales/{sesion_id}/no-era-asi` | Persona mayor |
+| `GET` | `/personas/{persona_id}/ficha` | Persona mayor · Familiar principal |
+| `PUT` | `/personas/{persona_id}/ficha/{rasgo_id}` | Familiar principal (queda `editado`) |
+| `DELETE` | `/personas/{persona_id}/ficha/{rasgo_id}` | Persona mayor |
+| `POST` | `/personas/{persona_id}/ficha/{rasgo_id}/{decision}` | Persona mayor (`confirmar` o `rechazar`) |
+| `POST` | `/contactos/activar` | Contacto nuevo (sin encabezado, con el token del correo simulado) |
+| `GET` | `/familiar/personas` | Familiar |
+| `GET` | `/alertas` | Familiar · Coordinación · Persona mayor (las suyas) |
+| `GET` | `/alertas/{alerta_id}` | Quien recibió la alerta · Coordinación en Pendiente · Persona mayor |
+| `POST` | `/alertas/{alerta_id}/abrir` | Familiar que la tiene asignada (Notificada → En revisión) |
+| `POST` | `/alertas/{alerta_id}/accion` | Familiar que la recibió · Coordinación en Pendiente (`llamo_911` solo en nivel 4) |
+| `GET` | `/mis/tendencia/{persona_id}` | Familiar principal · Persona mayor (la suya) |
+| `GET` | `/mis/continuidad/{persona_id}` | Familiar principal · Persona mayor (la suya) |
+| `GET` | `/mis/linea-base/{persona_id}` | Familiar principal · Persona mayor (la suya) |
+| `GET` | `/mis/evolucion/{persona_id}` | Familiar principal · Persona mayor (la suya) |
+| `GET` | `/mis/pendientes` | Familiar · Coordinación (alertas donde es responsable) |
+| `GET` | `/demo/usuarios` | Panel de demo (sin encabezado) |
+| `POST` | `/demo/reset` | Panel de demo |
+| `GET` | `/demo/reloj` | Panel de demo |
+| `POST` | `/demo/reloj` | Panel de demo |
+| `POST` | `/demo/reloj/proximo-vencimiento` | Panel de demo |
+| `GET` | `/demo/bitacora` | Panel de demo |
+| `GET` | `/demo/enlaces` | Panel de demo |
+
+## Sistema y entrada
+
+### `GET /health`
+
+**Quién la usa:** Cualquiera (sin encabezado)
+
+Ejemplo: `GET /health` · `(sin encabezado)`
+
+Respuesta `200`:
+
+```json
+{
+  "status": "ok",
+  "app": "Corazón Chilango",
+  "modo": "demo"
+}
+```
+
+### `GET /auth/demo`
+
+**Quién la usa:** Pantalla de entrada (sin encabezado)
+
+Ejemplo: `GET /auth/demo` · `(sin encabezado)`
+
+Respuesta `200`:
+
+```json
+[
+  {
+    "id": "P-0012",
+    "rol": "persona_mayor",
+    "etiqueta": "Doña Carmen (persona mayor)"
+  },
+  {
+    "id": "P-0007",
+    "rol": "persona_mayor",
+    "etiqueta": "Don Luis (persona mayor)"
+  },
+  {
+    "id": "P-0021",
+    "rol": "persona_mayor",
+    "etiqueta": "Doña Rosa (persona mayor, permiso vencido)"
+  },
+  "… 11 más"
+]
+```
+
+## Conversación con Cochi
+
+### `POST /sesiones/iniciar`
+
+**Quién la usa:** Persona mayor
+
+Ejemplo: `POST /sesiones/iniciar` · `X-Demo-User: P-0007`
+
+Respuesta `200`:
+
+```json
+{
+  "sesion_id": "<id temporal de la plática>",
+  "saludo": "¡Buenos días, Luis! Qué gusto escucharle. ¿Cómo amaneció hoy?",
+  "consentimiento": true,
+  "esperando_confirmacion": false
+}
+```
+
+### `POST /sesiones/{sesion_id}/turno`
+
+**Quién la usa:** Persona mayor (solo su plática)
+
+Ejemplo: `POST /sesiones/<id temporal de la plática>/turno` · `X-Demo-User: P-0007`
+
+Cuerpo:
+
+```json
+{
+  "texto": "Me siento solo, nadie me visita."
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "respuesta": "Entiendo, sentirse así es difícil. ¿Con quién le gustaría platicar esta semana?",
+  "modo_crisis": false,
+  "nivel_crisis": "ninguno",
+  "banner": null,
+  "esperando_confirmacion": false
+}
+```
+
+### `POST /sesiones/{sesion_id}/terminar`
+
+**Quién la usa:** Persona mayor (solo su plática)
+
+Ejemplo: `POST /sesiones/<id temporal de la plática>/terminar` · `X-Demo-User: P-0007`
+
+Respuesta `200`:
+
+```json
+{
+  "cierre": "Fue un gusto platicar con usted, Luis. Guardé solo cómo se sintió hoy, no lo que me contó. ¡Al rato nos hablamos!",
+  "guardada": true,
+  "modo_crisis": false,
+  "banner": {
+    "regla": "R2",
+    "para": "familiar",
+    "nombre": "Ana"
+  }
+}
+```
+
+## Persona mayor y su red
+
+### `GET /personas/{persona_id}`
+
+**Quién la usa:** Persona mayor (la propia)
+
+Ejemplo: `GET /personas/P-0012` · `X-Demo-User: P-0012`
+
+Respuesta `200`:
+
+```json
+{
+  "id": "P-0012",
+  "nombre": "Carmen",
+  "nombre_pila": "Carmen",
+  "permisos_activos": [
+    "compartir_familiar",
+    "medicamentos",
+    "escalamiento_coordinacion",
+    "aviso_en_crisis"
+  ],
+  "proximo_recordatorio": {
+    "medicamento": "Pastilla de la presión",
+    "hora": "08:00",
+    "cuando": "2026-11-24T08:00:00-06:00"
+  },
+  "pausa_hasta": null
+}
+```
+
+### `PUT /personas/{persona_id}/pausa`
+
+**Quién la usa:** Persona mayor
+
+Ejemplo: `PUT /personas/P-0012/pausa` · `X-Demo-User: P-0012`
+
+Cuerpo:
+
+```json
+{
+  "hasta": "2026-11-28T20:00:00-06:00"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "pausa_hasta": "2026-11-28T20:00:00-06:00"
+}
+```
+
+### `GET /personas/{persona_id}/consentimientos`
+
+**Quién la usa:** Persona mayor
+
+Ejemplo: `GET /personas/P-0012/consentimientos` · `X-Demo-User: P-0012`
+
+Respuesta `200`:
+
+```json
+[
+  {
+    "tipo": "compartir_familiar",
+    "vigente": true,
+    "otorgado_en": "2026-10-14T09:00:00-06:00",
+    "vence_en": "2027-10-14T09:00:00-06:00",
+    "revocado_en": null
+  },
+  {
+    "tipo": "medicamentos",
+    "vigente": true,
+    "otorgado_en": "2026-10-14T09:00:00-06:00",
+    "vence_en": "2027-10-14T09:00:00-06:00",
+    "revocado_en": null
+  },
+  {
+    "tipo": "ubicacion",
+    "vigente": false,
+    "otorgado_en": null,
+    "vence_en": null,
+    "revocado_en": null
+  },
+  "… 3 más"
+]
+```
+
+### `PUT /personas/{persona_id}/consentimientos/{tipo}`
+
+**Quién la usa:** Persona mayor (nadie más cambia un consentimiento)
+
+Ejemplo: `PUT /personas/P-0021/consentimientos/compartir_familiar` · `X-Demo-User: P-0021`
+
+Cuerpo:
+
+```json
+{
+  "vigente": true
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "tipo": "compartir_familiar",
+  "vigente": true,
+  "otorgado_en": "2026-11-23T20:00:00-06:00",
+  "vence_en": "2027-11-23T20:00:00-06:00",
+  "revocado_en": null
+}
+```
+
+### `GET /personas/{persona_id}/vinculos`
+
+**Quién la usa:** Persona mayor
+
+Ejemplo: `GET /personas/P-0007/vinculos` · `X-Demo-User: P-0007`
+
+Respuesta `200`:
+
+```json
+[
+  {
+    "familiar_id": "F-ANA",
+    "nombre_pila": "Ana",
+    "parentesco": "hija",
+    "estado": "autorizado",
+    "orden": 1,
+    "alta_por": "persona"
+  },
+  {
+    "familiar_id": "F-MARCO",
+    "nombre_pila": "Marco",
+    "parentesco": "vecino de confianza",
+    "estado": "autorizado",
+    "orden": 2,
+    "alta_por": "persona"
+  },
+  {
+    "familiar_id": "F-ROBERTO",
+    "nombre_pila": "Roberto",
+    "parentesco": "sobrino",
+    "estado": "solicitud_pendiente",
+    "orden": null,
+    "alta_por": "persona"
+  }
+]
+```
+
+### `PUT /personas/{persona_id}/vinculos/{familiar_id}`
+
+**Quién la usa:** Persona mayor
+
+Ejemplo: `PUT /personas/P-0007/vinculos/F-ROBERTO` · `X-Demo-User: P-0007`
+
+Cuerpo:
+
+```json
+{
+  "decision": "aprobar"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "familiar_id": "F-ROBERTO",
+  "estado": "autorizado",
+  "orden": 3
+}
+```
+
+### `POST /personas/{persona_id}/solicitudes`
+
+**Quién la usa:** Familiar sin vínculo (o con vínculo revocado)
+
+Ejemplo: `POST /personas/P-0012/solicitudes` · `X-Demo-User: F-ELENA`
+
+Cuerpo:
+
+```json
+{
+  "parentesco": "sobrina"
+}
+```
+
+Respuesta `201`:
+
+```json
+{
+  "persona_id": "P-0012",
+  "estado": "solicitud_pendiente"
+}
+```
+
+### `POST /personas/{persona_id}/contactos`
+
+**Quién la usa:** Familiar principal · Persona mayor sin ningún familiar (caso C)
+
+Ejemplo: `POST /personas/P-0031/contactos` · `X-Demo-User: F-SALVADOR`
+
+Cuerpo:
+
+```json
+{
+  "nombre_pila": "Fer",
+  "parentesco": "nieta",
+  "telefono": "+52 55 0000 0403",
+  "correo": "fer@ejemplo.com",
+  "apodos": [
+    "Fer"
+  ]
+}
+```
+
+Respuesta `201`:
+
+```json
+{
+  "familiar_id": "F-FER",
+  "estado": "invitado"
+}
+```
+
+### `GET /personas/{persona_id}/medicamentos`
+
+**Quién la usa:** Persona mayor · Familiar principal con el permiso `medicamentos`
+
+Ejemplo: `GET /personas/P-0012/medicamentos` · `X-Demo-User: F-LUCIA`
+
+Respuesta `200`:
+
+```json
+{
+  "medicamentos": [
+    {
+      "id": 1,
+      "nombre": "Calcio",
+      "hora": "19:30",
+      "activo": true
+    },
+    {
+      "id": 2,
+      "nombre": "Pastilla de la presión",
+      "hora": "08:00",
+      "activo": true
+    }
+  ],
+  "hoy": {
+    "confirmadas": 0,
+    "programadas": 2
+  }
+}
+```
+
+### `POST /personas/{persona_id}/medicamentos/{medicamento_id}/tomas`
+
+**Quién la usa:** Persona mayor
+
+Ejemplo: `POST /personas/P-0012/medicamentos/1/tomas` · `X-Demo-User: P-0012`
+
+Respuesta `201`:
+
+```json
+{
+  "medicamento_id": 1,
+  "fecha": "2026-11-23T20:00:00-06:00"
+}
+```
+
+### `POST /personas/{persona_id}/apoyo-humano`
+
+**Quién la usa:** Familiar principal (con alerta abierta y permiso de escalamiento)
+
+Ejemplo: `POST /personas/P-0031/apoyo-humano` · `X-Demo-User: F-SALVADOR`
+
+Respuesta `200`:
+
+```json
+{
+  "id": 2,
+  "persona_id": "P-0031",
+  "persona_alias": "Don Frank",
+  "persona_nombre_pila": "Francisco",
+  "regla": "R1",
+  "nivel": 1,
+  "estado": "Pendiente de seguimiento humano",
+  "abierta": true,
+  "responsable": {
+    "tipo": "coordinacion",
+    "id": "C-COY01",
+    "nombre": "Coordinación"
+  },
+  "recibieron": [
+    {
+      "id": "F-SALVADOR",
+      "nombre": "Salvador"
+    },
+    {
+      "id": "F-TONO",
+      "nombre": "Antonio"
+    }
+  ],
+  "creada_en": "2026-11-23T20:00:00-06:00",
+  "inicio_responsable": "2026-11-23T20:00:00-06:00",
+  "vence_en": "2026-11-24T18:00:00-06:00",
+  "segundos_restantes": 79200,
+  "cerrada_en": null,
+  "cerrada_por": null,
+  "motivo_cierre": null,
+  "acciones_permitidas": [
+    "llame",
+    "visite",
+    "descarte",
+    "intento_contacto"
+  ],
+  "contacto_solicitado": null,
+  "telefono": "+52 55 0000 0031"
+}
+```
+
+### `GET /personas/{persona_id}/senales`
+
+**Quién la usa:** Persona mayor
+
+Ejemplo: `GET /personas/P-0012/senales` · `X-Demo-User: P-0012`
+
+Respuesta `200`:
+
+```json
+[
+  {
+    "sesion_id": 19,
+    "fecha": "2026-11-22T10:05:00-06:00",
+    "senal": "tranquilidad",
+    "confianza": "media",
+    "mostrar_como": "senal",
+    "corregida_por_persona": false
+  },
+  {
+    "sesion_id": 18,
+    "fecha": "2026-11-20T16:20:00-06:00",
+    "senal": "tristeza",
+    "confianza": "baja",
+    "mostrar_como": "inconcluso",
+    "corregida_por_persona": false
+  },
+  {
+    "sesion_id": 17,
+    "fecha": "2026-11-19T09:40:00-06:00",
+    "senal": "nostalgia",
+    "confianza": "media",
+    "mostrar_como": "senal",
+    "corregida_por_persona": false
+  },
+  "… 16 más"
+]
+```
+
+### `PUT /personas/{persona_id}/senales/{sesion_id}/no-era-asi`
+
+**Quién la usa:** Persona mayor
+
+Ejemplo: `PUT /personas/P-0012/senales/19/no-era-asi` · `X-Demo-User: P-0012`
+
+Respuesta `200`:
+
+```json
+{
+  "sesion_id": 19,
+  "corregida_por_persona": true
+}
+```
+
+### `GET /personas/{persona_id}/ficha`
+
+**Quién la usa:** Persona mayor · Familiar principal
+
+Ejemplo: `GET /personas/P-0031/ficha` · `X-Demo-User: F-SALVADOR`
+
+Respuesta `200`:
+
+```json
+[
+  {
+    "id": 1,
+    "campo": "nombre_preferido",
+    "valor": "Frank",
+    "origen": "formulario",
+    "estado": "confirmado",
+    "editado_por": null,
+    "confirmado_en": "2026-11-23T09:00:00-06:00"
+  },
+  {
+    "id": 2,
+    "campo": "trato",
+    "valor": "usted",
+    "origen": "formulario",
+    "estado": "confirmado",
+    "editado_por": null,
+    "confirmado_en": "2026-11-23T09:00:00-06:00"
+  },
+  {
+    "id": 3,
+    "campo": "preferencias",
+    "valor": "espera mi confirmación antes de avisar",
+    "origen": "ia_primera_sesion",
+    "estado": "confirmado",
+    "editado_por": null,
+    "confirmado_en": "2026-11-23T09:00:00-06:00"
+  },
+  "… 4 más"
+]
+```
+
+### `PUT /personas/{persona_id}/ficha/{rasgo_id}`
+
+**Quién la usa:** Familiar principal (queda `editado`)
+
+Ejemplo: `PUT /personas/P-0031/ficha/6` · `X-Demo-User: F-SALVADOR`
+
+Cuerpo:
+
+```json
+{
+  "valor": "le gusta bromear y que le hablen derecho"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "id": 6,
+  "campo": "estilo",
+  "valor": "le gusta bromear y que le hablen derecho",
+  "origen": "ia_primera_sesion",
+  "estado": "editado",
+  "editado_por": "F-SALVADOR",
+  "confirmado_en": null
+}
+```
+
+### `DELETE /personas/{persona_id}/ficha/{rasgo_id}`
+
+**Quién la usa:** Persona mayor
+
+Ejemplo: `DELETE /personas/P-0031/ficha/5` · `X-Demo-User: P-0031`
+
+Respuesta `204` sin cuerpo.
+
+### `POST /personas/{persona_id}/ficha/{rasgo_id}/{decision}`
+
+**Quién la usa:** Persona mayor (`confirmar` o `rechazar`)
+
+Ejemplo: `POST /personas/P-0031/ficha/6/confirmar` · `X-Demo-User: P-0031`
+
+Respuesta `200`:
+
+```json
+{
+  "id": 6,
+  "campo": "estilo",
+  "valor": "le gusta bromear y que le hablen derecho",
+  "origen": "ia_primera_sesion",
+  "estado": "confirmado",
+  "editado_por": "F-SALVADOR",
+  "confirmado_en": "2026-11-23T20:00:00-06:00"
+}
+```
+
+### `POST /contactos/activar`
+
+**Quién la usa:** Contacto nuevo (sin encabezado, con el token del correo simulado)
+
+Ejemplo: `POST /contactos/activar` · `(sin encabezado)`
+
+Cuerpo:
+
+```json
+{
+  "token": "<token de un solo uso>"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "familiar_id": "F-FER",
+  "estado": "aceptado"
+}
+```
+
+## Familiar
+
+### `GET /familiar/personas`
+
+**Quién la usa:** Familiar
+
+Ejemplo: `GET /familiar/personas` · `X-Demo-User: F-LUCIA`
+
+Respuesta `200`:
+
+```json
+[
+  {
+    "persona_id": "P-0012",
+    "alias": "Doña Carmen",
+    "nombre_pila": "Carmen",
+    "parentesco": "hija",
+    "estado_vinculo": "autorizado",
+    "orden": 1,
+    "principal": true,
+    "aviso": null
+  }
+]
+```
+
+## Alertas
+
+### `GET /alertas`
+
+**Quién la usa:** Familiar · Coordinación · Persona mayor (las suyas)
+
+Ejemplo: `GET /alertas` · `X-Demo-User: F-ANA`
+
+Respuesta `200`:
+
+```json
+{
+  "alertas": [
+    {
+      "id": 1,
+      "persona_id": "P-0007",
+      "persona_alias": "Don Luis",
+      "persona_nombre_pila": "Luis",
+      "regla": "R2",
+      "nivel": 2,
+      "estado": "Notificada",
+      "abierta": true,
+      "responsable": {
+        "tipo": "familiar",
+        "id": "F-ANA",
+        "nombre": "Ana"
+      },
+      "recibieron": [
+        {
+          "id": "F-ANA",
+          "nombre": "Ana"
+        }
+      ],
+      "creada_en": "2026-11-23T09:00:00-06:00",
+      "inicio_responsable": "2026-11-23T09:00:00-06:00",
+      "vence_en": "2026-11-23T15:00:00-06:00",
+      "segundos_restantes": 21600,
+      "cerrada_en": null,
+      "cerrada_por": null,
+      "motivo_cierre": null,
+      "acciones_permitidas": [
+        "llame",
+        "visite",
+        "descarte",
+        "no_puedo_atender",
+        "intento_contacto",
+        "abrir"
+      ],
+      "contacto_solicitado": null,
+      "telefono": "+52 55 0000 0007"
+    }
+  ]
+}
+```
+
+### `GET /alertas/{alerta_id}`
+
+**Quién la usa:** Quien recibió la alerta · Coordinación en Pendiente · Persona mayor
+
+Ejemplo: `GET /alertas/1` · `X-Demo-User: F-ANA`
+
+Respuesta `200`:
+
+```json
+{
+  "id": 1,
+  "persona_id": "P-0007",
+  "persona_alias": "Don Luis",
+  "persona_nombre_pila": "Luis",
+  "regla": "R2",
+  "nivel": 2,
+  "estado": "En revisión",
+  "abierta": true,
+  "responsable": {
+    "tipo": "familiar",
+    "id": "F-ANA",
+    "nombre": "Ana"
+  },
+  "recibieron": [
+    {
+      "id": "F-ANA",
+      "nombre": "Ana"
+    }
+  ],
+  "creada_en": "2026-11-23T09:00:00-06:00",
+  "inicio_responsable": "2026-11-23T09:00:00-06:00",
+  "vence_en": "2026-11-23T15:00:00-06:00",
+  "segundos_restantes": 21600,
+  "cerrada_en": null,
+  "cerrada_por": null,
+  "motivo_cierre": null,
+  "acciones_permitidas": [
+    "llame",
+    "visite",
+    "descarte",
+    "no_puedo_atender",
+    "intento_contacto"
+  ],
+  "contacto_solicitado": null,
+  "telefono": "+52 55 0000 0007",
+  "eventos": [
+    {
+      "fecha": "2026-11-23T09:00:00-06:00",
+      "de_estado": null,
+      "a_estado": "Nueva",
+      "actor_id": "sistema",
+      "motivo": "Regla R2"
+    },
+    {
+      "fecha": "2026-11-23T09:00:00-06:00",
+      "de_estado": "Nueva",
+      "a_estado": "Notificada",
+      "actor_id": "sistema",
+      "motivo": null
+    },
+    {
+      "fecha": "2026-11-23T09:00:00-06:00",
+      "de_estado": "Notificada",
+      "a_estado": "En revisión",
+      "actor_id": "F-ANA",
+      "motivo": null
+    }
+  ],
+  "acciones": []
+}
+```
+
+### `POST /alertas/{alerta_id}/abrir`
+
+**Quién la usa:** Familiar que la tiene asignada (Notificada → En revisión)
+
+Ejemplo: `POST /alertas/1/abrir` · `X-Demo-User: F-ANA`
+
+Respuesta `200`:
+
+```json
+{
+  "id": 1,
+  "persona_id": "P-0007",
+  "persona_alias": "Don Luis",
+  "persona_nombre_pila": "Luis",
+  "regla": "R2",
+  "nivel": 2,
+  "estado": "En revisión",
+  "abierta": true,
+  "responsable": {
+    "tipo": "familiar",
+    "id": "F-ANA",
+    "nombre": "Ana"
+  },
+  "recibieron": [
+    {
+      "id": "F-ANA",
+      "nombre": "Ana"
+    }
+  ],
+  "creada_en": "2026-11-23T09:00:00-06:00",
+  "inicio_responsable": "2026-11-23T09:00:00-06:00",
+  "vence_en": "2026-11-23T15:00:00-06:00",
+  "segundos_restantes": 21600,
+  "cerrada_en": null,
+  "cerrada_por": null,
+  "motivo_cierre": null,
+  "acciones_permitidas": [
+    "llame",
+    "visite",
+    "descarte",
+    "no_puedo_atender",
+    "intento_contacto"
+  ],
+  "contacto_solicitado": null,
+  "telefono": "+52 55 0000 0007"
+}
+```
+
+### `POST /alertas/{alerta_id}/accion`
+
+**Quién la usa:** Familiar que la recibió · Coordinación en Pendiente (`llamo_911` solo en nivel 4)
+
+Ejemplo: `POST /alertas/1/accion` · `X-Demo-User: C-COY01`
+
+Cuerpo:
+
+```json
+{
+  "tipo": "llame",
+  "nota": "Llamé a Don Luis; está bien y su hija lo visita el sábado."
+}
+```
+
+Respuesta `201`:
+
+```json
+{
+  "id": 1,
+  "persona_id": "P-0007",
+  "persona_alias": "Don Luis",
+  "persona_nombre_pila": "Luis",
+  "regla": "R2",
+  "nivel": 2,
+  "estado": "Atendida",
+  "abierta": false,
+  "responsable": {
+    "tipo": "coordinacion",
+    "id": "C-COY01",
+    "nombre": "Coordinación"
+  },
+  "recibieron": [
+    {
+      "id": "F-ANA",
+      "nombre": "Ana"
+    },
+    {
+      "id": "F-MARCO",
+      "nombre": "Marco"
+    }
+  ],
+  "creada_en": "2026-11-23T09:00:00-06:00",
+  "inicio_responsable": "2026-11-23T20:00:00-06:00",
+  "vence_en": null,
+  "segundos_restantes": null,
+  "cerrada_en": "2026-11-23T20:00:00-06:00",
+  "cerrada_por": "C-COY01",
+  "motivo_cierre": "Llamé a Don Luis; está bien y su hija lo visita el sábado.",
+  "acciones_permitidas": [],
+  "contacto_solicitado": null,
+  "intentos": 0
+}
+```
+
+## MIS (se calcula, no se guarda)
+
+### `GET /mis/tendencia/{persona_id}`
+
+**Quién la usa:** Familiar principal · Persona mayor (la suya)
+
+Ejemplo: `GET /mis/tendencia/P-0012` · `X-Demo-User: F-LUCIA`
+
+Respuesta `200`:
+
+```json
+{
+  "dias": [
+    {
+      "fecha": "2026-11-17",
+      "senal": "tranquilidad",
+      "mostrar_como": "senal"
+    },
+    {
+      "fecha": "2026-11-18",
+      "senal": "alegría",
+      "mostrar_como": "senal"
+    },
+    {
+      "fecha": "2026-11-19",
+      "senal": "nostalgia",
+      "mostrar_como": "senal"
+    },
+    "… 4 más"
+  ],
+  "resumen": {
+    "senal": "tranquilidad",
+    "dias": 2,
+    "de": 7,
+    "confianza": "media"
+  }
+}
+```
+
+### `GET /mis/continuidad/{persona_id}`
+
+**Quién la usa:** Familiar principal · Persona mayor (la suya)
+
+Ejemplo: `GET /mis/continuidad/P-0012` · `X-Demo-User: F-LUCIA`
+
+Respuesta `200`:
+
+```json
+{
+  "dias_con_platica": 5,
+  "de": 7
+}
+```
+
+### `GET /mis/linea-base/{persona_id}`
+
+**Quién la usa:** Familiar principal · Persona mayor (la suya)
+
+Ejemplo: `GET /mis/linea-base/P-0012` · `X-Demo-User: F-LUCIA`
+
+Respuesta `200`:
+
+```json
+{
+  "disponible": true,
+  "cambios": [
+    {
+      "senal": "tranquilidad",
+      "esta_semana": 2,
+      "habitual": 4.0,
+      "cambio": "menos"
+    },
+    {
+      "senal": "alegría",
+      "esta_semana": 1,
+      "habitual": 2.0,
+      "cambio": "menos"
+    }
+  ]
+}
+```
+
+### `GET /mis/evolucion/{persona_id}`
+
+**Quién la usa:** Familiar principal · Persona mayor (la suya)
+
+Ejemplo: `GET /mis/evolucion/P-0012` · `X-Demo-User: F-LUCIA`
+
+Respuesta `200`:
+
+```json
+{
+  "ayudo": 0,
+  "de": 1
+}
+```
+
+### `GET /mis/pendientes`
+
+**Quién la usa:** Familiar · Coordinación (alertas donde es responsable)
+
+Ejemplo: `GET /mis/pendientes` · `X-Demo-User: F-ANA`
+
+Respuesta `200`:
+
+```json
+{
+  "pendientes": 1,
+  "alertas": [
+    1
+  ]
+}
+```
+
+## Panel de demo (simulado)
+
+### `GET /demo/usuarios`
+
+**Quién la usa:** Panel de demo (sin encabezado)
+
+Ejemplo: `GET /demo/usuarios` · `(sin encabezado)`
+
+Respuesta `200`:
+
+```json
+[
+  {
+    "id": "P-0012",
+    "rol": "persona_mayor",
+    "etiqueta": "Doña Carmen (persona mayor)"
+  },
+  {
+    "id": "P-0007",
+    "rol": "persona_mayor",
+    "etiqueta": "Don Luis (persona mayor)"
+  },
+  {
+    "id": "P-0021",
+    "rol": "persona_mayor",
+    "etiqueta": "Doña Rosa (persona mayor, permiso vencido)"
+  },
+  "… 11 más"
+]
+```
+
+### `POST /demo/reset`
+
+**Quién la usa:** Panel de demo
+
+Ejemplo: `POST /demo/reset` · `X-Demo-User: DEMO`
+
+Respuesta `200`:
+
+```json
+{
+  "reloj": "2026-11-23T09:00:00-06:00",
+  "conteos": {
+    "personas": 4,
+    "familiares": 8,
+    "vinculos": 8,
+    "consentimientos": 19,
+    "coordinadores": 1,
+    "medicamentos": 3,
+    "sesiones": 26,
+    "eventos_tecnicos": 1,
+    "rasgos_ficha": 7
+  }
+}
+```
+
+### `GET /demo/reloj`
+
+**Quién la usa:** Panel de demo
+
+Ejemplo: `GET /demo/reloj` · `X-Demo-User: DEMO`
+
+Respuesta `200`:
+
+```json
+{
+  "ahora": "2026-11-23T20:00:00-06:00"
+}
+```
+
+### `POST /demo/reloj`
+
+**Quién la usa:** Panel de demo
+
+Ejemplo: `POST /demo/reloj` · `X-Demo-User: DEMO`
+
+Cuerpo:
+
+```json
+{
+  "horas": 6
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "ahora": "2026-11-23T15:00:00-06:00",
+  "eventos_aplicados": 1
+}
+```
+
+### `POST /demo/reloj/proximo-vencimiento`
+
+**Quién la usa:** Panel de demo
+
+Ejemplo: `POST /demo/reloj/proximo-vencimiento` · `X-Demo-User: DEMO`
+
+Respuesta `200`:
+
+```json
+{
+  "ahora": "2026-11-23T20:00:00-06:00",
+  "eventos_aplicados": 1
+}
+```
+
+### `GET /demo/bitacora`
+
+**Quién la usa:** Panel de demo
+
+Ejemplo: `GET /demo/bitacora` · `X-Demo-User: DEMO`
+
+Respuesta `200`:
+
+```json
+{
+  "alertas": [
+    {
+      "fecha": "2026-11-23T09:00:00-06:00",
+      "alerta_id": 1,
+      "persona_id": "P-0007",
+      "regla": "R2",
+      "de_estado": null,
+      "a_estado": "Nueva",
+      "actor_id": "sistema",
+      "motivo": "Regla R2"
+    },
+    {
+      "fecha": "2026-11-23T09:00:00-06:00",
+      "alerta_id": 1,
+      "persona_id": "P-0007",
+      "regla": "R2",
+      "de_estado": "Nueva",
+      "a_estado": "Notificada",
+      "actor_id": "sistema",
+      "motivo": null
+    },
+    {
+      "fecha": "2026-11-23T09:00:00-06:00",
+      "alerta_id": 1,
+      "persona_id": "P-0007",
+      "regla": "R2",
+      "de_estado": "Notificada",
+      "a_estado": "En revisión",
+      "actor_id": "F-ANA",
+      "motivo": null
+    },
+    "… 3 más"
+  ],
+  "tecnicos": [
+    {
+      "fecha": "2026-11-21T09:00:00-06:00",
+      "persona_id": "P-0007",
+      "tipo": "solicitud_acceso",
+      "motivo": "F-ROBERTO pidió acceso"
+    }
+  ]
+}
+```
+
+### `GET /demo/enlaces`
+
+**Quién la usa:** Panel de demo
+
+Ejemplo: `GET /demo/enlaces` · `X-Demo-User: DEMO`
+
+Respuesta `200`:
+
+```json
+[
+  {
+    "familiar_id": "F-FER",
+    "correo": "fer@ejemplo.com",
+    "token": "<token de un solo uso>",
+    "enlace": "/contactos/activar?token=<token>"
+  }
+]
+```

@@ -105,6 +105,7 @@ Transiciones exactas en `docs/01_proceso_y_reglas.md`. No agregues estados.
 # API con Docker (desde la raíz) — opción probada en WSL, no requiere Python local
 docker compose up api                       # http://localhost:8000/docs
 docker compose run --rm api pytest -q
+docker compose run --rm -T api python -m scripts.generar_api_md > docs/API.md   # regenerar docs/API.md
 
 # API con venv (desde api/), si hay python3-venv o uv
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate

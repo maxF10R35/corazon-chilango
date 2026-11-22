@@ -62,11 +62,6 @@ def test_la_persona_ve_sus_consentimientos_por_tipo(cliente):
     assert tipos["compartir_familiar"] and not tipos["ubicacion"]
 
 
-def test_caso_3_el_familiar_no_puede_modificar_un_consentimiento(cliente):
-    respuesta = cliente.put("/personas/P-0012/consentimientos/medicamentos", json={"vigente": False}, headers=LUCIA)
-    assert respuesta.status_code == 403
-
-
 def test_escenario_4_dejar_de_compartir_cierra_la_r1_y_lucia_solo_ve_el_aviso(cliente, motor):
     platicar(cliente, CARMEN, "Avísale a mi hija que me hable.")
     respuesta = cliente.put("/personas/P-0012/consentimientos/compartir_familiar", json={"vigente": False}, headers=CARMEN)
@@ -93,17 +88,7 @@ def test_rosa_puede_volver_a_activar_su_permiso_de_compartir(cliente):
     assert de_rosa["aviso"] is None
 
 
-def test_caso_6_con_permiso_vencido_elena_ve_el_aviso(cliente):
-    (de_rosa,) = cliente.get("/familiar/personas", headers=ELENA).json()
-    assert de_rosa["aviso"]["tipo"] == "permiso_vencido" and de_rosa["aviso"]["fecha"]
-
-
 # --- Vínculos y solicitudes (escenario 5) ------------------------------------------------------------------
-
-
-def test_caso_1_roberto_solo_ve_que_su_solicitud_esta_pendiente(cliente):
-    (de_luis,) = cliente.get("/familiar/personas", headers=ROBERTO).json()
-    assert de_luis["estado_vinculo"] == "solicitud_pendiente" and de_luis["persona_id"] == "P-0007"
 
 
 def test_escenario_5_luis_ve_la_solicitud_y_al_aprobarla_roberto_queda_tercero(cliente, motor):
@@ -217,10 +202,6 @@ def test_el_contacto_activado_aparece_en_la_lista_de_usuarios_de_demo(cliente):
 
 def test_solo_el_principal_da_de_alta_contactos(cliente):
     assert cliente.post("/personas/P-0031/contactos", json=FER, headers=TONO).status_code == 403
-
-
-def test_caso_8_la_persona_con_familiares_no_da_de_alta_por_si_misma(cliente):
-    assert cliente.post("/personas/P-0031/contactos", json=FER, headers=FRANK).status_code == 403
 
 
 def test_los_datos_del_contacto_deben_ser_ficticios(cliente):
