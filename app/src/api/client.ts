@@ -12,6 +12,7 @@ import type {
   AlertaVista,
   ContactoDificil,
   Continuidad,
+  DetalleAlerta,
   ContactoNuevo,
   CampoFormulario,
   EleccionContactoDificil,
@@ -33,6 +34,7 @@ import type {
   TipoConsentimiento,
   UsuarioDemo,
   VinculoPersona,
+  VistaAlerta,
 } from './tipos';
 
 export type * from './tipos';
@@ -136,7 +138,11 @@ export const api = {
   confirmarToma: (id: string, medicamentoId: number) =>
     pedir<{ medicamento_id: number; fecha: string }>('POST', `${persona(id)}/medicamentos/${medicamentoId}/tomas`),
   borrarHistorial: (id: string) => pedir<{ sesiones_borradas: number }>('DELETE', `${persona(id)}/historial`),
-  alertas: () => pedir<{ alertas: AlertaVista[] }>('GET', '/alertas'),
+  alertas: () => pedir<{ alertas: VistaAlerta[] }>('GET', '/alertas'),
+  alerta: (alertaId: number) => pedir<DetalleAlerta>('GET', `/alertas/${alertaId}`),
+  abrirAlerta: (alertaId: number) => pedir<VistaAlerta>('POST', `/alertas/${alertaId}/abrir`),
+  registrarAccion: (alertaId: number, tipo: string, nota?: string) =>
+    pedir<VistaAlerta>('POST', `/alertas/${alertaId}/accion`, nota ? { tipo, nota } : { tipo }),
   decidirVinculo: (id: string, familiarId: string, decision: DecisionVinculo) =>
     pedir<{ familiar_id: string; estado: string; orden: number | null }>(
       'PUT',
@@ -162,7 +168,7 @@ export const api = {
   evolucion: (id: string) => pedir<Evolucion>('GET', `/mis/evolucion/${encodeURIComponent(id)}`),
   pendientes: () => pedir<Pendientes>('GET', '/mis/pendientes'),
   medicamentos: (id: string) => pedir<MedicamentosDeHoy>('GET', `${persona(id)}/medicamentos`),
-  apoyoHumano: (id: string) => pedir<AlertaVista>('POST', `${persona(id)}/apoyo-humano`),
+  apoyoHumano: (id: string) => pedir<VistaAlerta>('POST', `${persona(id)}/apoyo-humano`),
 
   iniciarPlatica: () => pedir<RespuestaInicio>('POST', '/sesiones/iniciar'),
   turno: (sesionId: string, texto: string) =>

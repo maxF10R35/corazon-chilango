@@ -1,3 +1,5 @@
+import type { EstadoAlerta } from '../copy/es-MX';
+
 /** Formas de las respuestas de la API que usa la app (ver docs/API.md). La API entrega datos, no frases. */
 
 export type Rol = 'persona_mayor' | 'familiar' | 'coordinacion' | 'demo';
@@ -80,14 +82,41 @@ export type ContactoNuevo = {
 /** Aviso discreto a la persona fuera de crisis (docs/04 §4): la app arma el texto. */
 export type BannerAviso = { regla: string; para: 'familiar' | 'coordinacion'; nombre: string | null };
 
-/** Lo que la persona ve de sus alertas (solo para saber si hay una R4 abierta). */
-export type AlertaVista = {
+/** Una alerta como la ve cada rol (GET /alertas, docs/API.md). Lo que el rol no puede ver no viene. */
+export type VistaAlerta = {
   id: number;
   persona_id: string;
-  regla: string;
+  persona_alias: string;
+  persona_nombre_pila: string;
+  regla: 'R1' | 'R2' | 'R3' | 'R4' | 'R5';
   nivel: number | null;
-  estado: string;
+  estado: EstadoAlerta;
   abierta: boolean;
+  responsable: { tipo: 'familiar' | 'coordinacion'; id: string; nombre: string } | null;
+  recibieron: { id: string; nombre: string }[];
+  creada_en: string;
+  inicio_responsable: string;
+  vence_en: string | null;
+  segundos_restantes: number | null;
+  cerrada_en: string | null;
+  cerrada_por: string | null;
+  motivo_cierre: string | null;
+  acciones_permitidas: string[];
+  contacto_solicitado: string | null;
+  telefono?: string;
+  domicilio_emergencia?: string;
+  intentos?: number;
+};
+
+/** Para saber si hay una alerta abierta (la persona, el Resumen). */
+export type AlertaVista = Pick<VistaAlerta, 'id' | 'persona_id' | 'regla' | 'nivel' | 'estado' | 'abierta'>;
+
+type Actor = { actor_id: string; actor_tipo: 'sistema' | 'familiar' | 'persona' | 'coordinacion'; actor_nombre: string | null };
+
+/** Detalle: además, quién hizo qué y cuándo (sin IDs que mostrar; los motivos internos no se muestran). */
+export type DetalleAlerta = VistaAlerta & {
+  eventos: (Actor & { fecha: string; de_estado: EstadoAlerta | null; a_estado: EstadoAlerta; motivo: string | null })[];
+  acciones: (Actor & { tipo: string; nota: string | null; fecha: string })[];
 };
 
 /** Plática con Cochi: el texto del turno va a la API y no se guarda en ningún lado (docs/02 §1). */

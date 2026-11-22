@@ -11,6 +11,7 @@ import { Texto } from '../components/Texto';
 import { CuentaDemo } from '../components/CuentaDemo';
 import { copy } from '../copy/es-MX';
 import { AvisoFamiliar } from '../screens/familiar/AvisoFamiliar';
+import { DetalleAlertaFamiliar } from '../screens/familiar/DetalleAlertaFamiliar';
 import { SeleccionPersona } from '../screens/familiar/SeleccionPersona';
 import { PersonaSeguidaContext } from '../state/personaSeguida';
 import { useCarga } from '../state/useCarga';
@@ -35,6 +36,7 @@ function ConEncabezado({ children }: { children: ReactNode }) {
  * solo el aviso. Con acceso: Alertas y, si es el principal, Resumen y Contactos.
  */
 export function AreaFamiliar() {
+  const tema = useTema();
   const { carga, recargar } = useCarga(api.familiarPersonas);
   const [elegida, setElegida] = useState<string | null>(null);
 
@@ -71,17 +73,24 @@ export function AreaFamiliar() {
       </ConEncabezado>
     );
   }
-  if (persona.estado_vinculo !== 'autorizado' || persona.aviso) {
-    return (
-      <ConEncabezado>
-        <AvisoFamiliar persona={persona} varias={personas.length > 1} onCambiar={() => setElegida(null)} />
-      </ConEncabezado>
-    );
-  }
+  const conAcceso = persona.estado_vinculo === 'autorizado' && !persona.aviso;
   return (
     <PersonaSeguidaContext.Provider value={valor}>
-      <Area.Navigator screenOptions={{ animation: 'none' }}>
-        <Area.Screen name="Pestanas" component={PestanasFamiliar} options={{ headerShown: false }} />
+      <Area.Navigator
+        key={`${persona.persona_id}-${conAcceso}`}
+        initialRouteName={conAcceso ? 'Pestanas' : 'Aviso'}
+        screenOptions={{
+          header: ({ navigation, back }) => <Encabezado conSOS={false} alVolver={back ? navigation.goBack : undefined} />,
+          contentStyle: { backgroundColor: tema.colores.fondo },
+          animation: 'none',
+        }}
+      >
+        {conAcceso ? (
+          <Area.Screen name="Pestanas" component={PestanasFamiliar} options={{ headerShown: false }} />
+        ) : (
+          <Area.Screen name="Aviso" component={AvisoFamiliar} />
+        )}
+        <Area.Screen name="DetalleAlerta" component={DetalleAlertaFamiliar} options={{ title: copy.alertas.titulo }} />
       </Area.Navigator>
     </PersonaSeguidaContext.Provider>
   );

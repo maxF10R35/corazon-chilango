@@ -24,3 +24,21 @@ export function diaCorto(fecha: string): string {
     return fecha;
   }
 }
+
+const FECHA_HORA = new Intl.DateTimeFormat('es-MX', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+  timeZone: 'America/Mexico_City',
+});
+
+/** «23 nov, 15:00» para eventos de una alerta. */
+export function fechaHora(iso: string): string {
+  try {
+    return FECHA_HORA.format(new Date(iso)).replace(/\./g, '');
+  } catch {
+    return iso;
+  }
+}

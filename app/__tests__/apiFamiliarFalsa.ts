@@ -1,12 +1,13 @@
 /** API falsa del familiar (P08): personas que acompaña, MIS, alertas y «Solicitar apoyo humano». */
 import type {
-  AlertaVista,
   Continuidad,
+  DetalleAlerta,
   Evolucion,
   LineaBase,
   MedicamentosDeHoy,
   PersonaDeFamiliar,
   Tendencia,
+  VistaAlerta,
 } from '../src/api/client';
 
 export type MisDePersona = {
@@ -20,7 +21,8 @@ export type MisDePersona = {
 export type DatosFamiliar = {
   personas: PersonaDeFamiliar[];
   mis: Record<string, MisDePersona>;
-  alertas: AlertaVista[];
+  alertas: VistaAlerta[];
+  detalles: Record<number, Pick<DetalleAlerta, 'eventos' | 'acciones'>>;
   pendientes: number[];
   apoyo: 200 | 409;
   fallaMedicamentos?: boolean; // el servidor responde 500
@@ -69,20 +71,45 @@ export function crearApiFamiliarFalsa(parcial: Partial<DatosFamiliar> = {}) {
     personas: [CARMEN_DE_LUCIA],
     mis: { 'P-0012': misDeCarmen() },
     alertas: [],
+    detalles: {},
     pendientes: [],
     apoyo: 200,
     ...parcial,
   };
-  const llamadas: { metodo: string; ruta: string }[] = [];
+  const llamadas: { metodo: string; ruta: string; cuerpo?: unknown }[] = [];
   const responder = (status: number, cuerpo?: unknown) => ({ ok: status < 300, status, json: async () => cuerpo }) as Response;
 
   const fetchFalso = jest.fn(async (url: string, opciones?: RequestInit) => {
     const ruta = url.replace(/^https?:\/\/[^/]+/, '');
     const metodo = opciones?.method ?? 'GET';
-    llamadas.push({ metodo, ruta });
+    const cuerpo = opciones?.body ? JSON.parse(opciones.body as string) : undefined;
+    const usuario = (opciones?.headers as Record<string, string> | undefined)?.['X-Demo-User'] ?? '';
+    llamadas.push({ metodo, ruta, cuerpo });
     if (ruta === '/familiar/personas') return responder(200, datos.personas);
     if (ruta === '/mis/pendientes') return responder(200, { pendientes: datos.pendientes.length, alertas: datos.pendientes });
     if (ruta === '/alertas') return responder(200, { alertas: datos.alertas });
+    const enAlerta = ruta.match(/^\/alertas\/(\d+)(?:\/(abrir|accion))?$/);
+    if (enAlerta) {
+      const alerta = datos.alertas.find(x => x.id === Number(enAlerta[1]))!;
+      const detalle = (datos.detalles[alerta.id] ??= { eventos: [], acciones: [] });
+      const ahora = '2026-11-23T10:00:00-06:00';
+      if (enAlerta[2] === 'abrir') {
+        detalle.eventos.push({ fecha: ahora, de_estado: alerta.estado, a_estado: 'En revisión', motivo: null, actor_id: usuario, actor_tipo: 'familiar', actor_nombre: 'Ana' });
+        Object.assign(alerta, { estado: 'En revisión', acciones_permitidas: alerta.acciones_permitidas.filter(x => x !== 'abrir') });
+        return responder(200, alerta);
+      }
+      if (enAlerta[2] === 'accion') {
+        detalle.acciones.push({ tipo: cuerpo.tipo, nota: cuerpo.nota ?? null, fecha: ahora, actor_id: usuario, actor_tipo: 'familiar', actor_nombre: 'Ana' });
+        if (cuerpo.tipo === 'no_puedo_atender') {
+          Object.assign(alerta, { responsable: { tipo: 'familiar', id: 'F-MARCO', nombre: 'Marco' }, inicio_responsable: ahora, acciones_permitidas: [] });
+        } else {
+          const estado = cuerpo.tipo === 'descarte' ? 'Descartada' : 'Atendida';
+          Object.assign(alerta, { estado, abierta: false, cerrada_en: ahora, acciones_permitidas: [], segundos_restantes: null });
+        }
+        return responder(201, alerta);
+      }
+      return responder(200, { ...alerta, ...detalle });
+    }
     const mis = ruta.match(/^\/mis\/(tendencia|continuidad|linea-base|evolucion)\/(.+)$/);
     if (mis) {
       const de = datos.mis[mis[2]];
@@ -101,4 +128,31 @@ export function crearApiFamiliarFalsa(parcial: Partial<DatosFamiliar> = {}) {
   });
   global.fetch = fetchFalso as unknown as typeof fetch;
   return { datos, llamadas };
+}
+
+/** Alerta completa como la ve un familiar (docs/API.md), con lo que cada prueba quiera cambiar. */
+export function vista(parcial: Partial<VistaAlerta> = {}): VistaAlerta {
+  return {
+    id: 3,
+    persona_id: 'P-0012',
+    persona_alias: 'Doña Carmen',
+    persona_nombre_pila: 'Carmen',
+    regla: 'R2',
+    nivel: 2,
+    estado: 'Notificada',
+    abierta: true,
+    responsable: { tipo: 'familiar', id: 'F-ANA', nombre: 'Ana' },
+    recibieron: [{ id: 'F-ANA', nombre: 'Ana' }],
+    creada_en: '2026-11-23T09:00:00-06:00',
+    inicio_responsable: '2026-11-23T09:00:00-06:00',
+    vence_en: '2026-11-23T15:00:00-06:00',
+    segundos_restantes: 21600,
+    cerrada_en: null,
+    cerrada_por: null,
+    motivo_cierre: null,
+    acciones_permitidas: ['llame', 'visite', 'descarte', 'no_puedo_atender', 'intento_contacto', 'abrir'],
+    contacto_solicitado: null,
+    telefono: '+52 55 0000 0012',
+    ...parcial,
+  };
 }

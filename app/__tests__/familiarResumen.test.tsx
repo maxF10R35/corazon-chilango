@@ -6,11 +6,11 @@ import { copy, formatear } from '../src/copy/es-MX';
 import { Navegacion } from '../src/navigation/Navegacion';
 import { REFRESCO_MS } from '../src/screens/familiar/ResumenFamiliar';
 import { ProveedorSesion } from '../src/state/sesion';
-import { CARMEN_DE_LUCIA, crearApiFamiliarFalsa, misDeCarmen } from './apiFamiliarFalsa';
+import { CARMEN_DE_LUCIA, crearApiFamiliarFalsa, misDeCarmen, vista } from './apiFamiliarFalsa';
 
 const f = copy.familiar;
 const LUCIA: UsuarioDemo = { id: 'F-LUCIA', rol: 'familiar', etiqueta: 'Lucía (hija de Carmen)' };
-const R2 = { id: 3, persona_id: 'P-0012', regla: 'R2', nivel: 2, estado: 'Notificada', abierta: true };
+const R2 = vista();
 
 async function abrir(usuario: UsuarioDemo = LUCIA) {
   await render(
