@@ -172,3 +172,36 @@ def test_la_sesion_guarda_apertura_cierre_subsenales_y_malestar_sin_texto(bd, se
     assert ultima.senal_apertura.value == "tristeza"
     assert ultima.senal_cierre.value == "tranquilidad"
     assert ultima.subsenales == ["percepcion_de_carga"] and ultima.hubo_malestar_fisico
+
+
+# --- Auditoría de privacidad (hallazgo 3): pláticas abandonadas no se quedan en memoria ------------
+
+
+def test_una_platica_abandonada_se_descarta_sin_guardarse(bd):
+    from app.conversation.sesiones import ServicioConversacion, SesionNoEncontrada
+
+    reloj = {"ahora": 1000.0}
+    servicio = ServicioConversacion(tiempo=lambda: reloj["ahora"])
+    abandonada = servicio.iniciar(bd, "P-0007")
+    servicio.turno(bd, abandonada.sesion_id, "P-0007", "Me siento solo, nadie me visita.")
+    reloj["ahora"] += 31 * 60  # más de 30 minutos sin turnos (tiempo real)
+
+    servicio.iniciar(bd, "P-0012")  # cualquier actividad revisa las inactivas
+    assert abandonada.sesion_id not in {e.id for e in servicio.estados_en_memoria()}
+    import pytest
+
+    with pytest.raises(SesionNoEncontrada):
+        servicio.turno(bd, abandonada.sesion_id, "P-0007", "Hola")
+    assert len(bd.exec(select(Sesion).where(Sesion.persona_id == "P-0007")).all()) == 4  # no se guardó
+
+
+def test_una_platica_activa_no_se_descarta(bd):
+    from app.conversation.sesiones import ServicioConversacion
+
+    reloj = {"ahora": 1000.0}
+    servicio = ServicioConversacion(tiempo=lambda: reloj["ahora"])
+    activa = servicio.iniciar(bd, "P-0007")
+    for _ in range(3):
+        reloj["ahora"] += 20 * 60  # 20 minutos entre turnos: nunca más de 30 sin actividad
+        servicio.turno(bd, activa.sesion_id, "P-0007", "Hoy comí rico")
+    assert servicio.terminar(bd, activa.sesion_id, "P-0007").guardada

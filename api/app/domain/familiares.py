@@ -39,9 +39,21 @@ class Mencion:
     nombre_mencionado: str | None = None
 
 
+# Palabras que pueden seguir a un parentesco y no son un nombre ("mi hija llamó ayer"). Lo que pase este
+# filtro solo se guarda si la persona confirma la R5 (auditoría de privacidad, hallazgo 2).
 _NO_ES_NOMBRE = {
-    "que", "me", "a", "y", "o", "de", "se", "le", "lo", "la", "el", "en", "para", "por", "con", "no",
-    "si", "ya", "tambien", "hoy", "mi", "mis", "su", "es", "esta", "va", "vino", "dile", "avisale",
+    # artículos, pronombres, preposiciones y conectores
+    "que", "me", "te", "se", "le", "les", "lo", "los", "la", "las", "el", "nos", "a", "y", "o", "u", "e",
+    "de", "del", "en", "para", "por", "con", "sin", "no", "ni", "si", "ya", "mi", "mis", "su", "sus",
+    "es", "pero", "aunque", "porque", "pues", "como", "cuando", "donde", "quien", "mas", "muy",
+    # adverbios y tiempo
+    "tambien", "tampoco", "hoy", "ayer", "manana", "ahora", "luego", "siempre", "nunca", "todavia",
+    "casi", "mucho", "poco", "bien", "mal", "aqui", "alla", "seguido", "nomas",
+    # verbos frecuentes en la plática
+    "esta", "estan", "estuvo", "anda", "anduvo", "va", "fue", "vino", "viene", "vienen", "llego",
+    "salio", "sale", "regreso", "llamo", "llama", "llamara", "hablo", "habla", "hablara", "dice",
+    "dijo", "trabaja", "estudia", "vive", "tiene", "tuvo", "quiere", "puede", "sabe", "hace", "hizo",
+    "come", "comio", "duerme", "visita", "visito", "cumple", "dile", "avisale",
 }
 
 

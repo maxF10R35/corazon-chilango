@@ -41,3 +41,25 @@ def test_sin_mencion_de_familiar():
 def test_un_nombre_dentro_de_otra_palabra_no_cuenta():
     ana = FamiliarConocido("F-ANA", "Ana", "hija", ())
     assert resolver_mencion("Esta semana estuvo bonita", [ana]).caso == CasoMencion.NINGUNA
+
+
+# --- Auditoría de privacidad (hallazgo 2): solo un nombre puede quedar como "nombre mencionado" --------
+
+
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "frase",
+    [
+        "Mi hija llamó ayer",
+        "Mi nieto vino a verme",
+        "Mi hermana dice que ya viene",
+        "Mi sobrina trabaja mucho",
+        "Mi hijo está bien",
+        "Mi nieta tiene examen",
+        "Mi compadre también se enfermó",
+    ],
+)
+def test_una_palabra_comun_despues_del_parentesco_no_se_toma_como_nombre(frase):
+    assert resolver_mencion(frase, DE_FRANK).nombre_mencionado is None

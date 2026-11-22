@@ -7,11 +7,13 @@ cumplieron, ids). Nada de texto se escribe en la BD, en logs ni en respuestas qu
 
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
 from sqlmodel import Session
 
+from ..archivos_semilla import leer_json_semilla
 from ..domain import clock
 from ..domain.clasificacion import etiqueta_de_sesion
 from ..domain.clasificador import Clasificador, ClasificadorPalabrasClave, ResultadoTurno, Tema
@@ -96,6 +98,7 @@ class EstadoSesion:
     inicio: datetime
     reloj_real: float  # tiempo transcurrido real (el reloj simulado no avanza mientras se platica)
     consentimiento: bool
+    ultima_actividad: float = 0.0
     turnos: list[tuple[Etiqueta, Confianza]] = field(default_factory=list)
     subsenales: set[str] = field(default_factory=set)
     hubo_malestar_fisico: bool = False
@@ -111,14 +114,30 @@ class EstadoSesion:
 
 
 class ServicioConversacion:
-    def __init__(self, clasificador: Clasificador | None = None, guion: GuionDemo | None = None):
+    def __init__(
+        self,
+        clasificador: Clasificador | None = None,
+        guion: GuionDemo | None = None,
+        tiempo: Callable[[], float] = time.monotonic,
+    ):
         self._clasificador = clasificador or ClasificadorPalabrasClave()
         self._guion = guion or GuionDemo()
+        self._tiempo = tiempo  # tiempo real transcurrido (no es la hora del día)
         self._sesiones: dict[str, EstadoSesion] = {}
+        minutos = leer_json_semilla("config_reglas.json")["conversacion"]["inactividad_max_min"]
+        self._inactividad_max = minutos * 60
+
+    def _purgar_inactivas(self) -> None:
+        """Auditoría de privacidad (hallazgo 3): una plática abandonada no se queda en memoria.
+        Se descarta sin guardar nada (las alertas ya creadas en sus turnos siguen su curso)."""
+        limite = self._tiempo() - self._inactividad_max
+        for sesion_id in [i for i, e in self._sesiones.items() if e.ultima_actividad < limite]:
+            del self._sesiones[sesion_id]
 
     # --- Ciclo de la sesión -----------------------------------------------------------------------
 
     def iniciar(self, db: Session, persona_id: str) -> RespuestaInicio:
+        self._purgar_inactivas()
         ahora = clock.ahora()
         ctx = repo.cargar_contexto(db, persona_id)
         consentimiento = ctx.compartir_vigente(ahora)
@@ -138,8 +157,9 @@ class ServicioConversacion:
             persona_id=persona_id,
             nombre=repo.nombre_para_cochi(db, ctx.persona),
             inicio=ahora,
-            reloj_real=time.monotonic(),
+            reloj_real=self._tiempo(),
             consentimiento=consentimiento,
+            ultima_actividad=self._tiempo(),
         )
         self._sesiones[estado.id] = estado
         return RespuestaInicio(estado.id, self._guion.saludo(estado.nombre, ahora), consentimiento)
@@ -229,11 +249,13 @@ class ServicioConversacion:
     # --- Turnos -----------------------------------------------------------------------------------
 
     def _obtener(self, sesion_id: str, persona_id: str) -> EstadoSesion:
+        self._purgar_inactivas()
         estado = self._sesiones.get(sesion_id)
         if estado is None:
             raise SesionNoEncontrada(sesion_id)
         if estado.persona_id != persona_id:
             raise SesionAjena(sesion_id)
+        estado.ultima_actividad = self._tiempo()
         return estado
 
     @staticmethod
@@ -391,7 +413,7 @@ class ServicioConversacion:
 
     def _consolidar(self, estado: EstadoSesion, version: str) -> Sesion:
         etiqueta, confianza = etiqueta_de_sesion(estado.turnos)
-        duracion = max(0, round(time.monotonic() - estado.reloj_real))
+        duracion = max(0, round(self._tiempo() - estado.reloj_real))
         reglas = [r for r, _ in estado.aportes]
         sesion = Sesion(
             persona_id=estado.persona_id,
