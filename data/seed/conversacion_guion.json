@@ -64,7 +64,9 @@
   "R5": {
     "no_esta_en_lista": "{nombre_mencionado} no está en su lista. ¿Quiere que le pida a {principal} que lo agregue?",
     "confirmado": "Listo, le pedí a {principal} que agregue a {nombre_mencionado}. Cuando quede, le pregunto si quiere que vea cómo ha estado.",
-    "contacto_nuevo_listo": "Ya quedó {familiar} en su lista. ¿Quiere que también vea cómo ha estado?"
+    "contacto_nuevo_listo": "Ya quedó {familiar} en su lista. ¿Quiere que también vea cómo ha estado?",
+    "contacto_autorizado": "Listo, {familiar} ya podrá ver cómo ha estado.",
+    "contacto_sigue_sin_acceso": "Está bien, {familiar} sigue en su lista, pero sin ver cómo ha estado."
   },
   "ficha": {
     "confirmar_rasgo": "{familiar} comenta que {rasgo}. ¿Es así?",

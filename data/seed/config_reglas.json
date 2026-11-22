@@ -36,6 +36,7 @@
     "_nota": "Una plática sin turnos por más de este tiempo (real, no simulado) se descarta sin guardarse.",
     "inactividad_max_min": 30
   },
+  "consentimientos": {"vigencia_dias": 365},
   "contactos": {"token_activacion_horas": 72},
   "ficha": {"revision_ia_cada_dias": 7},
   "linea_base": {"dias_minimos": 14}

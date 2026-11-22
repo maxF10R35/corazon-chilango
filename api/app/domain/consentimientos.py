@@ -1,7 +1,7 @@
 """Vigencia de consentimientos (docs/01 §7). Lógica pura: recibe la hora, no la consulta."""
 
 from collections.abc import Iterable
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from ..models import Consentimiento
 from ..models.enums import TipoConsentimiento
@@ -31,3 +31,38 @@ def vigente_por_tipo(
 ) -> bool:
     ultimo = ultimo_por_tipo(consentimientos, tipo)
     return ultimo is not None and esta_vigente(ultimo, ahora)
+
+
+def otorgar(
+    consentimientos: list[Consentimiento],
+    persona_id: str,
+    tipo: TipoConsentimiento,
+    ahora: datetime,
+    vigencia_dias: int,
+) -> Consentimiento:
+    """Historial: cada cambio es una fila nueva (docs/02 §1)."""
+    fila = Consentimiento(
+        persona_id=persona_id,
+        tipo=tipo,
+        vigente=True,
+        otorgado_en=ahora,
+        vence_en=ahora + timedelta(days=vigencia_dias),
+    )
+    consentimientos.append(fila)
+    return fila
+
+
+def revocar(
+    consentimientos: list[Consentimiento], persona_id: str, tipo: TipoConsentimiento, ahora: datetime
+) -> Consentimiento:
+    anterior = ultimo_por_tipo(consentimientos, tipo)
+    fila = Consentimiento(
+        persona_id=persona_id,
+        tipo=tipo,
+        vigente=False,
+        otorgado_en=anterior.otorgado_en if anterior else None,
+        vence_en=anterior.vence_en if anterior else None,
+        revocado_en=ahora,
+    )
+    consentimientos.append(fila)
+    return fila

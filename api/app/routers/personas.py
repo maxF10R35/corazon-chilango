@@ -1,0 +1,276 @@
+"""Persona mayor y su CRM (docs/02, docs/03): resumen, pausa, consentimientos, vínculos, contactos y medicamentos.
+Todas las rutas pasan por permisos.puede(); la API entrega datos y la app arma las frases."""
+
+import re
+from datetime import datetime, timedelta
+from typing import Any
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field, field_validator
+from sqlmodel import select
+
+from .. import repositorio as repo
+from ..archivos_semilla import leer_json_semilla
+from ..domain import clock
+from ..domain.config_reglas import cargar_config
+from ..domain.consentimientos import otorgar, revocar, ultimo_por_tipo
+from ..domain.medicamentos import proximo_recordatorio, tomas_de_hoy
+from ..domain.permisos import Accion
+from ..domain.revocacion import revocar_compartir
+from ..domain.vinculos import CambioInvalido, Decision, decidir
+from ..models import Alerta, EventoTecnico, Familiar, Medicamento, TomaMedicamento, Vinculo
+from ..models.enums import EstadoVinculo, TipoConsentimiento, TipoEventoTecnico
+from ..servicios import contactos
+from .dependencias import BD, ActorActual, contexto, exigir, recurso
+from .formato import iso
+
+router = APIRouter(prefix="/personas", tags=["persona y CRM"])
+
+TELEFONO_FICTICIO = re.compile(r"^\+52 55 0000 \d{4}$")
+
+
+# --- Resumen y pausa ---------------------------------------------------------------------------------
+
+
+@router.get("/{persona_id}")
+def resumen(persona_id: str, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """Pantalla A: nombre, permisos activos, próximo recordatorio y pausa (solo la propia persona)."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.VER_RESUMEN_PERSONA, recurso(ctx))
+    ahora = clock.ahora()
+    recordatorio = None
+    if ctx.vigente(TipoConsentimiento.MEDICAMENTOS, ahora):
+        meds = db.exec(select(Medicamento).where(Medicamento.persona_id == persona_id)).all()
+        proximo = proximo_recordatorio(meds, ahora)
+        if proximo:
+            medicamento, cuando = proximo
+            recordatorio = {"medicamento": medicamento.nombre, "hora": medicamento.hora.strftime("%H:%M"), "cuando": iso(cuando)}
+    return {
+        "id": ctx.persona_id,
+        "nombre": repo.nombre_para_cochi(db, ctx.persona),
+        "nombre_pila": ctx.persona.nombre_pila,
+        "permisos_activos": [t.value for t in TipoConsentimiento if ctx.vigente(t, ahora)],
+        "proximo_recordatorio": recordatorio,
+        "pausa_hasta": iso(ctx.persona.pausa_hasta) if ctx.persona.pausa_hasta and ctx.persona.pausa_hasta > ahora else None,
+    }
+
+
+class Pausa(BaseModel):
+    hasta: datetime | None = None
+
+
+@router.put("/{persona_id}/pausa")
+def pausar(persona_id: str, pausa: Pausa, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """"Pausa / estoy de viaje": R3 no se dispara mientras dure (máx. 14 días, docs/01 §3)."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.MODIFICAR_PAUSA, recurso(ctx))
+    ahora = clock.ahora()
+    hasta = clock.en_cdmx(pausa.hasta) if pausa.hasta else None
+    if hasta is not None and (hasta <= ahora or hasta > ahora + timedelta(days=cargar_config().r3_pausa_maxima_dias)):
+        raise HTTPException(422, "La pausa debe terminar en el futuro y durar como máximo 14 días.")
+    ctx.persona.pausa_hasta = hasta
+    db.add(ctx.persona)
+    db.commit()
+    return {"pausa_hasta": iso(hasta)}
+
+
+# --- Consentimientos -----------------------------------------------------------------------------------
+
+
+def _estado_consentimiento(ctx, tipo: TipoConsentimiento) -> dict[str, Any]:
+    fila = ultimo_por_tipo(ctx.consentimientos, tipo)
+    return {
+        "tipo": tipo.value,
+        "vigente": ctx.vigente(tipo, clock.ahora()),
+        "otorgado_en": iso(fila.otorgado_en) if fila else None,
+        "vence_en": iso(fila.vence_en) if fila else None,
+        "revocado_en": iso(fila.revocado_en) if fila else None,
+    }
+
+
+@router.get("/{persona_id}/consentimientos")
+def consentimientos(persona_id: str, actor: ActorActual, db: BD) -> list[dict[str, Any]]:
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.VER_RESUMEN_PERSONA, recurso(ctx))
+    return [_estado_consentimiento(ctx, t) for t in TipoConsentimiento]
+
+
+class CambioConsentimiento(BaseModel):
+    vigente: bool
+    confirmo_consecuencia: bool = False  # segunda confirmación para retirar aviso_en_crisis (docs/01 §7)
+
+
+@router.put("/{persona_id}/consentimientos/{tipo}")
+def cambiar_consentimiento(
+    persona_id: str, tipo: TipoConsentimiento, cambio: CambioConsentimiento, actor: ActorActual, db: BD
+) -> dict[str, Any]:
+    """Solo la persona (caso 3 de docs/03). Cada cambio es una fila nueva del historial."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.MODIFICAR_CONSENTIMIENTO, recurso(ctx), "Solo la persona puede cambiar sus permisos.")
+    ahora = clock.ahora()
+    if cambio.vigente == ctx.vigente(tipo, ahora):
+        return _estado_consentimiento(ctx, tipo)
+    if cambio.vigente:
+        vigencia = leer_json_semilla("config_reglas.json")["consentimientos"]["vigencia_dias"]
+        db.add(otorgar(ctx.consentimientos, persona_id, tipo, ahora, vigencia))
+    elif tipo == TipoConsentimiento.COMPARTIR_FAMILIAR:
+        revocacion = revocar_compartir(ctx, actor.id, ahora)  # cierra R1/R2/R3/R5, no R4
+        db.add(revocacion.consentimiento)
+        for evento in revocacion.eventos:
+            db.add(evento)
+        for alerta in ctx.alertas:
+            db.add(alerta)
+    else:
+        if tipo == TipoConsentimiento.AVISO_EN_CRISIS and not cambio.confirmo_consecuencia:
+            raise HTTPException(
+                409,
+                {
+                    "requiere": "confirmo_consecuencia",
+                    "mensaje": "Retirar el aviso en crisis requiere una segunda confirmación.",
+                },
+            )
+        db.add(revocar(ctx.consentimientos, persona_id, tipo, ahora))
+        if tipo == TipoConsentimiento.DOMICILIO_EMERGENCIA:
+            ctx.persona.domicilio_emergencia = None  # sin consentimiento, el dato no se conserva
+            db.add(ctx.persona)
+    db.commit()
+    return _estado_consentimiento(ctx, tipo)
+
+
+# --- Vínculos y solicitudes --------------------------------------------------------------------------------
+
+
+@router.get("/{persona_id}/vinculos")
+def vinculos(persona_id: str, actor: ActorActual, db: BD) -> list[dict[str, Any]]:
+    """Mis familiares (en orden de jerarquía) y solicitudes de acceso."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.VER_RESUMEN_PERSONA, recurso(ctx))
+    salida = []
+    for v in sorted(ctx.vinculos, key=lambda v: (v.orden is None, v.orden or 0, v.familiar_id)):
+        familiar = db.get(Familiar, v.familiar_id)
+        salida.append(
+            {
+                "familiar_id": v.familiar_id,
+                "nombre_pila": familiar.nombre_pila,
+                "parentesco": v.parentesco,
+                "estado": v.estado.value,
+                "orden": v.orden,
+                "alta_por": v.alta_por.value,
+            }
+        )
+    return salida
+
+
+class DecisionVinculo(BaseModel):
+    decision: Decision
+
+
+@router.put("/{persona_id}/vinculos/{familiar_id}")
+def decidir_vinculo(persona_id: str, familiar_id: str, cuerpo: DecisionVinculo, actor: ActorActual, db: BD) -> dict[str, Any]:
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.RESPONDER_SOLICITUD, recurso(ctx), "Solo la persona decide quién ve su información.")
+    vinculo = ctx.vinculo_de(familiar_id)
+    if vinculo is None:
+        raise HTTPException(404, "Esa persona no tiene vínculo con ese familiar.")
+    try:
+        decidir(vinculo, cuerpo.decision, ctx.vinculos, clock.ahora())
+    except CambioInvalido as error:
+        raise HTTPException(409, str(error)) from None
+    db.add(vinculo)
+    db.commit()
+    return {"familiar_id": familiar_id, "estado": vinculo.estado.value, "orden": vinculo.orden}
+
+
+class Solicitud(BaseModel):
+    parentesco: str = Field(min_length=1, max_length=30)
+
+
+@router.post("/{persona_id}/solicitudes", status_code=201)
+def solicitar_acceso(persona_id: str, cuerpo: Solicitud, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """Un familiar pide ver el resumen; queda registrado y la persona lo ve en Ajustes (caso 1 de docs/03)."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.SOLICITAR_ACCESO, recurso(ctx), "Ya tiene un vínculo con esta persona.")
+    ahora = clock.ahora()
+    vinculo = ctx.vinculo_de(actor.id) or Vinculo(
+        persona_id=persona_id, familiar_id=actor.id, parentesco=cuerpo.parentesco, fecha_estado=ahora,
+        estado=EstadoVinculo.SOLICITUD_PENDIENTE,
+    )
+    vinculo.estado, vinculo.orden, vinculo.fecha_estado = EstadoVinculo.SOLICITUD_PENDIENTE, None, ahora
+    db.add(vinculo)
+    db.add(EventoTecnico(persona_id=persona_id, fecha=ahora, tipo=TipoEventoTecnico.SOLICITUD_ACCESO,
+                         motivo=f"{actor.id} pidió acceso"))
+    db.commit()
+    return {"persona_id": persona_id, "estado": vinculo.estado.value}
+
+
+# --- Contactos nuevos (D10) ------------------------------------------------------------------------------
+
+
+class ContactoNuevo(BaseModel):
+    nombre_pila: str = Field(min_length=1, max_length=40)
+    parentesco: str = Field(min_length=1, max_length=30)
+    telefono: str
+    correo: str
+    apodos: list[str] = Field(default_factory=list, max_length=5)
+    alerta_r5_id: int | None = None
+
+    @field_validator("telefono")
+    @classmethod
+    def telefono_ficticio(cls, valor: str) -> str:
+        if not TELEFONO_FICTICIO.match(valor):
+            raise ValueError("Usa un teléfono ficticio con formato +52 55 0000 0xxx.")
+        return valor
+
+    @field_validator("correo")
+    @classmethod
+    def correo_ficticio(cls, valor: str) -> str:
+        if not re.fullmatch(r"[a-z0-9._-]+@ejemplo\.com", valor):
+            raise ValueError("Usa un correo ficticio @ejemplo.com.")
+        return valor
+
+
+@router.post("/{persona_id}/contactos", status_code=201)
+def dar_de_alta_contacto(persona_id: str, datos: ContactoNuevo, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """El familiar principal agrega un contacto (o la persona, si no tiene ningún familiar). Entra sin acceso."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.ALTA_FAMILIAR, recurso(ctx), "Solo el familiar principal puede agregar contactos.")
+    alerta_r5 = None
+    if datos.alerta_r5_id is not None:
+        alerta_r5 = db.get(Alerta, datos.alerta_r5_id)
+        if not contactos.r5_valida(alerta_r5, persona_id):
+            raise HTTPException(409, "Esa solicitud de contacto no existe o es de otra persona.")
+        exigir(actor, Accion.ATENDER_ALERTA, recurso(ctx, alerta_r5), "Esa solicitud ya no se puede atender.")
+    familiar = contactos.dar_de_alta(db, ctx, actor.id, datos.model_dump(), clock.ahora(), alerta_r5)
+    return {"familiar_id": familiar.id, "estado": EstadoVinculo.INVITADO.value}
+
+
+# --- Medicamentos ----------------------------------------------------------------------------------------
+
+
+@router.get("/{persona_id}/medicamentos")
+def medicamentos(persona_id: str, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """Sin dosis. El familiar principal los ve solo con el permiso `medicamentos`."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.VER_MEDICAMENTOS, recurso(ctx), "No tiene permiso para ver los medicamentos.")
+    meds = db.exec(select(Medicamento).where(Medicamento.persona_id == persona_id)).all()
+    ids = [m.id for m in meds]
+    tomas = db.exec(select(TomaMedicamento).where(TomaMedicamento.medicamento_id.in_(ids))).all() if ids else []
+    return {
+        "medicamentos": [
+            {"id": m.id, "nombre": m.nombre, "hora": m.hora.strftime("%H:%M"), "activo": m.activo} for m in meds
+        ],
+        "hoy": tomas_de_hoy(meds, tomas, clock.ahora()),
+    }
+
+
+@router.post("/{persona_id}/medicamentos/{medicamento_id}/tomas", status_code=201)
+def confirmar_toma(persona_id: str, medicamento_id: int, actor: ActorActual, db: BD) -> dict[str, Any]:
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.GESTIONAR_MEDICAMENTOS, recurso(ctx), "Solo la persona confirma sus tomas.")
+    medicamento = db.get(Medicamento, medicamento_id)
+    if medicamento is None or medicamento.persona_id != persona_id:
+        raise HTTPException(404, "No existe ese medicamento.")
+    toma = TomaMedicamento(medicamento_id=medicamento_id, fecha=clock.ahora(), confirmada=True)
+    db.add(toma)
+    db.commit()
+    return {"medicamento_id": medicamento_id, "fecha": iso(toma.fecha)}

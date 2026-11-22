@@ -93,3 +93,10 @@ def test_rosa_sin_consentimiento_con_una_frase_de_crisis_recibe_apoyo_pero_no_se
     assert bd.exec(select(Sesion).where(Sesion.persona_id == "P-0021")).all() == []
     assert bd.exec(select(Alerta)).all() == []
     assert len(bd.exec(select(EventoTecnico).where(EventoTecnico.persona_id == "P-0021")).all()) == 1
+
+
+def test_el_token_de_activacion_no_se_guarda_en_claro(cliente, motor):
+    contacto = {"nombre_pila": "Fer", "parentesco": "nieta", "telefono": "+52 55 0000 0403", "correo": "fer@ejemplo.com"}
+    cliente.post("/personas/P-0031/contactos", json=contacto, headers={"X-Demo-User": "F-SALVADOR"})
+    (enlace,) = cliente.get("/demo/enlaces", headers={"X-Demo-User": "DEMO"}).json()
+    assert normalizar(enlace["token"]) not in volcado_de_la_base(motor)

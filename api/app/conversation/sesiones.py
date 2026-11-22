@@ -24,9 +24,11 @@ from ..domain.intenciones import Intencion, es_confirmacion
 from ..domain.lexico_crisis import NivelCrisis, evaluar_turno
 from ..domain.reglas import Disparo, aplicar_disparo, evaluar_reglas
 from ..domain.revocacion import revocar_compartir
+from ..domain.vinculos import Decision, decidir
 from ..models import EventoTecnico, Sesion
 from ..models.enums import (
     Confianza,
+    EstadoVinculo,
     Etiqueta,
     Regla,
     ReglaAlerta,
@@ -62,6 +64,7 @@ class RespuestaInicio:
     sesion_id: str
     saludo: str
     consentimiento: bool
+    esperando_confirmacion: bool = False
 
 
 @dataclass(frozen=True)
@@ -83,7 +86,7 @@ class RespuestaCierre:
 
 @dataclass
 class _Pendiente:
-    tipo: str  # "revocacion" | "r1_ambiguo" | "r5"
+    tipo: str  # "revocacion" | "r1_ambiguo" | "r5" | "autorizar_contacto"
     opciones: tuple[str, ...] = ()
     nombre: str | None = None  # solo para R5; se guarda solo si la persona confirma
 
@@ -163,7 +166,15 @@ class ServicioConversacion:
             ultima_actividad=self._tiempo(),
         )
         self._sesiones[estado.id] = estado
-        return RespuestaInicio(estado.id, self._guion.saludo(estado.nombre, ahora), consentimiento)
+        saludo = self._guion.saludo(estado.nombre, ahora)
+        # D10: un contacto nuevo que ya activó su cuenta espera que la persona lo autorice por voz.
+        por_autorizar = [v for v in ctx.vinculos if v.estado == EstadoVinculo.ACEPTADO]
+        if por_autorizar:
+            vinculo = por_autorizar[0]
+            nombre = repo.nombre_de(db, vinculo.familiar_id, TipoResponsable.FAMILIAR)
+            estado.pendiente = _Pendiente("autorizar_contacto", opciones=(vinculo.familiar_id,), nombre=nombre)
+            saludo += " " + self._guion.texto("R5.contacto_nuevo_listo", familiar=nombre)
+        return RespuestaInicio(estado.id, saludo, consentimiento, estado.pendiente is not None)
 
     def turno(self, db: Session, sesion_id: str, persona_id: str, texto: str) -> RespuestaTurno:
         estado = self._obtener(sesion_id, persona_id)
@@ -407,6 +418,18 @@ class ServicioConversacion:
             estado.revoco = True
             estado.turnos.clear()
             return RespuestaTurno(self._guion.texto("revocacion.hecha"), False, normal)
+        if pendiente.tipo == "autorizar_contacto":
+            respuesta = es_confirmacion(texto)
+            if respuesta is None:
+                return None  # no contestó: sigue sin acceso y la plática continúa
+            if not respuesta:
+                texto_no = self._guion.texto("R5.contacto_sigue_sin_acceso", familiar=pendiente.nombre)
+                return RespuestaTurno(texto_no, False, normal)
+            vinculo = ctx.vinculo_de(pendiente.opciones[0])
+            decidir(vinculo, Decision.AUTORIZAR, ctx.vinculos, ahora, verbal=True)
+            db.add(vinculo)
+            texto_si = self._guion.texto("R5.contacto_autorizado", familiar=pendiente.nombre)
+            return RespuestaTurno(texto_si, False, normal)
         if pendiente.tipo == "r1_ambiguo":
             familiares = [f for f in repo.familiares_conocidos(db, ctx, ahora) if f.id in pendiente.opciones]
             mencion = resolver_mencion(texto, familiares)

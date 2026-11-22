@@ -72,6 +72,9 @@ def cliente(motor, monkeypatch) -> Iterator[TestClient]:
     with Session(motor) as sesion_bd:
         cargar_semilla(sesion_bd)
     monkeypatch.setattr(router_sesiones, "servicio", ServicioConversacion())
+    from app.servicios import contactos
+
+    contactos.vaciar_buzon()  # el buzón de correos simulados vive en memoria del proceso
     app = create_app()
 
     def sesion_de_prueba() -> Iterator[Session]:

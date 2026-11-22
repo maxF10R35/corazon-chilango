@@ -42,6 +42,7 @@ class Accion(StrEnum):
     MARCAR_NO_ERA_ASI = "marcar_no_era_asi"
     RESPONDER_SOLICITUD = "responder_solicitud"
     SOLICITAR_ACCESO = "solicitar_acceso"
+    VER_RESUMEN_PERSONA = "ver_resumen_persona"
     ALTA_FAMILIAR = "alta_familiar"
     VER_FICHA = "ver_ficha"
     EDITAR_FICHA = "editar_ficha"
@@ -83,6 +84,7 @@ _PERSONA = frozenset(
         A.RESPONDER_SOLICITUD,
         A.VER_FICHA,
         A.CONFIRMAR_RASGO,
+        A.VER_RESUMEN_PERSONA,
     }
 )
 _SOLO_PRINCIPAL = frozenset(

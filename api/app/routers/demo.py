@@ -11,8 +11,10 @@ from ..db import get_session
 from ..domain import clock
 from ..domain.permisos import Accion, Recurso
 from ..models import Alerta, EventoAlerta, EventoTecnico
-from ..seed import cargar_semilla, usuarios_demo
+from ..seed import cargar_semilla
+from ..servicios import contactos
 from ..servicios.reloj import proximo_vencimiento, revisar_y_guardar
+from ..servicios.usuarios import usuarios_disponibles
 from . import sesiones as router_sesiones
 from .dependencias import ActorActual, exigir
 
@@ -33,9 +35,9 @@ def _iso(fecha) -> str:
 
 
 @router.get("/usuarios")
-def listar_usuarios_demo() -> list[dict[str, Any]]:
+def listar_usuarios_demo(db: BD) -> list[dict[str, Any]]:
     """Usuarios ficticios para la autenticación simulada (igual que GET /auth/demo)."""
-    return usuarios_demo()
+    return usuarios_disponibles(db)
 
 
 @router.post("/reset")
@@ -45,6 +47,7 @@ def reiniciar_demo(actor: ActorActual, db: BD) -> dict[str, Any]:
     clock.reiniciar()
     conteos = cargar_semilla(db)
     router_sesiones.servicio.reiniciar()
+    contactos.vaciar_buzon()
     return {"reloj": _iso(clock.ahora()), "conteos": conteos}
 
 
@@ -100,3 +103,10 @@ def bitacora(actor: ActorActual, db: BD) -> dict[str, list[dict[str, Any]]]:
             for t in tecnicos
         ],
     }
+
+
+@router.get("/enlaces")
+def enlaces_de_activacion(actor: ActorActual) -> list[dict[str, str]]:
+    """Correos simulados con el enlace de activación de cada contacto nuevo (en la demo no se envían correos)."""
+    _panel(actor, Accion.VER_ENLACES_ACTIVACION)
+    return list(contactos.BUZON)
