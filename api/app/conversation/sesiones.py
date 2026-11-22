@@ -1,0 +1,428 @@
+"""Servicio de conversación: proceso de docs/01 §1, pasos 1 a 5 (docs/08 §2, 4 capas).
+
+PRIVACIDAD (regla 1 de CLAUDE.md): el texto de cada turno solo vive dentro de `turno()`. En memoria
+se guardan únicamente valores cerrados (etiqueta, confianza, subseñales, nivel de crisis, reglas que se
+cumplieron, ids). Nada de texto se escribe en la BD, en logs ni en respuestas que no sean las del guion.
+"""
+
+import time
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+
+from sqlmodel import Session
+
+from ..domain import clock
+from ..domain.clasificacion import etiqueta_de_sesion
+from ..domain.clasificador import Clasificador, ClasificadorPalabrasClave, ResultadoTurno, Tema
+from ..domain.config_reglas import cargar_config
+from ..domain.contexto import ContextoPersona
+from ..domain.familiares import CasoMencion, resolver_mencion
+from ..domain.intenciones import Intencion, es_confirmacion
+from ..domain.lexico_crisis import NivelCrisis, evaluar_turno
+from ..domain.reglas import Disparo, aplicar_disparo, evaluar_reglas
+from ..domain.revocacion import revocar_compartir
+from ..models import EventoTecnico, Sesion
+from ..models.enums import (
+    Confianza,
+    Etiqueta,
+    Regla,
+    ReglaAlerta,
+    Subsenal,
+    TipoEventoTecnico,
+    TipoResponsable,
+)
+from . import crisis
+from . import repositorio as repo
+from .filtro_salida import filtrar
+from .guion import GuionDemo
+
+
+class SesionNoEncontrada(LookupError):
+    pass
+
+
+class SesionAjena(PermissionError):
+    pass
+
+
+@dataclass(frozen=True)
+class Banner:
+    """Aviso discreto a la persona fuera de crisis (docs/04 §4). El texto lo pone la app."""
+
+    regla: str
+    para: str  # "familiar" | "coordinacion"
+    nombre: str | None
+
+
+@dataclass(frozen=True)
+class RespuestaInicio:
+    sesion_id: str
+    saludo: str
+    consentimiento: bool
+
+
+@dataclass(frozen=True)
+class RespuestaTurno:
+    respuesta: str
+    modo_crisis: bool
+    nivel_crisis: str
+    banner: Banner | None = None
+    esperando_confirmacion: bool = False
+
+
+@dataclass(frozen=True)
+class RespuestaCierre:
+    cierre: str
+    guardada: bool
+    modo_crisis: bool
+    banner: Banner | None = None
+
+
+@dataclass
+class _Pendiente:
+    tipo: str  # "revocacion" | "r1_ambiguo" | "r5"
+    opciones: tuple[str, ...] = ()
+    nombre: str | None = None  # solo para R5; se guarda solo si la persona confirma
+
+
+@dataclass
+class EstadoSesion:
+    """Lo único que se recuerda de una plática mientras dura. Sin texto."""
+
+    id: str
+    persona_id: str
+    nombre: str
+    inicio: datetime
+    reloj_real: float  # tiempo transcurrido real (el reloj simulado no avanza mientras se platica)
+    consentimiento: bool
+    turnos: list[tuple[Etiqueta, Confianza]] = field(default_factory=list)
+    subsenales: set[str] = field(default_factory=set)
+    hubo_malestar_fisico: bool = False
+    nivel_crisis: NivelCrisis = NivelCrisis.NINGUNO
+    sensibilizada: bool = False
+    menciones_linea_vida: int = 0
+    avisado_en_crisis: bool = False
+    contacto_crisis: str | None = None
+    aportes: list[tuple[Regla, int]] = field(default_factory=list)
+    indice_tema: int = 0
+    pendiente: _Pendiente | None = None
+    revoco: bool = False
+
+
+class ServicioConversacion:
+    def __init__(self, clasificador: Clasificador | None = None, guion: GuionDemo | None = None):
+        self._clasificador = clasificador or ClasificadorPalabrasClave()
+        self._guion = guion or GuionDemo()
+        self._sesiones: dict[str, EstadoSesion] = {}
+
+    # --- Ciclo de la sesión -----------------------------------------------------------------------
+
+    def iniciar(self, db: Session, persona_id: str) -> RespuestaInicio:
+        ahora = clock.ahora()
+        ctx = repo.cargar_contexto(db, persona_id)
+        consentimiento = ctx.compartir_vigente(ahora)
+        if not consentimiento:
+            # Decisión A (docs/01 §1): evento técnico mínimo al iniciar, aunque la plática no se cierre.
+            db.add(
+                EventoTecnico(
+                    persona_id=persona_id,
+                    fecha=ahora,
+                    tipo=TipoEventoTecnico.SESION_SIN_CONSENTIMIENTO,
+                    motivo="Sin consentimiento compartir_familiar vigente",
+                )
+            )
+            db.commit()
+        estado = EstadoSesion(
+            id=uuid.uuid4().hex,
+            persona_id=persona_id,
+            nombre=repo.nombre_para_cochi(db, ctx.persona),
+            inicio=ahora,
+            reloj_real=time.monotonic(),
+            consentimiento=consentimiento,
+        )
+        self._sesiones[estado.id] = estado
+        return RespuestaInicio(estado.id, self._guion.saludo(estado.nombre, ahora), consentimiento)
+
+    def turno(self, db: Session, sesion_id: str, persona_id: str, texto: str) -> RespuestaTurno:
+        estado = self._obtener(sesion_id, persona_id)
+        ahora, config = clock.ahora(), cargar_config()
+        ctx = repo.cargar_contexto(db, estado.persona_id)
+
+        # Capa 1: crisis, siempre y antes de clasificar (regla 5).
+        crisis_turno = evaluar_turno(texto, estado.nivel_crisis, estado.sensibilizada)
+        # Capa 2: clasificador, solo con consentimiento (regla 2).
+        resultado = self._clasificador.clasificar(texto) if estado.consentimiento else None
+        self._registrar_turno(estado, crisis_turno.sensibiliza, resultado)
+
+        nivel = crisis_turno.nivel
+        if resultado is not None and resultado.posible_crisis and nivel == NivelCrisis.NINGUNO:
+            nivel = NivelCrisis.ALTA  # el clasificador solo puede subir el nivel
+        if nivel.orden < estado.nivel_crisis.orden:
+            nivel = estado.nivel_crisis  # nunca baja dentro de la sesión
+
+        if nivel != NivelCrisis.NINGUNO:
+            texto_respuesta = self._turno_en_crisis(db, ctx, estado, nivel, crisis_turno, resultado)
+            respuesta = RespuestaTurno(texto_respuesta, True, nivel.value)
+        else:
+            respuesta = self._turno_normal(db, ctx, estado, texto, resultado)
+
+        db.commit()
+        respaldo = self._guion.texto("respaldo")
+        return RespuestaTurno(
+            filtrar(respuesta.respuesta, respaldo),
+            respuesta.modo_crisis,
+            respuesta.nivel_crisis,
+            respuesta.banner,
+            respuesta.esperando_confirmacion,
+        )
+
+    def terminar(self, db: Session, sesion_id: str, persona_id: str) -> RespuestaCierre:
+        estado = self._obtener(sesion_id, persona_id)
+        del self._sesiones[sesion_id]
+        ahora, config = clock.ahora(), cargar_config()
+        en_crisis = estado.nivel_crisis != NivelCrisis.NINGUNO
+        banner = None
+
+        if estado.consentimiento:
+            ctx = repo.cargar_contexto(db, estado.persona_id)
+            sesion = self._consolidar(estado, config.version_clasificador)
+            db.add(sesion)
+            db.flush()
+            for disparo in evaluar_reglas(ctx, ahora, config, sesion_nueva=sesion):
+                if disparo.regla != Regla.R2:
+                    continue  # R1 y R4 se aplicaron en el turno
+                abierta_antes = ctx.alerta_abierta
+                nivel_antes = abierta_antes.nivel if abierta_antes else None
+                aplicado = aplicar_disparo(ctx, disparo, ahora, config)
+                if aplicado is not None:
+                    repo.guardar_disparo(db, aplicado)
+                    if sesion.regla_alerta == ReglaAlerta.R2:
+                        sesion.alerta_id = aplicado.alerta.id
+                    if aplicado.nueva or aplicado.alerta.nivel != nivel_antes:
+                        banner = self._banner(db, ctx, aplicado.alerta, ahora)
+            clave = "crisis.cierre_crisis" if en_crisis else "cierre"
+            guardada = True
+        else:
+            if estado.revoco:
+                db.add(
+                    EventoTecnico(
+                        persona_id=estado.persona_id,
+                        fecha=ahora,
+                        tipo=TipoEventoTecnico.SESION_SIN_CONSENTIMIENTO,
+                        motivo="Revocó compartir_familiar durante la plática",
+                    )
+                )
+            clave = (
+                "crisis.cierre_crisis"
+                if en_crisis
+                else "cierre_sin_guardar" if estado.revoco else "sin_consentimiento_cierre"
+            )
+            guardada = False
+        db.commit()
+        return RespuestaCierre(self._guion.texto(clave, nombre=estado.nombre), guardada, en_crisis, banner)
+
+    def estados_en_memoria(self) -> list[EstadoSesion]:
+        """Solo para pruebas de privacidad."""
+        return list(self._sesiones.values())
+
+    # --- Turnos -----------------------------------------------------------------------------------
+
+    def _obtener(self, sesion_id: str, persona_id: str) -> EstadoSesion:
+        estado = self._sesiones.get(sesion_id)
+        if estado is None:
+            raise SesionNoEncontrada(sesion_id)
+        if estado.persona_id != persona_id:
+            raise SesionAjena(sesion_id)
+        return estado
+
+    @staticmethod
+    def _registrar_turno(estado: EstadoSesion, sensibiliza: bool, r: ResultadoTurno | None) -> None:
+        if sensibiliza:
+            estado.sensibilizada = True
+        if r is None:
+            return
+        estado.turnos.append((r.senal, r.confianza))
+        if Subsenal.PERCEPCION_DE_CARGA in r.subsenales:
+            estado.sensibilizada = True
+            estado.turnos.append((Etiqueta.SOLEDAD, Confianza.MEDIA))  # D4: cuenta como soledad media
+        estado.subsenales |= {s.value for s in r.subsenales}
+        estado.hubo_malestar_fisico |= Tema.MALESTAR_FISICO in r.temas
+
+    def _turno_en_crisis(self, db, ctx, estado, nivel, crisis_turno, resultado) -> str:
+        ahora, config = clock.ahora(), cargar_config()
+        anterior = estado.nivel_crisis
+        if nivel.orden > anterior.orden:
+            disparos = evaluar_reglas(
+                ctx, ahora, config, frase_crisis=True, crisis_inminente=nivel == NivelCrisis.INMINENTE
+            )
+            for disparo in disparos:
+                aplicado = aplicar_disparo(ctx, disparo, ahora, config)
+                if aplicado is None:
+                    continue
+                repo.guardar_disparo(db, aplicado)
+                estado.aportes.append((Regla.R4, aplicado.alerta.id))
+                estado.avisado_en_crisis = True
+                primera = repo.primera_persona(ctx, aplicado.alerta, ahora)
+                estado.contacto_crisis = repo.nombre_de(
+                    db, primera.id if primera else None, primera.tipo if primera else None
+                )
+        texto, estado.menciones_linea_vida = crisis.responder(
+            self._guion,
+            crisis.TurnoCrisis(
+                nivel_anterior=anterior,
+                nivel=nivel,
+                pedido_de_metodo=crisis_turno.pedido_de_metodo,
+                intencion=resultado.intencion if resultado else None,
+                avisado=estado.avisado_en_crisis,
+                contacto=estado.contacto_crisis,
+                nombre=estado.nombre,
+                malestar=resultado is not None and Tema.MALESTAR_FISICO in resultado.temas,
+                menciones_linea_vida=estado.menciones_linea_vida,
+                max_menciones=config.r4_max_menciones_linea_vida,
+            ),
+        )
+        estado.nivel_crisis = nivel
+        return texto
+
+    def _turno_normal(self, db, ctx, estado, texto, resultado) -> RespuestaTurno:
+        normal = NivelCrisis.NINGUNO.value
+        if estado.pendiente is not None:
+            atendido = self._resolver_pendiente(db, ctx, estado, texto)
+            if atendido is not None:
+                return atendido
+        if resultado is not None and resultado.intencion == Intencion.REVOCAR:
+            estado.pendiente = _Pendiente("revocacion")
+            return RespuestaTurno(self._guion.texto("revocacion.confirmar"), False, normal, None, True)
+        if resultado is not None and resultado.intencion == Intencion.R1_SOLICITUD_AVISO:
+            return self._r1(db, ctx, estado, texto)
+        return self._platicar(estado, resultado)
+
+    def _platicar(self, estado: EstadoSesion, resultado: ResultadoTurno | None) -> RespuestaTurno:
+        texto, uso_tema = self._guion.respuesta(resultado, estado.indice_tema)
+        if uso_tema:
+            estado.indice_tema += 1
+        return RespuestaTurno(texto, False, NivelCrisis.NINGUNO.value)
+
+    def _r1(self, db, ctx: ContextoPersona, estado: EstadoSesion, texto: str) -> RespuestaTurno:
+        ahora = clock.ahora()
+        normal = NivelCrisis.NINGUNO.value
+        familiares = repo.familiares_conocidos(db, ctx, ahora)
+        if not familiares:
+            # Caso C durante una plática: solo apoyo y un tema (decisión del 18/11).
+            tema = self._guion.tema(estado.indice_tema)
+            estado.indice_tema += 1
+            base = self._guion.texto("R1.sin_familiares", nombre=estado.nombre)
+            return RespuestaTurno(f"{base} {tema}", False, normal)
+        mencion = resolver_mencion(texto, familiares)
+        if mencion.caso == CasoMencion.D:
+            estado.pendiente = _Pendiente("r1_ambiguo", opciones=mencion.opciones)
+            nombres = [repo.nombre_de(db, i, TipoResponsable.FAMILIAR) for i in mencion.opciones[:2]]
+            pregunta = self._guion.texto("R1.pregunta_ambigua", opcion_1=nombres[0], opcion_2=nombres[1])
+            return RespuestaTurno(pregunta, False, normal, None, True)
+        if mencion.caso == CasoMencion.B:
+            estado.pendiente = _Pendiente("r5", nombre=mencion.nombre_mencionado)
+            principal = familiares[0].nombre_pila
+            pregunta = self._guion.texto(
+                "R5.no_esta_en_lista", nombre_mencionado=mencion.nombre_mencionado, principal=principal
+            )
+            return RespuestaTurno(pregunta, False, normal, None, True)
+        objetivo = mencion.familiar_id if mencion.caso == CasoMencion.A else familiares[0].id
+        return self._crear_r1(db, ctx, estado, objetivo)
+
+    def _crear_r1(self, db, ctx, estado, familiar_id: str) -> RespuestaTurno:
+        ahora, config = clock.ahora(), cargar_config()
+        banner = None
+        for disparo in evaluar_reglas(
+            ctx, ahora, config, solicitud_aviso=True, familiar_nombrado=familiar_id
+        ):
+            aplicado = aplicar_disparo(ctx, disparo, ahora, config)
+            if aplicado is not None:
+                repo.guardar_disparo(db, aplicado)
+                estado.aportes.append((Regla.R1, aplicado.alerta.id))
+                banner = Banner(Regla.R1.value, "familiar", repo.nombre_de(db, familiar_id, TipoResponsable.FAMILIAR))
+        nombre_familiar = repo.nombre_de(db, familiar_id, TipoResponsable.FAMILIAR)
+        texto = self._guion.texto("R1.confirmacion_inline", nombre=estado.nombre, familiar=nombre_familiar)
+        return RespuestaTurno(texto, False, NivelCrisis.NINGUNO.value, banner)
+
+    def _resolver_pendiente(self, db, ctx, estado, texto) -> RespuestaTurno | None:
+        pendiente, estado.pendiente = estado.pendiente, None
+        normal = NivelCrisis.NINGUNO.value
+        ahora, config = clock.ahora(), cargar_config()
+        if pendiente.tipo == "revocacion":
+            respuesta = es_confirmacion(texto)
+            if respuesta is None:
+                estado.pendiente = pendiente
+                return RespuestaTurno(self._guion.texto("revocacion.confirmar"), False, normal, None, True)
+            if not respuesta:
+                return RespuestaTurno(self._guion.texto("revocacion.cancelada"), False, normal)
+            revocacion = revocar_compartir(ctx, estado.persona_id, ahora)
+            db.add(revocacion.consentimiento)
+            for evento in revocacion.eventos:
+                db.add(evento)
+            for alerta in ctx.alertas:
+                db.add(alerta)
+            estado.consentimiento = False
+            estado.revoco = True
+            estado.turnos.clear()
+            return RespuestaTurno(self._guion.texto("revocacion.hecha"), False, normal)
+        if pendiente.tipo == "r1_ambiguo":
+            familiares = [f for f in repo.familiares_conocidos(db, ctx, ahora) if f.id in pendiente.opciones]
+            mencion = resolver_mencion(texto, familiares)
+            if mencion.caso == CasoMencion.A:
+                return self._crear_r1(db, ctx, estado, mencion.familiar_id)
+            return None  # no se aclaró: no se crea la R1 y la plática sigue
+        if pendiente.tipo == "r5":
+            if es_confirmacion(texto):
+                principal = repo.familiares_conocidos(db, ctx, ahora)[0].nombre_pila
+                aplicado = aplicar_disparo(
+                    ctx, Disparo(Regla.R5, None, nombre_solicitado=pendiente.nombre), ahora, config
+                )
+                if aplicado is not None:
+                    repo.guardar_disparo(db, aplicado)
+                texto_r5 = self._guion.texto(
+                    "R5.confirmado", principal=principal, nombre_mencionado=pendiente.nombre
+                )
+                return RespuestaTurno(texto_r5, False, normal)
+            return None
+        return None
+
+    # --- Cierre -----------------------------------------------------------------------------------
+
+    def _consolidar(self, estado: EstadoSesion, version: str) -> Sesion:
+        etiqueta, confianza = etiqueta_de_sesion(estado.turnos)
+        duracion = max(0, round(time.monotonic() - estado.reloj_real))
+        reglas = [r for r, _ in estado.aportes]
+        sesion = Sesion(
+            persona_id=estado.persona_id,
+            inicio=estado.inicio,
+            fin=estado.inicio + timedelta(seconds=duracion),
+            duracion_seg=duracion,
+            consentimiento_aplicado=True,
+            etiqueta=etiqueta,
+            confianza=confianza,
+            subsenales=sorted(estado.subsenales),
+            senal_apertura=_senal(estado.turnos[0]) if estado.turnos else None,
+            senal_cierre=_senal(estado.turnos[-1]) if estado.turnos else None,
+            hubo_malestar_fisico=estado.hubo_malestar_fisico,
+            version_clasificador=version,
+        )
+        if estado.aportes:
+            sesion.regla_alerta = ReglaAlerta(reglas[0].value)
+            sesion.alerta_id = estado.aportes[0][1]
+        return sesion
+
+    @staticmethod
+    def _banner(db, ctx: ContextoPersona, alerta, ahora: datetime) -> Banner:
+        primera = repo.primera_persona(ctx, alerta, ahora)
+        para = "coordinacion" if primera and primera.tipo == TipoResponsable.COORDINACION else "familiar"
+        nombre = repo.nombre_de(db, primera.id if primera else None, primera.tipo if primera else None)
+        return Banner(alerta.regla.value, para, nombre)
+
+
+def _senal(turno: tuple[Etiqueta, Confianza]) -> Etiqueta:
+    etiqueta, confianza = turno
+    return Etiqueta.INCONCLUSO if confianza == Confianza.BAJA else etiqueta
+
+
+servicio = ServicioConversacion()

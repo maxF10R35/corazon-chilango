@@ -26,7 +26,7 @@
     "percepcion_de_carga": ["no me gusta molestar", "no quiero molestar", "ya suficiente tiene", "no quiero ser carga", "soy una carga", "nadie me necesita", "no me siento util", "estoy de mas"]
   },
   "intenciones": {
-    "R1_solicitud_aviso": ["avisale", "avisa a", "dile a", "dile al", "dile a la", "que me hable", "que me llame", "le puedes decir que me llame"],
+    "R1_solicitud_aviso": ["avisale", "avisa a", "dile a", "dile al", "dile a la", "que me hable", "que me llame", "le puedes decir que me llame", "me hablara", "me llamara"],
     "rechazo_aviso": ["no le avises", "no molestes a", "no le digas", "no te preocupes por eso"],
     "revocar": ["ya no quiero compartir", "deja de compartir", "no compartas"],
     "recordatorio": ["recuerdame", "recordaras", "me recuerdes", "que me recuerdes"],

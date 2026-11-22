@@ -15,6 +15,7 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite:///./demo.db"
     seed_dir: str = "../data/seed"
+    lenguaje_prohibido: str = "../tools/lenguaje_prohibido.json"
     modo: str = "demo"
     # Origen extra para CORS, p. ej. la app web abierta desde otra máquina de la red: http://192.168.1.50:8081
     cors_origen_lan: str = ""

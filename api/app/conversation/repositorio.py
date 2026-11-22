@@ -1,0 +1,106 @@
+"""Lectura y escritura en la BD para la conversación. El dominio no consulta la BD; aquí se arma su contexto."""
+
+from collections.abc import Iterable
+from datetime import datetime
+
+from sqlmodel import Session, col, select
+
+from ..domain.cadena import Responsable
+from ..domain.contexto import ContextoPersona
+from ..domain.familiares import FamiliarConocido
+from ..domain.reglas import ResultadoDisparo
+from ..models import (
+    AccionFamiliar,
+    Alerta,
+    Consentimiento,
+    Coordinador,
+    EventoAlerta,
+    Familiar,
+    Persona,
+    RasgoFicha,
+    Sesion,
+    Vinculo,
+)
+from ..models.enums import CampoFicha, EstadoRasgo, TipoResponsable
+
+
+def cargar_contexto(db: Session, persona_id: str) -> ContextoPersona:
+    persona = db.get(Persona, persona_id)
+    if persona is None:
+        raise LookupError(persona_id)
+    alertas = list(db.exec(select(Alerta).where(Alerta.persona_id == persona_id)).all())
+    ids = [a.id for a in alertas]
+    acciones = (
+        list(db.exec(select(AccionFamiliar).where(col(AccionFamiliar.alerta_id).in_(ids))).all())
+        if ids
+        else []
+    )
+    coordinador = db.exec(select(Coordinador)).first()
+    return ContextoPersona(
+        persona=persona,
+        vinculos=list(db.exec(select(Vinculo).where(Vinculo.persona_id == persona_id)).all()),
+        consentimientos=list(
+            db.exec(
+                select(Consentimiento)
+                .where(Consentimiento.persona_id == persona_id)
+                .order_by(col(Consentimiento.id))
+            ).all()
+        ),
+        sesiones=list(db.exec(select(Sesion).where(Sesion.persona_id == persona_id)).all()),
+        alertas=alertas,
+        acciones=acciones,
+        coordinador_id=coordinador.id if coordinador else None,
+    )
+
+
+def nombre_para_cochi(db: Session, persona: Persona) -> str:
+    """Nombre preferido confirmado en la ficha; si no hay, el nombre de pila."""
+    rasgo = db.exec(
+        select(RasgoFicha).where(
+            RasgoFicha.persona_id == persona.id,
+            RasgoFicha.campo == CampoFicha.NOMBRE_PREFERIDO,
+            RasgoFicha.estado == EstadoRasgo.CONFIRMADO,
+        )
+    ).first()
+    return rasgo.valor if rasgo else persona.nombre_pila
+
+
+def familiares_conocidos(db: Session, ctx: ContextoPersona, ahora: datetime) -> list[FamiliarConocido]:
+    """Familiares autorizados, en orden de jerarquía, con sus apodos (para resolver menciones)."""
+    conocidos = []
+    for responsable in ctx.familiares(ahora):
+        familiar = db.get(Familiar, responsable.id)
+        vinculo = ctx.vinculo_de(responsable.id)
+        conocidos.append(
+            FamiliarConocido(
+                familiar.id, familiar.nombre_pila, vinculo.parentesco, tuple(familiar.apodos)
+            )
+        )
+    return conocidos
+
+
+def nombre_de(db: Session, responsable_id: str | None, tipo: TipoResponsable | None) -> str:
+    if tipo == TipoResponsable.COORDINACION or responsable_id is None:
+        return "la Coordinación del programa"
+    familiar = db.get(Familiar, responsable_id)
+    return familiar.nombre_pila if familiar else responsable_id
+
+
+def primera_persona(ctx: ContextoPersona, alerta: Alerta, ahora: datetime) -> Responsable | None:
+    cadena = ctx.cadena_para(alerta, ahora)
+    return cadena[0] if cadena else None
+
+
+def guardar_disparo(db: Session, resultado: ResultadoDisparo) -> None:
+    """Inserta la alerta nueva (si la hay) y sus eventos, ya con `alerta_id`."""
+    if resultado.nueva:
+        db.add(resultado.alerta)
+        db.flush()
+    guardar_eventos(db, resultado.alerta, resultado.eventos)
+
+
+def guardar_eventos(db: Session, alerta: Alerta, eventos: Iterable[EventoAlerta]) -> None:
+    for evento in eventos:
+        evento.alerta_id = alerta.id
+        db.add(evento)
+    db.add(alerta)

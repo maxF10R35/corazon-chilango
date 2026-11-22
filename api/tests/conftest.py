@@ -44,3 +44,39 @@ def cliente_demo(motor) -> Iterator[TestClient]:
 
     app.dependency_overrides[get_session] = sesion_de_prueba
     yield TestClient(app)
+
+
+@pytest.fixture
+def bd(session):
+    """Base en memoria con la semilla cargada y el reloj en reloj_inicio."""
+    from app.seed import cargar_semilla
+
+    cargar_semilla(session)
+    return session
+
+
+@pytest.fixture
+def servicio():
+    from app.conversation.sesiones import ServicioConversacion
+
+    return ServicioConversacion()
+
+
+@pytest.fixture
+def cliente(motor, monkeypatch) -> Iterator[TestClient]:
+    """API con base en memoria sembrada y un servicio de conversación nuevo."""
+    from app.conversation.sesiones import ServicioConversacion
+    from app.routers import sesiones as router_sesiones
+    from app.seed import cargar_semilla
+
+    with Session(motor) as sesion_bd:
+        cargar_semilla(sesion_bd)
+    monkeypatch.setattr(router_sesiones, "servicio", ServicioConversacion())
+    app = create_app()
+
+    def sesion_de_prueba() -> Iterator[Session]:
+        with Session(motor) as sesion_bd:
+            yield sesion_bd
+
+    app.dependency_overrides[get_session] = sesion_de_prueba
+    yield TestClient(app)

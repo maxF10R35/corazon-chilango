@@ -100,6 +100,9 @@
   },
   "sin_consentimiento_cierre": "Hoy solo vamos a platicar; no guardaré nada. Le notificaré a su familiar para que le ayude a activar de nuevo sus permisos.",
   "cierre": "Fue un gusto platicar con usted, {nombre}. Guardé solo cómo se sintió hoy, no lo que me contó. ¡Al rato nos hablamos!",
+  "cierre_sin_guardar": "Fue un gusto platicar con usted, {nombre}. De esta plática no guardé nada.",
+  "respaldo": "Le escucho. ¿Me cuenta un poco más?",
+  "sin_consentimiento_reaccion": "Le escucho.",
   "frases_sugeridas_demo": [
     "Amanecí tranquila, salí a caminar al jardín.",
     "Me siento solo, nadie me visita.",
