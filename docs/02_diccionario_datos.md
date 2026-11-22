@@ -20,7 +20,7 @@ Si un elemento de pantalla no tiene fila aquí, **no se muestra**.
 | Entidad | Campos | Notas |
 |---------|--------|-------|
 | `Sesion` | id, persona_id, inicio, fin, duracion_seg, consentimiento_aplicado (bool), etiqueta, confianza (`baja/media/alta`), subsenales (lista), senal_apertura, senal_cierre, hubo_malestar_fisico (bool), version_clasificador, experimental=true, corregida_por_persona (bool), regla_alerta (`0`/`R1`/`R2`/`R4`/`R5`), alerta_id (nullable) | **Sin texto**. Una fila por plática. Con confianza `baja` se guarda la etiqueta y se muestra "inconcluso". `regla_alerta` = `0` si la sesión no aportó a ninguna alerta; si no, la regla que cumplió (evidencia). R3 no tiene sesión de origen. `hubo_malestar_fisico` solo para la línea base (conteo de días), sin detalle. Si no hubo consentimiento no se crea Sesion, solo `EventoTecnico` |
-| `EventoTecnico` | id, persona_id, fecha, tipo (`sesion_sin_consentimiento`, `solicitud_acceso`, ...), motivo | Mínimo |
+| `EventoTecnico` | id, persona_id, fecha, tipo (`sesion_sin_consentimiento`, `solicitud_acceso`, `historial_borrado`), motivo | Mínimo. `historial_borrado` solo guarda la fecha (R3 cuenta desde ahí) |
 | `Alerta` | id, persona_id, regla (`R1..R5`, la que la creó), nivel (`1/2/3/4`; R5 no usa nivel de bienestar), familiar_objetivo_id (primera persona cuando no es el orden 1 — R1: familiar nombrado; R4 alta: contacto para momentos difíciles, familiar o Coordinación; R5: a quién se pide; nullable), notificados_adicionales (lista de familiares que la recibieron fuera de turno: R1 nombrando a alguien con la alerta ya abierta), estado, responsable_tipo (`familiar/coordinacion`), responsable_id, posicion_cadena (0, 1, 2…), inicio_responsable, creada_en, cerrada_en, cerrada_por, motivo_cierre | Una sola alerta de bienestar (R1–R4) abierta por persona; el nivel solo sube. R5 va aparte. El plazo se calcula (`01` §6), no se guarda |
 | `EventoAlerta` | id, alerta_id, de_estado, a_estado, fecha, actor_id, motivo | Bitácora no borrable. También registra reasignaciones, subidas de nivel y avisos simultáneos de R4 inminente (`de_estado = a_estado`) |
 | `AccionFamiliar` | id, alerta_id, actor_id, tipo (`llame/visite/descarte/no_puedo_atender/intento_contacto/solicito_apoyo/agregue_contacto/llamo_911`), nota, fecha | No editable; se pueden agregar notas. También la registra Coordinación. `intento_contacto` no cambia el estado. `llamo_911` solo Coordinación |
@@ -92,6 +92,16 @@ del protocolo de crisis más allá de nivel, hora y avisos enviados.
 | Coordinación | Lista de pendientes: ID seudónimo, nombre de pila, teléfono, nivel, regla, fechas, intentos | Alerta en `Pendiente de seguimiento humano` + consentimiento `escalamiento_coordinacion`. El teléfono **solo** se ve en este estado | Coordinación |
 | Ajustes | Historial "Mis señales" con opción "No era así" | Sesion.etiqueta/confianza → `corregida_por_persona` | Persona mayor |
 | Ajustes | Solicitudes de acceso ("Roberto pidió ver su resumen") | Vinculo `solicitud_pendiente` + EventoTecnico `solicitud_acceso` | Persona mayor |
+| A | "¿Qué desea hacer hoy?" y estado (Lista para escucharle / Escuchando / Pensando) | No usa datos: estado de la pantalla | Persona mayor |
+| A | "Ya me la tomé" | TomaMedicamento (fecha, confirmada) | Persona mayor |
+| Conversación | Frases sugeridas (simulan la voz en la demo) | `conversacion_guion.json` → `frases_sugeridas_demo` | Persona mayor |
+| Conversación | Aviso "Hoy no se guardará nada" | Consentimiento `compartir_familiar` no vigente | Persona mayor |
+| Mi familia | Familiares en orden de jerarquía y su estado | Vinculo (`orden`, `estado`, parentesco) + Familiar.nombre_pila | Persona mayor |
+| Mi familia | "{nombre} ya activó su cuenta. ¿Quiere que vea cómo ha estado?" | Vinculo `aceptado` → `autorizado` | Persona mayor |
+| Mi familia | "Pedir a {principal} que agregue a alguien" (o "Agregar" si no tiene familiares) | Alerta R5 (solo el nombre confirmado, en el motivo) / Familiar + Vinculo `invitado` | Persona mayor |
+| Ajustes | "Estoy de viaje" hasta {fecha} | Persona.pausa_hasta | Persona mayor |
+| Ajustes | "Así me gusta platicar": rasgos que Cochi pregunta (Sí / No) | RasgoFicha `propuesto`/`editado` → `confirmado`/`rechazado` | Persona mayor |
+| Ajustes | "Borrar mi historial" | Borra `Sesion`; EventoTecnico `historial_borrado` (fecha) | Persona mayor |
 
 ## 3. Conservación (propuesta del equipo, a validar)
 | Dato | Plazo |

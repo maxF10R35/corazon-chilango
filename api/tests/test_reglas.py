@@ -275,6 +275,16 @@ def test_r3_no_se_repite_si_ya_aviso_desde_la_ultima_platica():
     assert evaluar_r3(ctx, ULTIMA_PLATICA_LUIS + timedelta(days=6), CONFIG) is None
 
 
+def test_r3_cuenta_desde_que_la_persona_borro_su_historial():
+    """Sin pláticas, R3 tomaría la fecha del permiso y dispararía al instante (P07)."""
+    borrado = ULTIMA_PLATICA_LUIS + timedelta(days=10)
+    ctx = contexto_luis()
+    ctx.sesiones = []
+    ctx.historial_borrado_en = borrado
+    assert evaluar_r3(ctx, borrado + timedelta(days=2), CONFIG) is None
+    assert evaluar_r3(ctx, borrado + timedelta(days=3), CONFIG) == Disparo(Regla.R3, N.UNO, None)
+
+
 # --- v2: R4 en dos niveles, contacto para momentos difíciles, R1 dirigida, R5 -----------------------
 
 MARCO_DIFICIL = Responsable(TipoResponsable.FAMILIAR, MARCO)

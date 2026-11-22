@@ -110,6 +110,7 @@ class TipoAccion(StrEnum):
 class TipoEventoTecnico(StrEnum):
     SESION_SIN_CONSENTIMIENTO = "sesion_sin_consentimiento"
     SOLICITUD_ACCESO = "solicitud_acceso"
+    HISTORIAL_BORRADO = "historial_borrado"  # P07: solo la fecha, para que R3 cuente desde ahí
 
 
 class CampoFicha(StrEnum):

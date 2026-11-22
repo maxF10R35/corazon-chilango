@@ -233,3 +233,62 @@ def test_la_pregunta_directa_fuera_de_crisis_se_hace_una_sola_vez_por_platica(bd
 def test_una_platica_normal_no_lleva_la_pregunta_directa(bd, servicio):
     _, (turno,) = platicar(bd, servicio, "P-0012", "Amanecí tranquila, salí a caminar al jardín.")
     assert PREGUNTA not in turno.respuesta
+
+
+# --- P07: pedir que agreguen a alguien también por voz ("agrega a…") --------------------------------
+
+
+def r5(bd):
+    return alertas(bd, Regla.R5)
+
+
+def test_agregar_con_parentesco_y_nombre_pide_permiso_y_crea_la_r5(bd, servicio):
+    sesion_id, (pregunta,) = platicar(bd, servicio, "P-0031", "Quiero agregar a mi nieta Fer a mi lista.")
+    assert "Fer no está en su lista" in pregunta.respuesta and "Salvador" in pregunta.respuesta
+    assert pregunta.esperando_confirmacion and r5(bd) == []
+    servicio.turno(bd, sesion_id, "P-0031", "Sí")
+    (alerta,) = r5(bd)
+    assert alerta.responsable_id == "F-SALVADOR"
+
+
+def test_agregar_con_solo_el_nombre_tambien_funciona(bd, servicio):
+    _, (pregunta,) = platicar(bd, servicio, "P-0031", "Agrega a Paty, por favor.")
+    assert "Paty no está en su lista" in pregunta.respuesta
+
+
+def test_agregar_sin_nombre_cochi_lo_pide_y_sigue_con_la_respuesta(bd, servicio):
+    sesion_id, (pide,) = platicar(bd, servicio, "P-0031", "Quiero agregar a alguien.")
+    assert "¿A quién quiere agregar?" in pide.respuesta and pide.esperando_confirmacion
+    pregunta = servicio.turno(bd, sesion_id, "P-0031", "Se llama Paty")
+    assert "Paty no está en su lista" in pregunta.respuesta
+    servicio.turno(bd, sesion_id, "P-0031", "Sí, por favor")
+    assert len(r5(bd)) == 1
+
+
+def test_si_no_queda_claro_el_nombre_cochi_ofrece_mi_familia_y_no_crea_nada(bd, servicio):
+    sesion_id, _ = platicar(bd, servicio, "P-0031", "Quiero agregar a alguien.")
+    respuesta = servicio.turno(bd, sesion_id, "P-0031", "No sé")
+    assert "Mi familia" in respuesta.respuesta and not respuesta.esperando_confirmacion
+    assert r5(bd) == []
+
+
+def test_si_ya_esta_en_su_lista_cochi_lo_dice(bd, servicio):
+    _, (turno,) = platicar(bd, servicio, "P-0031", "Agrega al Chava a mi lista.")
+    assert "Salvador ya está en su lista" in turno.respuesta
+    assert r5(bd) == []
+
+
+def test_sin_familiares_autorizados_cochi_explica_donde_agregar(bd, servicio):
+    from app.domain.consentimientos import otorgar
+    from app.domain import clock
+
+    filas = []
+    bd.add(otorgar(filas, "P-0044", TipoConsentimiento.COMPARTIR_FAMILIAR, clock.ahora(), 365))
+    bd.commit()
+    _, (turno,) = platicar(bd, servicio, "P-0044", "Quiero agregar a mi hija Paty.")
+    assert "Mi familia" in turno.respuesta and r5(bd) == []
+
+
+def test_sin_permiso_de_compartir_no_se_pide_nada(bd, servicio):
+    _, (turno,) = platicar(bd, servicio, "P-0021", "Agrega a mi nieta Fer.")
+    assert "no está en su lista" not in turno.respuesta and r5(bd) == []

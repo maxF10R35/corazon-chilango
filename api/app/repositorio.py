@@ -15,13 +15,14 @@ from .models import (
     Consentimiento,
     Coordinador,
     EventoAlerta,
+    EventoTecnico,
     Familiar,
     Persona,
     RasgoFicha,
     Sesion,
     Vinculo,
 )
-from .models.enums import CampoFicha, EstadoRasgo, TipoResponsable
+from .models.enums import CampoFicha, EstadoRasgo, TipoEventoTecnico, TipoResponsable
 
 
 def cargar_contextos(db: Session) -> list[ContextoPersona]:
@@ -40,6 +41,11 @@ def cargar_contexto(db: Session, persona_id: str) -> ContextoPersona:
         else []
     )
     coordinador = db.exec(select(Coordinador)).first()
+    borrados = db.exec(
+        select(EventoTecnico.fecha).where(
+            EventoTecnico.persona_id == persona_id, EventoTecnico.tipo == TipoEventoTecnico.HISTORIAL_BORRADO
+        )
+    ).all()
     return ContextoPersona(
         persona=persona,
         vinculos=list(db.exec(select(Vinculo).where(Vinculo.persona_id == persona_id)).all()),
@@ -54,6 +60,7 @@ def cargar_contexto(db: Session, persona_id: str) -> ContextoPersona:
         alertas=alertas,
         acciones=acciones,
         coordinador_id=coordinador.id if coordinador else None,
+        historial_borrado_en=max(borrados) if borrados else None,
     )
 
 

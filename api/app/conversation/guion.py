@@ -23,6 +23,7 @@ class ProveedorConversacion(Protocol):
     def saludo(self, nombre: str, ahora: datetime) -> str: ...
     def respuesta(self, resultado: ResultadoTurno | None, indice_tema: int) -> tuple[str, bool]: ...
     def texto(self, clave: str, **valores: Any) -> str: ...
+    def frases_sugeridas(self) -> tuple[str, ...]: ...
 
 
 class GuionDemo:
@@ -36,6 +37,9 @@ class GuionDemo:
         for parte in clave.split("."):
             nodo = nodo[parte]
         return nodo.format(**valores) if valores else nodo
+
+    def frases_sugeridas(self) -> tuple[str, ...]:
+        return tuple(self._g["frases_sugeridas_demo"])
 
     def saludo(self, nombre: str, ahora: datetime) -> str:
         indice = 0 if 5 <= ahora.hour < 12 else 1 if 12 <= ahora.hour < 19 else 2

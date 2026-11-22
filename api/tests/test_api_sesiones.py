@@ -7,7 +7,7 @@ def test_una_platica_completa_por_la_api(cliente):
     inicio = cliente.post("/sesiones/iniciar", headers=LUIS)
     assert inicio.status_code == 200
     cuerpo = inicio.json()
-    assert set(cuerpo) == {"sesion_id", "saludo", "consentimiento", "esperando_confirmacion"}
+    assert set(cuerpo) == {"sesion_id", "saludo", "consentimiento", "esperando_confirmacion", "frases_sugeridas"}
     assert cuerpo["consentimiento"] and not cuerpo["esperando_confirmacion"]
 
     turno = cliente.post(f"/sesiones/{cuerpo['sesion_id']}/turno", json={"texto": "Me siento solo, nadie me visita."}, headers=LUIS)

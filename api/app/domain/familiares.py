@@ -106,3 +106,55 @@ def resolver_mencion(texto: str, familiares: Sequence[FamiliarConocido]) -> Menc
     if len(candidatos) > 1:
         return Mencion(CasoMencion.D, opciones=tuple(candidatos))
     return Mencion(CasoMencion.NINGUNA)
+
+
+# --- "Agrega a Fer" (P07): nombre sin parentesco para pedir que agreguen a alguien -----------------------
+
+# Además de las palabras que no son nombre, las que tampoco nombran a la persona que se quiere agregar.
+_NO_ES_NOMBRE_AGREGAR = _NO_ES_NOMBRE | {
+    "alguien", "persona", "un", "una", "uno", "otra", "otro", "alguno", "alguna", "lista", "favor",
+    "gente", "familiar", "nombre", "llamado", "llamada", "senora", "senor", "senorita",
+}
+_VERBOS_AGREGAR = {
+    "agrega", "agregar", "agregas", "agregues", "agregala", "agregalo", "anade", "anadir", "anades", "anadas",
+}
+_PALABRA = re.compile(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+")
+_VENTANA_AGREGAR = 4
+
+
+@lru_cache
+def _palabras_de_parentesco() -> set[str]:
+    lista = leer_json_semilla("lexico_clasificador.json")["familiares"]["parentescos"]
+    return {palabra for p in lista for palabra in normalizar(p).split()}
+
+
+def _puede_ser_nombre(palabra: str) -> bool:
+    n = normalizar(palabra)
+    return len(n) >= 2 and n not in _NO_ES_NOMBRE_AGREGAR and n not in _palabras_de_parentesco()
+
+
+def _como_nombre(palabra: str) -> str:
+    return palabra[:1].upper() + palabra[1:].lower()
+
+
+def nombre_para_agregar(texto: str) -> str | None:
+    """"Agrega a Fer a mi lista" → "Fer": la primera palabra que puede ser nombre poco después del verbo.
+    Solo vive en memoria; se guarda únicamente si la persona confirma la R5."""
+    palabras = _PALABRA.findall(texto)
+    for i, palabra in enumerate(palabras):
+        if normalizar(palabra) in _VERBOS_AGREGAR:
+            return next(
+                (_como_nombre(p) for p in palabras[i + 1 : i + 1 + _VENTANA_AGREGAR] if _puede_ser_nombre(p)),
+                None,
+            )
+    return None
+
+
+def nombre_suelto(texto: str) -> str | None:
+    """Respuesta corta a "¿A quién quiere agregar?" ("Fer", "Se llama Paty"). En respuestas largas no adivina."""
+    palabras = _PALABRA.findall(texto)
+    if not palabras or len(palabras) > 3:
+        return None
+    candidatos = [p for p in palabras if _puede_ser_nombre(p)]
+    return _como_nombre(candidatos[-1]) if candidatos else None
+

@@ -19,7 +19,7 @@ from ..domain.clasificacion import etiqueta_de_sesion
 from ..domain.clasificador import Clasificador, ClasificadorPalabrasClave, ResultadoTurno, Tema
 from ..domain.config_reglas import cargar_config
 from ..domain.contexto import ContextoPersona
-from ..domain.familiares import CasoMencion, resolver_mencion
+from ..domain.familiares import CasoMencion, nombre_para_agregar, nombre_suelto, resolver_mencion
 from ..domain.intenciones import Intencion, es_confirmacion
 from ..domain.lexico_crisis import NivelCrisis, evaluar_turno
 from ..domain.reglas import Disparo, aplicar_disparo, evaluar_reglas
@@ -65,6 +65,7 @@ class RespuestaInicio:
     saludo: str
     consentimiento: bool
     esperando_confirmacion: bool = False
+    frases_sugeridas: tuple[str, ...] = ()  # simulan la voz en la demo (guion)
 
 
 @dataclass(frozen=True)
@@ -86,7 +87,7 @@ class RespuestaCierre:
 
 @dataclass
 class _Pendiente:
-    tipo: str  # "revocacion" | "r1_ambiguo" | "r5" | "autorizar_contacto"
+    tipo: str  # "revocacion" | "r1_ambiguo" | "r5" | "autorizar_contacto" | "agregar_nombre"
     opciones: tuple[str, ...] = ()
     nombre: str | None = None  # solo para R5; se guarda solo si la persona confirma
 
@@ -174,7 +175,9 @@ class ServicioConversacion:
             nombre = repo.nombre_de(db, vinculo.familiar_id, TipoResponsable.FAMILIAR)
             estado.pendiente = _Pendiente("autorizar_contacto", opciones=(vinculo.familiar_id,), nombre=nombre)
             saludo += " " + self._guion.texto("R5.contacto_nuevo_listo", familiar=nombre)
-        return RespuestaInicio(estado.id, saludo, consentimiento, estado.pendiente is not None)
+        return RespuestaInicio(
+            estado.id, saludo, consentimiento, estado.pendiente is not None, self._guion.frases_sugeridas()
+        )
 
     def turno(self, db: Session, sesion_id: str, persona_id: str, texto: str) -> RespuestaTurno:
         estado = self._obtener(sesion_id, persona_id)
@@ -333,6 +336,8 @@ class ServicioConversacion:
         if resultado is not None and resultado.intencion == Intencion.REVOCAR:
             estado.pendiente = _Pendiente("revocacion")
             return RespuestaTurno(self._guion.texto("revocacion.confirmar"), False, normal, None, True)
+        if resultado is not None and resultado.intencion == Intencion.AGREGAR_CONTACTO:
+            return self._agregar(db, ctx, estado, texto)
         if resultado is not None and resultado.intencion == Intencion.R1_SOLICITUD_AVISO:
             return self._r1(db, ctx, estado, texto)
         return self._platicar(estado, resultado)
@@ -373,14 +378,41 @@ class ServicioConversacion:
             pregunta = self._guion.texto("R1.pregunta_ambigua", opcion_1=nombres[0], opcion_2=nombres[1])
             return RespuestaTurno(pregunta, False, normal, None, True)
         if mencion.caso == CasoMencion.B:
-            estado.pendiente = _Pendiente("r5", nombre=mencion.nombre_mencionado)
-            principal = familiares[0].nombre_pila
-            pregunta = self._guion.texto(
-                "R5.no_esta_en_lista", nombre_mencionado=mencion.nombre_mencionado, principal=principal
-            )
-            return RespuestaTurno(pregunta, False, normal, None, True)
+            return self._preguntar_r5(estado, mencion.nombre_mencionado, familiares)
         objetivo = mencion.familiar_id if mencion.caso == CasoMencion.A else familiares[0].id
         return self._crear_r1(db, ctx, estado, objetivo)
+
+    def _preguntar_r5(self, estado: EstadoSesion, nombre: str, familiares) -> RespuestaTurno:
+        """Caso B: nombra a alguien que no está en su lista; Cochi pide permiso antes de pedírselo al principal."""
+        estado.pendiente = _Pendiente("r5", nombre=nombre)
+        pregunta = self._guion.texto(
+            "R5.no_esta_en_lista", nombre_mencionado=nombre, principal=familiares[0].nombre_pila
+        )
+        return RespuestaTurno(pregunta, False, NivelCrisis.NINGUNO.value, None, True)
+
+    def _agregar(self, db, ctx: ContextoPersona, estado: EstadoSesion, texto: str) -> RespuestaTurno:
+        """P07: "agrega a Fer" / "quiero agregar a alguien". Sin familiares autorizados, el alta es desde
+        «Mi familia» (caso C); si nombra a alguien que ya está, lo dice; si no dice el nombre, lo pregunta."""
+        familiares = repo.familiares_conocidos(db, ctx, clock.ahora())
+        if not familiares:
+            return RespuestaTurno(self._guion.texto("agregar.sin_familiares"), False, NivelCrisis.NINGUNO.value)
+        return self._pedir_agregar(db, estado, texto, familiares, nombre_para_agregar(texto), preguntar=True)
+
+    def _pedir_agregar(self, db, estado, texto, familiares, nombre_extra, preguntar: bool) -> RespuestaTurno:
+        normal = NivelCrisis.NINGUNO.value
+        mencion = resolver_mencion(texto, familiares)
+        if mencion.caso == CasoMencion.A:
+            nombre = repo.nombre_de(db, mencion.familiar_id, TipoResponsable.FAMILIAR)
+            return RespuestaTurno(self._guion.texto("agregar.ya_esta", familiar=nombre), False, normal)
+        if mencion.caso == CasoMencion.D:
+            return RespuestaTurno(self._guion.texto("agregar.ya_estan"), False, normal)
+        nombre = mencion.nombre_mencionado if mencion.caso == CasoMencion.B else nombre_extra
+        if nombre:
+            return self._preguntar_r5(estado, nombre, familiares)
+        if preguntar:
+            estado.pendiente = _Pendiente("agregar_nombre")
+            return RespuestaTurno(self._guion.texto("agregar.pedir_nombre", nombre=estado.nombre), False, normal, None, True)
+        return RespuestaTurno(self._guion.texto("agregar.no_entendi"), False, normal)
 
     def _crear_r1(self, db, ctx, estado, familiar_id: str) -> RespuestaTurno:
         ahora, config = clock.ahora(), cargar_config()
@@ -436,6 +468,9 @@ class ServicioConversacion:
             if mencion.caso == CasoMencion.A:
                 return self._crear_r1(db, ctx, estado, mencion.familiar_id)
             return None  # no se aclaró: no se crea la R1 y la plática sigue
+        if pendiente.tipo == "agregar_nombre":
+            familiares = repo.familiares_conocidos(db, ctx, ahora)
+            return self._pedir_agregar(db, estado, texto, familiares, nombre_suelto(texto), preguntar=False)
         if pendiente.tipo == "r5":
             if es_confirmacion(texto):
                 principal = repo.familiares_conocidos(db, ctx, ahora)[0].nombre_pila

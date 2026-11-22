@@ -77,6 +77,14 @@
     "creado": "Le recuerdo {medicamento} todos los días a las {hora}. ¿Le parece bien?",
     "registro_dolor": "Si quiere, a esa hora también le pregunto cómo estuvo el dolor, para que lo anote en su hojita."
   },
+  "agregar": {
+    "_nota": "P07: la persona pide que agreguen a alguien ('agrega a Fer'). Si nombra a alguien que no está, sigue la pregunta de R5.",
+    "pedir_nombre": "Claro, {nombre}. ¿A quién quiere agregar? Dígame su nombre, por ejemplo: «mi nieta Fer».",
+    "ya_esta": "{familiar} ya está en su lista.",
+    "ya_estan": "Esas personas ya están en su lista.",
+    "sin_familiares": "Para agregar a alguien de su familia, toque «Mi familia» y luego «Agregar». Ahí le pido sus datos.",
+    "no_entendi": "No le entendí el nombre. Si quiere, también puede pedirlo desde «Mi familia»."
+  },
   "crisis": {
     "alta": "Gracias por confiar en mí y decírmelo, {nombre}. Lo que me cuenta es importante y le escucho. Como quedamos al configurar la app, voy a avisar a {contacto} para que le llame hoy; no le cuento lo que platicamos, solo que es importante que hablen.",
     "alta_sin_aviso": "Gracias por confiar en mí y decírmelo, {nombre}. Lo que me cuenta es importante y le escucho. Usted no está solo con esto.",
@@ -113,6 +121,7 @@
     "También quisiera que mi nieta Fer me hablara.",
     "Me acordé de cuando bailaba con mi esposo.",
     "Ya no quiero compartir mis datos.",
+    "Quiero agregar a alguien a mi lista.",
     "Hasta luego, Cochi."
   ]
 }

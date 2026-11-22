@@ -1,6 +1,14 @@
 """Resolución del familiar mencionado (docs/09 §1): nombre, apodo o parentesco."""
 
-from app.domain.familiares import CasoMencion, FamiliarConocido, resolver_mencion
+import pytest
+
+from app.domain.familiares import (
+    CasoMencion,
+    FamiliarConocido,
+    nombre_para_agregar,
+    nombre_suelto,
+    resolver_mencion,
+)
 
 SALVADOR = FamiliarConocido("F-SALVADOR", "Salvador", "hijo", ("Chava",))
 TONO = FamiliarConocido("F-TONO", "Antonio", "compadre", ("Toño", "compadre Toño"))
@@ -63,3 +71,38 @@ import pytest  # noqa: E402
 )
 def test_una_palabra_comun_despues_del_parentesco_no_se_toma_como_nombre(frase):
     assert resolver_mencion(frase, DE_FRANK).nombre_mencionado is None
+
+
+# --- "Agrega a…" (P07): nombre sin parentesco para pedir que agreguen a alguien ------------------------
+
+
+@pytest.mark.parametrize(
+    ("texto", "nombre"),
+    [
+        ("Agrega a Fer a mi lista", "Fer"),
+        ("Quiero agregar a Paty, por favor.", "Paty"),
+        ("¿Puedes añadir a Toño?", "Toño"),
+        ("Quiero agregar a alguien", None),
+        ("Agrega a mi lista a alguien más", None),
+        ("Me gustaría agregar a una persona", None),
+        ("Hoy me agregué a un grupo de baile", None),  # no es el verbo de la intención
+    ],
+)
+def test_nombre_para_agregar_toma_el_nombre_despues_del_verbo(texto, nombre):
+    assert nombre_para_agregar(texto) == nombre
+
+
+@pytest.mark.parametrize(
+    ("texto", "nombre"),
+    [
+        ("Fer", "Fer"),
+        ("Se llama Paty.", "Paty"),
+        ("lupita", "Lupita"),
+        ("No sé", None),
+        ("Sí", None),
+        ("Es la señora de enfrente que me ayuda con el mandado", None),  # respuesta larga: no adivina
+    ],
+)
+def test_nombre_suelto_solo_en_respuestas_cortas(texto, nombre):
+    assert nombre_suelto(texto) == nombre
+

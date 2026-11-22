@@ -15,16 +15,29 @@ from ..archivos_semilla import leer_json_semilla
 from ..domain import clock
 from ..domain.config_reglas import cargar_config
 from ..domain.consentimientos import configuracion_pendiente, declinar, otorgar, revocar, ultimo_por_tipo
+from ..domain.familiares import CasoMencion, resolver_mencion
 from ..domain.medicamentos import proximo_recordatorio, tomas_de_hoy
 from ..domain.permisos import Accion
+from ..domain.reglas import Disparo, aplicar_disparo
 from ..domain.revocacion import revocar_compartir
 from ..domain.vinculos import CambioInvalido, Decision, decidir
-from ..models import Alerta, EventoTecnico, Familiar, Medicamento, Persona, RasgoFicha, TomaMedicamento, Vinculo
+from ..models import (
+    Alerta,
+    EventoTecnico,
+    Familiar,
+    Medicamento,
+    Persona,
+    RasgoFicha,
+    Sesion,
+    TomaMedicamento,
+    Vinculo,
+)
 from ..models.enums import (
     CampoFicha,
     EstadoRasgo,
     EstadoVinculo,
     OrigenRasgo,
+    Regla,
     TipoConsentimiento,
     TipoEventoTecnico,
     TipoResponsable,
@@ -55,7 +68,18 @@ def resumen(persona_id: str, actor: ActorActual, db: BD) -> dict[str, Any]:
         proximo = proximo_recordatorio(meds, ahora)
         if proximo:
             medicamento, cuando = proximo
-            recordatorio = {"medicamento": medicamento.nombre, "hora": medicamento.hora.strftime("%H:%M"), "cuando": iso(cuando)}
+            hoy = clock.en_cdmx(ahora).date()
+            tomas = db.exec(select(TomaMedicamento).where(TomaMedicamento.medicamento_id == medicamento.id)).all()
+            confirmada = clock.en_cdmx(cuando).date() == hoy and any(
+                t.confirmada and clock.en_cdmx(t.fecha).date() == hoy for t in tomas
+            )
+            recordatorio = {
+                "medicamento_id": medicamento.id,
+                "medicamento": medicamento.nombre,
+                "hora": medicamento.hora.strftime("%H:%M"),
+                "cuando": iso(cuando),
+                "confirmada": confirmada,
+            }
     return {
         "id": ctx.persona_id,
         "nombre": repo.nombre_para_cochi(db, ctx.persona),
@@ -70,7 +94,10 @@ def resumen(persona_id: str, actor: ActorActual, db: BD) -> dict[str, Any]:
 
 
 class Pausa(BaseModel):
+    """Por fecha (`hasta`) o por días (`dias`, P07): con días la fecha la pone el reloj simulado."""
+
     hasta: datetime | None = None
+    dias: int | None = Field(default=None, ge=1, le=14)
 
 
 @router.put("/{persona_id}/pausa")
@@ -79,7 +106,11 @@ def pausar(persona_id: str, pausa: Pausa, actor: ActorActual, db: BD) -> dict[st
     ctx = contexto(db, persona_id)
     exigir(actor, Accion.MODIFICAR_PAUSA, recurso(ctx))
     ahora = clock.ahora()
+    if pausa.hasta is not None and pausa.dias is not None:
+        raise HTTPException(422, "Indique la fecha o los días, no los dos.")
     hasta = clock.en_cdmx(pausa.hasta) if pausa.hasta else None
+    if pausa.dias is not None:
+        hasta = ahora + timedelta(days=pausa.dias)
     if hasta is not None and (hasta <= ahora or hasta > ahora + timedelta(days=cargar_config().r3_pausa_maxima_dias)):
         raise HTTPException(422, "La pausa debe terminar en el futuro y durar como máximo 14 días.")
     ctx.persona.pausa_hasta = hasta
@@ -324,6 +355,66 @@ def dar_de_alta_contacto(persona_id: str, datos: ContactoNuevo, actor: ActorActu
         exigir(actor, Accion.ATENDER_ALERTA, recurso(ctx, alerta_r5), "Esa solicitud ya no se puede atender.")
     familiar = contactos.dar_de_alta(db, ctx, actor.id, datos.model_dump(), clock.ahora(), alerta_r5)
     return {"familiar_id": familiar.id, "estado": EstadoVinculo.INVITADO.value}
+
+
+NOMBRE_SOLICITADO = re.compile(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{1,40}$")
+
+
+class SolicitudContacto(BaseModel):
+    nombre: str
+
+    @field_validator("nombre")
+    @classmethod
+    def solo_un_nombre(cls, valor: str) -> str:
+        """Solo un nombre o apodo (es lo único que se guarda, en el motivo de la R5); nada de texto libre."""
+        valor = " ".join(valor.split())
+        if not NOMBRE_SOLICITADO.match(valor):
+            raise ValueError("Escriba solo el nombre o el apodo.")
+        return valor
+
+
+@router.post("/{persona_id}/solicitudes-contacto", status_code=201)
+def pedir_contacto(persona_id: str, cuerpo: SolicitudContacto, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """"Pedir a {principal} que agregue a alguien" desde la app (P07): la misma R5 que por voz, a petición suya.
+    Sin familiares autorizados el alta es directa (caso C); con alguien que ya está en su lista no se crea nada."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.PEDIR_CONTACTO, recurso(ctx), "Solo la persona puede pedir que agreguen a alguien.")
+    ahora = clock.ahora()
+    if not ctx.compartir_vigente(ahora):
+        raise HTTPException(409, "Sin el permiso de compartir con su familia no se puede pedir.")
+    familiares = repo.familiares_conocidos(db, ctx, ahora)
+    if not familiares:
+        raise HTTPException(409, "No tiene familiares autorizados: puede agregar a alguien directamente.")
+    if resolver_mencion(cuerpo.nombre, familiares).caso in (CasoMencion.A, CasoMencion.D):
+        raise HTTPException(409, "Esa persona ya está en su lista.")
+    aplicado = aplicar_disparo(ctx, Disparo(Regla.R5, None, nombre_solicitado=cuerpo.nombre), ahora, cargar_config())
+    if aplicado is None:
+        raise HTTPException(409, "No hay a quién pedírselo.")
+    repo.guardar_disparo(db, aplicado)
+    db.commit()
+    return {"alerta_id": aplicado.alerta.id, "principal": familiares[0].nombre_pila}
+
+
+@router.delete("/{persona_id}/historial")
+def borrar_historial(persona_id: str, actor: ActorActual, db: BD) -> dict[str, int]:
+    """"Borrar mi historial" (P07, decisión del equipo): borra las señales de sus pláticas. Se conservan las
+    alertas y lo que hizo cada persona, el historial de permisos, las tomas y la ficha. Queda un evento técnico
+    con la fecha, para que R3 cuente desde el borrado."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.BORRAR_HISTORIAL, recurso(ctx), "Solo la persona puede borrar su historial.")
+    sesiones = db.exec(select(Sesion).where(Sesion.persona_id == persona_id)).all()
+    for sesion in sesiones:
+        db.delete(sesion)
+    db.add(
+        EventoTecnico(
+            persona_id=persona_id,
+            fecha=clock.ahora(),
+            tipo=TipoEventoTecnico.HISTORIAL_BORRADO,
+            motivo="La persona borró las señales de sus pláticas",
+        )
+    )
+    db.commit()
+    return {"sesiones_borradas": len(sesiones)}
 
 
 # --- Medicamentos ----------------------------------------------------------------------------------------

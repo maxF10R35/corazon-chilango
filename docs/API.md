@@ -36,6 +36,8 @@
 | `PUT` | `/personas/{persona_id}/vinculos/{familiar_id}` | Persona mayor |
 | `POST` | `/personas/{persona_id}/solicitudes` | Familiar sin vínculo (o con vínculo revocado) |
 | `POST` | `/personas/{persona_id}/contactos` | Familiar principal · Persona mayor sin ningún familiar (caso C) |
+| `POST` | `/personas/{persona_id}/solicitudes-contacto` | Persona mayor (pide a su principal que agregue a alguien: R5) |
+| `DELETE` | `/personas/{persona_id}/historial` | Persona mayor (borra las señales de sus pláticas) |
 | `GET` | `/personas/{persona_id}/medicamentos` | Persona mayor · Familiar principal con el permiso `medicamentos` |
 | `POST` | `/personas/{persona_id}/medicamentos/{medicamento_id}/tomas` | Persona mayor |
 | `POST` | `/personas/{persona_id}/apoyo-humano` | Familiar principal (con alerta abierta y permiso de escalamiento) |
@@ -127,7 +129,18 @@ Respuesta `200`:
   "sesion_id": "<id temporal de la plática>",
   "saludo": "¡Buenos días, Luis! Qué gusto escucharle. ¿Cómo amaneció hoy?",
   "consentimiento": true,
-  "esperando_confirmacion": false
+  "esperando_confirmacion": false,
+  "frases_sugeridas": [
+    "Amanecí tranquila, salí a caminar al jardín.",
+    "Me siento solo, nadie me visita.",
+    "Avísale a mi hija que me hable.",
+    "Dile al Chava que me llame en estos días.",
+    "También quisiera que mi nieta Fer me hablara.",
+    "Me acordé de cuando bailaba con mi esposo.",
+    "Ya no quiero compartir mis datos.",
+    "Quiero agregar a alguien a mi lista.",
+    "Hasta luego, Cochi."
+  ]
 }
 ```
 
@@ -200,9 +213,11 @@ Respuesta `200`:
     "aviso_en_crisis"
   ],
   "proximo_recordatorio": {
+    "medicamento_id": 2,
     "medicamento": "Pastilla de la presión",
     "hora": "08:00",
-    "cuando": "2026-11-24T08:00:00-06:00"
+    "cuando": "2026-11-24T08:00:00-06:00",
+    "confirmada": false
   },
   "pausa_hasta": null,
   "configuracion_pendiente": false,
@@ -450,6 +465,43 @@ Respuesta `201`:
 {
   "familiar_id": "F-FER",
   "estado": "invitado"
+}
+```
+
+### `POST /personas/{persona_id}/solicitudes-contacto`
+
+**Quién la usa:** Persona mayor (pide a su principal que agregue a alguien: R5)
+
+Ejemplo: `POST /personas/P-0031/solicitudes-contacto` · `X-Demo-User: P-0031`
+
+Cuerpo:
+
+```json
+{
+  "nombre": "Fer"
+}
+```
+
+Respuesta `201`:
+
+```json
+{
+  "alerta_id": 3,
+  "principal": "Salvador"
+}
+```
+
+### `DELETE /personas/{persona_id}/historial`
+
+**Quién la usa:** Persona mayor (borra las señales de sus pláticas)
+
+Ejemplo: `DELETE /personas/P-0012/historial` · `X-Demo-User: P-0012`
+
+Respuesta `200`:
+
+```json
+{
+  "sesiones_borradas": 19
 }
 ```
 

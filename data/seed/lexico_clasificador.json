@@ -27,6 +27,7 @@
   },
   "intenciones": {
     "R1_solicitud_aviso": ["avisale", "avisa a", "dile a", "dile al", "dile a la", "que me hable", "que me llame", "le puedes decir que me llame", "me hablara", "me llamara"],
+    "agregar_contacto": ["agrega a", "agrega al", "agrega a la", "agregar a", "agregar al", "agregas a", "agregues a", "agregala", "agregalo", "anade a", "anadir a"],
     "rechazo_aviso": ["no le avises", "no molestes a", "no le digas", "no te preocupes por eso"],
     "revocar": ["ya no quiero compartir", "deja de compartir", "no compartas"],
     "recordatorio": ["recuerdame", "recordaras", "me recuerdes", "que me recuerdes"],

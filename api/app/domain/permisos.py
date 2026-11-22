@@ -53,6 +53,8 @@ class Accion(StrEnum):
     REINICIAR_DEMO = "reiniciar_demo"
     VER_BITACORA = "ver_bitacora"
     VER_ENLACES_ACTIVACION = "ver_enlaces_activacion"
+    PEDIR_CONTACTO = "pedir_contacto"  # P07: la persona pide a su principal que agregue a alguien (R5)
+    BORRAR_HISTORIAL = "borrar_historial"  # P07: la persona borra las señales de sus pláticas
 
 
 @dataclass(frozen=True)
@@ -85,6 +87,8 @@ _PERSONA = frozenset(
         A.VER_FICHA,
         A.CONFIRMAR_RASGO,
         A.VER_RESUMEN_PERSONA,
+        A.PEDIR_CONTACTO,
+        A.BORRAR_HISTORIAL,
     }
 )
 _SOLO_PRINCIPAL = frozenset(

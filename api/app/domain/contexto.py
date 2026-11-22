@@ -28,6 +28,7 @@ class ContextoPersona:
     alertas: list[Alerta] = field(default_factory=list)
     acciones: list[AccionFamiliar] = field(default_factory=list)
     coordinador_id: str | None = None
+    historial_borrado_en: datetime | None = None  # P07: la persona borró sus señales
 
     @property
     def persona_id(self) -> str:

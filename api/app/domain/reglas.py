@@ -103,8 +103,12 @@ def evaluar_r3(ctx: ContextoPersona, ahora: datetime, config: ConfigReglas) -> D
 
 
 def _ultima_actividad(ctx: ContextoPersona) -> datetime | None:
-    if ctx.sesiones:
-        return max(s.inicio for s in ctx.sesiones)
+    # Si la persona borró su historial, R3 cuenta desde el borrado (si no, tomaría la fecha del permiso).
+    referencias = [s.inicio for s in ctx.sesiones]
+    if ctx.historial_borrado_en is not None:
+        referencias.append(ctx.historial_borrado_en)
+    if referencias:
+        return max(referencias)
     compartir = ctx.consentimiento(TipoConsentimiento.COMPARTIR_FAMILIAR)
     return compartir.otorgado_en if compartir else None
 

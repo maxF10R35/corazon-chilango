@@ -16,6 +16,7 @@ class Intencion(StrEnum):
     DESAHOGO = "desahogo"
     PEDIR_RECOMENDACION = "pedir_recomendacion"
     R1_SOLICITUD_AVISO = "R1_solicitud_aviso"
+    AGREGAR_CONTACTO = "agregar_contacto"  # P07: "agrega a Fer" → R5 con confirmación
     RECHAZO_AVISO = "rechazo_aviso"
     REVOCAR = "revocar"
     RECORDATORIO = "recordatorio"
@@ -28,6 +29,7 @@ class Intencion(StrEnum):
 _PRIORIDAD = (
     Intencion.RECHAZO_AVISO,
     Intencion.REVOCAR,
+    Intencion.AGREGAR_CONTACTO,
     Intencion.R1_SOLICITUD_AVISO,
     Intencion.RECORDATORIO,
     Intencion.PEDIR_RECOMENDACION,

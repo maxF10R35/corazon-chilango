@@ -66,10 +66,10 @@ Principio: **una etiqueta suelta nunca genera alerta**; solo suma a la tendencia
 |-------|-----------|-------|--------|
 | R1 · Lo pide ella | La persona pide avisar a un familiar ("avísale a mi hija", "dile al Chava que me llame"). Familiar resuelto con `09` §1. Basta la petición: Cochi **confirma en la misma respuesta**, sin pedir permiso | 1 | Solicitud explícita |
 | R2 · Patrón repetido | Señal del día `tristeza` o `soledad` con confianza ≥ media en ⚙ **3 de los últimos 5 días con plática** (con consentimiento) | 2 | Historial de sesiones |
-| R3 · Deja de usar la app | ⚙ **3 días** sin sesiones teniendo permiso vigente y sin "pausa" activa | 1 (aviso de continuidad) | Fechas de sesión |
+| R3 · Deja de usar la app | ⚙ **3 días** sin sesiones teniendo permiso vigente y sin "pausa" activa. Si la persona borró su historial, cuenta desde el borrado (P07) | 1 (aviso de continuidad) | Fechas de sesión |
 | R4 · alta | Ideación: coincidencia del **léxico de crisis** nivel `alta` (determinista), o `posible_crisis` del clasificador. Se avisa si está vigente `aviso_en_crisis` | 3 | `lexico_crisis.json` |
 | R4 · inminente | Plan, medio a la mano, búsqueda de método, o ideación + estar solo (`lexico_crisis.json` nivel `inminente`). Se avisa si está vigente `aviso_en_crisis` | 4 | `lexico_crisis.json` |
-| R5 · Solicitud administrativa | La persona confirma que quiere agregar a un contacto que no está en su lista (`09` §1 caso B) | aparte (no es de bienestar) | Confirmación verbal |
+| R5 · Solicitud administrativa | La persona confirma que quiere agregar a un contacto que no está en su lista (`09` §1 caso B): en la plática (al nombrarlo o al decir "agrega a…") o con el botón "Pedir a {principal} que agregue a alguien" (P07) | aparte (no es de bienestar) | Confirmación verbal |
 
 ### Niveles
 
@@ -225,6 +225,9 @@ alerta abierta R1, R2, R3 o R5 ──(la persona revoca compartir_familiar)─�
   ve nada** (ni tendencia, ni historial, ni alertas, tampoco las cerradas): solo el aviso "{nombre} dejó de compartir
   el {fecha}". Excepción: una R4 abierta sigue abierta y quienes la recibieron ven **solo esa alerta**. El vínculo no
   cambia: lo que se retira es el permiso. La persona decide si conserva o borra su historial.
+- **Borrar mi historial** (decisión del equipo en P07): borra las señales de sus pláticas (`Sesion`). Se conservan
+  las alertas y lo que hizo cada persona con ellas, el historial de permisos, las tomas de medicamentos y la ficha
+  (que se borra rasgo por rasgo). Queda un `EventoTecnico` `historial_borrado` con la fecha, y R3 cuenta desde ahí.
 - **Permiso vencido** (no revocado): no se comparte nada; el familiar ve solo el aviso de permiso vencido con
   instrucciones para ayudarle a renovarlo desde la app de la persona. El aviso sale de `Consentimiento.vence_en`,
   no de las sesiones, así que no revela si la persona platicó. El familiar **no puede** activar el permiso.
