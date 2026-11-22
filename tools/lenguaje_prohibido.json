@@ -31,7 +31,7 @@
   ],
   "advertencias": [
     {"termino": "estable", "motivo": "Revisar que no describa estado de salud"},
-    {"termino": "monitore", "motivo": "Revisar lenguaje de vigilancia"},
+    {"termino": "monitore", "motivo": "Revisar lenguaje de vigilancia", "permitido_en": ["no monitorea esta llamada"]},
     {"termino": "riesgo", "motivo": "Revisar; preferir 'prioridad'"},
     {"termino": "en casa", "motivo": "La ubicación no se guarda"},
     {"termino": "deseas", "motivo": "Trato de usted a la persona mayor"}

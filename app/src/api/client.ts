@@ -2,45 +2,122 @@
  * Cliente HTTP de la API. La URL sale de EXPO_PUBLIC_API_URL (app/.env).
  * Navegador y emulador de iOS: http://localhost:8000 · Emulador de Android: http://10.0.2.2:8000
  * Celular físico: la IP de la computadora en la red (ver README).
+ *
+ * Autenticación simulada: cada petición lleva `X-Demo-User` con el usuario elegido (fijarUsuario).
+ * Los errores se traducen a textos de es-MX.ts; el `detail` del servidor no se muestra.
  */
+
+import { copy } from '../copy/es-MX';
+import type {
+  ContactoDificil,
+  ContactoNuevo,
+  CampoFormulario,
+  EleccionContactoDificil,
+  EstadoConsentimiento,
+  RasgoFicha,
+  ResumenPersona,
+  Salud,
+  TipoConsentimiento,
+  UsuarioDemo,
+  VinculoPersona,
+} from './tipos';
+
+export type * from './tipos';
 
 const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000').replace(/\/+$/, '');
 const TIEMPO_LIMITE_MS = 8000;
 
-export type Salud = {
-  status: string;
-  app: string;
-  modo: string;
-};
+let usuarioActual: string | null = null;
+
+/** Usuario de prueba con el que se firman las peticiones (null al salir). */
+export function fijarUsuario(id: string | null): void {
+  usuarioActual = id;
+}
+
+export type TipoError = keyof typeof copy.errores;
 
 export class ErrorApi extends Error {
   constructor(
-    mensaje: string,
+    readonly tipo: TipoError,
     readonly estado?: number,
+    /** Lo que el servidor pide para continuar, p. ej. "confirmo_consecuencia" al retirar el aviso en crisis. */
+    readonly requiere?: string,
   ) {
-    super(mensaje);
+    super(copy.errores[tipo]);
     this.name = 'ErrorApi';
   }
 }
 
-async function pedir<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
+export function tipoDeError(estado: number): TipoError {
+  if (estado === 401) return 'sinUsuario';
+  if (estado === 403) return 'sinPermiso';
+  if (estado === 404) return 'noExiste';
+  if (estado === 409) return 'conflicto';
+  if (estado === 422) return 'datos';
+  return 'desconocido';
+}
+
+async function requerimiento(respuesta: Response): Promise<string | undefined> {
+  try {
+    const cuerpo = (await respuesta.json()) as { detail?: unknown };
+    const detalle = cuerpo.detail;
+    if (detalle && typeof detalle === 'object' && 'requiere' in detalle) {
+      return String((detalle as { requiere: unknown }).requiere);
+    }
+  } catch {
+    // sin cuerpo JSON: no hay nada que pedir
+  }
+  return undefined;
+}
+
+async function pedir<T>(metodo: 'GET' | 'POST' | 'PUT' | 'DELETE', ruta: string, cuerpo?: unknown): Promise<T> {
+  const encabezados: Record<string, string> = { Accept: 'application/json' };
+  if (usuarioActual) encabezados['X-Demo-User'] = usuarioActual;
+  if (cuerpo !== undefined) encabezados['Content-Type'] = 'application/json';
+
   const control = new AbortController();
   const temporizador = setTimeout(() => control.abort(), TIEMPO_LIMITE_MS);
   try {
-    const respuesta = await fetch(`${API_URL}${ruta}`, { ...opciones, signal: control.signal });
+    const respuesta = await fetch(`${API_URL}${ruta}`, {
+      method: metodo,
+      headers: encabezados,
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+      signal: control.signal,
+    });
     if (!respuesta.ok) {
-      throw new ErrorApi(`HTTP ${respuesta.status} en ${ruta}`, respuesta.status);
+      throw new ErrorApi(tipoDeError(respuesta.status), respuesta.status, await requerimiento(respuesta));
     }
+    if (respuesta.status === 204) return undefined as T;
     return (await respuesta.json()) as T;
   } catch (error) {
     if (error instanceof ErrorApi) throw error;
-    throw new ErrorApi(`No se pudo conectar con ${API_URL}`);
+    throw new ErrorApi('red');
   } finally {
     clearTimeout(temporizador);
   }
 }
 
+const persona = (id: string) => `/personas/${encodeURIComponent(id)}`;
+
 export const api = {
   url: API_URL,
-  salud: () => pedir<Salud>('/health'),
+  salud: () => pedir<Salud>('GET', '/health'),
+  usuarios: () => pedir<UsuarioDemo[]>('GET', '/demo/usuarios'),
+
+  persona: (id: string) => pedir<ResumenPersona>('GET', persona(id)),
+  consentimientos: (id: string) => pedir<EstadoConsentimiento[]>('GET', `${persona(id)}/consentimientos`),
+  cambiarConsentimiento: (id: string, tipo: TipoConsentimiento, vigente: boolean, confirmoConsecuencia = false) =>
+    pedir<EstadoConsentimiento>('PUT', `${persona(id)}/consentimientos/${tipo}`, {
+      vigente,
+      confirmo_consecuencia: confirmoConsecuencia,
+    }),
+  vinculos: (id: string) => pedir<VinculoPersona[]>('GET', `${persona(id)}/vinculos`),
+  elegirContactoDificil: (id: string, eleccion: EleccionContactoDificil) =>
+    pedir<ContactoDificil | null>('PUT', `${persona(id)}/contacto-dificil`, eleccion),
+  registrarDomicilio: (id: string, domicilio: string) =>
+    pedir<{ domicilio_emergencia: string }>('PUT', `${persona(id)}/domicilio-emergencia`, { domicilio }),
+  responderFormulario: (id: string, campo: CampoFormulario, valor: string) =>
+    pedir<RasgoFicha>('POST', `${persona(id)}/ficha`, { campo, valor }),
+  darDeAltaContacto: (id: string, datos: ContactoNuevo) =>
+    pedir<{ familiar_id: string }>('POST', `${persona(id)}/contactos`, datos),
 };

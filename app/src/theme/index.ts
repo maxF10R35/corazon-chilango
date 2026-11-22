@@ -1,51 +1,43 @@
-/**
- * Tema visual. Paleta tomada de _legacy_adultcare/Styles.tsx (identidad de docs/04):
- * verde azulado como color principal, naranja para acciones, rojo solo para SOS.
- * Contraste AA medido: texto blanco sobre `primario` 6.4:1; texto oscuro sobre `accion` 6.2:1
- * (blanco sobre `accion` da 2.7:1 y NO se usa para texto).
- */
+import { PALETA, PALETA_ALTO_CONTRASTE, type Colores } from './colores';
+import { ESCALAS, FUENTES, alturaDeLinea, type Escala, type Tamanos } from './tipografia';
 
-export const colores = {
-  primario: '#006A6F',
-  primarioSuave: '#A0F0F5',
-  sobrePrimario: '#FFFFFF',
-  terciario: '#085244',
-  terciarioSuave: '#AFEFDD',
-  accion: '#FF7043',
-  sobreAccion: '#1C1B1F',
-  accionBorde: '#B12D00',
-  accionSuave: '#FFDBD1',
-  sos: '#BA1A1A',
-  sobreSos: '#FFFFFF',
-  texto: '#1C1B1F',
-  textoSecundario: '#3E4949',
-  borde: '#6F797A',
-  bordeSuave: '#BEC9C9',
-  fondo: '#F4F9F6',
-  superficie: '#FFFFFF',
-} as const;
+export { contraste } from './contraste';
+export { PALETA, PALETA_ALTO_CONTRASTE, PARES_DE_BORDE, PARES_DE_TEXTO, type Colores } from './colores';
+export { ESCALAS, FUENTES, alturaDeLinea, type Escala, type Tamanos } from './tipografia';
 
-/** Tamaños en pt. Base ≥ 18; en modo persona mayor ≥ 20 (docs/04 §6). */
-export const tipografia = {
-  base: 18,
-  basePersonaMayor: 20,
-  subtitulo: 22,
-  titulo: 32,
-  lineHeight: (tamano: number) => Math.round(tamano * 1.4),
-} as const;
-
-export const espacios = {
-  xs: 4,
-  s: 8,
-  m: 16,
-  l: 24,
-  xl: 40,
-} as const;
-
-/** Objetivo táctil mínimo (CLAUDE.md §3, regla 9). */
+/** Objetivo táctil mínimo (CLAUDE.md §3, regla 9); en la escala de la persona mayor es mayor. */
 export const TACTIL_MINIMO = 56;
+export const TACTIL_PERSONA_MAYOR = 64;
 
-export const bordes = {
-  radio: 12,
-  grueso: 3,
-} as const;
+export const espacios = { xs: 4, s: 8, m: 16, l: 24, xl: 40 } as const;
+export const bordes = { radio: 12, radioChico: 8, grueso: 3, delgado: 2 } as const;
+
+export type Tema = {
+  colores: Colores;
+  tamanos: Tamanos;
+  fuentes: typeof FUENTES;
+  espacios: typeof espacios;
+  bordes: typeof bordes;
+  tactil: number;
+  /** Sombra sólida desplazada de las capturas, sin difuminado. */
+  sombra: string;
+  altoContraste: boolean;
+  escala: Escala;
+  alturaDeLinea: (tamano: number) => number;
+};
+
+export function crearTema({ altoContraste, escala }: { altoContraste: boolean; escala: Escala }): Tema {
+  const colores = altoContraste ? PALETA_ALTO_CONTRASTE : PALETA;
+  return {
+    colores,
+    tamanos: ESCALAS[escala],
+    fuentes: FUENTES,
+    espacios,
+    bordes,
+    tactil: escala === 'personaMayor' ? TACTIL_PERSONA_MAYOR : TACTIL_MINIMO,
+    sombra: `4px 4px 0px ${colores.sombra}`,
+    altoContraste,
+    escala,
+    alturaDeLinea,
+  };
+}

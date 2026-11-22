@@ -25,6 +25,7 @@ const config: ExpoConfig = {
   web: {
     favicon: './assets/favicon.png',
   },
+  plugins: ['expo-asset', 'expo-font'],
 };
 
 export default config;
