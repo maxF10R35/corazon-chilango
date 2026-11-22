@@ -14,7 +14,6 @@ import { ProveedorSesion } from '../src/state/sesion';
 import { TACTIL_MINIMO, TACTIL_PERSONA_MAYOR } from '../src/theme';
 import { ProveedorTema } from '../src/theme/TemaContext';
 
-jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn(() => Promise.resolve()) }));
 
 const conTema = (elemento: ReactElement, escala: 'general' | 'personaMayor' = 'general') =>
   render(

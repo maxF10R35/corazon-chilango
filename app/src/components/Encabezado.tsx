@@ -1,4 +1,5 @@
 import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { APP_NAME, copy } from '../copy/es-MX';
 import { useSesion } from '../state/sesion';
@@ -11,6 +12,7 @@ import { Texto } from './Texto';
 export function Encabezado({ conSOS = true }: { conSOS?: boolean }) {
   const tema = useTema();
   const { altoContraste, alternarContraste } = useSesion();
+  const margenes = useSafeAreaInsets();
   return (
     <View
       style={{
@@ -18,7 +20,8 @@ export function Encabezado({ conSOS = true }: { conSOS?: boolean }) {
         alignItems: 'center',
         gap: tema.espacios.s,
         paddingHorizontal: tema.espacios.m,
-        paddingVertical: tema.espacios.s,
+        paddingTop: margenes.top + tema.espacios.s,
+        paddingBottom: tema.espacios.s,
         backgroundColor: tema.colores.superficie,
         borderBottomWidth: tema.bordes.grueso,
         borderBottomColor: tema.colores.bordeFuerte,

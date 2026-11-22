@@ -54,6 +54,98 @@ export const copy = {
     altoContraste: 'Alto contraste',
   },
 
+  /** Pantallas de entrada (docs/04 §3, puntos 1 y 2). Autenticación simulada: se elige un usuario de prueba. */
+  entrada: {
+    pasoPerfil: 'Paso 1 de 2: Su perfil',
+    tituloPerfil: '¿Quién va a usar esta aplicación?',
+    subtituloPerfil: 'Elija una opción para adaptar la pantalla a sus necesidades.',
+    elegir: 'Elegir este perfil',
+    etiquetaElegir: 'Elegir el perfil: {perfil}',
+    perfiles: {
+      persona_mayor: {
+        titulo: 'Soy persona mayor',
+        marca: 'Modo fácil',
+        descripcion: 'Letra y botones grandes, y lectura en voz alta.',
+      },
+      familiar: {
+        titulo: 'Soy familiar o cuidador',
+        marca: 'Seguimiento',
+        descripcion: 'Alertas y resumen semanal de la persona que acompaña.',
+      },
+      coordinacion: {
+        titulo: 'Coordinación del piloto',
+        marca: 'Coyoacán',
+        descripcion: 'Seguimiento humano cuando nadie de la familia responde a una alerta.',
+      },
+      demo: {
+        titulo: 'Panel de demo',
+        marca: 'Simulado',
+        descripcion: 'Reloj simulado, bitácora y reinicio de los datos de prueba.',
+      },
+    },
+    notaPerfil: 'Podrá cambiar de perfil o activar el alto contraste en cualquier momento.',
+    panelDemo: 'Panel de demo',
+    panelDemoAyuda: 'Herramientas de la demostración: reloj simulado y bitácora',
+    pasoEntrar: 'Paso 2 de 2: Entrar',
+    tituloEntrar: 'Iniciar sesión en {app}',
+    telefono: 'Número de teléfono',
+    telefonoEjemplo: '+52 55 0000 0000',
+    telefonoNota: 'Solo de muestra: en esta demostración no se escribe ni se envía ningún número.',
+    telefonoLector: '{telefono}: {ejemplo}. {nota}',
+    simulado: 'Acceso simulado con datos ficticios',
+    simuladoDetalle: 'Elija una persona de prueba. Los nombres, teléfonos y datos son inventados.',
+    elegirUsuario: 'Elegir usuario de prueba',
+    entrarComo: 'Entrar como {etiqueta}',
+    sinUsuarios: 'No hay usuarios de prueba para este perfil.',
+    cambiarPerfil: 'Cambiar de perfil',
+    temaAyuda: 'ayuda para entrar',
+    ayuda:
+      'Para entrar, toque su nombre en la lista de usuarios de prueba. Si eligió otro perfil por error, toque «Cambiar de perfil».',
+  },
+
+  navegacion: {
+    inicio: 'Inicio',
+    ajustes: 'Ajustes',
+    seguimiento: 'Seguimiento',
+    pendientes: 'Pendientes',
+    cuenta: 'Cuenta',
+    panel: 'Panel de demo',
+    perfil: 'Su perfil',
+    entrar: 'Entrar',
+  },
+
+  /** Pantallas que se completan en fases siguientes. */
+  provisional: {
+    llegaEn: 'Esta pantalla se completa en la fase {fase}.',
+    personaMayor: {
+      titulo: 'Platicar con {asistente}',
+      descripcion: 'Aquí estarán el botón «Toque y hable», sus permisos activos y su próximo recordatorio.',
+    },
+    familiar: {
+      titulo: 'Seguimiento',
+      descripcion: 'Aquí estarán las alertas que le lleguen, el resumen semanal y sus contactos.',
+    },
+    coordinacion: {
+      titulo: 'Pendientes de seguimiento humano',
+      descripcion: 'Aquí estarán las alertas que nadie de la familia atendió a tiempo.',
+    },
+    demo: {
+      titulo: 'Panel de demo',
+      descripcion:
+        'Aquí estarán el reloj simulado, la bitácora de eventos, el reinicio de datos y los enlaces de activación.',
+    },
+  },
+
+  inicio: {
+    saludo: '¡Hola, {nombre}!',
+  },
+
+  cuenta: {
+    usuarioActual: 'Usuario de prueba: {etiqueta}',
+    cambiarUsuario: 'Cambiar de usuario',
+    cambiarUsuarioAyuda: 'Regresa a la pantalla de entrada',
+  },
+
   /** Errores de la API por tipo; la app no muestra el `detail` que manda el servidor. */
   errores: {
     red: 'No pudimos conectar con el servidor. Revise su conexión e intente de nuevo.',
@@ -103,7 +195,6 @@ export const copy = {
 
   estadoApi: {
     titulo: 'Estado del servidor',
-    subtitulo: 'Pantalla temporal de la fase 1',
     consultando: 'Consultando…',
     ok: 'Conectado: {status}',
     error: 'Sin conexión con el servidor',
