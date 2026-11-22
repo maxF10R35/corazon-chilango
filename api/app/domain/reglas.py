@@ -45,7 +45,8 @@ def nivel_de(regla: Regla, config: ConfigReglas) -> NivelAlerta:
 
 def cumple_r2(sesiones: Iterable[Sesion], config: ConfigReglas) -> bool:
     """3 de los últimos 5 días con plática con señal del día tristeza/soledad (media o alta)."""
-    con_consentimiento = [s for s in sesiones if s.consentimiento_aplicado]
+    # Lo que la persona marcó "No era así" no cuenta (decisión del asesor en P05).
+    con_consentimiento = [s for s in sesiones if s.consentimiento_aplicado and not s.corregida_por_persona]
     ultimos = list(senales_por_dia(con_consentimiento).values())[-config.r2_ventana_dias :]
     coincidencias = sum(
         1

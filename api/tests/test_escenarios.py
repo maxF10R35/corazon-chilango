@@ -25,7 +25,7 @@ def test_escenario_1_carmen_platica_y_solo_se_guarda_como_se_sintio(bd, servicio
         Confianza.MEDIA,
         ReglaAlerta.NINGUNA,
     )
-    assert len(sesiones_de(bd, "P-0012")) == 6
+    assert len(sesiones_de(bd, "P-0012")) == 20  # 14 de la línea base + 5 de la semana + la de hoy
     assert bd.exec(select(Alerta)).all() == []
 
 

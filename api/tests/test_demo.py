@@ -8,7 +8,7 @@ def test_reset_reinicia_reloj_y_carga_la_semilla(cliente_demo):
     cuerpo = respuesta.json()
     assert cuerpo["reloj"] == "2026-11-23T09:00:00-06:00"
     assert cuerpo["conteos"]["personas"] == 4
-    assert cuerpo["conteos"]["sesiones"] == 12
+    assert cuerpo["conteos"]["sesiones"] == 26
 
 
 def test_usuarios_demo_lista_los_perfiles_sin_comentarios(cliente_demo):

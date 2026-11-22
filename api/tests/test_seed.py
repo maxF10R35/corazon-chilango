@@ -39,7 +39,7 @@ CONTEOS_ESPERADOS = {
     "consentimientos": 19,
     "coordinadores": 1,
     "medicamentos": 3,
-    "sesiones": 12,
+    "sesiones": 26,
     "eventos_tecnicos": 1,
     "rasgos_ficha": 7,
 }
@@ -63,7 +63,7 @@ def test_conteos_por_entidad(session):
     assert contar(session, Consentimiento) == 19
     assert contar(session, Coordinador) == 1
     assert contar(session, Medicamento) == 3
-    assert contar(session, Sesion) == 12
+    assert contar(session, Sesion) == 26
     assert contar(session, EventoTecnico) == 1
     assert contar(session, RasgoFicha) == 7
     assert contar(session, Alerta) == 0
@@ -116,9 +116,12 @@ def test_luis_tiene_2_sesiones_de_soledad_en_sus_ultimas_4(session):
 
 def test_fechas_relativas_se_resuelven_contra_el_reloj(session):
     cargar_semilla(session)
-    # Carmen, "hace_dias": 6, "hora": "10:15" con reloj en lunes 23/11/2026 09:00.
+    # Carmen, "hace_dias": 6, "hora": "10:15" con reloj en lunes 23/11/2026 09:00: su primera de la semana.
+    inicio_semana = datetime(2026, 11, 17, tzinfo=ZONA_CDMX)
     primera = session.exec(
-        select(Sesion).where(Sesion.persona_id == "P-0012").order_by(col(Sesion.inicio))
+        select(Sesion)
+        .where(Sesion.persona_id == "P-0012", Sesion.inicio >= inicio_semana)
+        .order_by(col(Sesion.inicio))
     ).first()
     assert primera.inicio == datetime(2026, 11, 17, 10, 15, tzinfo=ZONA_CDMX)
     assert (primera.fin - primera.inicio).total_seconds() == primera.duracion_seg == 420
@@ -184,7 +187,7 @@ def test_la_tabla_sesion_no_tiene_columnas_de_texto_libre(motor):
 def test_cargar_dos_veces_no_duplica(session):
     cargar_semilla(session)
     assert cargar_semilla(session) == CONTEOS_ESPERADOS
-    assert contar(session, Sesion) == 12
+    assert contar(session, Sesion) == 26
 
 
 # --- Semilla v2 (Don Frank, contactos, crisis y ficha) --------------------------------------------

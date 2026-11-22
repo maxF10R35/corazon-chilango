@@ -56,7 +56,7 @@ como "inconcluso" y no cuentan para ninguna regla. Reglas de interpretación por
   de `tristeza` de ese turno baja un nivel.
 
 Cada plática crea su propia `Sesion`. La continuidad y R2 cuentan **días con plática**, no sesiones, para que
-varias pláticas en un mismo día no pesen más que un día.
+varias pláticas en un mismo día no pesen más que un día. Una sesión que la persona marcó "No era así" no cuenta.
 
 ## 3. Reglas y niveles de alerta
 

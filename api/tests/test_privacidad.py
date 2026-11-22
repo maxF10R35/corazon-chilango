@@ -100,3 +100,20 @@ def test_el_token_de_activacion_no_se_guarda_en_claro(cliente, motor):
     cliente.post("/personas/P-0031/contactos", json=contacto, headers={"X-Demo-User": "F-SALVADOR"})
     (enlace,) = cliente.get("/demo/enlaces", headers={"X-Demo-User": "DEMO"}).json()
     assert normalizar(enlace["token"]) not in volcado_de_la_base(motor)
+
+
+def test_ningun_endpoint_de_familiar_coordinacion_o_demo_devuelve_el_texto(cliente):
+    platicar_por_api(cliente)
+    cliente.post("/demo/reloj", json={"horas": 24}, headers={"X-Demo-User": "DEMO"})  # la R4 llega a Coordinación
+    respuestas = []
+    for quien in ("F-ANA", "F-MARCO", "C-COY01"):
+        h = {"X-Demo-User": quien}
+        lista = cliente.get("/alertas", headers=h).json()["alertas"]
+        respuestas.append(str(lista))
+        respuestas += [cliente.get(f"/alertas/{a['id']}", headers=h).text for a in lista]
+        respuestas += [cliente.get(r, headers=h).text for r in ("/familiar/personas", "/mis/pendientes")]
+        respuestas += [cliente.get(f"/mis/{m}/P-0007", headers=h).text for m in ("tendencia", "continuidad", "linea-base", "evolucion")]
+    respuestas.append(cliente.get("/demo/bitacora", headers={"X-Demo-User": "DEMO"}).text)
+    todo = normalizar(" ".join(respuestas))
+    for marca in MARCAS:
+        assert marca not in todo, marca

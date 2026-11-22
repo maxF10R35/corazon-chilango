@@ -18,9 +18,11 @@ from ..domain.medicamentos import proximo_recordatorio, tomas_de_hoy
 from ..domain.permisos import Accion
 from ..domain.revocacion import revocar_compartir
 from ..domain.vinculos import CambioInvalido, Decision, decidir
-from ..models import Alerta, EventoTecnico, Familiar, Medicamento, TomaMedicamento, Vinculo
-from ..models.enums import EstadoVinculo, TipoConsentimiento, TipoEventoTecnico
+from ..models import Alerta, EventoTecnico, Familiar, Medicamento, RasgoFicha, TomaMedicamento, Vinculo
+from ..models.enums import EstadoRasgo, EstadoVinculo, TipoConsentimiento, TipoEventoTecnico
+from ..servicios import alertas as servicio_alertas
 from ..servicios import contactos
+from ..servicios.reloj import revisar_y_guardar
 from .dependencias import BD, ActorActual, contexto, exigir, recurso
 from .formato import iso
 
@@ -274,3 +276,121 @@ def confirmar_toma(persona_id: str, medicamento_id: int, actor: ActorActual, db:
     db.add(toma)
     db.commit()
     return {"medicamento_id": medicamento_id, "fecha": iso(toma.fecha)}
+
+
+# --- Apoyo humano, "Mis señales" y ficha de conversación ----------------------------------------------------
+
+
+@router.post("/{persona_id}/apoyo-humano")
+def solicitar_apoyo_humano(persona_id: str, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """Botón "Solicitar apoyo humano" (pantalla C): la alerta abierta pasa a Coordinación de inmediato."""
+    revisar_y_guardar(db)
+    ctx = contexto(db, persona_id)
+    ahora = clock.ahora()
+    alerta = servicio_alertas.solicitar_apoyo(db, ctx, actor, ahora)
+    ctx = contexto(db, persona_id)
+    alerta = next(a for a in ctx.alertas if a.id == alerta.id)
+    return servicio_alertas.vista(db, ctx, alerta, actor, ahora)
+
+
+@router.get("/{persona_id}/senales")
+def mis_senales(persona_id: str, actor: ActorActual, db: BD) -> list[dict[str, Any]]:
+    """Ajustes → "Mis señales": cada plática con su señal y confianza, y si la persona dijo "No era así"."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.VER_HISTORIAL_SENALES, recurso(ctx), "Solo la persona ve su historial de señales.")
+    return [
+        {
+            "sesion_id": s.id,
+            "fecha": iso(s.inicio),
+            "senal": s.etiqueta.value,
+            "confianza": s.confianza.value,
+            "mostrar_como": "inconcluso" if s.confianza.value == "baja" else "senal",
+            "corregida_por_persona": s.corregida_por_persona,
+        }
+        for s in sorted(ctx.sesiones, key=lambda s: s.inicio, reverse=True)
+    ]
+
+
+@router.put("/{persona_id}/senales/{sesion_id}/no-era-asi")
+def no_era_asi(persona_id: str, sesion_id: int, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """La persona corrige una señal: deja de contar en la tendencia, la línea base y R2."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.MARCAR_NO_ERA_ASI, recurso(ctx), "Solo la persona corrige sus señales.")
+    sesion = next((s for s in ctx.sesiones if s.id == sesion_id), None)
+    if sesion is None:
+        raise HTTPException(404, "No existe esa plática.")
+    sesion.corregida_por_persona = True
+    db.add(sesion)
+    db.commit()
+    return {"sesion_id": sesion_id, "corregida_por_persona": True}
+
+
+def _rasgo(db, persona_id: str, rasgo_id: int):
+    rasgo = db.get(RasgoFicha, rasgo_id)
+    if rasgo is None or rasgo.persona_id != persona_id:
+        raise HTTPException(404, "No existe ese rasgo.")
+    return rasgo
+
+
+def _vista_rasgo(rasgo) -> dict[str, Any]:
+    return {
+        "id": rasgo.id,
+        "campo": rasgo.campo.value,
+        "valor": rasgo.valor,
+        "origen": rasgo.origen.value,
+        "estado": rasgo.estado.value,
+        "editado_por": rasgo.editado_por,
+        "confirmado_en": iso(rasgo.confirmado_en),
+    }
+
+
+@router.get("/{persona_id}/ficha")
+def ficha(persona_id: str, actor: ActorActual, db: BD) -> list[dict[str, Any]]:
+    """Ficha de conversación (D11): la ven la persona y el familiar principal. Cochi solo usa los confirmados.
+    En P05 no se generan propuestas nuevas con IA (hallazgo 4 de la auditoría, pendiente)."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.VER_FICHA, recurso(ctx), "No tiene permiso para ver la ficha de conversación.")
+    rasgos = db.exec(select(RasgoFicha).where(RasgoFicha.persona_id == persona_id)).all()
+    return [_vista_rasgo(r) for r in rasgos]
+
+
+class EdicionRasgo(BaseModel):
+    valor: str = Field(min_length=1, max_length=200)
+
+
+@router.put("/{persona_id}/ficha/{rasgo_id}")
+def editar_rasgo(persona_id: str, rasgo_id: int, cuerpo: EdicionRasgo, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """El familiar principal edita: queda `editado` y Cochi no lo usa hasta que la persona lo confirme (caso 10)."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.EDITAR_FICHA, recurso(ctx), "Solo el familiar principal edita la ficha.")
+    rasgo = _rasgo(db, persona_id, rasgo_id)
+    rasgo.valor, rasgo.estado, rasgo.editado_por, rasgo.confirmado_en = cuerpo.valor, EstadoRasgo.EDITADO, actor.id, None
+    db.add(rasgo)
+    db.commit()
+    return _vista_rasgo(rasgo)
+
+
+@router.post("/{persona_id}/ficha/{rasgo_id}/{decision}")
+def decidir_rasgo(persona_id: str, rasgo_id: int, decision: str, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """La persona confirma o rechaza un rasgo (normalmente por voz con Cochi)."""
+    if decision not in ("confirmar", "rechazar"):
+        raise HTTPException(404, "Decisión desconocida.")
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.CONFIRMAR_RASGO, recurso(ctx), "Solo la persona confirma los rasgos de su ficha.")
+    rasgo = _rasgo(db, persona_id, rasgo_id)
+    if decision == "confirmar":
+        rasgo.estado, rasgo.confirmado_en = EstadoRasgo.CONFIRMADO, clock.ahora()
+    else:
+        rasgo.estado, rasgo.confirmado_en = EstadoRasgo.RECHAZADO, None
+    db.add(rasgo)
+    db.commit()
+    return _vista_rasgo(rasgo)
+
+
+@router.delete("/{persona_id}/ficha/{rasgo_id}", status_code=204)
+def borrar_rasgo(persona_id: str, rasgo_id: int, actor: ActorActual, db: BD) -> None:
+    """La persona puede borrar cualquier rasgo (docs/09 §3)."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.CONFIRMAR_RASGO, recurso(ctx), "Solo la persona borra rasgos de su ficha.")
+    db.delete(_rasgo(db, persona_id, rasgo_id))
+    db.commit()
