@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
-import { fijarUsuario, type UsuarioDemo } from '../api/client';
+import { fijarUsuario, type BannerAviso, type UsuarioDemo } from '../api/client';
 import { ProveedorTema } from '../theme/TemaContext';
 
 type Sesion = {
@@ -9,6 +9,15 @@ type Sesion = {
   entrar: (usuario: UsuarioDemo) => void;
   salir: () => void;
   alternarContraste: () => void;
+  /** Último aviso a su familia, para el banner discreto de Platicar (solo en memoria). */
+  banner: BannerAviso | null;
+  mostrarBanner: (banner: BannerAviso | null) => void;
+  /** Hubo modo crisis en esta sesión de la app: el botón de crisis se queda en Platicar (guion, cierre_crisis). */
+  huboCrisis: boolean;
+  marcarCrisis: () => void;
+  /** «Silenciar a Cochi»: no lee en voz alta sus respuestas. */
+  silencio: boolean;
+  alternarSilencio: () => void;
 };
 
 const SesionContext = createContext<Sesion | null>(null);
@@ -23,6 +32,9 @@ export function ProveedorSesion({ children, usuarioInicial = null }: { children:
     return usuarioInicial;
   });
   const [altoContraste, setAltoContraste] = useState(false);
+  const [banner, mostrarBanner] = useState<BannerAviso | null>(null);
+  const [huboCrisis, setHuboCrisis] = useState(false);
+  const [silencio, setSilencio] = useState(false);
 
   const entrar = useCallback((elegido: UsuarioDemo) => {
     fijarUsuario(elegido.id);
@@ -31,12 +43,29 @@ export function ProveedorSesion({ children, usuarioInicial = null }: { children:
   const salir = useCallback(() => {
     fijarUsuario(null);
     setUsuario(null);
+    mostrarBanner(null); // lo de una persona no se queda para la siguiente
+    setHuboCrisis(false);
+    setSilencio(false);
   }, []);
   const alternarContraste = useCallback(() => setAltoContraste(actual => !actual), []);
+  const marcarCrisis = useCallback(() => setHuboCrisis(true), []);
+  const alternarSilencio = useCallback(() => setSilencio(actual => !actual), []);
 
   const valor = useMemo(
-    () => ({ usuario, altoContraste, entrar, salir, alternarContraste }),
-    [usuario, altoContraste, entrar, salir, alternarContraste],
+    () => ({
+      usuario,
+      altoContraste,
+      entrar,
+      salir,
+      alternarContraste,
+      banner,
+      mostrarBanner,
+      huboCrisis,
+      marcarCrisis,
+      silencio,
+      alternarSilencio,
+    }),
+    [usuario, altoContraste, entrar, salir, alternarContraste, banner, huboCrisis, marcarCrisis, silencio, alternarSilencio],
   );
   const escala = usuario === null || usuario.rol === 'persona_mayor' ? 'personaMayor' : 'general';
 

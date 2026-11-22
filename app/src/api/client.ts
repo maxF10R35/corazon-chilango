@@ -9,6 +9,7 @@
 
 import { copy } from '../copy/es-MX';
 import type {
+  AlertaVista,
   ContactoDificil,
   ContactoNuevo,
   CampoFormulario,
@@ -120,4 +121,8 @@ export const api = {
     pedir<RasgoFicha>('POST', `${persona(id)}/ficha`, { campo, valor }),
   darDeAltaContacto: (id: string, datos: ContactoNuevo) =>
     pedir<{ familiar_id: string }>('POST', `${persona(id)}/contactos`, datos),
+  confirmarToma: (id: string, medicamentoId: number) =>
+    pedir<{ medicamento_id: number; fecha: string }>('POST', `${persona(id)}/medicamentos/${medicamentoId}/tomas`),
+  borrarHistorial: (id: string) => pedir<{ sesiones_borradas: number }>('DELETE', `${persona(id)}/historial`),
+  alertas: () => pedir<{ alertas: AlertaVista[] }>('GET', '/alertas'),
 };

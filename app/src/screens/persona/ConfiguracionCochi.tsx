@@ -1,11 +1,10 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import * as Speech from 'expo-speech';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { api, type ContactoNuevo, type TipoConsentimiento } from '../../api/client';
-import { BotonEscuchar, OPCIONES_VOZ } from '../../components/BotonEscuchar';
+import { BotonEscuchar } from '../../components/BotonEscuchar';
 import { BotonGrande } from '../../components/BotonGrande';
 import { CampoTexto } from '../../components/CampoTexto';
 import { Chip } from '../../components/Chip';
@@ -22,6 +21,7 @@ import type { PersonaMayorAreaParams } from '../../navigation/tipos';
 import { useSesion } from '../../state/sesion';
 import { useCarga } from '../../state/useCarga';
 import { useTema } from '../../theme/TemaContext';
+import { callar, hablar } from '../../voz/voz';
 import { OpcionesContacto } from './PermisosPersona';
 import { cambiarPermiso, cargarDatosPersona, mensajeDeError, type DatosPersona } from './permisos';
 
@@ -95,10 +95,9 @@ function Asistente({ id, datos, actualizar }: { id: string; datos: DatosPersona;
   // Cochi lee cada paso en cuanto aparece (después del primer toque: el navegador lo exige).
   useEffect(() => {
     if (!empezado) return;
-    void Speech.stop();
-    Speech.speak(texto, OPCIONES_VOZ);
+    hablar(texto);
   }, [empezado, texto]);
-  useEffect(() => () => void Speech.stop(), []);
+  useEffect(() => () => callar(), []);
 
   const avanzar = () => {
     setError(null);
@@ -123,7 +122,7 @@ function Asistente({ id, datos, actualizar }: { id: string; datos: DatosPersona;
     guardarY(() => cambiarPermiso(id, tipo, si, datos.permisos[tipo]?.vigente ?? false, confirmar));
 
   const terminar = () => {
-    void Speech.stop();
+    callar();
     if (navegacion.canGoBack()) navegacion.goBack();
     else navegacion.reset({ index: 0, routes: [{ name: 'Pestanas' }] });
   };

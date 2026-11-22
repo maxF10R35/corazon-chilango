@@ -22,6 +22,13 @@ def test_el_recordatorio_dice_que_medicamento_es_y_si_ya_se_confirmo_hoy(cliente
     assert resumen(cliente, CARMEN, "P-0012")["proximo_recordatorio"]["confirmada"] is True
 
 
+def test_el_recordatorio_dice_si_es_de_hoy_para_no_confirmar_la_toma_de_manana(cliente):
+    assert resumen(cliente, CARMEN, "P-0012")["proximo_recordatorio"]["es_hoy"] is True
+    adelantar(cliente, 11)  # 20:00: el próximo es la pastilla de mañana a las 08:00
+    recordatorio = resumen(cliente, CARMEN, "P-0012")["proximo_recordatorio"]
+    assert (recordatorio["hora"], recordatorio["es_hoy"], recordatorio["confirmada"]) == ("08:00", False, False)
+
+
 # --- Pausa "Estoy de viaje" por días (el reloj simulado decide la fecha) -------------------------------
 
 

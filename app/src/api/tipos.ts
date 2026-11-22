@@ -34,7 +34,14 @@ export type ResumenPersona = {
   nombre: string;
   nombre_pila: string;
   permisos_activos: TipoConsentimiento[];
-  proximo_recordatorio: { medicamento: string; hora: string; cuando: string } | null;
+  proximo_recordatorio: {
+    medicamento_id: number;
+    medicamento: string;
+    hora: string;
+    cuando: string;
+    es_hoy: boolean;
+    confirmada: boolean;
+  } | null;
   pausa_hasta: string | null;
   configuracion_pendiente: boolean;
   contacto_dificil: ContactoDificil | null;
@@ -69,3 +76,9 @@ export type ContactoNuevo = {
   correo: string;
   apodos?: string[];
 };
+
+/** Aviso discreto a la persona fuera de crisis (docs/04 §4): la app arma el texto. */
+export type BannerAviso = { regla: string; para: 'familiar' | 'coordinacion'; nombre: string | null };
+
+/** Lo que la persona ve de sus alertas (solo para saber si hay una R4 abierta). */
+export type AlertaVista = { id: number; regla: string; nivel: number | null; estado: string; abierta: boolean };

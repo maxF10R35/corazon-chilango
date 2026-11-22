@@ -105,6 +105,9 @@ export const copy = {
 
   navegacion: {
     inicio: 'Inicio',
+    platicar: 'Platicar',
+    miFamilia: 'Mi familia',
+    conversacion: 'Platicar con {asistente}',
     ajustes: 'Ajustes',
     seguimiento: 'Seguimiento',
     pendientes: 'Pendientes',
@@ -129,6 +132,14 @@ export const copy = {
       titulo: 'Pendientes de seguimiento humano',
       descripcion: 'Aquí estarán las alertas que nadie de la familia atendió a tiempo.',
     },
+    miFamilia: {
+      titulo: 'Mi familia',
+      descripcion: 'Aquí estarán sus familiares, las solicitudes para ver su resumen y la opción de agregar a alguien.',
+    },
+    conversacion: {
+      titulo: 'Platicar con {asistente}',
+      descripcion: 'Aquí estará la plática con {asistente}: sus mensajes, las frases sugeridas y la lectura en voz alta.',
+    },
     demo: {
       titulo: 'Panel de demo',
       descripcion:
@@ -138,6 +149,69 @@ export const copy = {
 
   inicio: {
     saludo: '¡Hola, {nombre}!',
+  },
+
+  /** Pantalla A · Platicar (docs/04 §3, punto 4). */
+  platicar: {
+    pregunta: '¿Qué desea hacer hoy?',
+    toqueYHable: 'Toque y hable',
+    toqueEtiqueta: 'Toque y hable: platicar con {asistente}',
+    estados: {
+      lista: 'Lista para escucharle',
+      escuchando: 'Escuchando',
+      pensando: 'Pensando',
+    },
+    permisosActivos: 'Sus permisos activos',
+    sinPermisos: 'Sin permisos activos',
+    chips: {
+      compartir_familiar: 'Comparte con su familia',
+      medicamentos: 'Recordatorios',
+      ubicacion: 'Ubicación',
+      escalamiento_coordinacion: 'Aviso a Coordinación',
+      aviso_en_crisis: 'Aviso en momentos difíciles',
+      domicilio_emergencia: 'Domicilio para emergencias',
+    },
+    recordatorio: 'Próximo recordatorio',
+    recordatorioLinea: '{hora} · {medicamento}',
+    manana: 'Mañana',
+    yaMeLaTome: 'Ya me la tomé',
+    yaMeLaTomeEtiqueta: 'Ya me tomé {medicamento}',
+    confirmada: 'Ya la confirmó hoy',
+    dejarDeCompartir: 'Dejar de compartir',
+    entendido: 'Entendido',
+    bannerCoordinacion: 'Coordinación del piloto',
+  },
+
+  /** Botón de crisis (D8): Línea de la Vida, gratuita (docs/04 §3, punto 5). */
+  crisis: {
+    etiqueta: 'Hablar con alguien ahora: llamar a la Línea de la Vida, 800 911 2000',
+    numero: 'Línea de la Vida: 800 911 2000',
+    sinMarcador: 'Si su teléfono no abrió el marcador, marque el 800 911 2000.',
+  },
+
+  /** «Borrar mi historial» (decisión del equipo en P07): en dos pasos. */
+  historial: {
+    preguntaTrasRevocar: {
+      titulo: 'Su historial',
+      mensaje:
+        'Su familia ya no verá su resumen. ¿Quiere conservar las señales de sus pláticas o borrarlas? Si las conserva, puede borrarlas después en Ajustes.',
+      confirmar: 'Borrar mi historial',
+      cancelar: 'Conservar mi historial',
+    },
+    primerPaso: {
+      titulo: 'Borrar mi historial',
+      mensaje:
+        'Se borrarán las señales de cómo se sintió en sus pláticas. Los avisos a su familia y sus permisos se conservan.',
+      confirmar: 'Borrar mi historial',
+      cancelar: 'Cancelar',
+    },
+    segundoPaso: {
+      titulo: '¿De verdad quiere borrarlo?',
+      mensaje: 'Esto no se puede deshacer.',
+      confirmar: 'Sí, borrar',
+      cancelar: 'No, conservarlo',
+    },
+    listo: 'Listo, se borró su historial.',
   },
 
   ajustes: {
@@ -203,7 +277,7 @@ export const copy = {
       titulo: 'Dejar de compartir',
       mensaje:
         'Su familia dejará de ver su resumen y los avisos abiertos se cerrarán. Un aviso por un momento difícil sigue abierto hasta que alguien lo atienda. Puede volver a activarlo cuando quiera.',
-      confirmar: 'Dejar de compartir',
+      confirmar: 'Sí, dejar de compartir',
       cancelar: 'Seguir compartiendo',
     },
     confirmarCrisis: {

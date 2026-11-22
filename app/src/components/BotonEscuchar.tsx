@@ -1,10 +1,10 @@
-import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState } from 'react';
 
 import { copy, formatear } from '../copy/es-MX';
+import { callar, hablar } from '../voz/voz';
 import { BotonGrande } from './BotonGrande';
 
-export const OPCIONES_VOZ: Speech.SpeechOptions = { language: 'es-MX', rate: 0.9 };
+export { OPCIONES_VOZ } from '../voz/voz';
 
 /**
  * Lee un texto en voz alta con la voz del propio teléfono o navegador (expo-speech): el audio no sale del
@@ -16,7 +16,7 @@ export function BotonEscuchar({ texto, tema }: { texto: string; tema: string }) 
 
   useEffect(
     () => () => {
-      if (hablandoRef.current) void Speech.stop();
+      if (hablandoRef.current) callar();
     },
     [],
   );
@@ -28,13 +28,13 @@ export function BotonEscuchar({ texto, tema }: { texto: string; tema: string }) 
 
   const alternar = () => {
     if (hablando) {
-      void Speech.stop();
+      callar();
       terminar();
       return;
     }
     hablandoRef.current = true;
     setHablando(true);
-    Speech.speak(texto, { ...OPCIONES_VOZ, onDone: terminar, onStopped: terminar, onError: terminar });
+    hablar(texto, terminar);
   };
 
   return (

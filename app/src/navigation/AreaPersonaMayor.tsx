@@ -7,6 +7,7 @@ import { Cargando, ErrorCarga } from '../components/EstadoCarga';
 import { Pantalla } from '../components/Pantalla';
 import { ASSISTANT_NAME, copy, formatear } from '../copy/es-MX';
 import { ConfiguracionCochi } from '../screens/persona/ConfiguracionCochi';
+import { ConversacionPersona } from '../screens/persona/ConversacionPersona';
 import { PermisosPersona } from '../screens/persona/PermisosPersona';
 import { useSesion } from '../state/sesion';
 import { useCarga } from '../state/useCarga';
@@ -42,6 +43,11 @@ export function AreaPersonaMayor() {
       }}
     >
       <Area.Screen name="Pestanas" component={PestanasPersonaMayor} options={{ headerShown: false }} />
+      <Area.Screen
+        name="Conversacion"
+        component={ConversacionPersona}
+        options={{ title: formatear(copy.navegacion.conversacion, { asistente: ASSISTANT_NAME }) }}
+      />
       <Area.Screen name="Permisos" component={PermisosPersona} options={{ title: copy.permisos.titulo }} />
       <Area.Screen
         name="Configuracion"

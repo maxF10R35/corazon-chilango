@@ -70,14 +70,14 @@ def resumen(persona_id: str, actor: ActorActual, db: BD) -> dict[str, Any]:
             medicamento, cuando = proximo
             hoy = clock.en_cdmx(ahora).date()
             tomas = db.exec(select(TomaMedicamento).where(TomaMedicamento.medicamento_id == medicamento.id)).all()
-            confirmada = clock.en_cdmx(cuando).date() == hoy and any(
-                t.confirmada and clock.en_cdmx(t.fecha).date() == hoy for t in tomas
-            )
+            es_hoy = clock.en_cdmx(cuando).date() == hoy
+            confirmada = es_hoy and any(t.confirmada and clock.en_cdmx(t.fecha).date() == hoy for t in tomas)
             recordatorio = {
                 "medicamento_id": medicamento.id,
                 "medicamento": medicamento.nombre,
                 "hora": medicamento.hora.strftime("%H:%M"),
                 "cuando": iso(cuando),
+                "es_hoy": es_hoy,
                 "confirmada": confirmada,
             }
     return {

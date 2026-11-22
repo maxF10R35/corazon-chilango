@@ -36,6 +36,7 @@ beforeEach(() => {
   rutas = {
     '/demo/usuarios': { estado: 200, cuerpo: USUARIOS },
     '/personas/P-0012': { estado: 200, cuerpo: CARMEN },
+    '/alertas': { estado: 200, cuerpo: { alertas: [] } },
     '/health': { estado: 200, cuerpo: { status: 'ok', app: 'Corazón Chilango', modo: 'demo' } },
   };
   fetchFalso.mockClear();

@@ -3,6 +3,7 @@
  * real en lo que importa (409 `confirmo_consecuencia` al retirar el aviso en crisis, 409 del domicilio sin permiso).
  */
 import type {
+  AlertaVista,
   ContactoDificil,
   EstadoConsentimiento,
   ResumenPersona,
@@ -51,6 +52,8 @@ export function persona(id: string, nombre: string, activos: TipoConsentimiento[
     } as ResumenPersona,
     consentimientos: TIPOS.map(t => permiso(t, activos.includes(t))) as EstadoConsentimiento[],
     vinculos: [] as VinculoPersona[],
+    alertas: [] as AlertaVista[],
+    sesiones: 3, // pláticas guardadas (sin texto), para «Borrar mi historial»
   };
 }
 
@@ -82,6 +85,7 @@ export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: Usu
       if (ruta === base) return responder(200, estado.resumen);
       if (ruta === `${base}/consentimientos`) return responder(200, estado.consentimientos);
       if (ruta === `${base}/vinculos`) return responder(200, estado.vinculos);
+      if (ruta === '/alertas') return responder(200, { alertas: estado.alertas });
     }
     const cambio = ruta.match(/^\/personas\/[^/]+\/consentimientos\/(\w+)$/);
     if (metodo === 'PUT' && cambio) {
@@ -116,6 +120,16 @@ export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: Usu
       return responder(201, { id: 1, ...cuerpo, origen: 'formulario', estado: 'confirmado', editado_por: null, confirmado_en: HOY });
     }
     if (metodo === 'POST' && ruta === `${base}/contactos`) return responder(201, { familiar_id: 'F-NUEVO', estado: 'invitado' });
+    const toma = ruta.match(/^\/personas\/[^/]+\/medicamentos\/(\d+)\/tomas$/);
+    if (metodo === 'POST' && toma) {
+      if (estado.resumen.proximo_recordatorio?.medicamento_id === Number(toma[1])) estado.resumen.proximo_recordatorio.confirmada = true;
+      return responder(201, { medicamento_id: Number(toma[1]), fecha: HOY });
+    }
+    if (metodo === 'DELETE' && ruta === `${base}/historial`) {
+      const borradas = estado.sesiones;
+      estado.sesiones = 0;
+      return responder(200, { sesiones_borradas: borradas });
+    }
     throw new TypeError(`ruta no simulada: ${metodo} ${ruta}`);
   });
 

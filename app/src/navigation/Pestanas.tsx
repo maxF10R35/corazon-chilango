@@ -8,7 +8,8 @@ import { Cuenta } from '../screens/Cuenta';
 import { PendientesCoordinacion } from '../screens/coordinacion/PendientesCoordinacion';
 import { SeguimientoFamiliar } from '../screens/familiar/SeguimientoFamiliar';
 import { AjustesPersona } from '../screens/persona/AjustesPersona';
-import { InicioPersona } from '../screens/persona/InicioPersona';
+import { MiFamiliaPersona } from '../screens/persona/MiFamiliaPersona';
+import { PlaticarPersona } from '../screens/persona/PlaticarPersona';
 import { useTema } from '../theme/TemaContext';
 import type { CoordinacionParams, FamiliarParams, PersonaMayorParams } from './tipos';
 
@@ -45,9 +46,14 @@ export function PestanasPersonaMayor() {
   return (
     <PersonaMayor.Navigator screenOptions={opciones}>
       <PersonaMayor.Screen
-        name="Inicio"
-        component={InicioPersona}
-        options={{ title: copy.navegacion.inicio, tabBarAccessibilityLabel: copy.navegacion.inicio, tabBarIcon: icono('home-heart') }}
+        name="Platicar"
+        component={PlaticarPersona}
+        options={{ title: copy.navegacion.platicar, tabBarAccessibilityLabel: copy.navegacion.platicar, tabBarIcon: icono('chat-processing-outline') }}
+      />
+      <PersonaMayor.Screen
+        name="MiFamilia"
+        component={MiFamiliaPersona}
+        options={{ title: copy.navegacion.miFamilia, tabBarAccessibilityLabel: copy.navegacion.miFamilia, tabBarIcon: icono('account-group-outline') }}
       />
       <PersonaMayor.Screen
         name="Ajustes"

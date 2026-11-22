@@ -217,6 +217,7 @@ Respuesta `200`:
     "medicamento": "Pastilla de la presión",
     "hora": "08:00",
     "cuando": "2026-11-24T08:00:00-06:00",
+    "es_hoy": false,
     "confirmada": false
   },
   "pausa_hasta": null,
