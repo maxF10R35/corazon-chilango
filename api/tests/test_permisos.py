@@ -213,6 +213,13 @@ def test_caso_6_con_permiso_vencido_el_familiar_no_ve_nada():
 # --- Demo -------------------------------------------------------------------------------------------
 
 
+def test_solo_coordinacion_consulta_su_horario():
+    sin_persona = Recurso(ctx=None, ahora=INICIO)
+    assert puede(COORDINACION, A.VER_HORARIO_COORDINACION, sin_persona)
+    for actor in (PERSONA, PRINCIPAL, ALTERNO, DEMO):
+        assert not puede(actor, A.VER_HORARIO_COORDINACION, sin_persona)
+
+
 def test_demo_solo_controla_el_reloj_la_semilla_y_la_bitacora():
     for accion in (A.ADELANTAR_RELOJ, A.REINICIAR_DEMO, A.VER_BITACORA):
         assert puede(DEMO, accion, Recurso(ctx=None, ahora=INICIO))

@@ -113,6 +113,7 @@ def test_ningun_endpoint_de_familiar_coordinacion_o_demo_devuelve_el_texto(clien
         respuestas += [cliente.get(f"/alertas/{a['id']}", headers=h).text for a in lista]
         respuestas += [cliente.get(r, headers=h).text for r in ("/familiar/personas", "/mis/pendientes")]
         respuestas += [cliente.get(f"/mis/{m}/P-0007", headers=h).text for m in ("tendencia", "continuidad", "linea-base", "evolucion")]
+    respuestas.append(cliente.get("/coordinacion", headers={"X-Demo-User": "C-COY01"}).text)
     respuestas.append(cliente.get("/demo/bitacora", headers={"X-Demo-User": "DEMO"}).text)
     todo = normalizar(" ".join(respuestas))
     for marca in MARCAS:

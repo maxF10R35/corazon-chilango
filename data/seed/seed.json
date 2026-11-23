@@ -50,7 +50,7 @@
     {"persona_id": "P-0031", "tipo": "domicilio_emergencia", "vigente": true, "otorgado_hace_dias": 20, "vence_en_dias": 345}
   ],
   "coordinacion": [
-    {"id": "C-COY01", "nombre": "Coordinación piloto Coyoacán", "horario_cobertura": "lun-sáb 09:00-19:00"}
+    {"id": "C-COY01", "nombre": "Coordinación piloto Coyoacán", "horario_cobertura": "lun-vie 09:00-18:00; sáb 10:00-15:00"}
   ],
   "medicamentos": [
     {"persona_id": "P-0012", "nombre": "Calcio", "hora": "19:30", "activo": true},

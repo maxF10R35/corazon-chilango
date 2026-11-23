@@ -56,6 +56,7 @@ class Accion(StrEnum):
     VER_CONTACTOS = "ver_contactos"  # P08: lista de contactos en orden (persona y familiar principal)
     PEDIR_CONTACTO = "pedir_contacto"  # P07: la persona pide a su principal que agregue a alguien (R5)
     BORRAR_HISTORIAL = "borrar_historial"  # P07: la persona borra las señales de sus pláticas
+    VER_HORARIO_COORDINACION = "ver_horario_coordinacion"  # P09: su perfil y horario de cobertura
 
 
 @dataclass(frozen=True)
@@ -104,6 +105,8 @@ _SOBRE_UNA_ALERTA = frozenset(
 def puede(actor: Actor, accion: Accion, recurso: Recurso) -> bool:
     if accion in _DEMO:
         return actor.rol == Rol.DEMO
+    if accion == A.VER_HORARIO_COORDINACION:
+        return actor.rol == Rol.COORDINACION  # no es sobre una persona: no lleva contexto
     if actor.rol == Rol.DEMO or recurso.ctx is None:
         return False
     if recurso.alerta is not None and recurso.alerta.persona_id != recurso.ctx.persona_id:

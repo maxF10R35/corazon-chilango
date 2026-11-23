@@ -54,6 +54,7 @@
 | `GET` | `/alertas/{alerta_id}` | Quien recibió la alerta · Coordinación en Pendiente · Persona mayor |
 | `POST` | `/alertas/{alerta_id}/abrir` | Familiar que la tiene asignada (Notificada → En revisión) |
 | `POST` | `/alertas/{alerta_id}/accion` | Familiar que la recibió · Coordinación en Pendiente (`llamo_911` solo en nivel 4) |
+| `GET` | `/coordinacion` | Coordinación (su horario de cobertura con el reloj simulado) |
 | `GET` | `/mis/tendencia/{persona_id}` | Familiar principal · Persona mayor (la suya) |
 | `GET` | `/mis/continuidad/{persona_id}` | Familiar principal · Persona mayor (la suya) |
 | `GET` | `/mis/linea-base/{persona_id}` | Familiar principal · Persona mayor (la suya) |
@@ -1063,6 +1064,43 @@ Respuesta `201`:
 }
 ```
 
+## Coordinación
+
+### `GET /coordinacion`
+
+**Quién la usa:** Coordinación (su horario de cobertura con el reloj simulado)
+
+Ejemplo: `GET /coordinacion` · `X-Demo-User: C-COY01`
+
+Respuesta `200`:
+
+```json
+{
+  "id": "C-COY01",
+  "nombre": "Coordinación piloto Coyoacán",
+  "horario": [
+    {
+      "dia": 1,
+      "desde": "09:00",
+      "hasta": "18:00"
+    },
+    {
+      "dia": 2,
+      "desde": "09:00",
+      "hasta": "18:00"
+    },
+    {
+      "dia": 3,
+      "desde": "09:00",
+      "hasta": "18:00"
+    },
+    "… 4 más"
+  ],
+  "en_horario": false,
+  "abre_en": "2026-11-24T09:00:00-06:00"
+}
+```
+
 ## MIS (se calcula, no se guarda)
 
 ### `GET /mis/tendencia/{persona_id}`
@@ -1300,33 +1338,99 @@ Respuesta `200`:
       "fecha": "2026-11-23T09:00:00-06:00",
       "alerta_id": 1,
       "persona_id": "P-0007",
+      "persona_alias": "Don Luis",
       "regla": "R2",
       "de_estado": null,
       "a_estado": "Nueva",
       "actor_id": "sistema",
+      "actor_tipo": "sistema",
+      "actor_nombre": null,
       "motivo": "Regla R2"
     },
     {
       "fecha": "2026-11-23T09:00:00-06:00",
       "alerta_id": 1,
       "persona_id": "P-0007",
+      "persona_alias": "Don Luis",
       "regla": "R2",
       "de_estado": "Nueva",
       "a_estado": "Notificada",
       "actor_id": "sistema",
+      "actor_tipo": "sistema",
+      "actor_nombre": null,
       "motivo": null
     },
     {
       "fecha": "2026-11-23T09:00:00-06:00",
       "alerta_id": 1,
       "persona_id": "P-0007",
+      "persona_alias": "Don Luis",
       "regla": "R2",
       "de_estado": "Notificada",
       "a_estado": "En revisión",
       "actor_id": "F-ANA",
+      "actor_tipo": "familiar",
+      "actor_nombre": "Ana",
       "motivo": null
     },
     "… 3 más"
+  ],
+  "sesiones": [
+    {
+      "fecha": "2026-11-03T10:00:00-06:00",
+      "persona_id": "P-0012",
+      "persona_alias": "Doña Carmen",
+      "duracion_seg": 300,
+      "consentimiento_aplicado": true,
+      "etiqueta": "tranquilidad",
+      "confianza": "media",
+      "subsenales": [],
+      "senal_apertura": "tranquilidad",
+      "senal_cierre": "tranquilidad",
+      "hubo_malestar_fisico": false,
+      "version_clasificador": "demo-reglas-0.2",
+      "experimental": true,
+      "corregida_por_persona": false,
+      "regla_alerta": "0",
+      "alerta_id": null
+    },
+    {
+      "fecha": "2026-11-04T10:30:00-06:00",
+      "persona_id": "P-0012",
+      "persona_alias": "Doña Carmen",
+      "duracion_seg": 315,
+      "consentimiento_aplicado": true,
+      "etiqueta": "alegría",
+      "confianza": "media",
+      "subsenales": [],
+      "senal_apertura": "alegría",
+      "senal_cierre": "alegría",
+      "hubo_malestar_fisico": false,
+      "version_clasificador": "demo-reglas-0.2",
+      "experimental": true,
+      "corregida_por_persona": false,
+      "regla_alerta": "0",
+      "alerta_id": null
+    },
+    {
+      "fecha": "2026-11-05T09:45:00-06:00",
+      "persona_id": "P-0012",
+      "persona_alias": "Doña Carmen",
+      "duracion_seg": 330,
+      "consentimiento_aplicado": true,
+      "etiqueta": "tranquilidad",
+      "confianza": "media",
+      "subsenales": [],
+      "senal_apertura": "tranquilidad",
+      "senal_cierre": "tranquilidad",
+      "hubo_malestar_fisico": false,
+      "version_clasificador": "demo-reglas-0.2",
+      "experimental": true,
+      "corregida_por_persona": false,
+      "regla_alerta": "0",
+      "alerta_id": null
+    },
+    "… 24 más"
   ],
   "tecnicos": [
     {

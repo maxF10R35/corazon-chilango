@@ -39,7 +39,7 @@ def _nombre(db: Session, tipo: TipoResponsable | None, responsable_id: str | Non
     return familiar.nombre_pila if familiar else responsable_id
 
 
-def _actor(db: Session, actor_id: str | None) -> dict[str, str | None]:
+def actor_de(db: Session, actor_id: str | None) -> dict[str, str | None]:
     """Quién hizo algo en la alerta, como datos (P08): la app arma «Ana marcó…», nunca muestra IDs."""
     if actor_id is None or actor_id == SISTEMA:
         return {"actor_tipo": "sistema", "actor_nombre": None}
@@ -131,13 +131,13 @@ def detalle(db: Session, ctx: ContextoPersona, alerta: Alerta, actor: Actor, aho
                 "de_estado": e.de_estado.value if e.de_estado else None,
                 "a_estado": e.a_estado.value,
                 "actor_id": e.actor_id,
-                **_actor(db, e.actor_id),
+                **actor_de(db, e.actor_id),
                 "motivo": e.motivo,
             }
             for e in eventos
         ],
         "acciones": [
-            {"tipo": a.tipo.value, "actor_id": a.actor_id, **_actor(db, a.actor_id), "nota": a.nota, "fecha": iso(a.fecha)}
+            {"tipo": a.tipo.value, "actor_id": a.actor_id, **actor_de(db, a.actor_id), "nota": a.nota, "fecha": iso(a.fecha)}
             for a in sorted(acciones, key=lambda a: a.fecha)
         ],
     }

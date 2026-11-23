@@ -10,9 +10,10 @@ from sqlmodel import Session, col, select
 from ..db import get_session
 from ..domain import clock
 from ..domain.permisos import Accion, Recurso
-from ..models import Alerta, EventoAlerta, EventoTecnico
+from ..models import Alerta, EventoAlerta, EventoTecnico, Persona, Sesion
 from ..seed import cargar_semilla
 from ..servicios import contactos
+from ..servicios.alertas import actor_de
 from ..servicios.reloj import proximo_vencimiento, revisar_y_guardar
 from ..servicios.usuarios import usuarios_disponibles
 from . import sesiones as router_sesiones
@@ -79,10 +80,13 @@ def ir_al_proximo_vencimiento(actor: ActorActual, db: BD) -> dict[str, Any]:
 
 @router.get("/bitacora")
 def bitacora(actor: ActorActual, db: BD) -> dict[str, list[dict[str, Any]]]:
-    """Eventos de alerta y técnicos, en orden. Sin texto de conversación (no existe en la BD)."""
+    """Eventos de alerta (con quién hizo cada cambio), pláticas y eventos técnicos, en orden. De las pláticas solo
+    los campos que se guardan (CLAUDE.md, regla 1): el texto no existe en la BD."""
     _panel(actor, Accion.VER_BITACORA)
+    alias = {p.id: p.alias for p in db.exec(select(Persona)).all()}
     reglas = {a.id: a for a in db.exec(select(Alerta)).all()}
     eventos = db.exec(select(EventoAlerta).order_by(col(EventoAlerta.fecha), col(EventoAlerta.id))).all()
+    sesiones = db.exec(select(Sesion).order_by(col(Sesion.inicio), col(Sesion.id))).all()
     tecnicos = db.exec(select(EventoTecnico).order_by(col(EventoTecnico.fecha), col(EventoTecnico.id))).all()
     return {
         "alertas": [
@@ -90,13 +94,36 @@ def bitacora(actor: ActorActual, db: BD) -> dict[str, list[dict[str, Any]]]:
                 "fecha": _iso(e.fecha),
                 "alerta_id": e.alerta_id,
                 "persona_id": reglas[e.alerta_id].persona_id,
+                "persona_alias": alias.get(reglas[e.alerta_id].persona_id),
                 "regla": reglas[e.alerta_id].regla.value,
                 "de_estado": e.de_estado.value if e.de_estado else None,
                 "a_estado": e.a_estado.value,
                 "actor_id": e.actor_id,
+                **actor_de(db, e.actor_id),
                 "motivo": e.motivo,
             }
             for e in eventos
+        ],
+        "sesiones": [
+            {
+                "fecha": _iso(s.inicio),
+                "persona_id": s.persona_id,
+                "persona_alias": alias.get(s.persona_id),
+                "duracion_seg": s.duracion_seg,
+                "consentimiento_aplicado": s.consentimiento_aplicado,
+                "etiqueta": s.etiqueta.value,
+                "confianza": s.confianza.value,
+                "subsenales": list(s.subsenales),
+                "senal_apertura": s.senal_apertura.value if s.senal_apertura else None,
+                "senal_cierre": s.senal_cierre.value if s.senal_cierre else None,
+                "hubo_malestar_fisico": s.hubo_malestar_fisico,
+                "version_clasificador": s.version_clasificador,
+                "experimental": s.experimental,
+                "corregida_por_persona": s.corregida_por_persona,
+                "regla_alerta": s.regla_alerta.value,
+                "alerta_id": s.alerta_id,
+            }
+            for s in sesiones
         ],
         "tecnicos": [
             {"fecha": _iso(t.fecha), "persona_id": t.persona_id, "tipo": t.tipo.value, "motivo": t.motivo}

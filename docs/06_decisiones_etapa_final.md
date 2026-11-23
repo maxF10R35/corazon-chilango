@@ -20,9 +20,11 @@ o de una organización aliada de la alcaldía, con capacitación básica en prim
 - **Qué hace**: llama a la persona mayor y/o a sus contactos, registra cada intento, deriva a servicios
   (Línea de la Vida, servicios de la alcaldía) y cierra la alerta con motivo.
 - **Qué queda registrado**: cada intento y el cierre con fecha, hora, quién y motivo. Bitácora no borrable.
-- **Plazos**: horario de cobertura definido (p. ej. lunes a sábado 9:00–19:00 🔎). Con dos familiares en la
-  jerarquía, su tolerancia es de 30 min en nivel 3, 4 h en nivel 2 y 22 h en nivel 1; en nivel 4 es responsable
-  desde el inicio con 15 min (`01` §6). Fuera de horario la alerta queda visible y el sistema **no promete emergencia**.
+- **Plazos**: horario de cobertura (decisión del equipo en P09): **lunes a viernes de 9:00 a 18:00, sábados de
+  10:00 a 15:00; domingo sin servicio**. Con dos familiares en la jerarquía, su tolerancia es de 30 min en nivel 3,
+  4 h en nivel 2 y 22 h en nivel 1; en nivel 4 es responsable desde el inicio con 15 min (`01` §6). Fuera de horario
+  la alerta queda visible, Coordinación ve cuándo vuelve a haber servicio, los plazos **no** se pausan y el sistema
+  **no promete emergencia** ("Este servicio no es de emergencia").
 - **Sin consentimiento de escalamiento**: la alerta queda como "Pendiente de seguimiento humano" visible para la
   persona y sus familiares, sin asignarse, y se registra el motivo.
 

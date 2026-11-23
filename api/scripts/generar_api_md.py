@@ -70,6 +70,7 @@ ROLES: dict[tuple[str, str], str] = {
     ("POST", "/demo/reloj/proximo-vencimiento"): "Panel de demo",
     ("GET", "/demo/bitacora"): "Panel de demo",
     ("GET", "/demo/enlaces"): "Panel de demo",
+    ("GET", "/coordinacion"): "Coordinación (su horario de cobertura con el reloj simulado)",
     ("POST", "/demo/reset"): "Panel de demo",
 }
 
@@ -82,6 +83,7 @@ SECCIONES = {
     "/contactos": "Persona mayor y su red",
     "/familiar": "Familiar",
     "/alertas": "Alertas",
+    "/coordinacion": "Coordinación",
     "/mis": "MIS (se calcula, no se guarda)",
     "/demo": "Panel de demo (simulado)",
 }
@@ -137,6 +139,7 @@ def recorrer(r: Recorrido) -> None:
     r("POST", "/demo/reloj/proximo-vencimiento", "DEMO")  # Marco → Coordinación
     r("GET", "/demo/reloj", "DEMO")
     r("GET", "/alertas", "C-COY01")
+    r("GET", "/coordinacion", "C-COY01")  # lunes 20:00: fuera de horario
     nota = "Llamé a Don Luis; está bien y su hija lo visita el sábado."
     r("POST", "/alertas/{alerta_id}/accion", "C-COY01", {"tipo": "llame", "nota": nota}, alerta_id=alerta)
     r("GET", "/demo/bitacora", "DEMO")

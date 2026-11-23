@@ -14,7 +14,7 @@ Si un elemento de pantalla no tiene fila aquí, **no se muestra**.
 | `TokenActivacion` | id, familiar_id, hash_token, expira_en, usado_en | Un solo uso, ⚙ 72 h. Nunca se guarda el token en claro |
 | `Consentimiento` | persona_id, tipo (`compartir_familiar`, `medicamentos`, `ubicacion`, `escalamiento_coordinacion`, `aviso_en_crisis`, `domicilio_emergencia`), vigente, otorgado_en, vence_en, revocado_en | Historial: cada cambio es una fila nueva. `vigente` se calcula con el reloj (otorgado, no revocado y `vence_en` posterior). Un "no" en la configuración inicial queda como fila sin otorgar y sin fechas (P06); mientras la persona no tenga ninguna fila, su configuración inicial está pendiente |
 | `RasgoFicha` | id, persona_id, campo (`nombre_preferido/trato/estilo/diccionario_personal/temas_que_alegran/temas_sensibles/habitual/preferencias`), valor, origen (`formulario/ia_primera_sesion/ia_semanal/familiar`), estado (`propuesto/editado/confirmado/rechazado`), editado_por, confirmado_en | Solo `confirmado` llega a Cochi. `valor` es una frase aprobada, nunca un fragmento literal de la plática |
-| `Coordinador` | id (`C-COY01`), nombre, horario_cobertura | Rol "seguimiento humano" del piloto |
+| `Coordinador` | id (`C-COY01`), nombre, horario_cobertura (`"lun-vie 09:00-18:00; sáb 10:00-15:00"`: un día que no aparece no tiene servicio) | Rol "seguimiento humano" del piloto. `GET /coordinacion` da el horario y si el reloj simulado está dentro (`06` §A) |
 
 ### TPS
 | Entidad | Campos | Notas |
