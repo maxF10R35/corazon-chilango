@@ -3,7 +3,7 @@ con las pláticas (sin texto) y el nombre de quien hizo cada cambio."""
 
 import pytest
 
-from tests.api_demo import ANA, CARMEN, COORD, DEMO, LUIS, adelantar, alertas, platicar
+from tests.api_demo import ANA, CARMEN, COORD, DEMO, FER, LUIS, SALVADOR, adelantar, alertas, platicar
 
 HORARIO_DEL_EQUIPO = [
     {"dia": 1, "desde": "09:00", "hasta": "18:00"},
@@ -142,3 +142,31 @@ def test_cada_evento_de_la_bitacora_dice_quien_lo_hizo(cliente):
         ("Pendiente de seguimiento humano", "sistema", None),
         ("Atendida", "coordinacion", None),
     ]
+
+
+# --- Enlaces de activación del Panel (P09 paso C) -------------------------------------------------------------
+
+
+def test_los_enlaces_dicen_para_quien_son_y_si_ya_se_usaron(cliente):
+    assert cliente.post("/personas/P-0031/contactos", json=FER, headers=SALVADOR).status_code == 201
+    (enlace,) = cliente.get("/demo/enlaces", headers=DEMO).json()
+    assert set(enlace) == {"familiar_id", "nombre_pila", "parentesco", "persona_alias", "correo", "token", "enlace", "estado"}
+    assert (enlace["nombre_pila"], enlace["parentesco"], enlace["persona_alias"]) == ("Fer", "nieta", "Don Frank")
+    assert (enlace["correo"], enlace["estado"]) == ("fer@ejemplo.com", "sin_usar")
+
+    assert cliente.post("/contactos/activar", json={"token": enlace["token"]}).status_code == 200
+    (usado,) = cliente.get("/demo/enlaces", headers=DEMO).json()
+    assert usado["estado"] == "usado"
+
+
+def test_un_enlace_sin_usar_vence_a_las_72_horas(cliente):
+    cliente.post("/personas/P-0031/contactos", json=FER, headers=SALVADOR)
+    adelantar(cliente, 71)
+    assert cliente.get("/demo/enlaces", headers=DEMO).json()[0]["estado"] == "sin_usar"
+    adelantar(cliente, 1)
+    assert cliente.get("/demo/enlaces", headers=DEMO).json()[0]["estado"] == "vencido"
+
+
+def test_los_eventos_tecnicos_dicen_de_quien_son(cliente):
+    tecnicos = cliente.get("/demo/bitacora", headers=DEMO).json()["tecnicos"]
+    assert [(t["persona_id"], t["persona_alias"], t["tipo"]) for t in tecnicos] == [("P-0007", "Don Luis", "solicitud_acceso")]

@@ -10,7 +10,7 @@ from sqlmodel import Session, col, select
 from ..db import get_session
 from ..domain import clock
 from ..domain.permisos import Accion, Recurso
-from ..models import Alerta, EventoAlerta, EventoTecnico, Persona, Sesion
+from ..models import Alerta, EventoAlerta, EventoTecnico, Familiar, Persona, Sesion, Vinculo
 from ..seed import cargar_semilla
 from ..servicios import contactos
 from ..servicios.alertas import actor_de
@@ -126,14 +126,36 @@ def bitacora(actor: ActorActual, db: BD) -> dict[str, list[dict[str, Any]]]:
             for s in sesiones
         ],
         "tecnicos": [
-            {"fecha": _iso(t.fecha), "persona_id": t.persona_id, "tipo": t.tipo.value, "motivo": t.motivo}
+            {
+                "fecha": _iso(t.fecha),
+                "persona_id": t.persona_id,
+                "persona_alias": alias.get(t.persona_id),
+                "tipo": t.tipo.value,
+                "motivo": t.motivo,
+            }
             for t in tecnicos
         ],
     }
 
 
 @router.get("/enlaces")
-def enlaces_de_activacion(actor: ActorActual) -> list[dict[str, str]]:
-    """Correos simulados con el enlace de activación de cada contacto nuevo (en la demo no se envían correos)."""
+def enlaces_de_activacion(actor: ActorActual, db: BD) -> list[dict[str, Any]]:
+    """Correos simulados con el enlace de activación de cada contacto nuevo (en la demo no se envían correos):
+    para quién es, de quién es contacto y si el enlace sigue sin usar, ya se usó o venció."""
     _panel(actor, Accion.VER_ENLACES_ACTIVACION)
-    return list(contactos.BUZON)
+    ahora = clock.ahora()
+    enlaces = []
+    for correo in contactos.BUZON:
+        familiar = db.get(Familiar, correo["familiar_id"])
+        vinculo = db.exec(select(Vinculo).where(Vinculo.familiar_id == correo["familiar_id"])).first()
+        persona = db.get(Persona, vinculo.persona_id) if vinculo else None
+        enlaces.append(
+            {
+                **correo,
+                "nombre_pila": familiar.nombre_pila if familiar else None,
+                "parentesco": vinculo.parentesco if vinculo else None,
+                "persona_alias": persona.alias if persona else None,
+                "estado": contactos.estado_del_enlace(db, correo["token"], ahora),
+            }
+        )
+    return enlaces

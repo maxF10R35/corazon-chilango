@@ -12,6 +12,8 @@ import { copy } from '../copy/es-MX';
 import type {
   AdelantoDemo,
   AlertaVista,
+  Bitacora,
+  EnlaceActivacion,
   ContactoDificil,
   Continuidad,
   DetalleAlerta,
@@ -135,7 +137,12 @@ export const api = {
     adelantar: (horas: number) => pedir<AdelantoDemo>('POST', '/demo/reloj', { horas }, USUARIO_PANEL),
     proximoVencimiento: () => pedir<AdelantoDemo>('POST', '/demo/reloj/proximo-vencimiento', undefined, USUARIO_PANEL),
     reiniciar: () => pedir<ReinicioDemo>('POST', '/demo/reset', undefined, USUARIO_PANEL),
+    bitacora: () => pedir<Bitacora>('GET', '/demo/bitacora', undefined, USUARIO_PANEL),
+    enlaces: () => pedir<EnlaceActivacion[]>('GET', '/demo/enlaces', undefined, USUARIO_PANEL),
   },
+  /** El contacto nuevo todavía no tiene cuenta: va sin X-Demo-User, solo con el token del correo simulado. */
+  activarContacto: (token: string) =>
+    pedir<{ familiar_id: string; estado: string }>('POST', '/contactos/activar', { token }, null),
 
   persona: (id: string) => pedir<ResumenPersona>('GET', persona(id)),
   consentimientos: (id: string) => pedir<EstadoConsentimiento[]>('GET', `${persona(id)}/consentimientos`),

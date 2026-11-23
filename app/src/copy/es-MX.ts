@@ -98,6 +98,72 @@ export const copy = {
       cancelar: 'Cancelar',
     },
     reiniciado: 'Datos reiniciados. Ahora es {hora}.',
+    /** Bitácora (docs/05, escenarios 1 a 3): solo lo que se guarda; nunca el texto de una plática. */
+    bitacora: {
+      titulo: 'Bitácora',
+      nota: 'Solo lo que el sistema guarda. El texto de las pláticas no se guarda en ningún lado.',
+      queMostrar: 'Qué mostrar',
+      queAlerta: 'De qué alerta',
+      vistas: {
+        alertas: 'Eventos de alertas',
+        sesiones: 'Pláticas',
+        tecnicos: 'Eventos técnicos',
+      },
+      todas: 'Todas las alertas',
+      filtro: 'Alerta {id} · {regla} · {persona}',
+      evento: '{fecha} · Alerta {id} · {regla} · {persona}',
+      creada: 'Se creó como «{a}»',
+      cambio: '{de} → {a}',
+      sinCambio: 'Sigue en «{a}»',
+      quien: '{actor}: {motivo}',
+      actores: {
+        sistema: 'Sistema',
+        coordinacion: 'Coordinación',
+      },
+      sinEventos: 'Todavía no hay eventos de alertas.',
+      platica: '{fecha} · {persona} · {duracion}',
+      minutos: '{n} min',
+      menosDeUnMinuto: 'menos de 1 min',
+      version: 'Versión {version}',
+      experimental: 'Versión {version} · experimental',
+      consentimiento: 'Consentimiento aplicado: {si}',
+      reglaNinguna: 'Regla de alerta: 0 (ninguna)',
+      reglaAlerta: 'Regla de alerta: {regla} · alerta {id}',
+      aperturaCierre: 'Al empezar: {apertura} · al terminar: {cierre}',
+      malestar: 'Mencionó malestar físico (solo sí o no)',
+      corregida: 'La persona dijo «No era así»',
+      verTodas: 'Ver las {n} pláticas',
+      sinPlaticas: 'Todavía no hay pláticas guardadas.',
+      tecnico: '{fecha} · {persona}',
+      tipos: {
+        sesion_sin_consentimiento: 'Plática sin consentimiento vigente: no se guardó nada de ella',
+        solicitud_acceso: 'Solicitud de acceso de un familiar',
+        historial_borrado: 'La persona borró su historial de señales',
+      } as Record<string, string>,
+      sinTecnicos: 'Todavía no hay eventos técnicos.',
+    },
+    /** Enlaces de activación simulados (docs/09 §2): en la demo no se envían correos. */
+    enlaces: {
+      titulo: 'Enlaces de activación',
+      nota: 'Correos simulados: en la demo no se envía ningún correo. Cada enlace sirve una sola vez y tiene fecha de vencimiento.',
+      para: 'Para {nombre} ({correo})',
+      deQuien: 'Contacto de {persona} ({parentesco})',
+      estados: {
+        sin_usar: 'Sin usar',
+        usado: 'Ya se usó',
+        vencido: 'Venció',
+      },
+      activar: 'Activar y entrar como {nombre}',
+      yaNoSirve: 'Ese enlace ya se usó o ya venció.',
+      sinEnlaces: 'No hay enlaces. Aparecen cuando alguien da de alta un contacto nuevo.',
+    },
+    /** Escenario 8, paso 1: pospuesto por el hallazgo 4 (decisión del equipo en P09). */
+    ficha: {
+      titulo: 'Ficha de conversación',
+      generar: 'Generar propuesta de ficha',
+      pendiente:
+        'Pendiente de decisión del equipo: si se guardan o no los rasgos que propone la IA antes de que la persona los confirme (hallazgo 4). Mientras tanto, la ficha usa los rasgos de la semilla.',
+    },
   },
 
   /** Pantallas de entrada (docs/04 §3, puntos 1 y 2). Autenticación simulada: se elige un usuario de prueba. */

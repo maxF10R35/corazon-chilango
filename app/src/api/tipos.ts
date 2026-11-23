@@ -12,6 +12,50 @@ export type UsuarioDemo = { id: string; rol: Rol; etiqueta: string };
 export type RelojDemo = { ahora: string };
 export type AdelantoDemo = { ahora: string; eventos_aplicados: number };
 export type ReinicioDemo = { reloj: string; conteos: Record<string, number> };
+/** Bitácora del Panel: eventos de alerta, pláticas (solo lo que se guarda) y eventos técnicos. */
+export type EventoBitacora = {
+  fecha: string;
+  alerta_id: number;
+  persona_id: string;
+  persona_alias: string | null;
+  regla: string;
+  de_estado: EstadoAlerta | null;
+  a_estado: EstadoAlerta;
+  actor_id: string;
+  actor_tipo: 'sistema' | 'familiar' | 'persona' | 'coordinacion';
+  actor_nombre: string | null;
+  motivo: string | null;
+};
+export type SesionBitacora = {
+  fecha: string;
+  persona_id: string;
+  persona_alias: string | null;
+  duracion_seg: number;
+  consentimiento_aplicado: boolean;
+  etiqueta: string;
+  confianza: 'baja' | 'media' | 'alta';
+  subsenales: string[];
+  senal_apertura: string | null;
+  senal_cierre: string | null;
+  hubo_malestar_fisico: boolean;
+  version_clasificador: string;
+  experimental: boolean;
+  corregida_por_persona: boolean;
+  regla_alerta: string;
+  alerta_id: number | null;
+};
+export type TecnicoBitacora = { fecha: string; persona_id: string; persona_alias: string | null; tipo: string; motivo: string | null };
+export type Bitacora = { alertas: EventoBitacora[]; sesiones: SesionBitacora[]; tecnicos: TecnicoBitacora[] };
+export type EnlaceActivacion = {
+  familiar_id: string;
+  nombre_pila: string | null;
+  parentesco: string | null;
+  persona_alias: string | null;
+  correo: string;
+  token: string;
+  enlace: string;
+  estado: 'sin_usar' | 'usado' | 'vencido';
+};
 
 export type TipoConsentimiento =
   | 'compartir_familiar'

@@ -17,6 +17,8 @@ import { useSesion } from '../../state/sesion';
 import { useCarga } from '../../state/useCarga';
 import { ProveedorTema, useTema } from '../../theme/TemaContext';
 import { mensajeDeError } from '../persona/permisos';
+import { BitacoraDemo } from './BitacoraDemo';
+import { EnlacesDemo } from './EnlacesDemo';
 
 const p = copy.panel;
 const ADELANTOS = [1, 24, 72] as const;
@@ -48,12 +50,15 @@ function ContenidoPanel() {
   const { confirmar, dialogo } = useConfirmacion();
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  /** Sube después de mover el reloj o reiniciar: la bitácora y los enlaces se vuelven a consultar. */
+  const [version, setVersion] = useState(0);
 
   const ejecutar = async (accion: () => Promise<string | null>) => {
     setOcupado(true);
     setAviso(null);
     try {
       setAviso(await accion());
+      setVersion(v => v + 1);
     } catch (e) {
       setAviso(mensajeDeError(e));
     } finally {
@@ -179,6 +184,25 @@ function ContenidoPanel() {
             onPress={salir}
           />
         )}
+      </Tarjeta>
+
+      <BitacoraDemo version={version} />
+      <EnlacesDemo version={version} />
+
+      <Tarjeta>
+        <Texto tamano="subtitulo" peso="extra" accessibilityRole="header">
+          {p.ficha.titulo}
+        </Texto>
+        <BotonGrande
+          texto={p.ficha.generar}
+          variante="secundario"
+          icono="account-heart-outline"
+          deshabilitado
+          onPress={() => undefined}
+        />
+        <Texto tamano="chico" color="textoSecundario">
+          {p.ficha.pendiente}
+        </Texto>
       </Tarjeta>
 
       <Tarjeta acento="accionBorde">

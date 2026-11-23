@@ -1436,6 +1436,7 @@ Respuesta `200`:
     {
       "fecha": "2026-11-21T09:00:00-06:00",
       "persona_id": "P-0007",
+      "persona_alias": "Don Luis",
       "tipo": "solicitud_acceso",
       "motivo": "F-ROBERTO pidió acceso"
     }
@@ -1457,7 +1458,11 @@ Respuesta `200`:
     "familiar_id": "F-FER",
     "correo": "fer@ejemplo.com",
     "token": "<token de un solo uso>",
-    "enlace": "/contactos/activar?token=<token>"
+    "enlace": "/contactos/activar?token=<token>",
+    "nombre_pila": "Fer",
+    "parentesco": "nieta",
+    "persona_alias": "Don Frank",
+    "estado": "sin_usar"
   }
 ]
 ```

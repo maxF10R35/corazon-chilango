@@ -88,11 +88,27 @@ def r5_valida(alerta: Alerta | None, persona_id: str) -> bool:
     return alerta is not None and alerta.regla == Regla.R5 and alerta.persona_id == persona_id
 
 
+def _registro(db: Session, token: str) -> TokenActivacion | None:
+    return db.exec(select(TokenActivacion).where(TokenActivacion.hash_token == _hash(token))).first()
+
+
+def _vencido(registro: TokenActivacion, ahora: datetime) -> bool:
+    return registro.expira_en <= ahora
+
+
+def estado_del_enlace(db: Session, token: str, ahora: datetime) -> str:
+    """Para el Panel de demo: "sin_usar", "usado" o "vencido" (con la misma regla que `activar`)."""
+    registro = _registro(db, token)
+    if registro is None or registro.usado_en is not None:
+        return "usado"
+    return "vencido" if _vencido(registro, ahora) else "sin_usar"
+
+
 def activar(db: Session, token: str, ahora: datetime) -> Vinculo:
-    registro = db.exec(select(TokenActivacion).where(TokenActivacion.hash_token == _hash(token))).first()
+    registro = _registro(db, token)
     if registro is None:
         raise TokenInvalido()
-    if registro.usado_en is not None or registro.expira_en <= ahora:
+    if registro.usado_en is not None or _vencido(registro, ahora):
         raise TokenUsadoOVencido()
     registro.usado_en = ahora
     vinculo = db.exec(
