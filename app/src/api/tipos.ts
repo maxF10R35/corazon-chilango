@@ -159,6 +159,15 @@ export type VistaAlerta = {
   intentos?: number;
 };
 
+/** Perfil de Coordinación (P09): horario de los 7 días (lunes = 1; sin servicio, null) con el reloj simulado. */
+export type PerfilCoordinacion = {
+  id: string;
+  nombre: string;
+  horario: { dia: number; desde: string | null; hasta: string | null }[];
+  en_horario: boolean;
+  abre_en: string | null;
+};
+
 /** Para saber si hay una alerta abierta (la persona, el Resumen). */
 export type AlertaVista = Pick<VistaAlerta, 'id' | 'persona_id' | 'regla' | 'nivel' | 'estado' | 'abierta'>;
 

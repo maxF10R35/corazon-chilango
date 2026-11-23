@@ -54,6 +54,7 @@ beforeEach(() => {
       ],
     },
     '/health': { estado: 200, cuerpo: { status: 'ok', app: 'Corazón Chilango', modo: 'demo' } },
+    '/coordinacion': { estado: 200, cuerpo: { id: 'C-COY01', nombre: 'Coordinación', horario: [], en_horario: true, abre_en: null } },
   };
   fetchFalso.mockClear();
   global.fetch = fetchFalso as unknown as typeof fetch;
@@ -123,7 +124,7 @@ test('Coordinación entra a sus pendientes', async () => {
   const usuario = await abrir();
   await usuario.press(elegirPerfil(t.perfiles.coordinacion.titulo));
   await usuario.press(await entrarComo('Coordinación piloto Coyoacán'));
-  expect(screen.getByText(copy.provisional.coordinacion.titulo)).toBeOnTheScreen();
+  expect(await screen.findByText(copy.coordinacion.titulo)).toBeOnTheScreen();
 });
 
 test('si el servidor no responde, lo dice en español y deja volver a intentar', async () => {

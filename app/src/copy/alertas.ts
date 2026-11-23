@@ -4,6 +4,11 @@ import { fechaHora, fechaLarga } from './fechas';
 
 const a = copy.alertas;
 
+/** R4 inminente (nivel 4): Coordinación la tiene desde el inicio, con contador de minutos (D5, D7). */
+export function esInminente(alerta: Pick<VistaAlerta, 'regla' | 'nivel'>): boolean {
+  return alerta.regla === 'R4' && alerta.nivel === 4;
+}
+
 /** Motivo en lenguaje simple por regla (P08). */
 export function motivoDe(alerta: VistaAlerta): string {
   if (alerta.regla === 'R5') {

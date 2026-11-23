@@ -18,17 +18,34 @@ export const ASPECTO_ESTADO: Record<EstadoAlerta, { icono: NombreIcono; tono: To
   'Cerrada por revocación': { icono: 'lock-outline', tono: 'neutro' },
 };
 
-/** Estado de una alerta: nombre válido + ícono, y opcionalmente su explicación en lenguaje simple. */
-export function ChipEstado({ estado, conExplicacion = false }: { estado: EstadoAlerta; conExplicacion?: boolean }) {
+/** Estado de una alerta: nombre válido + ícono, y opcionalmente su explicación en lenguaje simple. En R4
+ * inminente, «Pendiente de seguimiento humano» no es porque nadie respondió: Coordinación la tiene desde el inicio. */
+export function ChipEstado({
+  estado,
+  conExplicacion = false,
+  inminente = false,
+}: {
+  estado: EstadoAlerta;
+  conExplicacion?: boolean;
+  inminente?: boolean;
+}) {
   const tema = useTema();
-  const explicacion = copy.estadosAlerta[estado];
+  const explicacion =
+    inminente && estado === 'Pendiente de seguimiento humano'
+      ? copy.pendienteInminente
+      : copy.estadosAlerta[estado];
   const { icono, tono } = ASPECTO_ESTADO[estado];
   const etiqueta = formatear(copy.etiquetaEstado, { estado, explicacion });
   if (!conExplicacion) return <Chip texto={estado} icono={icono} tono={tono} etiqueta={etiqueta} />;
   return (
     <View style={{ gap: tema.espacios.xs }}>
       <Chip texto={estado} icono={icono} tono={tono} etiqueta={etiqueta} />
-      <Texto tamano="chico" color="textoSecundario" importantForAccessibility="no" accessibilityElementsHidden>
+      <Texto
+        tamano="chico"
+        color="textoSecundario"
+        importantForAccessibility="no"
+        accessibilityElementsHidden
+      >
         {explicacion}
       </Texto>
     </View>

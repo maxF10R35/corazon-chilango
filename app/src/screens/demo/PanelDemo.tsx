@@ -11,7 +11,7 @@ import { Pantalla } from '../../components/Pantalla';
 import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
 import { copy, formatear } from '../../copy/es-MX';
-import { horaDemo } from '../../copy/fechas';
+import { fechaConDia } from '../../copy/fechas';
 import { useDemo } from '../../state/demo';
 import { useSesion } from '../../state/sesion';
 import { useCarga } from '../../state/useCarga';
@@ -78,7 +78,7 @@ function ContenidoPanel() {
         return null;
       }
       usuarios.recargar();
-      return formatear(p.reiniciado, { hora: horaDemo(reloj) });
+      return formatear(p.reiniciado, { hora: fechaConDia(reloj) });
     });
   };
 
@@ -102,7 +102,7 @@ function ContenidoPanel() {
           {p.reloj}
         </Texto>
         <Texto peso="negrita">
-          {demo.ahora ? formatear(p.ahora, { hora: horaDemo(demo.ahora) }) : copy.comun.cargando}
+          {demo.ahora ? formatear(p.ahora, { hora: fechaConDia(demo.ahora) }) : copy.comun.cargando}
         </Texto>
         <Texto tamano="chico" color="textoSecundario">
           {p.relojAyuda}

@@ -227,31 +227,6 @@ export const copy = {
     entrar: 'Entrar',
   },
 
-  /** Pantallas que se completan en fases siguientes. */
-  provisional: {
-    llegaEn: 'Esta pantalla se completa en la fase {fase}.',
-    personaMayor: {
-      titulo: 'Platicar con {asistente}',
-      descripcion: 'Aquí estarán el botón «Toque y hable», sus permisos activos y su próximo recordatorio.',
-    },
-    alertas: {
-      titulo: 'Alertas',
-      descripcion: 'Aquí estarán las alertas que le lleguen, con su estado, quién la tiene y cuánto tiempo queda.',
-    },
-    contactos: {
-      titulo: 'Contactos',
-      descripcion: 'Aquí estarán los contactos en orden y el formulario para agregar a alguien.',
-    },
-    coordinacion: {
-      titulo: 'Pendientes de seguimiento humano',
-      descripcion: 'Aquí estarán las alertas que nadie de la familia atendió a tiempo.',
-    },
-    conversacion: {
-      titulo: 'Platicar con {asistente}',
-      descripcion: 'Aquí estará la plática con {asistente}: sus mensajes, las frases sugeridas y la lectura en voz alta.',
-    },
-  },
-
   inicio: {
     saludo: '¡Hola, {nombre}!',
   },
@@ -526,6 +501,68 @@ export const copy = {
     agregarContactoAyuda: 'Abre el formulario para agregar a {nombre}',
   },
 
+  /** Coordinación del piloto (docs/03, docs/04 §3 punto 9, docs/06 §A). Nunca ve tendencia, señales ni ficha. */
+  coordinacion: {
+    titulo: 'Pendientes de seguimiento humano',
+    noEsEmergencia: 'Este servicio no es de emergencia. Si hay peligro, llame al 911.',
+    horario: 'Horario de cobertura',
+    tramo: '{dias}: de {desde} a {hasta}',
+    sinServicio: '{dias}: sin servicio',
+    rango: '{desde} a {hasta}',
+    dias: {
+      1: 'Lunes',
+      2: 'Martes',
+      3: 'Miércoles',
+      4: 'Jueves',
+      5: 'Viernes',
+      6: 'Sábado',
+      7: 'Domingo',
+    } as Record<number, string>,
+    dentro: 'Ahora: dentro del horario de cobertura.',
+    fuera: 'Ahora: fuera del horario de cobertura. Las alertas siguen aquí; hay servicio de nuevo el {cuando}.',
+    fueraSinApertura: 'Ahora: fuera del horario de cobertura. Las alertas siguen aquí.',
+    vacio: 'No hay alertas pendientes de seguimiento humano.',
+    persona: '{nombre} · {id}',
+    idSeudonimo: 'ID seudónimo: {id}',
+    telefono: 'Teléfono: {telefono}',
+    pendienteDesde: 'Pendiente desde el {fecha}',
+    sinIntentos: 'Sin intentos de contacto todavía',
+    unIntento: '1 intento de contacto registrado',
+    variosIntentos: '{n} intentos de contacto registrados',
+    quedan: 'Quedan {min} min',
+    vencioHace: 'El plazo venció hace {min} min',
+    abrir: 'Ver y registrar',
+    abrirEtiqueta: 'Ver la alerta de {nombre} y registrar lo que hizo',
+    inminenteTitulo: 'Atender de inmediato',
+    inminenteGuia:
+      'Llame a {nombre}. Si nadie confirma que está a salvo, llame al 911 desde su teléfono con el domicilio autorizado y regístrelo aquí. La app no llama sola al 911.',
+    domicilio: 'Domicilio de emergencia',
+    domicilioAyuda: '{nombre} lo autorizó solo para una llamada al 911 en un momento de crisis.',
+    queHizo: '¿Qué hizo?',
+    nota: 'Nota',
+    notaAyuda: 'Con quién habló, a dónde derivó (Línea de la Vida, servicios de la alcaldía)… Para cerrar la alerta es obligatoria.',
+    notaFalta: 'Para marcarla como atendida o descartada, escriba la nota.',
+    intento: 'Registré un intento de contacto',
+    intentoAyuda: 'La alerta sigue abierta',
+    atendida: 'Atendida',
+    atendidaAyuda: 'Logré contacto. Cierra la alerta',
+    descartada: 'Descartada',
+    descartadaAyuda: 'No hacía falta seguimiento. Cierra la alerta',
+    llamo911: 'Registré llamada al 911',
+    llamo911Ayuda: 'La alerta sigue abierta',
+    llamo911Confirmar: {
+      titulo: '¿Registrar la llamada al 911?',
+      mensaje: 'Queda en la bitácora con la hora. La alerta sigue abierta hasta que la marque como atendida o descartada.',
+      confirmar: 'Sí, registrar la llamada',
+      cancelar: 'Cancelar',
+    },
+    intentoRegistrado: 'Intento registrado. La alerta sigue abierta.',
+    llamadaRegistrada: 'Llamada al 911 registrada. La alerta sigue abierta.',
+    cerrada: 'Listo: la alerta de {nombre} quedó como «{estado}» el {fecha}.',
+    cerradaDetalle: 'Ya no aparece en sus pendientes. Su historial queda en la bitácora.',
+    volver: 'Volver a pendientes',
+  },
+
   /** Contactos del familiar principal (D10, docs/09 §1–2). */
   contactos: {
     titulo: 'Contactos de {nombre}',
@@ -772,6 +809,8 @@ export const copy = {
     'Cerrada por revocación': 'Se cerró porque dejó de compartir.',
   } satisfies Record<EstadoAlerta, string>,
   etiquetaEstado: 'Estado: {estado}. {explicacion}',
+  /** En R4 inminente la alerta llega a Coordinación desde el primer minuto, junto con la familia (docs/01 §3). */
+  pendienteInminente: 'Por la urgencia, Coordinación la tiene desde el primer momento, junto con la familia.',
 
   /** Nivel de la alerta para el familiar (docs/04 §4; propuesta en la bitácora). Los nombres internos no se muestran. */
   niveles: {

@@ -43,7 +43,7 @@ export function fechaHora(iso: string): string {
   }
 }
 
-const HORA_DEMO = new Intl.DateTimeFormat('es-MX', {
+const CON_DIA = new Intl.DateTimeFormat('es-MX', {
   weekday: 'short',
   day: 'numeric',
   month: 'short',
@@ -53,11 +53,11 @@ const HORA_DEMO = new Intl.DateTimeFormat('es-MX', {
   timeZone: 'America/Mexico_City',
 });
 
-/** «lun 23 nov, 15:00» para la hora del reloj simulado. Se arma por partes: cada motor de Intl pone puntos y «de»
+/** «lun 23 nov, 15:00»: la hora del reloj simulado y cuándo vuelve a haber servicio. Se arma por partes: cada motor de Intl pone puntos y «de»
  * en lugares distintos. */
-export function horaDemo(iso: string): string {
+export function fechaConDia(iso: string): string {
   try {
-    const partes = Object.fromEntries(HORA_DEMO.formatToParts(new Date(iso)).map(p => [p.type, p.value.replace(/\./g, '')]));
+    const partes = Object.fromEntries(CON_DIA.formatToParts(new Date(iso)).map(p => [p.type, p.value.replace(/\./g, '')]));
     return `${partes.weekday} ${partes.day} ${partes.month}, ${partes.hour}:${partes.minute}`;
   } catch {
     return iso.slice(0, 16).replace('T', ' ');

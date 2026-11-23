@@ -7,7 +7,7 @@ import { Text } from 'react-native';
 
 import type { Bitacora, EnlaceActivacion } from '../src/api/client';
 import { copy, formatear } from '../src/copy/es-MX';
-import { horaDemo } from '../src/copy/fechas';
+import { fechaConDia } from '../src/copy/fechas';
 import { Navegacion } from '../src/navigation/Navegacion';
 import { ProveedorDemo } from '../src/state/demo';
 import { ProveedorSesion, useSesion } from '../src/state/sesion';
@@ -166,8 +166,8 @@ async function abrirPanelDesdeLaHora(
 }
 
 test('«lun 23 nov, 15:00»: la hora de demo con día, sin puntos ni «de»', () => {
-  expect(horaDemo('2026-11-23T15:00:00-06:00')).toBe('lun 23 nov, 15:00');
-  expect(horaDemo('2026-11-28T10:05:00-06:00')).toBe('sáb 28 nov, 10:05');
+  expect(fechaConDia('2026-11-23T15:00:00-06:00')).toBe('lun 23 nov, 15:00');
+  expect(fechaConDia('2026-11-28T10:05:00-06:00')).toBe('sáb 28 nov, 10:05');
 });
 
 test('en modo demo la hora aparece desde la entrada y al tocarla se abre el Panel', async () => {

@@ -33,3 +33,5 @@ export type FamiliarAreaParams = {
 };
 export type FamiliarParams = { Alertas: undefined; Resumen: undefined; Contactos: undefined; Cuenta: undefined };
 export type CoordinacionParams = { Pendientes: undefined; Cuenta: undefined };
+/** Área de Coordinación (P09): sus pestañas y, encima, el detalle de una alerta pendiente. */
+export type CoordinacionAreaParams = { Pestanas: undefined; DetalleAlerta: { alertaId: number } };

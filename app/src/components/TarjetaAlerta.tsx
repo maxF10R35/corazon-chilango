@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import type { VistaAlerta } from '../api/client';
 import { copy, formatear } from '../copy/es-MX';
 import { fechaHora } from '../copy/fechas';
-import { motivoDe, nivelDe, responsableDe, seAvisoDe, tiempoDe } from '../copy/alertas';
+import { esInminente, motivoDe, nivelDe, responsableDe, seAvisoDe, tiempoDe } from '../copy/alertas';
 import { useTema } from '../theme/TemaContext';
 import { ChipEstado } from './ChipEstado';
 import { Icono } from './Icono';
@@ -44,7 +44,7 @@ export function TarjetaAlerta({ alerta, onPress }: { alerta: VistaAlerta; onPres
           <Texto peso="negrita">{nivel}</Texto>
         </View>
       )}
-      <ChipEstado estado={alerta.estado} />
+      <ChipEstado estado={alerta.estado} inminente={esInminente(alerta)} />
       <Texto>{responsableDe(alerta)}</Texto>
       {tiempo && <Texto peso="seminegrita">{tiempo}</Texto>}
       {seAviso && (

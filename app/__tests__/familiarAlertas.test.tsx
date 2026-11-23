@@ -133,6 +133,23 @@ describe('alerta R4 (8d)', () => {
     expect(screen.getByRole('button', { name: formatear(copy.familiar.llamarEtiqueta, { nombre: 'Carmen', telefono: '+52 55 0000 0012' }) })).toBeOnTheScreen();
   });
 
+  test('en R4 inminente, «Pendiente de seguimiento humano» no dice que nadie de la familia respondió (P09)', async () => {
+    const inminente = vista({
+      id: 8,
+      regla: 'R4',
+      nivel: 4,
+      estado: 'Pendiente de seguimiento humano',
+      responsable: { tipo: 'coordinacion', id: 'C-COY01', nombre: 'Coordinación' },
+      acciones_permitidas: ['llame', 'visite', 'descarte'], // en Pendiente ya no se «abre»
+    });
+    crearApiFamiliarFalsa({ alertas: [inminente] });
+    await abrirDetalle(a.motivos.R4);
+    const estado = (explicacion: string) =>
+      formatear(copy.etiquetaEstado, { estado: 'Pendiente de seguimiento humano', explicacion });
+    expect(screen.getAllByLabelText(estado(copy.pendienteInminente)).length).toBeGreaterThan(0);
+    expect(screen.queryAllByLabelText(estado(copy.estadosAlerta['Pendiente de seguimiento humano']))).toHaveLength(0);
+  });
+
   test('tras revocar se ve solo el aviso y la R4 que recibió', async () => {
     const revocada: PersonaDeFamiliar = { ...CARMEN_DE_LUCIA, aviso: { tipo: 'revocacion', fecha: '2026-11-23T09:00:00-06:00' } };
     crearApiFamiliarFalsa({ personas: [revocada], alertas: [R4, vista({ id: 4, regla: 'R1', nivel: 1 })] });

@@ -11,7 +11,7 @@ import { Cargando, ErrorCarga } from '../../components/EstadoCarga';
 import { Pantalla } from '../../components/Pantalla';
 import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
-import { historialDe, motivoDe, nivelDe, responsableDe, seAvisoDe, tiempoDe } from '../../copy/alertas';
+import { esInminente, historialDe, motivoDe, nivelDe, responsableDe, seAvisoDe, tiempoDe } from '../../copy/alertas';
 import { copy, formatear } from '../../copy/es-MX';
 import type { FamiliarAreaParams } from '../../navigation/tipos';
 import { usePersonaSeguida } from '../../state/personaSeguida';
@@ -108,7 +108,7 @@ export function DetalleAlertaFamiliar({ route, navigation }: NativeStackScreenPr
           {motivoDe(d)}
         </Texto>
         {nivel && <Texto peso="negrita">{nivel}</Texto>}
-        <ChipEstado estado={d.estado} conExplicacion />
+        <ChipEstado estado={d.estado} conExplicacion inminente={esInminente(d)} />
         <Texto>{responsableDe(d)}</Texto>
         {tiempo && <Texto peso="seminegrita">{tiempo}</Texto>}
         {seAviso && <Texto color="textoSecundario">{seAviso}</Texto>}

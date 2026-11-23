@@ -12,7 +12,7 @@ import { useSesion } from '../state/sesion';
 import { useTema } from '../theme/TemaContext';
 import { AreaPersonaMayor } from './AreaPersonaMayor';
 import { AreaFamiliar } from './AreaFamiliar';
-import { PestanasCoordinacion } from './Pestanas';
+import { AreaCoordinacion } from './AreaCoordinacion';
 import { navegacionRaiz } from './raiz';
 import { temaDeNavegacion } from './temaNavegacion';
 import type { RaizParams } from './tipos';
@@ -54,7 +54,7 @@ export function Navegacion() {
         ) : usuario.rol === 'familiar' ? (
           <Raiz.Screen name="Familiar" component={AreaFamiliar} options={{ headerShown: false }} />
         ) : (
-          <Raiz.Screen name="Coordinacion" component={PestanasCoordinacion} options={{ headerShown: false }} />
+          <Raiz.Screen name="Coordinacion" component={AreaCoordinacion} options={{ headerShown: false }} />
         )}
         {modoDemo && (
           <Raiz.Screen

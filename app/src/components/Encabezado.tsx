@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { APP_NAME, copy, formatear } from '../copy/es-MX';
-import { horaDemo } from '../copy/fechas';
+import { fechaConDia } from '../copy/fechas';
 import { abrirPanel } from '../navigation/raiz';
 import { useDemo } from '../state/demo';
 import { useSesion } from '../state/sesion';
@@ -19,7 +19,7 @@ export function Encabezado({ conSOS = true, alVolver }: { conSOS?: boolean; alVo
   const { altoContraste, alternarContraste } = useSesion();
   const demo = useDemo();
   const margenes = useSafeAreaInsets();
-  const hora = demo.activo && demo.ahora ? horaDemo(demo.ahora) : null;
+  const hora = demo.activo && demo.ahora ? fechaConDia(demo.ahora) : null;
   return (
     <View
       style={{
