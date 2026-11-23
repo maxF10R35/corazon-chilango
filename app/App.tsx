@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Navegacion } from './src/navigation/Navegacion';
+import { ProveedorDemo } from './src/state/demo';
 import { ProveedorSesion } from './src/state/sesion';
 import { prepararVoz } from './src/voz/voz';
 
@@ -22,8 +23,10 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ProveedorSesion>
-        <Navegacion />
-        <StatusBar style="dark" />
+        <ProveedorDemo>
+          <Navegacion />
+          <StatusBar style="dark" />
+        </ProveedorDemo>
       </ProveedorSesion>
     </SafeAreaProvider>
   );

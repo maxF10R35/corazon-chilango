@@ -5,6 +5,8 @@ import { ProveedorTema } from '../theme/TemaContext';
 
 type Sesion = {
   usuario: UsuarioDemo | null;
+  /** Cambia en cada entrada o salida: la navegación se arma de nuevo y no queda nada de la persona anterior. */
+  generacion: number;
   altoContraste: boolean;
   entrar: (usuario: UsuarioDemo) => void;
   salir: () => void;
@@ -35,18 +37,20 @@ export function ProveedorSesion({ children, usuarioInicial = null }: { children:
   const [banner, mostrarBanner] = useState<BannerAviso | null>(null);
   const [huboCrisis, setHuboCrisis] = useState(false);
   const [silencio, setSilencio] = useState(false);
+  const [generacion, setGeneracion] = useState(0);
 
-  const entrar = useCallback((elegido: UsuarioDemo) => {
-    fijarUsuario(elegido.id);
+  /** Entrar (también desde el Panel de demo, sin pasar por la entrada) o salir: lo de una persona no se queda para
+   * la siguiente, ni para la misma después de reiniciar los datos. */
+  const cambiarA = useCallback((elegido: UsuarioDemo | null) => {
+    fijarUsuario(elegido?.id ?? null);
     setUsuario(elegido);
-  }, []);
-  const salir = useCallback(() => {
-    fijarUsuario(null);
-    setUsuario(null);
-    mostrarBanner(null); // lo de una persona no se queda para la siguiente
+    mostrarBanner(null);
     setHuboCrisis(false);
     setSilencio(false);
+    setGeneracion(g => g + 1);
   }, []);
+  const entrar = useCallback((elegido: UsuarioDemo) => cambiarA(elegido), [cambiarA]);
+  const salir = useCallback(() => cambiarA(null), [cambiarA]);
   const alternarContraste = useCallback(() => setAltoContraste(actual => !actual), []);
   const marcarCrisis = useCallback(() => setHuboCrisis(true), []);
   const alternarSilencio = useCallback(() => setSilencio(actual => !actual), []);
@@ -54,6 +58,7 @@ export function ProveedorSesion({ children, usuarioInicial = null }: { children:
   const valor = useMemo(
     () => ({
       usuario,
+      generacion,
       altoContraste,
       entrar,
       salir,
@@ -65,7 +70,7 @@ export function ProveedorSesion({ children, usuarioInicial = null }: { children:
       silencio,
       alternarSilencio,
     }),
-    [usuario, altoContraste, entrar, salir, alternarContraste, banner, huboCrisis, marcarCrisis, silencio, alternarSilencio],
+    [usuario, generacion, altoContraste, entrar, salir, alternarContraste, banner, huboCrisis, marcarCrisis, silencio, alternarSilencio],
   );
   const escala = usuario === null || usuario.rol === 'persona_mayor' ? 'personaMayor' : 'general';
 

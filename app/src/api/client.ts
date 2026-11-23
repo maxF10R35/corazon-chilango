@@ -3,12 +3,14 @@
  * Navegador y emulador de iOS: http://localhost:8000 · Emulador de Android: http://10.0.2.2:8000
  * Celular físico: la IP de la computadora en la red (ver README).
  *
- * Autenticación simulada: cada petición lleva `X-Demo-User` con el usuario elegido (fijarUsuario).
+ * Autenticación simulada: cada petición lleva `X-Demo-User` con el usuario elegido (fijarUsuario). Las del Panel de
+ * demo van siempre como `DEMO`, sin importar quién esté en pantalla.
  * Los errores se traducen a textos de es-MX.ts; el `detail` del servidor no se muestra.
  */
 
 import { copy } from '../copy/es-MX';
 import type {
+  AdelantoDemo,
   AlertaVista,
   ContactoDificil,
   Continuidad,
@@ -23,6 +25,8 @@ import type {
   Pendientes,
   PersonaDeFamiliar,
   DecisionVinculo,
+  ReinicioDemo,
+  RelojDemo,
   RasgoFicha,
   RespuestaCierre,
   RespuestaInicio,
@@ -43,6 +47,8 @@ const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000').rep
 const TIEMPO_LIMITE_MS = 8000;
 
 let usuarioActual: string | null = null;
+/** Usuario sembrado con el que firma el Panel de demo (docs/03: Demo/Admin). */
+const USUARIO_PANEL = 'DEMO';
 
 /** Usuario de prueba con el que se firman las peticiones (null al salir). */
 export function fijarUsuario(id: string | null): void {
@@ -85,9 +91,14 @@ async function requerimiento(respuesta: Response): Promise<string | undefined> {
   return undefined;
 }
 
-async function pedir<T>(metodo: 'GET' | 'POST' | 'PUT' | 'DELETE', ruta: string, cuerpo?: unknown): Promise<T> {
+async function pedir<T>(
+  metodo: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  ruta: string,
+  cuerpo?: unknown,
+  como: string | null = usuarioActual,
+): Promise<T> {
   const encabezados: Record<string, string> = { Accept: 'application/json' };
-  if (usuarioActual) encabezados['X-Demo-User'] = usuarioActual;
+  if (como) encabezados['X-Demo-User'] = como;
   if (cuerpo !== undefined) encabezados['Content-Type'] = 'application/json';
 
   const control = new AbortController();
@@ -118,6 +129,13 @@ export const api = {
   url: API_URL,
   salud: () => pedir<Salud>('GET', '/health'),
   usuarios: () => pedir<UsuarioDemo[]>('GET', '/demo/usuarios'),
+  /** Panel de demo: solo existe con la API en modo demo. */
+  demo: {
+    reloj: () => pedir<RelojDemo>('GET', '/demo/reloj', undefined, USUARIO_PANEL),
+    adelantar: (horas: number) => pedir<AdelantoDemo>('POST', '/demo/reloj', { horas }, USUARIO_PANEL),
+    proximoVencimiento: () => pedir<AdelantoDemo>('POST', '/demo/reloj/proximo-vencimiento', undefined, USUARIO_PANEL),
+    reiniciar: () => pedir<ReinicioDemo>('POST', '/demo/reset', undefined, USUARIO_PANEL),
+  },
 
   persona: (id: string) => pedir<ResumenPersona>('GET', persona(id)),
   consentimientos: (id: string) => pedir<EstadoConsentimiento[]>('GET', `${persona(id)}/consentimientos`),

@@ -8,6 +8,11 @@ export type Salud = { status: string; app: string; modo: string };
 
 export type UsuarioDemo = { id: string; rol: Rol; etiqueta: string };
 
+/** Panel de demo (P09): reloj simulado y reinicio. */
+export type RelojDemo = { ahora: string };
+export type AdelantoDemo = { ahora: string; eventos_aplicados: number };
+export type ReinicioDemo = { reloj: string; conteos: Record<string, number> };
+
 export type TipoConsentimiento =
   | 'compartir_familiar'
   | 'medicamentos'

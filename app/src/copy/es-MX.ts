@@ -54,6 +54,52 @@ export const copy = {
     altoContraste: 'Alto contraste',
   },
 
+  /** Hora del reloj simulado (P09): en todas las pantallas cuando la API está en modo demo; abre el Panel. */
+  horaDemo: {
+    etiqueta: 'Hora de demo: {hora}',
+    abrir: 'Hora de demo: {hora}. Abrir el Panel de demo',
+  },
+
+  /** Panel de demo (P09, docs/04 §3). Solo existe con la API en modo demo; todo es simulado. */
+  panel: {
+    intro: 'Herramientas para la demostración. Todo es simulado y con datos ficticios.',
+    reloj: 'Reloj de la demo',
+    ahora: 'Ahora es {hora}',
+    relojAyuda: 'El reloj solo avanza con estos botones. Al avanzar se revisan los plazos de las alertas.',
+    adelantar: {
+      1: '+1 h',
+      24: '+24 h',
+      72: '+3 días',
+    },
+    adelantarEtiqueta: 'Adelantar el reloj {cuanto}',
+    proximo: 'Ir al próximo vencimiento',
+    proximoAyuda: 'Adelanta el reloj hasta que vence el plazo de la siguiente alerta',
+    sinVencimientos: 'No hay alertas con plazo por vencer.',
+    sinCambios: 'Ninguna alerta cambió.',
+    unCambio: 'Se registró 1 cambio en las alertas.',
+    variosCambios: 'Se registraron {n} cambios en las alertas.',
+    usuarios: 'Cambiar de usuario',
+    usuariosAyuda: 'Entra directo como otra persona de prueba, sin pasar por la pantalla de entrada.',
+    grupos: {
+      persona_mayor: 'Personas mayores',
+      familiar: 'Familiares',
+      coordinacion: 'Coordinación',
+    },
+    enUso: 'En uso',
+    cambiarA: 'Entrar como {etiqueta}',
+    irEntrada: 'Ir a la pantalla de entrada',
+    reiniciar: 'Reiniciar datos',
+    reiniciarAyuda: 'Vuelve a cargar los datos de prueba y regresa el reloj a la hora de inicio.',
+    reiniciarConfirmar: {
+      titulo: '¿Reiniciar los datos de la demo?',
+      mensaje:
+        'Se borra lo que se hizo en la demo (pláticas, alertas y contactos nuevos) y el reloj vuelve al inicio. El cambio es para todas las personas que usan esta demo.',
+      confirmar: 'Sí, reiniciar los datos',
+      cancelar: 'Cancelar',
+    },
+    reiniciado: 'Datos reiniciados. Ahora es {hora}.',
+  },
+
   /** Pantallas de entrada (docs/04 §3, puntos 1 y 2). Autenticación simulada: se elige un usuario de prueba. */
   entrada: {
     pasoPerfil: 'Paso 1 de 2: Su perfil',
@@ -77,15 +123,10 @@ export const copy = {
         marca: 'Coyoacán',
         descripcion: 'Seguimiento humano cuando nadie de la familia responde a una alerta.',
       },
-      demo: {
-        titulo: 'Panel de demo',
-        marca: 'Simulado',
-        descripcion: 'Reloj simulado, bitácora y reinicio de los datos de prueba.',
-      },
     },
     notaPerfil: 'Podrá cambiar de perfil o activar el alto contraste en cualquier momento.',
     panelDemo: 'Panel de demo',
-    panelDemoAyuda: 'Herramientas de la demostración: reloj simulado y bitácora',
+    panelDemoAyuda: 'Herramientas de la demostración: reloj simulado, bitácora y cambio rápido de usuario',
     pasoEntrar: 'Paso 2 de 2: Entrar',
     tituloEntrar: 'Iniciar sesión en {app}',
     telefono: 'Número de teléfono',
@@ -142,11 +183,6 @@ export const copy = {
     conversacion: {
       titulo: 'Platicar con {asistente}',
       descripcion: 'Aquí estará la plática con {asistente}: sus mensajes, las frases sugeridas y la lectura en voz alta.',
-    },
-    demo: {
-      titulo: 'Panel de demo',
-      descripcion:
-        'Aquí estarán el reloj simulado, la bitácora de eventos, el reinicio de datos y los enlaces de activación.',
     },
   },
 

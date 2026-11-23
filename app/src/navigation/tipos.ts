@@ -1,13 +1,14 @@
 import type { Rol } from '../api/client';
 
-/** Pantallas de la pila raíz: la entrada sin usuario, o el área de cada perfil con usuario elegido. */
+/** Pantallas de la pila raíz: la entrada sin usuario, o el área de cada perfil con usuario elegido; encima de
+ * cualquiera, el Panel de demo (P09). */
 export type RaizParams = {
   Perfil: undefined;
-  InicioSesion: { perfil: Rol };
+  InicioSesion: { perfil: Exclude<Rol, 'demo'> };
   PersonaMayor: undefined;
   Familiar: undefined;
   Coordinacion: undefined;
-  Demo: undefined;
+  Panel: undefined;
 };
 
 /** Área de la persona mayor: sus pestañas y, encima, Permisos y la configuración con Cochi. */

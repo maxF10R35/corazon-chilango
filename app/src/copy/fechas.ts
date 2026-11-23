@@ -42,3 +42,24 @@ export function fechaHora(iso: string): string {
     return iso;
   }
 }
+
+const HORA_DEMO = new Intl.DateTimeFormat('es-MX', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+  timeZone: 'America/Mexico_City',
+});
+
+/** «lun 23 nov, 15:00» para la hora del reloj simulado. Se arma por partes: cada motor de Intl pone puntos y «de»
+ * en lugares distintos. */
+export function horaDemo(iso: string): string {
+  try {
+    const partes = Object.fromEntries(HORA_DEMO.formatToParts(new Date(iso)).map(p => [p.type, p.value.replace(/\./g, '')]));
+    return `${partes.weekday} ${partes.day} ${partes.month}, ${partes.hour}:${partes.minute}`;
+  } catch {
+    return iso.slice(0, 16).replace('T', ' ');
+  }
+}

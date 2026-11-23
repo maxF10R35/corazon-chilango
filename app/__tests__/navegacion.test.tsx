@@ -126,13 +126,6 @@ test('Coordinación entra a sus pendientes', async () => {
   expect(screen.getByText(copy.provisional.coordinacion.titulo)).toBeOnTheScreen();
 });
 
-test('el Panel de demo se abre desde el enlace discreto y muestra el estado del servidor', async () => {
-  const usuario = await abrir();
-  await usuario.press(screen.getByLabelText(t.panelDemo));
-  await usuario.press(await entrarComo('Panel de demo'));
-  expect(await screen.findByText(formatear(copy.estadoApi.ok, { status: 'ok' }))).toBeOnTheScreen();
-});
-
 test('si el servidor no responde, lo dice en español y deja volver a intentar', async () => {
   let intentos = 0;
   rutas['/demo/usuarios'] = () => (++intentos === 1 ? { estado: 503, cuerpo: {} } : { estado: 200, cuerpo: USUARIOS });

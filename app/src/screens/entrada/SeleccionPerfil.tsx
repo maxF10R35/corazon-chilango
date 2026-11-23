@@ -9,7 +9,9 @@ import { Pantalla } from '../../components/Pantalla';
 import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
 import { copy, formatear } from '../../copy/es-MX';
+import { abrirPanel } from '../../navigation/raiz';
 import type { RaizParams } from '../../navigation/tipos';
+import { useDemo } from '../../state/demo';
 import { useTema } from '../../theme/TemaContext';
 
 const PERFILES: { rol: Exclude<Rol, 'demo'>; icono: NombreIcono; variante: Variante }[] = [
@@ -18,9 +20,10 @@ const PERFILES: { rol: Exclude<Rol, 'demo'>; icono: NombreIcono; variante: Varia
   { rol: 'coordinacion', icono: 'account-supervisor-outline', variante: 'principal' },
 ];
 
-/** Paso 1 de 2 (docs/04 §3, punto 2): quién va a usar la app. El Panel de demo queda al final, discreto. */
+/** Paso 1 de 2 (docs/04 §3, punto 2): quién va a usar la app. En modo demo, el Panel queda al final, discreto. */
 export function SeleccionPerfil({ navigation }: NativeStackScreenProps<RaizParams, 'Perfil'>) {
   const tema = useTema();
+  const { activo: modoDemo } = useDemo();
   const t = copy.entrada;
   return (
     <Pantalla>
@@ -56,13 +59,9 @@ export function SeleccionPerfil({ navigation }: NativeStackScreenProps<RaizParam
       <Tarjeta acento="borde">
         <Texto>{t.notaPerfil}</Texto>
       </Tarjeta>
-      <BotonGrande
-        texto={t.panelDemo}
-        ayuda={t.panelDemoAyuda}
-        variante="secundario"
-        icono="tune-variant"
-        onPress={() => navigation.navigate('InicioSesion', { perfil: 'demo' })}
-      />
+      {modoDemo && (
+        <BotonGrande texto={t.panelDemo} ayuda={t.panelDemoAyuda} variante="secundario" icono="tune-variant" onPress={abrirPanel} />
+      )}
     </Pantalla>
   );
 }

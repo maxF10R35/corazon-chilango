@@ -33,6 +33,17 @@ test('agrega X-Demo-User con el usuario elegido', async () => {
   expect((opciones.headers as Record<string, string>)['X-Demo-User']).toBe('P-0012');
 });
 
+test('el Panel de demo firma como DEMO aunque haya otra persona elegida', async () => {
+  fetchFalso.mockResolvedValue(respuesta(200, { ahora: '2026-11-23T10:00:00-06:00', eventos_aplicados: 0 }));
+  fijarUsuario('P-0012');
+  await api.demo.adelantar(1);
+  const [url, opciones] = ultima();
+  expect(url).toMatch(/\/demo\/reloj$/);
+  expect((opciones.headers as Record<string, string>)['X-Demo-User']).toBe('DEMO');
+  await api.persona('P-0012');
+  expect((ultima()[1].headers as Record<string, string>)['X-Demo-User']).toBe('P-0012');
+});
+
 test('sin usuario elegido no manda el encabezado', async () => {
   fetchFalso.mockResolvedValue(respuesta(200, []));
   await api.usuarios();

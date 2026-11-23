@@ -7,27 +7,33 @@ import { APP_NAME, copy } from '../copy/es-MX';
 import { PanelDemo } from '../screens/demo/PanelDemo';
 import { InicioSesion } from '../screens/entrada/InicioSesion';
 import { SeleccionPerfil } from '../screens/entrada/SeleccionPerfil';
+import { useDemo } from '../state/demo';
 import { useSesion } from '../state/sesion';
 import { useTema } from '../theme/TemaContext';
 import { AreaPersonaMayor } from './AreaPersonaMayor';
 import { AreaFamiliar } from './AreaFamiliar';
 import { PestanasCoordinacion } from './Pestanas';
+import { navegacionRaiz } from './raiz';
 import { temaDeNavegacion } from './temaNavegacion';
 import type { RaizParams } from './tipos';
 
 const Raiz = createNativeStackNavigator<RaizParams>();
 
 /**
- * Sin usuario: entrada (perfil → usuario de prueba). Con usuario: el área de su perfil. Al cambiar de usuario
- * la pila se reemplaza, así que "atrás" nunca regresa a la vista de otro perfil.
+ * Sin usuario: entrada (perfil → usuario de prueba). Con usuario: el área de su perfil. Encima de cualquiera, en
+ * modo demo, el Panel de demo. Cada vez que alguien entra o sale (también desde el Panel) la navegación se arma de
+ * nuevo (`generacion`): "atrás" nunca regresa a la vista de otra persona.
  */
 export function Navegacion() {
   const tema = useTema();
-  const { usuario } = useSesion();
+  const { usuario, generacion } = useSesion();
+  const { activo: modoDemo } = useDemo();
   const temaNavegacion = useMemo(() => temaDeNavegacion(tema), [tema]);
 
   return (
     <NavigationContainer
+      key={generacion}
+      ref={navegacionRaiz}
       theme={temaNavegacion}
       documentTitle={{ formatter: (opciones, ruta) => `${opciones?.title ?? ruta?.name ?? ''} · ${APP_NAME}` }}
     >
@@ -47,13 +53,17 @@ export function Navegacion() {
           <Raiz.Screen name="PersonaMayor" component={AreaPersonaMayor} options={{ headerShown: false }} />
         ) : usuario.rol === 'familiar' ? (
           <Raiz.Screen name="Familiar" component={AreaFamiliar} options={{ headerShown: false }} />
-        ) : usuario.rol === 'coordinacion' ? (
-          <Raiz.Screen name="Coordinacion" component={PestanasCoordinacion} options={{ headerShown: false }} />
         ) : (
+          <Raiz.Screen name="Coordinacion" component={PestanasCoordinacion} options={{ headerShown: false }} />
+        )}
+        {modoDemo && (
           <Raiz.Screen
-            name="Demo"
+            name="Panel"
             component={PanelDemo}
-            options={{ title: copy.navegacion.panel, header: () => <Encabezado conSOS={false} /> }}
+            options={{
+              title: copy.navegacion.panel,
+              header: ({ navigation }) => <Encabezado conSOS={false} alVolver={navigation.goBack} />,
+            }}
           />
         )}
       </Raiz.Navigator>
