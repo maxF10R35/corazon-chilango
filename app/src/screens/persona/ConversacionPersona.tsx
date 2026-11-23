@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'rea
 import { Pressable, ScrollView, Vibration, View } from 'react-native';
 
 import { ErrorApi, api, type BannerAviso as Aviso } from '../../api/client';
+import { AvisoSinVoz } from '../../components/AvisoSinVoz';
 import { BannerAviso } from '../../components/BannerAviso';
 import { BotonCrisis } from '../../components/BotonCrisis';
 import { BotonEscuchar } from '../../components/BotonEscuchar';
@@ -17,7 +18,7 @@ import { Texto } from '../../components/Texto';
 import { ASSISTANT_NAME, copy, formatear } from '../../copy/es-MX';
 import { useSesion } from '../../state/sesion';
 import { useTema } from '../../theme/TemaContext';
-import { callar, hablar } from '../../voz/voz';
+import { callar, hablar, useEstadoDeVoz } from '../../voz/voz';
 import { mensajeDeError } from './permisos';
 
 const t = copy.conversacion;
@@ -40,6 +41,7 @@ export function ConversacionPersona() {
   const sesionId = useRef<string | null>(null);
   const terminadaRef = useRef(false);
   const enCrisisRef = useRef(false);
+  const estadoVoz = useEstadoDeVoz();
   const silencioRef = useRef(sesion.silencio);
   silencioRef.current = sesion.silencio;
   const { mostrarBanner, marcarCrisis } = sesion;
@@ -175,19 +177,23 @@ export function ConversacionPersona() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: tema.espacios.m, gap: tema.espacios.m }}
       >
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.espacios.s }}>
-          <Texto peso="negrita" importantForAccessibility="no" accessibilityElementsHidden>
-            {formatear(t.vozDeCochi, { asistente: ASSISTANT_NAME })}
-          </Texto>
-          <InterruptorGrande
-            etiqueta={formatear(t.vozDeCochi, { asistente: ASSISTANT_NAME })}
-            activo={!sesion.silencio}
-            onCambio={() => {
-              if (!sesion.silencio) callar();
-              sesion.alternarSilencio();
-            }}
-          />
-        </View>
+        {estadoVoz === 'sin_voz' ? (
+          <AvisoSinVoz />
+        ) : (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tema.espacios.s }}>
+            <Texto peso="negrita" importantForAccessibility="no" accessibilityElementsHidden>
+              {formatear(t.vozDeCochi, { asistente: ASSISTANT_NAME })}
+            </Texto>
+            <InterruptorGrande
+              etiqueta={formatear(t.vozDeCochi, { asistente: ASSISTANT_NAME })}
+              activo={!sesion.silencio}
+              onCambio={() => {
+                if (!sesion.silencio) callar();
+                sesion.alternarSilencio();
+              }}
+            />
+          </View>
+        )}
 
         {iniciando && <Cargando />}
         {burbujas.map((b, i) => (

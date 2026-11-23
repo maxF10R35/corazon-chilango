@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { api, type TipoConsentimiento } from '../../api/client';
+import { AvisoSinVoz } from '../../components/AvisoSinVoz';
 import { BotonEscuchar } from '../../components/BotonEscuchar';
 import { BotonGrande } from '../../components/BotonGrande';
 import { CampoTexto } from '../../components/CampoTexto';
@@ -257,6 +258,7 @@ function Asistente({ id, datos, actualizar }: { id: string; datos: DatosPersona;
       <Tarjeta acento="primario">
         <TextoDelPaso paso={paso} domicilio={domicilio} agregado={agregado} nombre={datos.resumen.nombre} />
         <BotonEscuchar texto={texto} tema={formatear(t.titulo, { asistente: ASSISTANT_NAME })} />
+        <AvisoSinVoz />
       </Tarjeta>
       {error && (
         <Tarjeta acento="accionBorde">

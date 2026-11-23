@@ -48,6 +48,8 @@ export const copy = {
     detener: 'Detener',
     etiqueta: 'Escuchar en voz alta: {tema}',
     etiquetaDetener: 'Detener la lectura en voz alta',
+    /** Sin voz en español en el aparato no se usa una voz de red (auditoría de privacidad de P10). */
+    sinVozLocal: 'En este aparato no hay una voz en español que funcione sin internet, así que {asistente} solo escribe.',
   },
 
   encabezado: {
@@ -746,7 +748,7 @@ export const copy = {
     voz: {
       titulo: 'Qué pasa con lo que platica',
       texto:
-        'En esta demostración, mi voz la produce su propio teléfono y no se graba audio. Lo que usted escribe o dice se usa solo durante la plática y luego se borra: {app} guarda solo la fecha, cuánto duró, una señal experimental de cómo se sintió y si mencionó algún malestar (sí o no); nunca sus palabras. Si más adelante se usa un servicio externo de voz o de conversación, recibiría un número de identificación sin su nombre y el texto de cada turno con los nombres cambiados, y tendría que borrarlo en un máximo de 24 horas.',
+        'En esta demostración, mi voz la produce su propio teléfono o computadora, sin usar servicios de internet, y no se graba audio. Lo que usted escribe o dice se usa solo durante la plática y luego se borra: {app} guarda solo la fecha, cuánto duró, una señal experimental de cómo se sintió y si mencionó algún malestar (sí o no); nunca sus palabras. Si más adelante se usa un servicio externo de voz o de conversación, recibiría un número de identificación sin su nombre y el texto de cada turno con los nombres cambiados, y tendría que borrarlo en un máximo de 24 horas.',
     },
   },
 

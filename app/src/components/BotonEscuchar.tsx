@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { copy, formatear } from '../copy/es-MX';
-import { callar, hablar } from '../voz/voz';
+import { callar, hablar, useEstadoDeVoz } from '../voz/voz';
 import { BotonGrande } from './BotonGrande';
 
 export { OPCIONES_VOZ } from '../voz/voz';
 
 /**
- * Lee un texto en voz alta con la voz del propio teléfono o navegador (expo-speech): el audio no sale del
- * aparato. En el navegador la primera lectura necesita un toque de la persona.
+ * Lee un texto en voz alta con una voz del propio teléfono o computadora (expo-speech): el texto no sale del
+ * aparato. Si no hay una voz en español en el aparato, no aparece (ver AvisoSinVoz). En el navegador la primera
+ * lectura necesita un toque de la persona.
  */
 export function BotonEscuchar({ texto, tema }: { texto: string; tema: string }) {
+  const estadoVoz = useEstadoDeVoz();
   const [hablando, setHablando] = useState(false);
   const hablandoRef = useRef(false);
 
@@ -37,6 +39,7 @@ export function BotonEscuchar({ texto, tema }: { texto: string; tema: string }) 
     hablar(texto, terminar);
   };
 
+  if (estadoVoz === 'sin_voz') return null;
   return (
     <BotonGrande
       variante="secundario"
