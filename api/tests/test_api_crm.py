@@ -5,22 +5,12 @@ from datetime import timedelta
 from sqlmodel import Session, select
 
 from app.domain import clock
-from app.models import Alerta, EventoTecnico, Vinculo
-from app.models.enums import EstadoAlerta, EstadoVinculo, Regla
+from app.models import EventoTecnico, Vinculo
+from app.models.enums import EstadoVinculo
 
 CARMEN, LUIS, FRANK = ({"X-Demo-User": i} for i in ("P-0012", "P-0007", "P-0031"))
 LUCIA, JORGE, ANA, ROBERTO, ELENA = ({"X-Demo-User": i} for i in ("F-LUCIA", "F-JORGE", "F-ANA", "F-ROBERTO", "F-ELENA"))
 SALVADOR, TONO, DEMO = ({"X-Demo-User": i} for i in ("F-SALVADOR", "F-TONO", "DEMO"))
-
-
-def platicar(cliente, quien, *frases):
-    sesion = cliente.post("/sesiones/iniciar", headers=quien).json()
-    respuestas = [
-        cliente.post(f"/sesiones/{sesion['sesion_id']}/turno", json={"texto": f}, headers=quien).json()
-        for f in frases
-    ]
-    cliente.post(f"/sesiones/{sesion['sesion_id']}/terminar", headers=quien)
-    return sesion, respuestas
 
 
 def vinculo(motor, persona, familiar):
@@ -62,17 +52,6 @@ def test_la_persona_ve_sus_consentimientos_por_tipo(cliente):
     assert tipos["compartir_familiar"] and not tipos["ubicacion"]
 
 
-def test_escenario_4_dejar_de_compartir_cierra_la_r1_y_lucia_solo_ve_el_aviso(cliente, motor):
-    platicar(cliente, CARMEN, "Avísale a mi hija que me hable.")
-    respuesta = cliente.put("/personas/P-0012/consentimientos/compartir_familiar", json={"vigente": False}, headers=CARMEN)
-    assert respuesta.status_code == 200 and respuesta.json()["vigente"] is False
-    with Session(motor) as bd:
-        (r1,) = bd.exec(select(Alerta).where(Alerta.regla == Regla.R1)).all()
-    assert r1.estado == EstadoAlerta.CERRADA_POR_REVOCACION
-    (de_carmen,) = [p for p in cliente.get("/familiar/personas", headers=LUCIA).json() if p["persona_id"] == "P-0012"]
-    assert de_carmen["aviso"]["tipo"] == "revocacion"
-
-
 def test_retirar_el_aviso_en_crisis_pide_una_segunda_confirmacion(cliente):
     ruta = "/personas/P-0012/consentimientos/aviso_en_crisis"
     sin_confirmar = cliente.put(ruta, json={"vigente": False}, headers=CARMEN)
@@ -89,16 +68,6 @@ def test_rosa_puede_volver_a_activar_su_permiso_de_compartir(cliente):
 
 
 # --- Vínculos y solicitudes (escenario 5) ------------------------------------------------------------------
-
-
-def test_escenario_5_luis_ve_la_solicitud_y_al_aprobarla_roberto_queda_tercero(cliente, motor):
-    vinculos = cliente.get("/personas/P-0007/vinculos", headers=LUIS).json()
-    assert {"familiar_id": "F-ROBERTO", "estado": "solicitud_pendiente"}.items() <= next(
-        v for v in vinculos if v["familiar_id"] == "F-ROBERTO"
-    ).items()
-    cliente.put("/personas/P-0007/vinculos/F-ROBERTO", json={"decision": "aprobar"}, headers=LUIS)
-    roberto = vinculo(motor, "P-0007", "F-ROBERTO")
-    assert (roberto.estado, roberto.orden) == (EstadoVinculo.AUTORIZADO, 3)
 
 
 def test_rechazar_la_solicitud_la_deja_revocada(cliente, motor):
@@ -136,43 +105,6 @@ FER = {
     "correo": "fer@ejemplo.com",
     "apodos": ["Fer"],
 }
-
-
-def r5_de_frank(cliente, motor):
-    sesion = cliente.post("/sesiones/iniciar", headers=FRANK).json()
-    turno = lambda t: cliente.post(f"/sesiones/{sesion['sesion_id']}/turno", json={"texto": t}, headers=FRANK)
-    turno("También quisiera que mi nieta Fer me hablara.")
-    turno("Sí, por favor")
-    cliente.post(f"/sesiones/{sesion['sesion_id']}/terminar", headers=FRANK)
-    with Session(motor) as bd:
-        return bd.exec(select(Alerta).where(Alerta.regla == Regla.R5)).one().id
-
-
-def test_escenario_7_de_la_r5_al_contacto_autorizado_por_voz(cliente, motor):
-    r5 = r5_de_frank(cliente, motor)
-
-    alta = cliente.post("/personas/P-0031/contactos", json={**FER, "alerta_r5_id": r5}, headers=SALVADOR)
-    assert alta.status_code == 201
-    fer_id = alta.json()["familiar_id"]
-    assert alta.json()["estado"] == "invitado" and "token" not in alta.json()
-    with Session(motor) as bd:
-        assert bd.get(Alerta, r5).estado == EstadoAlerta.ATENDIDA  # agregar al contacto atiende la R5
-
-    (enlace,) = cliente.get("/demo/enlaces", headers=DEMO).json()
-    assert enlace["familiar_id"] == fer_id and enlace["correo"] == "fer@ejemplo.com"
-    activacion = cliente.post("/contactos/activar", json={"token": enlace["token"]})
-    assert activacion.status_code == 200 and activacion.json()["familiar_id"] == fer_id
-
-    fer = {"X-Demo-User": fer_id}
-    (de_frank,) = cliente.get("/familiar/personas", headers=fer).json()
-    assert de_frank["estado_vinculo"] == "aceptado"  # caso 9: todavía sin acceso
-    assert cliente.get("/personas/P-0031/medicamentos", headers=fer).status_code == 403
-
-    inicio = cliente.post("/sesiones/iniciar", headers=FRANK).json()
-    assert "Ya quedó Fer en su lista" in inicio["saludo"] and inicio["esperando_confirmacion"]
-    cliente.post(f"/sesiones/{inicio['sesion_id']}/turno", json={"texto": "Sí"}, headers=FRANK)
-    nuevo = vinculo(motor, "P-0031", fer_id)
-    assert (nuevo.estado, nuevo.orden) == (EstadoVinculo.AUTORIZADO, 3) and nuevo.confirmacion_verbal_en
 
 
 def test_el_enlace_de_activacion_es_de_un_solo_uso(cliente, motor):

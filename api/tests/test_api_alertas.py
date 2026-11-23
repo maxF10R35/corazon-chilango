@@ -5,7 +5,6 @@ import pytest
 CARMEN, LUIS, FRANK = ({"X-Demo-User": i} for i in ("P-0012", "P-0007", "P-0031"))
 LUCIA, JORGE, ANA, MARCO = ({"X-Demo-User": i} for i in ("F-LUCIA", "F-JORGE", "F-ANA", "F-MARCO"))
 SALVADOR, TONO, COORD, DEMO = ({"X-Demo-User": i} for i in ("F-SALVADOR", "F-TONO", "C-COY01", "DEMO"))
-HORA = 3600
 
 
 def platicar(cliente, quien, *frases, terminar=True):
@@ -31,47 +30,7 @@ def r2_de_luis(cliente):
     return alerta["id"]
 
 
-# --- Escenario 2 de punta a punta (Ana 6 h → Marco 5 h → Coordinación) -------------------------------------
-
-
-def test_escenario_2_por_la_api(cliente, r2_de_luis):
-    (de_ana,) = alertas(cliente, ANA)
-    assert (de_ana["estado"], de_ana["nivel"], de_ana["responsable"]["nombre"]) == ("Notificada", 2, "Ana")
-    assert de_ana["segundos_restantes"] == 6 * HORA and "abrir" in de_ana["acciones_permitidas"]
-    assert alertas(cliente, MARCO) == []  # Cómo verifico: Marco no ve nada todavía
-
-    adelantar(cliente, 6)
-    (de_marco,) = alertas(cliente, MARCO)
-    assert (de_marco["estado"], de_marco["responsable"]["nombre"], de_marco["segundos_restantes"]) == (
-        "Sin respuesta",
-        "Marco",
-        5 * HORA,
-    )
-    assert [r["nombre"] for r in de_marco["recibieron"]] == ["Ana", "Marco"]
-    assert alertas(cliente, ANA)[0]["id"] == r2_de_luis  # Ana la sigue viendo
-    assert alertas(cliente, COORD) == []
-
-    adelantar(cliente, 5)
-    (de_coord,) = alertas(cliente, COORD)
-    assert (de_coord["estado"], de_coord["telefono"], de_coord["persona_nombre_pila"]) == (
-        "Pendiente de seguimiento humano",
-        "+52 55 0000 0007",
-        "Luis",
-    )
-    nota = "Llamé a Don Luis, platicamos; su sobrino lo visitará el sábado"
-    cerrada = cliente.post(f"/alertas/{r2_de_luis}/accion", json={"tipo": "llame", "nota": nota}, headers=COORD)
-    assert cerrada.status_code == 201
-    assert (cerrada.json()["estado"], cerrada.json()["cerrada_por"]) == ("Atendida", "C-COY01")
-
-    detalle = cliente.get(f"/alertas/{r2_de_luis}", headers=ANA).json()
-    assert [(e["de_estado"], e["a_estado"]) for e in detalle["eventos"]] == [
-        (None, "Nueva"),
-        ("Nueva", "Notificada"),
-        ("Notificada", "Sin respuesta"),
-        ("Sin respuesta", "Pendiente de seguimiento humano"),
-        ("Pendiente de seguimiento humano", "Atendida"),
-    ]
-    assert detalle["acciones"][0]["tipo"] == "llame"
+# --- Acciones sobre una alerta (el Escenario 2 completo está en test_escenarios.py) -----------------------
 
 
 def test_abrir_el_detalle_la_pone_en_revision(cliente, r2_de_luis):
@@ -151,15 +110,6 @@ def test_tras_revocar_quien_recibio_una_r4_la_sigue_viendo(cliente):
 
 
 # --- MIS ------------------------------------------------------------------------------------------------
-
-
-def test_escenario_1_lucia_ve_la_tendencia_de_carmen(cliente):
-    platicar(cliente, CARMEN, "Amanecí tranquila, salí a caminar al jardín.")
-    t = cliente.get("/mis/tendencia/P-0012", headers=LUCIA).json()
-    assert t["resumen"] == {"senal": "tranquilidad", "dias": 3, "de": 7, "confianza": "media"}
-    assert [d["mostrar_como"] for d in t["dias"]].count("inconcluso") == 1
-    assert all("confianza" not in d for d in t["dias"])
-    assert cliente.get("/mis/continuidad/P-0012", headers=LUCIA).json() == {"dias_con_platica": 6, "de": 7}
 
 
 def test_la_linea_base_de_carmen_muestra_menos_dias_con_tranquilidad(cliente):

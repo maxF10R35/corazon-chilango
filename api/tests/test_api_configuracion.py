@@ -5,16 +5,7 @@ Doña Chelo (P-0044) es la persona de la semilla en su primer uso."""
 from sqlmodel import Session, select
 
 from app.models import Consentimiento, RasgoFicha
-from tests.api_demo import CARMEN, CHELO, COORD, DEMO, FRANK, ROSA, SALVADOR, alertas, iniciar, platicar
-
-PERMISOS_DE_LA_CONFIGURACION = (
-    "compartir_familiar",
-    "medicamentos",
-    "escalamiento_coordinacion",
-    "aviso_en_crisis",
-    "domicilio_emergencia",
-)
-
+from tests.api_demo import CARMEN, CHELO, COORD, FRANK, ROSA, SALVADOR, alertas, platicar
 
 def resumen(cliente, quien, persona_id):
     return cliente.get(f"/personas/{persona_id}", headers=quien).json()
@@ -62,30 +53,6 @@ def test_un_no_a_un_permiso_ya_respondido_no_agrega_otra_fila(cliente, motor):
     antes = len(filas(motor, "P-0012"))
     permiso(cliente, CARMEN, "P-0012", "ubicacion", False)  # Carmen ya tiene su fila de ubicación sin otorgar
     assert len(filas(motor, "P-0012")) == antes
-
-
-def test_primer_uso_completo_de_doña_chelo_con_alta_del_primer_familiar(cliente):
-    for tipo in PERMISOS_DE_LA_CONFIGURACION:
-        assert permiso(cliente, CHELO, "P-0044", tipo, True).status_code == 200
-    domicilio = {"domicilio": "Calle Ficticia 44, Col. Ejemplo, Coyoacán (dato ficticio)"}
-    assert cliente.put("/personas/P-0044/domicilio-emergencia", json=domicilio, headers=CHELO).status_code == 200
-    contacto = {"tipo": "coordinacion"}
-    assert cliente.put("/personas/P-0044/contacto-dificil", json=contacto, headers=CHELO).status_code == 200
-    for campo, valor in (("nombre_preferido", "Chelo"), ("trato", "usted"), ("temas_que_alegran", "sus nietos")):
-        respuesta = cliente.post("/personas/P-0044/ficha", json={"campo": campo, "valor": valor}, headers=CHELO)
-        assert respuesta.status_code == 201
-    primer_familiar = {"nombre_pila": "Paty", "parentesco": "hija", "telefono": "+52 55 0000 0441", "correo": "paty@ejemplo.com"}
-    assert cliente.post("/personas/P-0044/contactos", json=primer_familiar, headers=CHELO).status_code == 201
-
-    datos = resumen(cliente, CHELO, "P-0044")
-    assert datos["configuracion_pendiente"] is False
-    assert set(PERMISOS_DE_LA_CONFIGURACION) <= set(datos["permisos_activos"])
-    assert datos["contacto_dificil"] == {"tipo": "coordinacion", "id": "C-COY01", "nombre_pila": None}
-    assert datos["domicilio_emergencia"] == domicilio["domicilio"]
-    assert datos["nombre"] == "Chelo"
-    assert "Chelo" in iniciar(cliente, CHELO)["saludo"]
-    (enlace,) = cliente.get("/demo/enlaces", headers=DEMO).json()
-    assert enlace["correo"] == "paty@ejemplo.com"
 
 
 # --- Contacto para momentos difíciles ---------------------------------------------------------------------
