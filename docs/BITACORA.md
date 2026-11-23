@@ -579,3 +579,87 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
 - **Uso de IA**: Claude Code con `prompts/P08_app_familiar.md` (más D10, D11 y la guía R4) y `/revisar-lenguaje`.
   El equipo aprobó el plan, el trato de usted, el apoyo solo a Coordinación y las 9 filas de lenguaje. Claude
   generó el código, las pruebas, el recorrido en el navegador y los textos.
+
+### 2026-11-22 · Fase 9 · App: Coordinación y Panel de demo (P09 + v2)
+- **Hecho**:
+  - **A · API**:
+    - Horario de cobertura en `domain/horario.py`: lee `"lun-vie 09:00-18:00; sáb 10:00-15:00"`, dice si el reloj
+      simulado está dentro y cuándo vuelve a abrir.
+    - `GET /coordinacion` (solo Coordinación): nombre, horario de los 7 días, `en_horario` y `abre_en`.
+    - La bitácora del Panel trae las pláticas (solo los campos que se guardan, sin texto) y quién hizo cada cambio.
+      `/demo/enlaces` dice para quién es cada enlace y si está sin usar, usado o vencido.
+    - Prueba nueva: Coordinación recibe 403 en 9 rutas de señales, ficha, medicamentos y consentimientos aunque
+      tenga la alerta. `docs/API.md` regenerado (46 endpoints).
+  - **B · Panel de demo desde cualquier pantalla**:
+    - «Hora de demo: lun 23 nov, 09:00» en una franja bajo el encabezado de todas las pantallas, solo en
+      `MODO=demo`. Al tocarla se abre el Panel; también desde el acceso discreto de la entrada.
+    - El Panel firma como `DEMO` sin importar quién esté en pantalla; ya no se entra como «Demo».
+    - Reloj (+1 h, +24 h, +3 días, «Ir al próximo vencimiento», con cuántos cambios hubo), cambio rápido de
+      usuario, ir a la entrada y reiniciar datos con confirmación.
+  - **C · Bitácora, enlaces y ficha**:
+    - Bitácora: eventos de alertas con filtro por alerta (historial completo, Escenario 2 paso 7), pláticas de la
+      más reciente a la más antigua (Escenario 1 paso 6) y eventos técnicos en palabras.
+    - Enlaces de activación con «Activar y entrar como Fer» (Escenario 7 paso 3; cierra el pendiente de P08).
+    - «Generar propuesta de ficha» visible y deshabilitado, con la nota del hallazgo 4.
+  - **D · Coordinación**:
+    - Pendientes con ID seudónimo, nombre de pila, teléfono, nivel, motivo, «Pendiente desde…» e intentos; R4
+      inminente arriba con contador de minutos.
+    - Aviso corto arriba («Este servicio no es de emergencia…» y si ahora hay servicio); horario completo al final.
+    - Detalle: «Llamar», historial, intento de contacto (no cierra), «Atendida» y «Descartada» con nota
+      obligatoria (cierran). Solo en R4 inminente: guía, domicilio de emergencia y «Registré llamada al 911» con
+      confirmación (no cierra).
+  - **Fuera de la fase**: resumen de avance de 2 páginas en PDF para el equipo (`entregas/`, sin commit) y un
+    devtunnel temporal para que colegas probaran la demo; el túnel ya se cerró.
+- **Decisiones del equipo**:
+  - Horario de Coordinación: lunes a viernes de 9:00 a 18:00, sábados de 10:00 a 15:00, domingo sin servicio
+    (docs/06 §A y semilla).
+  - «Generar propuesta de ficha» queda deshabilitado con nota; el hallazgo 4 sigue abierto.
+  - Revisión de lenguaje (2 filas aprobadas, ambas 🔎 para especialistas):
+    - En R4 inminente, «Pendiente de seguimiento humano» se explica sin prometer atención fuera de horario: «también
+      se avisó a Coordinación del piloto desde el primer momento, en su horario de atención».
+    - Guía de Coordinación con el criterio de docs/06 §A: «Si al vencer el plazo nadie ha confirmado contacto…»,
+      en lugar de «si nadie confirma que está a salvo».
+- **Decisiones mías al implementar** (documentadas):
+  - Fuera de horario solo se informa: los plazos no se pausan (propuesta del plan; el equipo no pidió pausarlos).
+  - El Panel usa siempre la escala general (lo usa quien presenta). Al entrar, salir o reiniciar, la navegación se
+    arma de nuevo y se borran el aviso, la crisis y el silencio de la persona anterior.
+  - «Atendida» de Coordinación es la acción `llame` con nota obligatoria en la app. Al cerrarse, la alerta sale de
+    su lista (docs/03: solo ve las pendientes) y su historial queda en la bitácora.
+  - En R4 inminente, el estado ya no dice «nadie de la familia respondió», también en la vista del familiar.
+  - La bitácora muestra los motivos tal como se guardan (algunos con identificadores, como `F-ANA`).
+  - Se quitó el componente `Provisional`, que ya no usaba ninguna pantalla.
+- **Recorrido en el navegador** (Chromium sin interfaz, tamaño de celular, API y web aisladas; la demo del equipo no
+  se tocó):
+  - Escenario 2 completo desde la interfaz, sin errores en la consola, 21 toques y 2 textos:
+    reiniciar → Luis platica y ve «Le avisamos a Ana…» → Ana: «Notificada · Conviene actuar hoy · Vence en 6 h» →
+    próximo vencimiento (15:00): Ana la sigue viendo, «La tiene: Marco · Vence en 5 h» → Marco ve solo esa
+    alerta → próximo vencimiento (20:00) → Coordinación: «Luis · P-0007», teléfono, «Vence en 4 h», fuera de
+    horario → nota y «Atendida» → bitácora con el historial completo y la nota.
+  - Escenario 1 paso 6 (la plática de Carmen en la bitácora, sin texto), Escenario 7 paso 3 (Fer activa y ve «Ya
+    está en la lista de Francisco…») y una R4 inminente de Frank (frase del Escenario 9): arriba de la R2 con
+    «Quedan 15 min», domicilio y llamada al 911 registrada sin cerrar la alerta.
+  - **Lo que encontró y se corrigió**:
+    - Con letra grande, la hora de demo ocupaba 3 líneas junto al nombre → franja propia de una línea.
+    - «+3 días» se partía en el Panel abierto por la persona mayor → el Panel va en escala general.
+    - El horario completo tapaba las alertas en el celular → aviso corto arriba y horario al final.
+    - «Atender de inmediato» salía dos veces en el detalle; los dos grupos de opciones de la bitácora no tenían
+      título.
+- **Decisiones pendientes** (para el equipo/docente):
+  - Confirmar que fuera de horario los plazos de Coordinación no se pausan.
+  - Mostrar el horario de Coordinación a la persona y al familiar (hoy dicen «en su horario de atención»).
+  - Validar con especialistas la guía de 911 y la explicación de R4 inminente.
+  - Motivos de la bitácora con identificadores: ¿traducirlos a nombres en el Panel?
+  - Cronometrar el Escenario 2 con una persona (meta: menos de 3 min); el recorrido automatizado no lo mide.
+  - El hallazgo 4.
+- **Pruebas**:
+  - `pytest`: 676 pasan (51 nuevas), 7 xfail, 1 saltada.
+  - `jest`: 223 pasan (38 nuevas).
+  - Mutaciones: rompí a propósito 33 comportamientos y al final las pruebas detectan todos. Cuatro sobrevivieron
+    primero y llevaron a agregar o corregir pruebas: el aviso de una persona que pasaba a la siguiente, la API
+    falsa del Panel que compartía un objeto con la prueba, la activación probada sin nadie en pantalla y el horario
+    que juntaba días no seguidos.
+  - `tsc`, `expo-doctor` (20/20), `check_lenguaje` (0 y 0) y la exportación web OK.
+- **Uso de IA**: Claude Code con `prompts/P09_app_coordinacion_demo.md` (más D5, D7, D10 y D11 de
+  `docs/CAMBIOS_v2.md`) y `/revisar-lenguaje`. El equipo aprobó el plan, definió el horario, decidió dejar
+  «Generar propuesta de ficha» deshabilitado y aprobó las 2 filas de lenguaje. Claude generó el código, las
+  pruebas, los recorridos en el navegador y los textos.

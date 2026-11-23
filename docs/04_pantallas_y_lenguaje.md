@@ -83,12 +83,24 @@ Perfil **Familiar**:
    (decisión del equipo en P08).
 
 Perfil **Coordinación**:
-9. **Pendientes de seguimiento humano** — lista (R4 inminente arriba, con contador de minutos), detalle, registrar
-   intento/contacto, "Registré llamada al 911" (muestra domicilio de emergencia solo en R4 inminente), cerrar con motivo.
+9. **Pendientes de seguimiento humano** — lista con ID seudónimo, nombre de pila, teléfono ficticio (solo en este
+   estado), nivel en lenguaje simple, motivo, "Pendiente desde…" e intentos registrados; R4 inminente arriba, con
+   contador de minutos ("Quedan 15 min" / "El plazo venció hace 5 min"). Arriba, el aviso "Este servicio no es de
+   emergencia. Si hay peligro, llame al 911." y si ahora hay servicio (fuera de horario, cuándo vuelve); al final,
+   el horario de cobertura completo (`06` §A). Detalle: "Llamar", historial, "Registré un intento de contacto" (no
+   cierra), "Atendida" y "Descartada" con nota obligatoria (cierran; la alerta sale de la lista). Solo en R4
+   inminente: guía, domicilio de emergencia y "Registré llamada al 911" con confirmación (no cierra; la app no marca
+   sola). Sin tendencia, señales ni ficha (la API responde 403).
 
-**Panel de demo** (solo en desarrollo, acceso discreto): reloj simulado (+1 h, +24 h, +3 días e "Ir al próximo
-vencimiento"), reiniciar datos, bitácora de eventos, cambiar de usuario, enlaces de activación simulados y
-"Generar propuesta de ficha".
+**Panel de demo** (solo con la API en `MODO=demo`, siempre en la escala general porque lo usa quien presenta):
+- **Hora de demo** en una franja de una línea bajo el encabezado de todas las pantallas ("Hora de demo: lun 23 nov,
+  09:00"); al tocarla se abre el Panel encima de cualquier pantalla. También desde el acceso discreto de la entrada.
+- Reloj simulado (+1 h, +24 h, +3 días e "Ir al próximo vencimiento", con cuántos cambios hubo), cambio rápido de
+  usuario sin volver a la entrada, reiniciar datos con confirmación.
+- Bitácora: eventos de alertas (fecha, alerta, de → a, quién y motivo) con filtro por alerta; pláticas con solo lo
+  que se guarda (señal y confianza, versión, experimental, consentimiento, regla de alerta); eventos técnicos.
+- Enlaces de activación simulados con su estado y "Activar y entrar como {nombre}".
+- "Generar propuesta de ficha": visible pero deshabilitado hasta resolver el hallazgo 4 (decisión del equipo, P09).
 
 ## 4. Textos fijos (van en `app/src/copy/es-MX.ts`)
 
@@ -111,6 +123,8 @@ vencimiento"), reiniciar datos, bitácora de eventos, cambiar de usuario, enlace
 - Familiar con permiso vencido: "El permiso de {nombre} para compartir con usted venció el {fecha}. Solo {nombre}
   puede renovarlo: en su app, Ajustes → Permisos → «Compartir con mi familia»."
 - Inconcluso (barras del familiar y "Mis señales"): "Señal inconclusa".
+- Coordinación (lista y detalle): "Este servicio no es de emergencia. Si hay peligro, llame al 911."
+- Botón de Coordinación en R4 inminente: "Registré llamada al 911".
 
 ## 5. Lenguaje prohibido
 

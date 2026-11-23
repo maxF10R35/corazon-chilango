@@ -70,7 +70,8 @@ momentos difíciles (su compadre Toño), plazo de 1.5 h. Luego Frank: "nonono, n
 
 ## Escenario 8 · Ficha de conversación
 > En P05 solo se implementa la ficha con los rasgos de la semilla (ver, editar, confirmar, borrar). El paso 1
-> ("Generar propuesta") queda **pospuesto** hasta resolver el hallazgo 4 de la auditoría de privacidad.
+> ("Generar propuesta") queda **pospuesto** hasta resolver el hallazgo 4 de la auditoría de privacidad. En el Panel
+> de demo el botón se ve deshabilitado, con esa nota (decisión del equipo en P09).
 
 1. Panel de demo → "Generar propuesta de ficha" (simula la propuesta de la IA para Frank: "le gusta bromear",
    "habla de sus dolores casi a diario", "Chava = Salvador").

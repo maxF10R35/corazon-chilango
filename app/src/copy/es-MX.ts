@@ -534,8 +534,9 @@ export const copy = {
     abrir: 'Ver y registrar',
     abrirEtiqueta: 'Ver la alerta de {nombre} y registrar lo que hizo',
     inminenteTitulo: 'Atender de inmediato',
+    /** Criterio de docs/06 §A («si nadie confirma contacto en 15 min»). 🔎 Validar con especialistas. */
     inminenteGuia:
-      'Llame a {nombre}. Si nadie confirma que está a salvo, llame al 911 desde su teléfono con el domicilio autorizado y regístrelo aquí. La app no llama sola al 911.',
+      'Llame a {nombre}. Si al vencer el plazo nadie ha confirmado contacto con {nombre}, llame al 911 desde su teléfono con el domicilio autorizado y regístrelo aquí. La app no llama sola al 911.',
     domicilio: 'Domicilio de emergencia',
     domicilioAyuda: '{nombre} lo autorizó solo para una llamada al 911 en un momento de crisis.',
     queHizo: '¿Qué hizo?',
@@ -809,8 +810,9 @@ export const copy = {
     'Cerrada por revocación': 'Se cerró porque dejó de compartir.',
   } satisfies Record<EstadoAlerta, string>,
   etiquetaEstado: 'Estado: {estado}. {explicacion}',
-  /** En R4 inminente la alerta llega a Coordinación desde el primer minuto, junto con la familia (docs/01 §3). */
-  pendienteInminente: 'Por la urgencia, Coordinación la tiene desde el primer momento, junto con la familia.',
+  /** En R4 inminente la alerta llega a Coordinación desde el primer minuto, junto con la familia (docs/01 §3). Sin
+   * prometer atención fuera de horario (docs/06 §A). 🔎 Validar con especialistas (revisión de lenguaje de P09). */
+  pendienteInminente: 'Por la urgencia, también se avisó a Coordinación del piloto desde el primer momento, en su horario de atención.',
 
   /** Nivel de la alerta para el familiar (docs/04 §4; propuesta en la bitácora). Los nombres internos no se muestran. */
   niveles: {
