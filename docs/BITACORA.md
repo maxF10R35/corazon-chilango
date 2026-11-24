@@ -663,3 +663,55 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   `docs/CAMBIOS_v2.md`) y `/revisar-lenguaje`. El equipo aprobó el plan, definió el horario, decidió dejar
   «Generar propuesta de ficha» deshabilitado y aprobó las 2 filas de lenguaje. Claude generó el código, las
   pruebas, los recorridos en el navegador y los textos.
+
+### 2026-11-23 · Fase 10 · Calidad: escenarios por la API y en pantalla, privacidad, lenguaje, accesibilidad y coherencia (P10)
+- **Hecho**:
+  - **A · Escenarios por la API**: `api/tests/test_escenarios.py` con los escenarios 1 a 10 de docs/05. Cada prueba
+    empieza con `POST /demo/reset` (base y reloj reiniciados) y cambia de persona con `X-Demo-User`; los escenarios
+    1 a 5 van paso por paso con el número del guion. Se trajeron aquí los que estaban repartidos en otros 3 archivos
+    (`test_api_escenarios.py` desaparece) y se quitaron los ayudantes sin uso.
+  - **B · Privacidad, lenguaje y mensajes**: `/verificar-privacidad` y `/revisar-lenguaje` sobre la app y el guion de
+    Cochi. La voz usa solo voces del aparato (si no hay una en español, Cochi solo escribe y lo dice). Seis textos del
+    guion corregidos (ver Decisiones).
+  - **C · Accesibilidad y pruebas en pantalla**: `e2e/` con Playwright 1.52 en la imagen oficial de Docker
+    (`./e2e/correr.sh`, API aislada en el perfil `e2e` de compose): escenarios 1 a 5 en un celular simulado y medición
+    en 14 pantallas de los cuatro perfiles (nombres para lector de pantalla, objetivos ≥ 56 dp, letra ≥ 18 pt para la
+    persona mayor y ≥ 16 pt en las demás). La pestaña activa ya no se distingue solo por el color. Contraste calculado
+    para todas las combinaciones en uso.
+  - **D · Coherencia y reporte**: docs/02 §2 contra las pantallas (5 filas corregidas, 12 agregadas; docs/04 y 05
+    alineados) y `docs/REPORTE_CALIDAD.md` con 20 hallazgos, severidad, estado y evidencia.
+- **Decisiones del equipo**:
+  - Plan aprobado; pruebas en pantalla con la opción 1 (repo + Docker).
+  - Severidad alta, mostradas antes de corregir y aprobadas: la voz solo con voces del propio aparato (en Chrome las
+    voces de red mandaban a un servidor el texto, con nombres); y `crisis.inminente` sin prometer la llamada de
+    Coordinación fuera de horario, conservando «o tocan la puerta» (regla 8 de docs/08 §4).
+  - Guion de Cochi: «ahorita» → «ahora mismo» o se quita en tres textos de crisis; `apoyo_dolor` sin afirmar una
+    consecuencia médica; cierre «Aquí estoy cuando quiera platicar.»; «despacito» se queda. Los de crisis siguen 🔎.
+  - Corregir el resumen PDF de `entregas/` (decía que P10 incluía la app para Android) y actualizarlo al cerrar.
+- **Decisiones mías al implementar** (documentadas):
+  - Todos los escenarios por la API en `test_escenarios.py`, como dice docs/05; las pruebas de dominio con nombre de
+    escenario (`test_mis`, `test_reglas`…) se quedan donde están.
+  - En `e2e/`, la franja de la hora y «Volver» se tocan en su posición en pantalla: las pestañas que no se ven siguen
+    montadas con un encabezado idéntico en el mismo lugar. `correr.sh` apaga solo `api-e2e` (no `down`, que apagaría la
+    API de la demo). `servidor.mjs` no escribe registros.
+  - La prueba larga de la configuración inicial tiene un límite propio de 15 s (con todas las suites en paralelo
+    pasaba de 5 s).
+- **Errores míos que se corrigieron**: dije (en el PDF y en mensajes) que P10 incluía una app instalable para Android;
+  no está en ningún doc. Al revisar docs/02 conté 41 filas en lugar de 47 y agregué 4 filas duplicadas; se quitaron
+  antes del commit.
+- **Decisiones pendientes** (para el equipo/docente):
+  - A-3: el texto auxiliar de las vistas del familiar, Coordinación y Panel es de 16 pt (cumple docs/04 §6, que pide
+    18 pt para el texto base); decidir si sube a 18.
+  - Validar con especialistas los textos de crisis cambiados (🔎) y los de P09.
+  - Siguen de P09: plazos de Coordinación fuera de horario, mostrar el horario a la persona y al familiar, motivos de
+    la bitácora con identificadores, cronometrar el Escenario 2 con una persona y el hallazgo 4.
+- **Pruebas**:
+  - `pytest`: 675 pasan, 7 xfail, 1 saltada (683 recolectadas = 684 − 13 trasladadas + 12 nuevas).
+  - `jest`: 233 pasan (10 nuevas).
+  - En pantalla (`./e2e/correr.sh`): 9 pasan (escenarios 1 a 5, la hora de demo y 3 de accesibilidad).
+  - Mutaciones: 4 de 4 en la API contra los escenarios y 4 de 4 en la voz. La medición de accesibilidad sí encuentra
+    problemas cuando se suben los umbrales (200 dp, 30 pt).
+  - `pytest -q tests/test_privacidad.py` (9), `tsc`, `expo-doctor` (20/20) y `check_lenguaje` (0 y 0) OK.
+- **Uso de IA**: Claude Code con `prompts/P10_e2e_calidad.md`, `/verificar-privacidad`, `/revisar-lenguaje` y
+  `/cerrar-fase`. El equipo aprobó el plan, eligió las pruebas en pantalla en Docker, aprobó los 2 hallazgos de
+  severidad alta y las filas de lenguaje. Claude generó el código, las pruebas, el reporte de calidad y los textos.
