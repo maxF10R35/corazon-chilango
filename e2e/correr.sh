@@ -6,6 +6,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+if [ ! -d app/node_modules ]; then
+  echo "Faltan las dependencias de la app: corra primero «cd app && npm install»." >&2
+  exit 1
+fi
+if [ ! -d e2e/node_modules ]; then
+  echo "0/3 · Instalando las dependencias de las pruebas (Playwright, versión fija del package-lock)…"
+  (cd e2e && npm ci --no-audit --no-fund >/dev/null)
+fi
+
 echo "1/3 · Exportando la web para las pruebas…"
 (cd app && EXPO_PUBLIC_API_URL=/api npx expo export --platform web --output-dir ../e2e/.web >/dev/null)
 

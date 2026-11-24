@@ -97,7 +97,7 @@ test('primer uso de Doña Chelo: Cochi lee cada paso, guarda cada respuesta y te
 
   await tocar(u, t.irInicio);
   expect(await screen.findByText(formatear(copy.inicio.saludo, { nombre: 'Chelo' }))).toBeOnTheScreen();
-}, 15_000); // recorre los 9 pasos de la configuración: con todas las suites en paralelo pasa de 5 s
+});
 
 test('sin el aviso a Coordinación, Coordinación no se puede elegir como contacto', async () => {
   crearApiFalsa(persona('P-0044', 'Consuelo', [], { configuracion_pendiente: true }));
