@@ -72,7 +72,7 @@ def test_escenario_6_crisis_alta_avisa_al_contacto_dificil_y_la_retractacion_no_
     sesion_id, (crisis,) = platicar(bd, servicio, "P-0031", "A veces quisiera ya no estar vivo, por los dolores")
     assert crisis.modo_crisis and crisis.nivel_crisis == "alta"
     assert "voy a avisar a Antonio" in crisis.respuesta and LINEA in crisis.respuesta
-    assert "Que el dolor le quite las ganas de vivir" in crisis.respuesta  # apoyo por el dolor
+    assert "Si el dolor le quita las ganas de vivir" in crisis.respuesta  # apoyo por el dolor
     (r4,) = alertas(bd, Regla.R4)
     assert (r4.nivel, r4.responsable_id) == (NivelAlerta.TRES, "F-TONO")
 
