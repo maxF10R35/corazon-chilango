@@ -12,7 +12,7 @@ Si un elemento de pantalla no tiene fila aquí, **no se muestra**.
 | `Familiar` | id (`F-ANA`), nombre_pila, telefono (ficticio), **correo** (ficticio `@ejemplo.com`), **apodos** (lista) | Apodos los captura el familiar en el formulario de alta |
 | `Vinculo` | persona_id, familiar_id, parentesco, orden (1, 2, 3…; nulo mientras no esté autorizado), estado (`solicitud_pendiente`/`invitado`/`aceptado`/`autorizado`/`revocado`), alta_por (`persona`/`familiar_principal`), confirmacion_verbal_en (nullable), fecha_estado | Jerarquía: `orden` único por persona; 1 = principal. Flujo v2: `invitado` (se le envió el enlace) → `aceptado` (activó su cuenta, **sin acceso**) → `autorizado` (la persona lo confirmó por voz; **solo `autorizado` recibe datos** y entra a la jerarquía, al final). Si el familiar pidió acceso (`solicitud_pendiente`) y la persona lo aprueba, pasa a `autorizado`. `parentesco` y `apodos` sirven para resolver "dile al Chava" (`09` §1) |
 | `TokenActivacion` | id, familiar_id, hash_token, expira_en, usado_en | Un solo uso, ⚙ 72 h. Nunca se guarda el token en claro |
-| `Consentimiento` | persona_id, tipo (`compartir_familiar`, `medicamentos`, `ubicacion`, `escalamiento_coordinacion`, `aviso_en_crisis`, `domicilio_emergencia`), vigente, otorgado_en, vence_en, revocado_en | Historial: cada cambio es una fila nueva. `vigente` se calcula con el reloj (otorgado, no revocado y `vence_en` posterior). Un "no" en la configuración inicial queda como fila sin otorgar y sin fechas (P06); mientras la persona no tenga ninguna fila, su configuración inicial está pendiente |
+| `Consentimiento` | id, persona_id, tipo (`compartir_familiar`, `medicamentos`, `ubicacion`, `escalamiento_coordinacion`, `aviso_en_crisis`, `domicilio_emergencia`), vigente, otorgado_en, vence_en, revocado_en | Historial: cada cambio es una fila nueva. `vigente` se calcula con el reloj (otorgado, no revocado y `vence_en` posterior). Un "no" en la configuración inicial queda como fila sin otorgar y sin fechas (P06); mientras la persona no tenga ninguna fila, su configuración inicial está pendiente |
 | `RasgoFicha` | id, persona_id, campo (`nombre_preferido/trato/estilo/diccionario_personal/temas_que_alegran/temas_sensibles/habitual/preferencias`), valor, origen (`formulario/ia_primera_sesion/ia_semanal/familiar`), estado (`propuesto/editado/confirmado/rechazado`), editado_por, confirmado_en | Solo `confirmado` llega a Cochi. `valor` es una frase aprobada, nunca un fragmento literal de la plática |
 | `Coordinador` | id (`C-COY01`), nombre, horario_cobertura (`"lun-vie 09:00-18:00; sáb 10:00-15:00"`: un día que no aparece no tiene servicio) | Rol "seguimiento humano" del piloto. `GET /coordinacion` da el horario y si el reloj simulado está dentro (`06` §A) |
 
@@ -125,3 +125,25 @@ del protocolo de crisis más allá de nivel, hora y avisos enviados.
 | Sesión, alerta, acciones | 12 meses desde el cierre |
 | Historial de consentimientos | 12 meses |
 | Medicamentos | Hasta que la persona los elimine |
+
+## 4. Cambios respecto al diseño inicial
+
+Comparación entre el diccionario del kit de arranque (17/11/2026) y el modelo final (P11), que coincide campo por
+campo con `api/app/models/` (revisado con un script en P11). Las decisiones v2 (D1–D16) están en `CAMBIOS_v2.md`.
+
+| Entidad | Diseño inicial (17/11) | Modelo final | Cuándo y por qué |
+|---------|------------------------|--------------|------------------|
+| `Persona` | Sin contacto para momentos difíciles ni domicilio | + `contacto_dificil_tipo`, `contacto_dificil_id`, `domicilio_emergencia` | P12 paso 1 (19/11), D13: consentimiento informado en la configuración inicial |
+| `Familiar` | `id`, `nombre_pila`, `telefono` | + `correo`, `apodos` | P12 paso 1, D10: alta con enlace de activación y «dile al Chava» |
+| `Vinculo` | `rol` (`principal`/`alterno`); estados `solicitud_pendiente`/`autorizado`/`aceptado`/`revocado` | `orden` (1, 2, 3…) en lugar de `rol`; + `parentesco`; estados v2 `invitado` → `aceptado` → `autorizado`; + `alta_por`, `confirmacion_verbal_en` | Equipo 18/11: jerarquía de contactos sin dos principales. P12 paso 1, D10: solo `autorizado` recibe datos |
+| `TokenActivacion` | No existía | Nueva: `familiar_id`, `hash_token`, `expira_en`, `usado_en` | P12 paso 1, D10: enlace de un solo uso; el token solo se guarda como hash |
+| `Consentimiento` | Cuatro tipos | + `aviso_en_crisis`, `domicilio_emergencia`; un «no» queda como fila sin fechas | P12 paso 1, D13; P06: el «no» de la configuración inicial queda registrado |
+| `RasgoFicha` | No existía | Nueva: `campo`, `valor`, `origen`, `estado`, `editado_por`, `confirmado_en` | P12 paso 1, D11: ficha de conversación; solo lo `confirmado` llega a Cochi |
+| `Coordinador` | `horario_cobertura` sin formato | `"lun-vie 09:00-18:00; sáb 10:00-15:00"` | Equipo, P09: horario de cobertura; fuera de horario solo se informa |
+| `Sesion` | Sin evidencia de regla ni señales de apertura | + `regla_alerta`, `alerta_id` (18/11); + `subsenales`, `senal_apertura`, `senal_cierre`, `hubo_malestar_fisico` (P12 paso 1) | Equipo 18/11: la sesión como evidencia de la alerta. D3, D4, D14 |
+| `EventoTecnico` | `sesion_sin_consentimiento`, `solicitud_acceso` | + `historial_borrado` (solo la fecha) | P07: «Borrar mi historial»; R3 cuenta desde el borrado |
+| `Alerta` | `prioridad` (`normal`/`informativa`/`alta`); `responsable_tipo` con principal y alterno; reglas R1–R4 | `nivel` 1–4 (R5 sin nivel); `responsable_tipo` `familiar`/`coordinacion` + `posicion_cadena`; reglas R1–R5; + `familiar_objetivo_id`, `notificados_adicionales` | Equipo 18/11: niveles y jerarquía. Integración del 19/11: R4 alta = nivel 3, inminente = nivel 4; R5 aparte; R1 a un familiar nombrado con la alerta ya abierta |
+| `AccionFamiliar` | `llame`, `visite`, `descarte`, `intento_contacto`, `solicito_apoyo` | + `no_puedo_atender`, `agregue_contacto`, `llamo_911` | Equipo 18/11 («No puedo atender»); P12 paso 1: D10 y D7 |
+| MIS | Tendencia, continuidad como «sesiones registradas» y pendientes | Continuidad en **días con plática**; tendencia por moda; + `linea_base` y `evolucion_sesion`; las sesiones «No era así» no cuentan | Equipo 18/11 (días, moda); P05: D12 y D14, y la exclusión de «No era así» |
+| Nunca se guarda | Texto o audio, ubicación, nombres de terceros, resúmenes de IA | + detalle de dolores o del malestar físico, rasgos sin confirmar, detalle del protocolo de crisis; excepción: el nombre que la persona confirmó en una R5 | Integración del 19/11 (D3, D11 y la excepción de R5) |
+

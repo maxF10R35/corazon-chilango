@@ -14,7 +14,7 @@ Piloto Coyoacán, **datos ficticios**. Grupo 602.
 | `prompts/` | Prompts P00–P11 por fase y plantillas |
 | `.claude/commands/` | Comandos: `/revisar-lenguaje`, `/verificar-privacidad`, `/cerrar-fase`, `/ensayar-demo` |
 | `data/seed/` | Datos ficticios, umbrales de reglas, guion del asistente, léxicos |
-| `tools/` | `check_lenguaje.py` (revisión de lenguaje prohibido) |
+| `tools/` | `check_lenguaje.py` (revisión de lenguaje prohibido) y `verificar_diccionario.py` (docs/02 §1 contra los modelos) |
 | `api/` | FastAPI + SQLModel + SQLite (TPS, CRM, MIS) · pruebas con pytest |
 | `app/` | Expo (React Native) + TypeScript, con soporte web para la demo |
 | `e2e/` | Pruebas en pantalla con Playwright en Docker: escenarios 1–5 y accesibilidad (`./e2e/correr.sh`, ver `e2e/README.md`) |
@@ -62,7 +62,8 @@ cp .env.example .env            # PowerShell: Copy-Item .env.example .env
 npx expo start --web            # demo en el navegador
 ```
 Revisiones antes de cerrar una fase: `npx tsc --noEmit`, `npx expo-doctor` y, desde la raíz,
-`python3 tools/check_lenguaje.py app/src` y `./e2e/correr.sh` (pruebas en pantalla, en Docker). Para agregar paquetes use `npx expo install <paquete>`
+`python3 tools/check_lenguaje.py app/src`, `python3 tools/verificar_diccionario.py` y `./e2e/correr.sh` (pruebas en
+pantalla, en Docker). Para agregar paquetes use `npx expo install <paquete>`
 (elige versiones compatibles con el SDK).
 
 ### 3. Probar en Android (opcional)
