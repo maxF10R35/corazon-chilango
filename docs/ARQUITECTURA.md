@@ -1,0 +1,161 @@
+# Arquitectura · Corazón Chilango
+
+Prototipo demostrable con datos ficticios (piloto Coyoacán). Un monorepo con una **app** (Expo: React Native con
+soporte web), una **API** (FastAPI + SQLModel) organizada como **TPS, CRM y MIS**, y una base **SQLite**. Las reglas
+viven en un **dominio puro** (sin FastAPI) que se prueba aparte. Lo que en un piloto real sería un servicio externo
+(voz, IA, correo, notificaciones) aquí está simulado o es trabajo futuro, y así se declara en la app.
+
+## 1. Componentes
+
+```mermaid
+flowchart TB
+  subgraph Aparato["Teléfono o navegador"]
+    APP["App Expo (React Native + web)<br/>Persona mayor · Familiar · Coordinación<br/>Panel de demo (solo en modo demo)"]
+    TTS["Voz del propio aparato<br/>(expo-speech, solo voces locales)"]
+  end
+
+  subgraph Servidor["API (FastAPI, Docker)"]
+    HTTP["Routers HTTP<br/>usuario simulado: X-Demo-User"]
+    TPS["TPS<br/>sesiones · alertas · acciones · eventos"]
+    CRM["CRM<br/>personas · familiares · vínculos<br/>consentimientos · ficha · contactos"]
+    MIS["MIS (calcula, no guarda)<br/>tendencia · continuidad · línea base<br/>evolución · pendientes"]
+    DOM["Dominio puro<br/>reglas R1–R5 · estados · plazos · permisos<br/>léxico de crisis · clasificador · guion de Cochi"]
+    RELOJ["Reloj simulado"]
+    DB[("SQLite<br/>sin texto de las pláticas")]
+  end
+
+  VOZ["Proveedor de voz externo<br/>(simulado: no se usa)"]
+  IA["Proveedor de IA<br/>(futuro, con seudonimización)"]
+  CORREO["Correo de activación<br/>(simulado: buzón en el Panel)"]
+
+  APP -- "HTTPS · JSON" --> HTTP
+  APP --> TTS
+  HTTP --> TPS
+  HTTP --> CRM
+  HTTP --> MIS
+  TPS --> DOM
+  CRM --> DOM
+  MIS --> DOM
+  DOM --> RELOJ
+  TPS --> DB
+  CRM --> DB
+  MIS -. "solo lee" .-> DB
+  APP -.-> VOZ
+  DOM -.-> IA
+  CRM -.-> CORREO
+
+  classDef externo stroke-dasharray: 6 4
+  class VOZ,IA,CORREO externo
+```
+
+Las líneas y los bordes punteados son componentes externos que hoy están simulados o son trabajo futuro (tabla de la
+§4). El texto de una plática solo viaja de la app a la API durante el turno y se descarta: no llega a la base, a los
+registros ni a las respuestas para el familiar o Coordinación (`api/tests/test_privacidad.py`).
+
+| Pieza | Dónde está | Qué hace |
+|-------|-----------|----------|
+| App | `app/src/` | Pantallas por perfil (`screens/`), navegación (`navigation/`), textos visibles en un solo archivo (`copy/es-MX.ts`), tema accesible (`theme/`), voz (`voz/`) y estado de la sesión y la demo (`state/`) |
+| Routers | `api/app/routers/` | Solo traducen HTTP ↔ dominio y revisan permisos con `exigir(...)` |
+| TPS | `api/app/models/tps.py`, `servicios/alertas.py`, `conversation/` | Pláticas, alertas, acciones y eventos, con fecha, responsable y estado |
+| CRM | `api/app/models/crm.py`, `routers/personas.py`, `servicios/contactos.py` | Personas, familiares, vínculos, consentimientos, ficha y contactos nuevos |
+| MIS | `api/app/domain/mis.py`, `routers/mis.py` | Tendencia semanal, continuidad, línea base, evolución y pendientes, calculados desde TPS y CRM |
+| Dominio | `api/app/domain/` | Reglas, máquina de estados (8 estados), plazos y escalamiento, matriz de permisos, léxico de crisis, clasificador, horario y seudonimización. Sin FastAPI |
+| Reloj | `api/app/domain/clock.py` | Toda la lógica de tiempo usa este reloj; el Panel de demo lo adelanta para mostrar vencimientos |
+| Datos | `data/seed/` | Semilla ficticia, umbrales (`config_reglas.json`), guion de Cochi y léxicos |
+
+## 2. Un turno de plática
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Persona mayor
+  participant A as App
+  participant S as API · sesiones (memoria)
+  participant L as Léxico de crisis
+  participant C as Clasificador experimental
+  participant R as Reglas y estados
+  participant G as Guion de Cochi + filtro de salida
+  participant B as SQLite
+
+  P->>A: Escribe o toca una frase
+  A->>S: POST /sesiones/{id}/turno (el texto solo vive en memoria)
+  S->>L: ¿Dice algo que preocupa? (cada turno, antes de clasificar)
+  opt Con consentimiento compartir_familiar
+    S->>C: Etiqueta, confianza e intención (puede subir el nivel de crisis, nunca bajarlo)
+  end
+  alt Crisis alta (nivel 3) o inminente (nivel 4)
+    S->>R: R4, solo con el consentimiento aviso_en_crisis
+    R->>B: Alerta y EventoAlerta (sin texto)
+    S->>G: Textos del protocolo de crisis
+  else Plática normal
+    S->>R: R1 o R5 solo si la persona lo pide o lo confirma
+    S->>G: Respuesta del guion
+  end
+  G-->>S: Respuesta revisada (lenguaje prohibido, promesas, dosis)
+  S-->>A: Respuesta, modo crisis y banner
+  Note over S: Al terminar el turno el texto se descarta
+  P->>A: «Terminar plática»
+  A->>S: POST /sesiones/{id}/terminar
+  S->>R: R2 (patrón de días) con la etiqueta de la sesión
+  S->>B: Sesion: fecha, duración, etiqueta, confianza, versión, experimental, regla (sin texto)
+```
+
+- **La IA conversa, las reglas deciden** (`docs/08`): el léxico de crisis es determinista y no depende del
+  clasificador; el clasificador (o un LLM, en el futuro) solo puede **subir** el nivel. Una retractación no cancela
+  el aviso.
+- **Sin consentimiento** vigente no se clasifica ni se guarda la sesión: queda un `EventoTecnico` con fecha y motivo.
+  La única excepción es la R4, con el consentimiento `aviso_en_crisis`.
+- **La R3** (días sin platicar) no sale de un turno: la revisa el reloj antes de responder sobre alertas y al
+  adelantarlo (`servicios/reloj.py`).
+- La API entrega **datos, no frases** (segundos restantes, señal, días, confianza); la app arma los textos con
+  `copy/es-MX.ts`, donde corre la revisión de lenguaje prohibido. La excepción es la plática, que sale del guion.
+
+## 3. Despliegue
+
+- **Prototipo** (hoy): la API corre en un contenedor (`compose.yaml`) con SQLite; la app, en el navegador
+  (`npx expo start --web`) o en Expo Go. Para compartir la demo se usó un túnel temporal hacia una copia aislada.
+- **Pruebas en pantalla**: perfil `e2e` de `compose.yaml` con una API aislada y Playwright en su imagen oficial
+  (`./e2e/correr.sh`).
+- **Producción propuesta**: ver `docs/06` §C.2 (API como PaaS, PostgreSQL gestionado con cifrado en reposo,
+  proveedores externos con retención cero). No se ha implementado.
+
+## 4. Implementado / Simulado / Futuro
+
+| Componente | Estado | Qué hay hoy | Evidencia |
+|------------|--------|-------------|-----------|
+| API TPS / CRM / MIS | **Implementado** | 46 endpoints con permisos por rol | `docs/API.md` (generado), `api/tests/` |
+| Reglas R1–R5, 8 estados, plazos y escalamiento | **Implementado** | Jerarquía de contactos, «No puedo atender», Coordinación, cierre siempre por una persona | `api/app/domain/`, `test_reglas.py`, `test_estados.py`, `test_plazos.py` |
+| Matriz de permisos (`docs/03`) | **Implementado** | Una función central `puede(...)` | `domain/permisos.py`, `test_permisos.py`, `test_casos_docs03.py` |
+| Léxico de crisis (R4 en dos niveles) | **Implementado** | Determinista, cada turno, antes de clasificar | `domain/lexico_crisis.py`; evaluación 33/33 (`api/tests/eval/`) |
+| Privacidad: el texto no se guarda | **Implementado** | Ni en BD, ni en registros, ni en respuestas, ni en errores | `test_privacidad.py`, `/verificar-privacidad` (P10) |
+| App: persona mayor, familiar, Coordinación | **Implementado** | Las pantallas de `docs/04` §3 con textos de `es-MX.ts` | `app/src/screens/`, `app/__tests__/` |
+| Accesibilidad | **Implementado** | Objetivos ≥ 56 dp, letra ≥ 18 pt para la persona mayor, alto contraste, contraste AA medido, estados con texto e ícono | `tema.test.ts`, `e2e/pruebas/accesibilidad.spec.ts`, `docs/REPORTE_CALIDAD.md` |
+| Escenarios de la demo | **Implementado** | 1 a 10 por la API; 1 a 5 también en pantalla | `api/tests/test_escenarios.py`, `e2e/pruebas/escenarios.spec.ts` |
+| Clasificador de señales | **Simulado** | Experimental y determinista (palabras clave con reglas de contexto), con etiqueta, confianza y versión | `domain/clasificador.py` (`ClasificadorPalabrasClave`) |
+| Conversación de Cochi | **Simulado** | Guion fijo aprobado (`conversacion_guion.json`), con filtro de salida | `conversation/guion.py` (`GuionDemo`) |
+| Voz | **Simulado** | La persona escribe o toca frases sugeridas; Cochi lee en voz alta con una voz del propio aparato (nunca de red) | `app/src/voz/voz.ts`; `reconocimiento.ts` no está implementado |
+| Autenticación | **Simulado** | Se elige un usuario de prueba; la API recibe `X-Demo-User` | `routers/dependencias.py`, pantalla de entrada |
+| Reloj | **Simulado** | Empieza el lunes 23/11/2026 a las 9:00 y solo avanza desde el Panel | `domain/clock.py`, Panel de demo |
+| Correo de activación | **Simulado** | El enlace de un solo uso aparece en el Panel; no se envía ningún correo | `servicios/contactos.py` (`BUZON`) |
+| Avisos al familiar | **Simulado** | Aparecen en su app al consultar; no hay notificaciones push | `AlertasFamiliar.tsx` |
+| Llamadas (SOS, Llamar, Línea de la Vida) | **Simulado** | Abren el marcador del teléfono; la app no hace la llamada ni sabe qué pasa en ella | `BotonSOS.tsx`, `BotonCrisis.tsx` |
+| Datos | **Simulado** | 100 % ficticios (teléfonos `+52 55 0000 0xxx`, correos `@ejemplo.com`) | `data/seed/seed.json` |
+| Reconocimiento de voz | **Futuro** | Interfaz preparada; si un motor manda audio afuera, hay que declararlo antes en Permisos y `docs/02` | `app/src/voz/reconocimiento.ts` |
+| IA para conversar y clasificar | **Futuro** | Prompts y seudonimización listos; el clasificador con IA no está habilitado | `prompts/conversacion/`, `domain/seudonimos.py`, `ClasificadorLLM` |
+| «Generar propuesta de ficha» | **Futuro** | Botón deshabilitado hasta resolver el hallazgo 4 | Panel de demo |
+| Despliegue en la nube, PostgreSQL, cifrado en reposo | **Futuro** | Propuesta en `docs/06` §C.2 | — |
+| Notificaciones push | **Futuro** | Fuera del alcance del prototipo | `docs/07` (fuera de alcance) |
+| Autenticación y correo reales | **Futuro** | En el prototipo son simulados (ver arriba); no hay diseño detallado todavía | — |
+| App instalable desde las tiendas | **Futuro** | Hoy corre en el navegador o en Expo Go | `docs/06` §C.2 (producción propuesta) |
+| Ubicación, SIPC-AM, DSS | **Futuro** | Fuera del alcance (`docs/07`) | — |
+
+## 5. Decisiones de arquitectura
+
+- **Dominio sin FastAPI**: las reglas, los estados y los permisos se prueban como funciones puras; los routers solo
+  traducen HTTP. Cada regla y cada transición tiene prueba.
+- **Reloj simulado** en lugar de la hora real: permite mostrar en minutos un escalamiento que tarda horas.
+- **Autenticación simulada y declarada**: no hay contraseñas ni datos reales; la UI lo dice.
+- **Textos en un solo archivo** (`es-MX.ts`) para revisar el lenguaje en un solo lugar; la API no arma frases.
+- **El clasificador detrás de una interfaz** para cambiarlo por un LLM sin tocar las reglas, que no dependen de él.
+- **Seudonimización antes de cualquier proveedor externo**: nombres y apodos se cambian por fichas y la tabla de
+  equivalencias solo vive en memoria durante el turno.
