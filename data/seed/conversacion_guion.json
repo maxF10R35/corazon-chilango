@@ -82,7 +82,7 @@
     "pregunta_seguridad": "¿Hay alguien con usted en este momento? ¿Está a salvo?",
     "linea_vida": "Si quiere hablar ahora mismo con alguien preparado para escucharle, la Línea de la Vida atiende gratis las 24 horas: 800 911 2000. Abajo tiene un botón grande para llamar.",
     "boton": "Abajo tiene un botón grande que dice 'Hablar con alguien ahora'. Puede tocarlo cuando quiera.",
-    "inminente": "{nombre}, lo que me dice es muy serio y quiero que esté a salvo. Ya avisé a su familia y a la Coordinación para que se comuniquen con usted lo antes posible. Si suena el teléfono o tocan la puerta, contésteles.",
+    "inminente": "{nombre}, lo que me dice es muy serio y quiero que esté a salvo. Ya avisé a su familia para que se comuniquen con usted lo antes posible, y también a la Coordinación del piloto. Si suena el teléfono o tocan la puerta, contésteles.",
     "inminente_sin_aviso": "{nombre}, lo que me dice es muy serio y quiero que esté a salvo. Por favor llame ahora mismo a alguien de su confianza o toque el botón SOS para llamar al 911.",
     "cambio_de_lugar": "Vamos a hacer algo juntos: levántese despacito y vaya a otro lugar de la casa, a la sala o al patio. Respire hondo conmigo. ¿Ya está ahí? Cuénteme qué ve.",
     "emergencia": "Si siente que podría hacerse daño, toque el botón SOS para llamar al 911.",
