@@ -91,7 +91,7 @@ tiempos de respuesta del familiar, correcciones "No era así". Salida: probabili
 "Atendida" vs "Descartada", para reducir la fatiga de alertas. Siempre con validación humana y medición por subgrupos.
 
 ## D. Recordatorios de entrega
-- Declarar uso de IA (ver `docs/BITACORA.md`, sección "Uso de IA").
+- Declarar uso de IA: `docs/USO_DE_IA.md` (consolidada de `docs/BITACORA.md`; completar lo marcado [Completar: …]).
 - Citar fuentes, incluida la verificación de vigencia de la Línea de la Vida: 800 911 2000, servicio nacional gratuito
   24 h operado por CONASAMA (Secretaría de Salud), verificado en noviembre de 2026 🔎 (citar la fuente oficial gob.mx).
 - Opcional a considerar: Línea Plateada del Consejo Ciudadano CDMX para personas de 60+ (55 5533 5533) 🔎.

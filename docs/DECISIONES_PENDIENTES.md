@@ -1,0 +1,84 @@
+# Decisiones pendientes (lista final, P11)
+
+Junta todas las «Decisiones pendientes» de `docs/BITACORA.md` (P00 a P10) y lo marcado con 🔎 en los documentos.
+Cada una se revisó contra las fases siguientes y contra el código el 23/11/2026: aquí quedan las que **siguen
+abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvieron** (§2).
+
+## 1. Abiertas
+
+### A. Validación con especialistas (crisis)
+
+| # | Qué falta decidir o validar | Origen | Estado hoy |
+|---|------------------------------|--------|------------|
+| 1 | El léxico de crisis y sus patrones, las metas de evaluación y un **conjunto de casos reservado** (que no se haya usado para ajustar el léxico) | Integración v2, P13 | 33/33 en el conjunto actual (`api/tests/eval/`); sin conjunto reservado |
+| 2 | Los **textos del protocolo de crisis** (guion de Cochi), incluidos los que cambiaron en P07 y P10 y los `*_sin_aviso` | v2, P06, P07, P10 | Aprobados por el equipo, sin validar por especialistas (🔎) |
+| 3 | La guía de Coordinación en R4 inminente («Si al vencer el plazo nadie ha confirmado contacto…») y la explicación de «Pendiente» en R4 inminente | P09, P10 | En `app/src/copy/es-MX.ts`, marcados 🔎 |
+| 4 | Los **15 minutos** antes de que Coordinación llame al 911 en R4 inminente | `docs/06` §A 🔎 | Es el plazo del nivel 4 en `config_reglas.json` |
+| 5 | «Moverse a otro lugar» como indicación en crisis (en lugar de retirar el objeto) | `CAMBIOS_v2` | Implementado así (`docs/08` §4) |
+| 6 | La respuesta de crisis del Escenario 6 es un solo bloque largo (agradecimiento, aviso, dolor, pregunta directa, Línea de la Vida): ¿conviene partirla? | P07 | Sin cambio |
+| 7 | Capacitación de Coordinación en primeros auxilios psicológicos y revisión semanal de las señales inconclusas | `docs/06` §A y §B 🔎 | Propuesta en `docs/06`; no implementada |
+| 8 | Desacuerdos del clasificador con hablantes de la CDMX («padre», «me muero de risa», «comimos rico», «nomás les doy lata») y el diccionario regional | P04, P13 | Medidos en el evaluador; sin validar |
+
+### B. Reglas, plazos y Coordinación
+
+| # | Qué falta decidir | Origen | Estado hoy |
+|---|-------------------|--------|------------|
+| 9 | **Justificar ante el docente** los plazos 24 h / 6 h / 1.5 h, la hora menos por cada salto (mínimo 30 min) y los 15 min del nivel 4, como se hizo con «3 de 5 días» | P00 | Implementados en `config_reglas.json`; falta la justificación escrita |
+| 10 | Confirmar los **nombres visibles de los niveles** («Conviene platicar pronto», «Conviene actuar hoy», «Atender cuanto antes», «Atender de inmediato») | P00 | En la app como propuesta (`docs/04` §4) |
+| 11 | Confirmar que **fuera del horario** de Coordinación los plazos **no se pausan** (solo se informa cuándo vuelve a haber servicio) | P09 | Así está implementado |
+| 12 | Mostrar el horario de Coordinación a la persona y al familiar (hoy dicen «en su horario de atención») | P09 | Sin cambio; el horario solo lo ve Coordinación |
+
+### C. Privacidad y datos
+
+| # | Qué falta decidir | Origen | Estado hoy |
+|---|-------------------|--------|------------|
+| 13 | **Hallazgo 4**: `docs/02` dice que no se guardan rasgos inferidos sin confirmar, pero la ficha guarda los `propuesto` para que el familiar los revise. ¿Se guardan como propuesta borrable o no se guardan? | P04 | Pospuesto: la semilla trae rasgos propuestos; «Generar propuesta de ficha» está deshabilitado (P09) |
+| 14 | Conservación de los datos (`docs/02` §3) y qué pasa con el historial si la persona fallece: baja con documento oficial, borrado en 30 días o resumen a un familiar, revisión con la ley de protección de datos vigente | `docs/02` §3, `docs/06` §B.2 🔎 | Propuestas; no implementadas |
+| 15 | Para producción: cifrado en reposo (nombres, apodos, teléfonos, domicilio), PostgreSQL gestionado y proveedor de voz o IA con retención cero por contrato | P04, `docs/06` §C.2 🔎 | Fuera del prototipo (`docs/ARQUITECTURA.md` §4) |
+
+### D. Lenguaje y pantallas
+
+| # | Qué falta decidir | Origen | Estado hoy |
+|---|-------------------|--------|------------|
+| 16 | El texto fijo de cierre («Guardé solo cómo se sintió hoy…») presenta la emoción como hecho | P06 | Sin cambio: está aprobado en `docs/04` §4 |
+| 17 | «La plática le ayudó en N de M» supone que la plática causó la mejoría | P08 | Sin cambio: aprobado en `docs/04` y `docs/02` |
+| 18 | El texto auxiliar de las vistas del familiar, Coordinación y Panel es de 16 pt (el texto base es de 18): ¿sube a 18? | P10 (A-3) | Cumple `docs/04` §6; pendiente de decidir |
+| 19 | Los motivos de la bitácora del Panel muestran identificadores («Venció el plazo de F-ANA»): ¿traducirlos a nombres? | P09 | Sin cambio |
+
+### E. Demo y entrega
+
+| # | Qué falta | Origen | Estado hoy |
+|---|-----------|--------|------------|
+| 20 | **Cronometrar la demo** con una persona (meta: 8 a 10 min; Escenario 2 en menos de 3 min) | P09 | No medido; el Escenario 2 son 21 toques y 2 textos |
+| 21 | Probar en un **teléfono real**: Expo Go, la vibración del botón de crisis, «reducir movimiento» y la voz en español | P07, P11 | Solo probado en Chromium y con simulacros |
+| 22 | ¿Hace falta un APK para la defensa? (README §3 propone EAS Build) | P01 | No se ha generado ni probado |
+| 23 | Citar la fuente oficial de la Línea de la Vida (800 911 2000) y decidir si se incluye la Línea Plateada (55 5533 5533) | `docs/06` §D 🔎 | Pendiente de citar |
+
+### F. Técnicos menores (no requieren al docente)
+
+| # | Qué falta | Origen | Estado hoy |
+|---|-----------|--------|------------|
+| 24 | `npm audit`: avisos moderados de `minimatch` | P01 | 3 en dependencias de producción y 22 con las de desarrollo (23/11); no se aplica `--force` porque baja versiones de Expo |
+| 25 | La página web dice «You need to enable JavaScript to run this app.» en inglés (solo se ve sin JavaScript) | P01 | Sin traducir (no hay `app/public/index.html`) |
+| 26 | ESLint no está configurado | P01 | Sin configurar; se usan `tsc`, las pruebas y `check_lenguaje` |
+| 27 | Revisar de vez en cuando las frases de «agrega a…» del clasificador | P07 | Mantenimiento |
+| 28 | Reconocimiento de voz real | P06, P07 | Fuera del alcance (`docs/07`); la interfaz está preparada |
+
+## 2. Ya resueltas
+
+| Decisión | Origen | Cómo se resolvió | Dónde |
+|----------|--------|------------------|-------|
+| Si se cumple una regla y la persona no tiene familiares | P03 | Equipo (18/11 y 19/11): desde el nivel 3 va directo a Coordinación (con su consentimiento); los niveles 1 y 2 no crean alerta | `docs/01`, `CAMBIOS_v2` |
+| La R3 se crea a la hora de la revisión del reloj | P03 | Aceptado por el equipo | `servicios/reloj.py` |
+| Los choques del paquete v2 con las decisiones del 18/11 | Integración v2 | El equipo los decidió el 19/11 | `CAMBIOS_v2` §Integración (tabla con quién decidió cada uno) |
+| Coincidencia del clasificador y la palabra «gusto» en dos señales | P00 | Coincidencia desde el inicio de la palabra y sin acentos; «a gusto» es tranquilidad y «qué gusto» o «me da gusto», alegría | `domain/clasificador.py`, `lexico_clasificador.json` (P04) |
+| Estado del vínculo al rechazar una solicitud | P00 | Queda `revocado`, como se propuso | `domain/vinculos.py` (P05), con prueba |
+| «Solicitar apoyo humano» | P05 | Equipo: va solo a Coordinación | P08 |
+| Que Cochi confirme por voz los rasgos de la ficha | P05, P06 | Cochi pregunta lo pendiente; la persona también confirma en «Así me gusta platicar» | P07 |
+| Conservar o borrar el historial al dejar de compartir | P06 | Se pregunta al revocar; «Borrar mi historial» en Ajustes, en dos pasos | P07 |
+| Trato al familiar | P06 | Equipo: de usted en toda la app | P08 |
+| Horario de Coordinación | P00, P06, P08 | Equipo: lunes a viernes 9:00–18:00, sábados 10:00–15:00, domingo sin servicio | P09 (`docs/06` §A) |
+| Activar la cuenta de un contacto desde la app | P08 | Enlaces de activación en el Panel de demo | P09 |
+| «Generar propuesta de ficha» | P09 | Equipo: visible y deshabilitado hasta resolver el hallazgo 4 | P09 |
+| La voz de Cochi y los proveedores de red | P10 | Equipo: solo voces del propio aparato | P10 (`app/src/voz/voz.ts`) |
+| La base de datos vacía en un arranque nuevo | P11 | Equipo: se queda así; «Reiniciar datos» es el primer paso de la demo | P11 (`docs/MANUAL_DEMO.md`) |
