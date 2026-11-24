@@ -9,7 +9,7 @@ Piloto Coyoacán, **datos ficticios**. Grupo 602.
 | Carpeta | Contenido |
 |---------|-----------|
 | `CLAUDE.md` | Memoria del proyecto para Claude Code (reglas no negociables, arquitectura, comandos) |
-| `docs/` | Especificación: contexto, proceso y reglas, diccionario, permisos, pantallas y lenguaje, guion de demo, decisiones, backlog, bitácora; `ARQUITECTURA.md` (componentes, un turno de plática, implementado / simulado / futuro), `API.md` y `REPORTE_CALIDAD.md` |
+| `docs/` | Especificación: contexto, proceso y reglas, diccionario, permisos, pantallas y lenguaje, guion de demo, decisiones, backlog, bitácora; `ARQUITECTURA.md` (componentes, un turno de plática, implementado / simulado / futuro), `MANUAL_DEMO.md` (arranque desde cero y guion con capturas), `API.md` y `REPORTE_CALIDAD.md` |
 | `docs/referencias/` | Documentos originales del equipo y capturas |
 | `prompts/` | Prompts P00–P11 por fase y plantillas |
 | `.claude/commands/` | Comandos: `/revisar-lenguaje`, `/verificar-privacidad`, `/cerrar-fase`, `/ensayar-demo` |

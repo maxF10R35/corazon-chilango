@@ -50,6 +50,7 @@ services:
     volumes:
       - ./e2e:/e2e
       - ./app/src/copy:/app/src/copy:ro # las pruebas usan los mismos textos que la app
+      - ./docs/capturas:/capturas # capturas del manual (playwright.capturas.config.ts)
     environment:
       API_E2E: http://api-e2e:8000
       HOME: /tmp

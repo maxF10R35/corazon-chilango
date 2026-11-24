@@ -25,6 +25,15 @@ El script:
 
 El reporte queda en `e2e/playwright-report/index.html`; si algo falla, con captura y traza.
 
+## Capturas del manual
+
+`capturas/manual.spec.ts` recorre los escenarios de `docs/05` y guarda una imagen por paso en `docs/capturas/` (las
+que usa `docs/MANUAL_DEMO.md`). No corre con las pruebas; se regeneran así:
+
+```bash
+./e2e/correr.sh -c playwright.capturas.config.ts
+```
+
 ## Privacidad
 
 Las pláticas de prueba pasan por `servidor.mjs` hacia la API; el servidor no escribe registros y la API no guarda
