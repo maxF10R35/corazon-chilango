@@ -715,3 +715,44 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
 - **Uso de IA**: Claude Code con `prompts/P10_e2e_calidad.md`, `/verificar-privacidad`, `/revisar-lenguaje` y
   `/cerrar-fase`. El equipo aprobó el plan, eligió las pruebas en pantalla en Docker, aprobó los 2 hallazgos de
   severidad alta y las filas de lenguaje. Claude generó el código, las pruebas, el reporte de calidad y los textos.
+
+### 2026-11-23 · Fase 11 · Documentación de entrega (P11)
+- **Hecho**:
+  - **A · Diccionario**: docs/02 §1 coincide campo por campo con `api/app/models/` en las dos direcciones (14
+    entidades) y con las enumeraciones del código; solo faltaba `Consentimiento.id`. Nueva §4 «Cambios respecto al
+    diseño inicial» (kit del 17/11 contra el modelo final, con fase y decisión de cada cambio, confirmadas en la
+    bitácora y en git). `tools/verificar_diccionario.py` repite la comparación.
+  - **B · `docs/ARQUITECTURA.md`**: diagrama Mermaid de componentes (externos punteados: voz simulada, IA futura,
+    correo simulado), diagrama de un turno de plática tal como está en `conversation/sesiones.py` y la tabla
+    «Implementado / Simulado / Futuro» con la evidencia de cada fila. Los dos diagramas se dibujaron sin errores con
+    Mermaid 11.4.1.
+  - **C · `docs/MANUAL_DEMO.md`**: arranque desde cero probado en un clon limpio, antes de presentar, el Panel,
+    cómo reiniciar, el guion de docs/05 (escenarios 1 a 8 y 10) con 40 capturas en `docs/capturas/` (cada una con su
+    marcador `[captura: …]`; se regeneran con `./e2e/correr.sh -c playwright.capturas.config.ts`), qué hacer si algo
+    falla y cómo comprobar todo.
+  - **D · `docs/USO_DE_IA.md`** (declaración en primera persona del plural, solo con lo que registran la bitácora y
+    los commits) y **`docs/DECISIONES_PENDIENTES.md`** (28 abiertas y 14 resueltas, cada una revisada contra las fases
+    siguientes y el código).
+- **Lo que encontró el arranque desde cero** (y se corrigió):
+  - La base empieza vacía: quien entra sin «Reiniciar datos» ve «No encontramos esa información». El manual lo pone
+    como primer paso obligatorio (como `docs/05`).
+  - `./e2e/correr.sh` fallaba sin `e2e/node_modules`: ahora las instala con `npm ci`.
+  - La primera corrida de jest con la caché vacía pasaba de 5 s en 6 pruebas: límite general de 20 s.
+- **Decisiones del equipo**:
+  - Plan aprobado; las capturas las genera la IA (con marcadores para reemplazarlas).
+  - La API no se llena sola con la base vacía: «Reiniciar datos» sigue siendo el primer paso de la demo.
+- **Errores míos que se corrigieron antes del commit**: en la tabla de arquitectura atribuí a docs/07 cosas que no
+  dice (autenticación, correo, app instalable); en la declaración dije que se usó `/evaluar-conversacion` y que hubo
+  mutaciones «en cada fase» (solo se ajustó el comando, y las mutaciones fueron en P03, P06–P10, P12 y P13); en la
+  lista de pendientes escribí de memoria cómo compara el clasificador y cuáles eran los «4 choques» de v2.
+- **Decisiones pendientes** (para el equipo/docente): la lista completa está en `docs/DECISIONES_PENDIENTES.md`. Además,
+  completar en `docs/USO_DE_IA.md` lo marcado `[Completar: …]`: el origen del kit de arranque y del paquete v2, y si se
+  usaron otras herramientas de IA.
+- **Pruebas**:
+  - `pytest`: 675 pasan, 7 xfail, 1 saltada.
+  - `jest`: 233 pasan (también con la caché vacía, dos veces).
+  - En pantalla: 6 de 6 escenarios desde el clon limpio; 10 de 10 recorridos de capturas.
+  - `tsc`, `check_lenguaje` (0 y 0) y `verificar_diccionario` (0 diferencias) OK.
+- **Uso de IA**: Claude Code con `prompts/P11_documentacion_entrega.md` y `/cerrar-fase`. El equipo aprobó el plan, eligió
+  que la IA generara las capturas y decidió no llenar la base sola. Claude generó los documentos, los diagramas, las
+  capturas, los scripts de verificación y las correcciones del arranque desde cero.
