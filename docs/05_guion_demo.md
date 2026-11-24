@@ -10,7 +10,7 @@ Reloj inicial: lunes 23/11/2026 09:00 (`config_reglas.json`).
 2. "Toque y hable" → el asistente saluda y pregunta cómo amaneció.
 3. Carmen: "Amanecí tranquila, salí a caminar al jardín." → el asistente responde con interés y pregunta por sus plantas.
 4. "Terminar plática" → "Guardé solo cómo se sintió hoy, no lo que me contó."
-5. Cambiar a Lucía (hija, orden 1) → C · Decisión: barras por día sin confianza, un día "Señal inconclusa",
+5. Cambiar a Lucía (hija, orden 1) → C · Decisión: una fila por día sin confianza, un día "Señal inconclusa",
    resumen "Señales de tranquilidad en 3 de 7 días · confianza media", "Días con plática: 6 de 7", leyenda fija, sin alertas.
 6. Mostrar en Panel de demo → bitácora: sesión con etiqueta/confianza/versión, `regla_alerta = 0` y **sin texto**.
 

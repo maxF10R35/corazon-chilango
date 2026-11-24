@@ -67,8 +67,8 @@ Perfil **Familiar**:
 7. **B · Seguimiento** — lista de alertas: fecha, motivo en lenguaje simple, nivel en lenguaje simple, estado
    (texto + ícono), responsable, "vence en 5 h"; detalle con Llamé / Visité / Descarté / No puedo atender + nota;
    aviso de contacto alterno notificado.
-8. **C · Decisión** — tendencia semanal descriptiva (barras por día con la señal del día, **sin confianza** y sin
-   puntajes) y un resumen semanal con confianza ("Señales de tranquilidad en 3 de 7 días · confianza media"),
+8. **C · Decisión** — tendencia semanal descriptiva (una fila por día con la señal del día, ícono y palabra, **sin
+   confianza** y sin puntajes) y un resumen semanal con confianza ("Señales de tranquilidad en 3 de 7 días · confianza media"),
    leyenda fija, "Días con plática: 5 de 7", "Alertas pendientes: 1", "La plática le ayudó en N de M sesiones",
    comparación con su semana habitual (tras 14 días), botones "Llamar" y "Solicitar apoyo humano".
    Tras revocación o con permiso vencido, B y C muestran **solo** el aviso correspondiente (y una R4 abierta que haya
@@ -122,7 +122,7 @@ Perfil **Coordinación**:
 - Familiar tras revocación: "{nombre} dejó de compartir el {fecha}."
 - Familiar con permiso vencido: "El permiso de {nombre} para compartir con usted venció el {fecha}. Solo {nombre}
   puede renovarlo: en su app, Ajustes → Permisos → «Compartir con mi familia»."
-- Inconcluso (barras del familiar y "Mis señales"): "Señal inconclusa".
+- Inconcluso (filas por día del familiar y "Mis señales"): "Señal inconclusa".
 - Coordinación (lista y detalle): "Este servicio no es de emergencia. Si hay peligro, llame al 911."
 - Botón de Coordinación en R4 inminente: "Registré llamada al 911".
 

@@ -29,7 +29,7 @@ Si un elemento de pantalla no tiene fila aquí, **no se muestra**.
 
 ### MIS (calculado, no se guarda)
 - `tendencia_semanal(persona, desde)` → por día: señal del día + confianza del día (moda, `01` §2); resumen
-  "señales de X en N de 7 días" con la confianza por moda de esos días (empate → la menor). Las barras por día que ve
+  "señales de X en N de 7 días" con la confianza por moda de esos días (empate → la menor). Las filas por día que ve
   el familiar **no** muestran la confianza; solo el resumen semanal.
 - `continuidad(persona)` → días con al menos una plática en los últimos 7 ("5 de 7").
 - `pendientes(familiar)` → alertas abiertas donde es responsable.
@@ -58,7 +58,7 @@ del protocolo de crisis más allá de nivel, hora y avisos enviados.
 
 | Pantalla | Elemento visible | Dato / origen | Quién lo ve |
 |----------|------------------|---------------|-------------|
-| A · Operación | "¡Hola, Carmen!" | Persona.nombre_pila | Persona mayor |
+| A · Operación | "¡Hola, Carmen!" | RasgoFicha `nombre_preferido` confirmado; si no hay, Persona.nombre_pila | Persona mayor |
 | A | Permisos activos (chips) | Consentimiento vigente por tipo | Persona mayor |
 | A | Próximo recordatorio "19:30 · Calcio" | Medicamento.nombre + hora | Persona mayor (familiar solo con permiso `medicamentos`) |
 | A | Botón "Dejar de compartir" | Acción → revoca `compartir_familiar` | Persona mayor |
@@ -72,11 +72,11 @@ del protocolo de crisis más allá de nivel, hora y avisos enviados.
 | Conversación (crisis) | "Ya avisé a {contacto}" | Alerta R4 + Persona.contacto_dificil | Persona mayor |
 | B · Seguimiento | Fila de alerta: fecha, motivo, nivel (en lenguaje simple), estado, responsable, tiempo restante | Alerta + EventoAlerta + reloj | Familiares de la cadena que ya la recibieron |
 | B | Botones Llamé / Visité / Descarté / No puedo atender + nota | Crea AccionFamiliar y transición | Quien la tiene asignada y quienes la recibieron por vencimiento |
-| B | "Se avisó a Marco (contacto alterno) el 23/11 15:05" | EventoAlerta (→ Sin respuesta) + Vinculo `orden` siguiente | Familiares de la cadena, persona |
-| C · Decisión | Barras por día con la señal del día (sin confianza) | MIS.tendencia_semanal desde Sesion | Familiar `orden` 1 |
+| B | "Se avisó a Marco el 23 nov, 15:00." | EventoAlerta (→ Sin respuesta) + Vinculo `orden` siguiente | Familiares de la cadena (la persona no tiene pantalla de alertas: ve el banner) |
+| C · Decisión | Una fila por día con la señal del día (ícono y palabra, sin confianza) | MIS.tendencia_semanal desde Sesion | Familiar `orden` 1 |
 | C | Resumen "Señales de tristeza en 3 de 7 días · confianza media" | MIS.tendencia_semanal (moda) | Familiar `orden` 1 |
 | C | Leyenda fija "Resultado experimental. No es un diagnóstico." | Constante de copy | Familiar |
-| C | "Días con plática: 5 de 7" | MIS.continuidad | Familiar, persona |
+| C | "Días con plática: 5 de 7" | MIS.continuidad | Familiar `orden` 1 (la persona puede consultarlo por la API; no tiene pantalla) |
 | C | "Última plática: {día}" (en lugar de "Monitoreando" o "Activa hace 20 min") | MIS.tendencia_semanal (último día con plática) | Familiar `orden` 1 |
 | C | "Alertas pendientes: 1" | MIS.pendientes | Familiar |
 | C | Botones "Llamar a {nombre}" / "Solicitar apoyo humano" | Persona.telefono (ficticio, solo al principal con permiso vigente) / AccionFamiliar (`solicito_apoyo`) | Familiar `orden` 1 |
@@ -94,11 +94,23 @@ del protocolo de crisis más allá de nivel, hora y avisos enviados.
 | B / C | Aviso de permiso vencido con instrucciones (y nada más) | Consentimiento `compartir_familiar`.vence_en | Familiares |
 | Coordinación | Lista de pendientes: ID seudónimo, nombre de pila, teléfono, nivel, regla, fechas, intentos | Alerta en `Pendiente de seguimiento humano` + consentimiento `escalamiento_coordinacion`. El teléfono **solo** se ve en este estado | Coordinación |
 | Ajustes | Historial "Mis señales" con opción "No era así" | Sesion.etiqueta/confianza → `corregida_por_persona` | Persona mayor |
-| Ajustes | Solicitudes de acceso ("Roberto pidió ver su resumen") | Vinculo `solicitud_pendiente` + EventoTecnico `solicitud_acceso` | Persona mayor |
+| Mi familia | Solicitudes de acceso ("Roberto (sobrino) pidió ver su resumen.") con Aprobar/Rechazar | Vinculo `solicitud_pendiente` + EventoTecnico `solicitud_acceso` | Persona mayor |
 | A | "¿Qué desea hacer hoy?" y estado (Lista para escucharle / Escribiendo / Pensando) | No usa datos: estado de la pantalla | Persona mayor |
 | A | "Ya me la tomé" | TomaMedicamento (fecha, confirmada) | Persona mayor |
 | Conversación | Frases sugeridas (simulan la voz en la demo) | `conversacion_guion.json` → `frases_sugeridas_demo` | Persona mayor |
 | Conversación | Aviso "Hoy no se guardará nada" | Consentimiento `compartir_familiar` no vigente | Persona mayor |
+| Entrada | Perfil y usuario de prueba; teléfono "+52 55 0000 0000" solo de muestra | Usuarios ficticios (`/auth/demo`); autenticación simulada: no se escribe ni se envía ningún número | Cualquiera |
+| Ajustes | "Repasar mis permisos con Cochi" | Los mismos datos que la configuración inicial | Persona mayor |
+| Conversación / configuración | Interruptor "Voz de Cochi", botones "Escuchar" y aviso "En este aparato no hay una voz en español…" | No usa datos: texto a voz del propio aparato, nunca voces de red (P10) | Persona mayor |
+| B / C | Aviso "Su solicitud está pendiente" o "Ya está en la lista de {nombre}. Cuando le dé acceso, lo verá aquí." (y nada más) | Vinculo `solicitud_pendiente` / `aceptado` | Familiar sin acceso |
+| C | Elegir a quién ver, si acompaña a varias personas | Vinculo del familiar | Familiar |
+| C | "Tomas confirmadas hoy: 2 de 3" | TomaMedicamento de hoy + Medicamento (sin dosis) | Familiar `orden` 1 con permiso `medicamentos` |
+| Cuenta / Ajustes | Usuario de prueba en uso y "Cambiar de usuario" | Autenticación simulada | Todos |
+| Coordinación | Aviso "Este servicio no es de emergencia…", si ahora hay servicio y el horario de cobertura | Coordinador.horario_cobertura + reloj simulado (`/coordinacion`) | Coordinación |
+| Coordinación | Contador de minutos en R4 inminente; "Registré un intento de contacto" (no cierra), "Atendida" y "Descartada" con nota | Alerta (plazo) + AccionFamiliar (`intento_contacto`, `llame`, `descarte`) | Coordinación |
+| Panel de demo | "Hora de demo", reloj (+1 h, +24 h, +3 días, próximo vencimiento), cambio de usuario, reinicio de datos y estado del servidor | Reloj simulado y semilla (`/demo/*`, `/health`) | Quien presenta (solo en modo demo) |
+| Panel de demo | Bitácora: eventos de alertas con quién hizo cada cambio, pláticas (solo los campos que se guardan, sin texto) y eventos técnicos | EventoAlerta + Sesion + EventoTecnico (`/demo/bitacora`) | Quien presenta (solo en modo demo) |
+| Panel de demo | Enlaces de activación simulados ("Activar y entrar como…") y "Generar propuesta de ficha" (deshabilitado, hallazgo 4) | Buzón simulado en memoria + TokenActivacion (estado; el token solo como hash) | Quien presenta (solo en modo demo) |
 | Mi familia | Familiares en orden de jerarquía y su estado | Vinculo (`orden`, `estado`, parentesco) + Familiar.nombre_pila | Persona mayor |
 | Mi familia | "{nombre} ya activó su cuenta. ¿Quiere que vea cómo ha estado?" | Vinculo `aceptado` → `autorizado` | Persona mayor |
 | Mi familia | "Pedir a {principal} que agregue a alguien" (o "Agregar" si no tiene familiares) | Alerta R5 (solo el nombre confirmado, en el motivo) / Familiar + Vinculo `invitado` | Persona mayor |
