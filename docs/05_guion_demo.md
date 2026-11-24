@@ -1,7 +1,8 @@
 # 05 · Guion de la demo (defensa)
 
 Duración objetivo: 8–10 min. Todo con datos ficticios. Antes de empezar: Panel de demo → "Reiniciar datos".
-Cada escenario es también una prueba E2E (`api/tests/test_escenarios.py`).
+Cada escenario es también una prueba E2E por la API (`api/tests/test_escenarios.py`); los escenarios 1 a 5 también
+se prueban en pantalla (`e2e/pruebas/escenarios.spec.ts`, con `./e2e/correr.sh`).
 Reloj inicial: lunes 23/11/2026 09:00 (`config_reglas.json`).
 
 ## Escenario 1 · Conversación normal sin alerta (Doña Carmen, P-0012)

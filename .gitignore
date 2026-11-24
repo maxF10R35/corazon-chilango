@@ -28,3 +28,8 @@ Thumbs.db
 
 # Reportes generados por la evaluación de conversación (se regeneran; adjuntar el más reciente a la defensa)
 api/tests/eval/reportes/*.json
+
+# Pruebas en pantalla (e2e/): la web exportada y los resultados se regeneran en cada corrida
+e2e/.web/
+e2e/test-results/
+e2e/playwright-report/

@@ -91,6 +91,7 @@ export const PARES_DE_TEXTO: readonly Par[] = [
   ['texto', 'terciarioSuave'],
   ['texto', 'accionSuave'],
   ['texto', 'neutro'],
+  ['primario', 'primarioSuave'], // pestaña activa, opción elegida, iniciales del avatar (P10)
 ];
 
 /** Bordes y elementos gráficos sobre su fondo: 3:1 (WCAG 1.4.11). */

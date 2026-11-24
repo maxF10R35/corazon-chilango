@@ -1,8 +1,10 @@
 import { createBottomTabNavigator, type BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Encabezado } from '../components/Encabezado';
 import { Icono, type NombreIcono } from '../components/Icono';
+import { Texto } from '../components/Texto';
 import { copy } from '../copy/es-MX';
 import { Cuenta } from '../screens/Cuenta';
 import { PendientesCoordinacion } from '../screens/coordinacion/PendientesCoordinacion';
@@ -17,7 +19,26 @@ import { PlaticarPersona } from '../screens/persona/PlaticarPersona';
 import { useTema } from '../theme/TemaContext';
 import type { CoordinacionParams, FamiliarParams, PersonaMayorParams } from './tipos';
 
-/** Pestañas grandes: objetivo táctil del tema, texto e ícono, y la pestaña activa con fondo y negritas. */
+/**
+ * La pestaña activa no se distingue solo por el color (WCAG 1.4.1; revisión de accesibilidad de P10): además del
+ * fondo, su nombre va en letra más gruesa y lleva una barra oscura debajo.
+ */
+function EtiquetaPestana({ focused, color, children }: { focused: boolean; color: string; children: string }) {
+  const tema = useTema();
+  return (
+    <View style={{ alignItems: 'center', gap: 2 }} testID={focused ? 'pestana-activa' : undefined}>
+      <Texto tamano="chico" peso={focused ? 'extra' : 'regular'} style={{ color }}>
+        {children}
+      </Texto>
+      <View
+        testID={focused ? `pestana-activa-${children}` : undefined}
+        style={{ height: 4, width: 32, borderRadius: 2, backgroundColor: focused ? tema.colores.bordeFuerte : 'transparent' }}
+      />
+    </View>
+  );
+}
+
+/** Pestañas grandes: objetivo táctil del tema, texto e ícono; la activa con fondo, letra más gruesa y una barra. */
 function useOpcionesPestanas(conSOS: boolean): BottomTabNavigationOptions {
   const tema = useTema();
   const margenes = useSafeAreaInsets();
@@ -34,7 +55,7 @@ function useOpcionesPestanas(conSOS: boolean): BottomTabNavigationOptions {
       backgroundColor: tema.colores.superficie,
     },
     tabBarItemStyle: { minHeight: tema.tactil, borderRadius: tema.bordes.radio, margin: tema.espacios.xs },
-    tabBarLabelStyle: { fontFamily: tema.fuentes.negrita, fontSize: tema.tamanos.chico },
+    tabBarLabel: props => <EtiquetaPestana {...props} />,
     sceneStyle: { backgroundColor: tema.colores.fondo },
   };
 }

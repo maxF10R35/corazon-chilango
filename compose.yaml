@@ -1,6 +1,7 @@
 # API de desarrollo en contenedor (alternativa a un venv local).
 #   docker compose up api                      → http://localhost:8000/docs (recarga al guardar)
 #   docker compose run --rm api pytest -q      → pruebas
+#   ./e2e/correr.sh                            → pruebas en pantalla (perfil e2e; ver e2e/README.md)
 services:
   api:
     build: ./api
@@ -21,3 +22,36 @@ services:
       LENGUAJE_PROHIBIDO: /tools/lenguaje_prohibido.json
       HOME: /tmp
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # --- Pruebas en pantalla (P10). Solo con el perfil e2e: `docker compose up api` no las arranca. -----------------
+  api-e2e:
+    profiles: ["e2e"]
+    build: ./api
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - ./api:/code:ro
+      - ./data:/data:ro
+      - ./tools:/tools:ro
+    environment:
+      DATABASE_URL: sqlite:////tmp/e2e.db # base temporal, aparte de la demo
+      SEED_DIR: /data/seed
+      LENGUAJE_PROHIBIDO: /tools/lenguaje_prohibido.json
+      MODO: demo
+      HOME: /tmp
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+  e2e:
+    profiles: ["e2e"]
+    image: mcr.microsoft.com/playwright:v1.52.0-noble
+    depends_on:
+      - api-e2e
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /e2e
+    volumes:
+      - ./e2e:/e2e
+      - ./app/src/copy:/app/src/copy:ro # las pruebas usan los mismos textos que la app
+    environment:
+      API_E2E: http://api-e2e:8000
+      HOME: /tmp
+      CI: "1"
+    command: npx playwright test

@@ -1,0 +1,11 @@
+{
+  "name": "corazon-chilango-e2e",
+  "private": true,
+  "description": "Pruebas en pantalla (P10): escenarios 1 a 5 de docs/05 y medición de accesibilidad con Playwright en Docker.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.52.0"
+  }
+}

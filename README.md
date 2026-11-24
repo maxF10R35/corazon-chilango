@@ -17,6 +17,7 @@ Piloto Coyoacán, **datos ficticios**. Grupo 602.
 | `tools/` | `check_lenguaje.py` (revisión de lenguaje prohibido) |
 | `api/` | FastAPI + SQLModel + SQLite (TPS, CRM, MIS) · pruebas con pytest |
 | `app/` | Expo (React Native) + TypeScript, con soporte web para la demo |
+| `e2e/` | Pruebas en pantalla con Playwright en Docker: escenarios 1–5 y accesibilidad (`./e2e/correr.sh`, ver `e2e/README.md`) |
 | `_legacy_adultcare/` | Código previo de AdultCare (solo lectura) |
 
 ## Requisitos
@@ -61,7 +62,7 @@ cp .env.example .env            # PowerShell: Copy-Item .env.example .env
 npx expo start --web            # demo en el navegador
 ```
 Revisiones antes de cerrar una fase: `npx tsc --noEmit`, `npx expo-doctor` y, desde la raíz,
-`python3 tools/check_lenguaje.py app/src`. Para agregar paquetes use `npx expo install <paquete>`
+`python3 tools/check_lenguaje.py app/src` y `./e2e/correr.sh` (pruebas en pantalla, en Docker). Para agregar paquetes use `npx expo install <paquete>`
 (elige versiones compatibles con el SDK).
 
 ### 3. Probar en Android (opcional)
