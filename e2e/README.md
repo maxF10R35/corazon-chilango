@@ -7,6 +7,11 @@ Recorren la app como lo haría una persona, en un celular simulado (Pixel 7), co
 - `pruebas/accesibilidad.spec.ts`: en las pantallas principales de cada perfil mide que todo lo que se toca tenga
   nombre para el lector de pantalla, que mida al menos 56 dp y que la letra sea de al menos 18 pt para la persona
   mayor y 16 pt en las demás vistas (docs/04 §6). El contraste de colores se prueba en `app/__tests__/tema.test.ts`.
+- `pruebas/voz.spec.ts` (P15): la plática por voz con un **micrófono simulado**. Chromium toma un WAV de
+  `audios/` como si alguien hablara; son frases ficticias con la voz «alex» de Kokoro, generadas con
+  `audios/generar_audios.py`. Se prueban dos cosas: que la burbuja muestre lo que se entendió y que una frase de
+  crisis dicha por voz haga aparecer el botón de crisis. Necesitan el servicio de voz prendido
+  (`docker compose -f compose.yaml -f compose.gpu.yaml up -d voz`); si está apagado, se saltan.
 
 ## Cómo se corren
 
