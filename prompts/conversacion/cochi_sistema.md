@@ -58,5 +58,7 @@ respuesta. `diccionario_personal`, `temas_que_alegran` y el turno también se en
 ## Salvaguardas en código (no confiar solo en el prompt)
 0. Antes de llamar al modelo, `seudonimizar()` cambia nombres y apodos por fichas; `reidentificar()` los devuelve.
 1. La capa determinista de crisis corre **antes** de llamar al modelo.
-2. Si la respuesta contiene `[CRISIS]` → modo crisis (nivel `alta` mínimo).
+2. Si la respuesta contiene `[CRISIS]` → no se muestra; recibe el mismo trato que la «posible crisis» del clasificador:
+   sensibiliza el léxico el resto de la plática y Cochi hace la pregunta directa del guion (`crisis`), sin crear
+   alerta ni subir el nivel (decisión del equipo, 25/11; el nivel solo lo decide el léxico).
 3. El filtro de salida (`docs/08` §2 capa 4) revisa la respuesta; si falla, usa el texto de respaldo del guion.

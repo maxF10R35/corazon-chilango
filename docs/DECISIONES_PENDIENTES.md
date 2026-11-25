@@ -69,7 +69,6 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | # | Qué falta decidir | Origen | Estado hoy |
 |---|-------------------|--------|------------|
 | 29 | Revisión humana de las respuestas de Cochi de la evaluación de P14 (reporte en `api/tests/eval/reportes/`) | P14 paso 0 | En curso; la combinación B se usa como supuesto mientras tanto |
-| 30 | ¿La etiqueta `[CRISIS]` de Cochi recibe el mismo trato que la «posible crisis» del clasificador (sensibilizar sin crear alerta)? | P14 paso 0 | Hoy activa el modo crisis (`prompts/conversacion/cochi_sistema.md`) |
 | 31 | Voz de Cochi: qué modelo abierto suena más humano en español de México | P15 | Se elige en el paso E con muestras que escuche el equipo |
 | 32 | Dónde correr el servicio de voz en el piloto (GPU rentada todo el día, solo en horario o sin servidor) y si hay GPU en regiones de México | P15 | Costos en `docs/08` §8: para un piloto pequeño la GPU cuesta más que una API de voz, pero mantiene la voz en nuestro servidor |
 | 33 | Rediseño de la pantalla de la persona mayor: hoy está saturada y tapa las respuestas de Cochi y el botón «Toque y hable» | Prueba en el celular, 24/11 | Después de P15 |
@@ -94,6 +93,7 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | La base de datos vacía en un arranque nuevo | P11 | Equipo: se queda así; «Reiniciar datos» es el primer paso de la demo | P11 (`docs/MANUAL_DEMO.md`) |
 | Modelo de IA para Cochi y el clasificador | P14 paso 0 | Equipo (24/11): combinación B, Cochi con Claude Sonnet 5.5 y clasificador con Claude Haiku 5.5; provisional hasta la revisión humana (#29) | `docs/08` §6, `BITACORA.md` |
 | La «posible crisis» del clasificador con IA | P14 paso 0 | Equipo (24/11): sensibiliza el léxico y activa la pregunta directa, sin crear alerta | `docs/08` §2, `conversation/sesiones.py` |
+| La marca `[CRISIS]` de Cochi con IA (#30) | P14 paso 0 | Equipo (25/11): el mismo trato que la «posible crisis»; no se muestra. Se implementa al integrar Cochi con IA (P14) | `docs/08` §2, `prompts/conversacion/cochi_sistema.md` |
 | Reconocimiento de voz | P15 | Equipo (24/11): Whisper large-v3-turbo en un servicio de voz propio con GPU | `docs/08` §8 |
 | Cómo termina la grabación | P15 | Equipo (24/11): al tocar el botón o tras unos 4 a 5 s de silencio (⚙ 4.5 s) | `docs/04` §3 |
 | Voz de Cochi | P15 | Equipo (24/11): generada en el servidor, más humana que las voces del aparato (el modelo, en #31) | `docs/08` §8 |

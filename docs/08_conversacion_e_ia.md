@@ -27,6 +27,8 @@ texto del turno (solo en memoria)
  ├─ 3. Conversación (conversation/proveedor.py, interfaz ProveedorConversacion)
  │     demo: GuionDemo · futuro: ConversacionLLM (prompts/conversacion/cochi_sistema.md)
  │     SOLO en modo normal. En modo crisis usa guion_crisis (textos fijos, se personaliza el nombre)
+ │     Si Cochi con IA responde [CRISIS], la marca no se muestra y recibe el mismo trato que posible_crisis:
+ │     sensibiliza el léxico y Cochi hace la pregunta directa del guion, sin crear alerta (equipo, 25/11)
  │
  └─ 4. Filtro de salida (conversation/filtro_salida.py)
        lenguaje prohibido, consejos médicos/dosis, métodos, promesas ("todo estará bien"), tuteo,
