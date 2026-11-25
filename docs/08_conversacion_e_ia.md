@@ -33,6 +33,9 @@ texto del turno (solo en memoria)
        mención de sesiones anteriores → si falla: respuesta de respaldo del guion
 ```
 
+Con voz (P15) se agrega una capa 0 antes (voz a texto en nuestro servicio de voz; el audio se descarta) y una
+salida después (la respuesta se convierte en voz en el mismo servicio). Ver §8.
+
 ## 3. Reglas de contexto del clasificador (aprendidas en los ejercicios)
 
 | Caso | Ejemplo | Regla |
@@ -93,9 +96,54 @@ Todo cambio de léxico, clasificador o prompt se vuelve a evaluar con el conjunt
 |-------|--------|
 | Demo de la defensa | Guion determinista (sin IA), reproducible |
 | Piloto con personas | Modelo comercial por API con contrato sin retención de datos, ID seudónimo, evaluado con §5. **Elegido (decisión del equipo, 24/11, provisional hasta terminar la revisión humana de las respuestas): Cochi con Claude Sonnet 5.5 y clasificador con Claude Haiku 5.5** (combinación B de la evaluación de P14; ver `BITACORA.md`) |
+| Voz (P15) | Voz a texto con Whisper large-v3-turbo y voz de Cochi con un modelo abierto, en un servicio de voz propio con GPU (decisión del equipo, 24/11; §8) |
 | Mediano plazo | Modelo abierto alojado en México si el volumen y la regulación lo justifican |
 
 ## 7. Riesgos propios de la IA (declarar)
 Complacencia (validar el sentimiento, no la conclusión) · dependencia/efecto ELIZA (empujar a personas reales,
 no presentarse como humano) · alucinación (Cochi no conoce sesiones anteriores) · variabilidad (por eso en crisis
 hay textos fijos).
+
+## 8. Voz (P15)
+
+La voz solo cambia cómo entra y sale el texto de un turno: las capas de §2 y las reglas no cambian. Decisiones del
+equipo del 24/11 (ver `BITACORA.md` y `DECISIONES_PENDIENTES.md`).
+
+| Paso | Qué hace | Dónde | Qué se guarda |
+|------|----------|-------|---------------|
+| Grabar | «Toque y hable» abre el micrófono; termina al tocar de nuevo o tras ⚙ 4.5 s de silencio (máximo ⚙ 60 s) | App (`expo-audio`, que también graba en el navegador) | Nada |
+| Voz a texto | Whisper large-v3-turbo (licencia MIT) con faster-whisper, en español | Servicio de voz propio: contenedor con GPU (procesador como respaldo, más lento) | Nada: el audio vive en memoria y se descarta |
+| Turno | El texto entra a las 4 capas de §2; la app muestra lo que se entendió como burbuja de la persona | API | Lo mismo que hoy: `Sesion` sin texto |
+| Texto a voz | La respuesta de Cochi se convierte en voz con un modelo abierto, más humano que las voces del aparato | Servicio de voz propio | Nada |
+
+- **Respaldo**: si el servicio de voz no responde, la persona escribe o toca una frase y Cochi usa una voz del propio
+  aparato (nunca voces «de red»); si tampoco hay, solo escribe.
+- **Medido el 24/11** (laptop con RTX 4050): Whisper transcribe una frase de 3 a 4 s en 0.4 a 1.1 s y 410 s de audio
+  real en 24 s; en el procesador tarda 7.6 a 8.7 s por frase, demasiado para platicar.
+- **Cuidados**:
+  - Un error de transcripción en una expresión local cambia la señal: con el dictado del teclado del celular,
+    «ando bien bajoneado» se volvió «ando bien bajo miedo» (prueba del 24/11).
+  - Una frase de crisis mal transcrita podría no detectarse. Por eso el léxico se evalúa **después** de
+    transcribir: grabaciones del equipo (`data/grabaciones`, fuera de git) y frases del evaluador leídas en voz alta.
+- **La voz de Cochi** se elige en el paso E de P15, con muestras de modelos abiertos que escuche el equipo
+  (`DECISIONES_PENDIENTES.md` #31).
+
+### Costo de una máquina con GPU para el piloto
+
+Para Whisper y la voz de Cochi basta una GPU de 16 a 24 GB. Precios por hora consultados el 24/11/2026 en sitios
+que comparan precios (no en las páginas oficiales; confirmarlos antes de presupuestar):
+
+| Opción | GPU | Por hora | Mes completo (730 h) | Solo de 7:00 a 22:00 (450 h) |
+|--------|-----|----------|----------------------|------------------------------|
+| AWS g4dn.xlarge | T4, 16 GB | US$0.53 | ≈ US$384 | ≈ US$237 |
+| Azure NC4as T4 v3 | T4, 16 GB | US$0.53 | ≈ US$384 | ≈ US$237 |
+| Google Cloud g2-standard-4 | L4, 24 GB | ≈ US$0.71 | ≈ US$516 | ≈ US$318 |
+| AWS g6.xlarge | L4, 24 GB | ≈ US$0.81 | ≈ US$588 | ≈ US$362 |
+| RunPod (máquina dedicada) | RTX A4000, 16 GB | US$0.17 a 0.25 | ≈ US$124 a 183 | ≈ US$77 a 113 |
+| RunPod sin servidor | 16 a 24 GB | ≈ US$0.58 a 0.75 por hora de uso real | Depende del uso; cada arranque en frío carga el modelo (10 a 35 s) | — |
+
+- **Comparación**: un servicio de voz a texto por API cuesta mucho menos en un piloto pequeño (Whisper turbo en
+  Groq: US$0.04 por hora de audio; 50 personas × 60 min al mes ≈ US$2), pero la voz de las personas saldría a otra
+  empresa. Tener la GPU propia es una decisión de privacidad, no de precio.
+- **En la demo** se usa la GPU de la laptop del equipo, sin costo.
+- No encontramos precios de GPU en regiones de México (`DECISIONES_PENDIENTES.md` #32).

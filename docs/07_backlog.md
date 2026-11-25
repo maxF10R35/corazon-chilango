@@ -16,8 +16,10 @@
 | 11 | P11 | Documentación final y capturas | Diccionario sincronizado con pantallas; bitácora de IA completa |
 | v2 | P12 | Aplicar CAMBIOS_v2 (D1–D16) al código existente | Matriz de `docs/CAMBIOS_v2.md` con estado por decisión; pruebas en verde |
 | v2 | P13 | Evaluador de conversación con `data/eval/casos_conversacion.json` | Reporte con sensibilidad R4 por nivel; inminente = 100 % |
+| v3 | P14 | IA conversacional: Cochi y clasificador con modelo comercial | Paso 0 hecho el 24/11 (evaluación A, B y C; elegida B, provisional); la integración a la app sigue pendiente |
+| v3 | P15 | Plática por voz: voz a texto (Whisper) y voz de Cochi en un servicio propio | Un turno por voz de punta a punta en el celular; léxico de crisis evaluado después de transcribir; ningún audio guardado |
 
-**Fuera de alcance** (anotar en "Futuro"): reconocimiento de voz real, LLM real, notificaciones push, despliegue en nube,
-integración SIPC-AM, DSS, ubicación/actividades cercanas.
+**Fuera de alcance** (anotar en "Futuro"): notificaciones push, despliegue en nube, integración SIPC-AM, DSS,
+ubicación/actividades cercanas. (El modelo de lenguaje y el reconocimiento de voz entraron con P14 y P15.)
 
 Tiempo estimado con Claude Code: 6–9 sesiones de trabajo de 2–3 h.

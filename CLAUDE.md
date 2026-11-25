@@ -49,14 +49,17 @@ corazon-chilango/
   para poder adelantar horas en la demo y mostrar vencimientos y escalamientos.
 - **Autenticación simulada**: el usuario se elige de una lista sembrada; la API recibe
   `X-Demo-User: <id>`. Está declarado como simulado en la UI.
-- **Voz simulada**: la persona puede escribir o tocar frases del guion; el asistente responde con
-  texto y lo lee en voz alta (`expo-speech`). Reconocimiento de voz real queda como opcional.
+- **Voz (P15)**: la persona toca «Toque y hable» y habla; la grabación termina al tocar de nuevo o tras ⚙ 4.5 s
+  de silencio. La app manda el audio a nuestro **servicio de voz** (Whisper large-v3-turbo, código abierto, con
+  GPU), que lo convierte en texto en memoria y lo descarta; ese texto entra al mismo turno. Cochi responde con voz
+  generada en el mismo servicio (modelo abierto, se elige en P15). Ningún audio se guarda ni sale a servicios de
+  otras empresas (`docs/08` §8). Escribir o tocar frases sigue disponible.
 - **Clasificador experimental simulado**: determinista por palabras clave, devuelve etiqueta +
   confianza (baja/media/alta) + versión. Detrás de una interfaz para cambiarlo por un LLM después.
 
 ## 3. Reglas no negociables
 
-1. **Privacidad**: el texto de la conversación es temporal. Nunca se persiste en BD, logs, archivos
+1. **Privacidad**: el texto y el audio de la conversación son temporales. Nunca se persiste en BD, logs, archivos
    ni respuestas de la API del familiar. Solo se guarda: fecha, duración, consentimiento aplicado,
    etiqueta, confianza, subseñales, señal de apertura y de cierre, si hubo malestar físico (sí/no), versión
    del clasificador y marca "experimental". Hay una prueba que lo verifica.

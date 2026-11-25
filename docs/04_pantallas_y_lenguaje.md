@@ -47,10 +47,13 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
    emergencia**. Después, preguntas de la ficha de conversación ("¿Cómo le gusta que le llame?"). Si no hay familiares,
    alta del primero por voz (caso C). En Ajustes: los mismos interruptores, uno por tipo, con "Escuchar".
 4. **A · Operación** — "¡Hola, Carmen!", botón "Toque y hable", estado (Lista para escucharle / Escuchando / Pensando;
-   en la demo, sin reconocimiento de voz, "Escribiendo" en lugar de "Escuchando" para no sugerir que hay un micrófono),
+   con voz (P15) la app escucha al tocar "Toque y hable" y deja de escuchar al tocar de nuevo o tras ⚙ 4.5 s de
+   silencio, máximo ⚙ 60 s; "Escuchando" solo aparece con el micrófono abierto; sin micrófono o sin permiso, la
+   persona escribe o toca una frase),
    chips de permisos activos, próximo recordatorio, "Dejar de compartir", SOS. Banner discreto arriba cuando se
    avisó a su familia (ver §4).
-5. **Conversación con Cochi** — burbujas, frases sugeridas (guion), lectura en voz alta, botón "Terminar plática".
+5. **Conversación con Cochi** — burbujas (la de la persona muestra lo que se entendió de su voz), frases sugeridas
+   (guion), respuesta en voz alta con la voz generada en nuestro servicio de voz (P15), botón "Terminar plática".
    Fuera de crisis, Cochi nunca ofrece avisar ni anuncia avisos automáticos en las burbujas (banner); solo confirma
    lo que la persona pidió (R1). Al terminar: "Guardé solo cómo se sintió hoy, no lo que me contó."
    **Modo crisis** (R4): Cochi dice con transparencia que avisó (textos del protocolo) y aparece el **botón de
@@ -125,6 +128,15 @@ Perfil **Coordinación**:
 - Inconcluso (filas por día del familiar y "Mis señales"): "Señal inconclusa".
 - Coordinación (lista y detalle): "Este servicio no es de emergencia. Si hay peligro, llame al 911."
 - Botón de Coordinación en R4 inminente: "Registré llamada al 911".
+- Antes de pedir el micrófono (P15, propuesta para `/revisar-lenguaje`): "Para escucharle necesito usar el
+  micrófono. Solo escucho mientras dice «Escuchando»; puede tocar el botón para terminar."
+- «Qué pasa con lo que platica» (P15, propuesta para `/revisar-lenguaje`): "Cuando usted habla, su voz viaja a
+  nuestro servidor solo para convertirla en texto; ahí se borra al terminar el turno y no se graba. Mi voz también la
+  produce nuestro servidor, sin servicios de otras empresas. Lo que usted dice se usa solo durante la plática y luego
+  se borra: {app} guarda solo la fecha, cuánto duró, una señal experimental de cómo se sintió y si mencionó algún
+  malestar (sí o no); nunca sus palabras ni su voz. Si más adelante se usa un servicio externo de conversación,
+  recibiría un número de identificación sin su nombre y el texto de cada turno con los nombres cambiados, y tendría
+  que borrarlo en un máximo de 24 horas."
 
 ## 5. Lenguaje prohibido
 
