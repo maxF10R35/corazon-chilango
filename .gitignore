@@ -29,6 +29,15 @@ Thumbs.db
 # Reportes generados por la evaluación de conversación (se regeneran; adjuntar el más reciente a la defensa)
 api/tests/eval/reportes/*.json
 
+# Modelos descargados (voz a texto): pesan GB y se vuelven a descargar; nunca se versionan
+modelos/
+
+# Grabaciones de voz para probar el reconocimiento: son voces reales del equipo, nunca se versionan
+data/grabaciones/
+
+# Metadatos que Windows agrega a los archivos descargados
+*:Zone.Identifier
+
 # Pruebas en pantalla (e2e/): la web exportada y los resultados se regeneran en cada corrida
 e2e/.web/
 e2e/test-results/
