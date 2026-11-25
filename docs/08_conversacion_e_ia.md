@@ -116,10 +116,12 @@ equipo del 24/11 (ver `BITACORA.md` y `DECISIONES_PENDIENTES.md`).
 | Grabar | «Toque y hable» abre el micrófono; termina al tocar de nuevo o tras ⚙ 4.5 s de silencio (máximo ⚙ 60 s) | App (`expo-audio`): en el navegador, su grabadora (MediaRecorder) deja el audio en memoria; en el teléfono, `AudioStream` entrega el audio en pedazos y la app arma un WAV en memoria, sin el archivo temporal que dejaría la grabadora normal | Nada |
 | Voz a texto | Whisper large-v3-turbo (licencia MIT) con faster-whisper, en español | Servicio de voz propio: contenedor con GPU (procesador como respaldo, más lento) | Nada: el audio vive en memoria y se descarta |
 | Turno | El texto entra a las 4 capas de §2; la app muestra lo que se entendió como burbuja de la persona | API | Lo mismo que hoy: `Sesion` sin texto |
-| Texto a voz | La respuesta de Cochi se convierte en voz con un modelo abierto, más humano que las voces del aparato | Servicio de voz propio | Nada |
+| Texto a voz | La respuesta de Cochi (y lo que leen los botones «Escuchar») se convierte en voz con un modelo abierto, más humano que las voces del aparato. La app pide `POST /voz/cochi` y reproduce el MP3 desde un enlace temporal | Servicio de voz propio (`POST /hablar`); el MP3 queda en la memoria de la API ⚙ 2 min para que el reproductor lo pida | Nada: ni el texto ni el audio |
 
 - **Respaldo**: si el servicio de voz no responde, la persona escribe o toca una frase y Cochi usa una voz del propio
-  aparato (nunca voces «de red»); si tampoco hay, solo escribe.
+  aparato (nunca voces «de red»); si tampoco hay, solo escribe. La app lo sabe con `GET /voz/estado` al abrir cada
+  plática: sin voz a texto no ofrece el micrófono, y si la voz de Cochi falla una vez, usa la del aparato el resto
+  de la plática. Mientras el equipo no elija la voz (#31), el servicio arranca sin motor (`VOZ_COCHI_MOTOR=ninguno`).
 - **En la API** (paso C): `POST /sesiones/{id}/turno-voz` recibe la grabación tal cual. Primero revisa que la
   plática sea de quien habla: el audio de una petición que no procede no se manda a transcribir. Lo que se entendió
   regresa **solo a la persona que habló**, junto con la respuesta de siempre. Si algo falla, la respuesta trae un

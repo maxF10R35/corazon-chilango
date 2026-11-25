@@ -16,6 +16,7 @@ export const microfono = {
   ms: 0,
   opciones: null as OpcionesStream | null,
   reiniciar() {
+    reproductores.length = 0;
     Object.assign(microfono, { permiso: { granted: false, canAskAgain: true }, concedeAlPedir: true, fallaAlAbrir: false, abierto: false, ms: 0 });
   },
   /** Manda `ms` de audio con la amplitud dada (0 a 1) mientras el micrófono esté abierto. */
@@ -52,6 +53,31 @@ export const requestRecordingPermissionsAsync = jest.fn(async () => {
   return { ...microfono.permiso };
 });
 export const setAudioModeAsync = jest.fn(async () => undefined);
+
+/** Reproductor simulado de la voz de Cochi: la prueba decide cuándo termina o si falla. */
+export class ReproductorFalso {
+  oyente: ((status: { didJustFinish: boolean; error?: string | null }) => void) | null = null;
+  play = jest.fn();
+  pause = jest.fn();
+  remove = jest.fn();
+  constructor(readonly uri: string) {}
+  addListener(_evento: string, oyente: ReproductorFalso['oyente']) {
+    this.oyente = oyente;
+    return { remove: () => undefined };
+  }
+  terminar() {
+    this.oyente?.({ didJustFinish: true });
+  }
+  fallar() {
+    this.oyente?.({ didJustFinish: false, error: 'Playback error (code 4)' });
+  }
+}
+export const reproductores: ReproductorFalso[] = [];
+export const createAudioPlayer = jest.fn((fuente: { uri: string }) => {
+  const reproductor = new ReproductorFalso(fuente.uri);
+  reproductores.push(reproductor);
+  return reproductor;
+});
 export const RecordingPresets = { HIGH_QUALITY: {} };
 export const useAudioRecorder = () => {
   throw new Error('La grabadora del navegador no se usa en jest (las pruebas corren como teléfono).');

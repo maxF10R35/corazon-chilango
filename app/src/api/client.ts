@@ -12,6 +12,8 @@ import { copy } from '../copy/es-MX';
 import type { Grabacion } from '../voz/grabacion';
 import type {
   AdelantoDemo,
+  AudioDeCochi,
+  EstadoVozServidor,
   AlertaVista,
   Bitacora,
   EnlaceActivacion,
@@ -52,6 +54,8 @@ const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000').rep
 const TIEMPO_LIMITE_MS = 8000;
 /** ⚙ Un turno por voz sube la grabación y espera a Whisper (la API le da hasta 30 s al servicio de voz). */
 const TIEMPO_LIMITE_VOZ_MS = 40_000;
+/** ⚙ Generar la voz de Cochi tarda unos segundos; si tarda más, se usa la voz del aparato. */
+const TIEMPO_LIMITE_VOZ_COCHI_MS = 20_000;
 
 let usuarioActual: string | null = null;
 /** Usuario sembrado con el que firma el Panel de demo (docs/03: Demo/Admin). */
@@ -60,6 +64,11 @@ const USUARIO_PANEL = 'DEMO';
 /** Usuario de prueba con el que se firman las peticiones (null al salir). */
 export function fijarUsuario(id: string | null): void {
   usuarioActual = id;
+}
+
+/** Si ya se eligió un usuario (la voz del servidor lo necesita; antes se usa la del aparato). */
+export function hayUsuario(): boolean {
+  return usuarioActual !== null;
 }
 
 export type TipoError = keyof typeof copy.errores;
@@ -110,13 +119,14 @@ async function pedir<T>(
   ruta: string,
   cuerpo?: unknown,
   como: string | null = usuarioActual,
+  limiteMs = TIEMPO_LIMITE_MS,
 ): Promise<T> {
   const encabezados: Record<string, string> = { Accept: 'application/json' };
   if (como) encabezados['X-Demo-User'] = como;
   if (cuerpo !== undefined) encabezados['Content-Type'] = 'application/json';
 
   const control = new AbortController();
-  const temporizador = setTimeout(() => control.abort(), TIEMPO_LIMITE_MS);
+  const temporizador = setTimeout(() => control.abort(), limiteMs);
   try {
     const respuesta = await fetch(`${API_URL}${ruta}`, {
       method: metodo,
@@ -235,6 +245,10 @@ export const api = {
   iniciarPlatica: () => pedir<RespuestaInicio>('POST', '/sesiones/iniciar'),
   turno: (sesionId: string, texto: string) =>
     pedir<RespuestaTurno>('POST', `/sesiones/${encodeURIComponent(sesionId)}/turno`, { texto }),
+  /** Sin usuario: la app lo pregunta al abrir. */
+  estadoVoz: () => pedir<EstadoVozServidor>('GET', '/voz/estado', undefined, null),
+  vozDeCochi: (texto: string) =>
+    pedir<AudioDeCochi>('POST', '/voz/cochi', { texto }, usuarioActual, TIEMPO_LIMITE_VOZ_COCHI_MS),
   turnoVoz: (sesionId: string, grabacion: Grabacion) =>
     pedirConAudio<RespuestaTurnoVoz>(`/sesiones/${encodeURIComponent(sesionId)}/turno-voz`, grabacion),
   terminarPlatica: (sesionId: string) =>

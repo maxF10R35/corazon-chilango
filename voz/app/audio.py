@@ -20,6 +20,22 @@ class AudioDemasiadoLargo(ValueError):
     """La grabación pasa del máximo (⚙ 60 s)."""
 
 
+def codificar_mp3(senal: np.ndarray, tasa: int, kbps: int = 64) -> bytes:
+    """La voz de Cochi en MP3 (lo reproducen todos los navegadores y teléfonos), en memoria."""
+    salida = io.BytesIO()
+    with av.open(salida, mode="w", format="mp3") as contenedor:
+        pista = contenedor.add_stream("libmp3lame", rate=tasa, layout="mono")
+        pista.bit_rate = kbps * 1000
+        muestras = np.clip(senal, -1.0, 1.0).astype(np.float32).reshape(1, -1)
+        cuadro = av.AudioFrame.from_ndarray(muestras, format="flt", layout="mono")
+        cuadro.rate = tasa
+        for paquete in pista.encode(cuadro):
+            contenedor.mux(paquete)
+        for paquete in pista.encode(None):
+            contenedor.mux(paquete)
+    return salida.getvalue()
+
+
 def decodificar(datos: bytes, max_segundos: float) -> np.ndarray:
     if not datos:
         raise AudioInvalido("No llegó audio.")

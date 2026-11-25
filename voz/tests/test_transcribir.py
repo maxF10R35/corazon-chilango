@@ -56,7 +56,9 @@ def test_sin_modelo_el_servicio_arranca_y_lo_dice(tmp_path):
 
 
 def test_salud_dice_el_dispositivo_y_el_maximo(cliente):
-    assert cliente.get("/salud").json() == {"status": "ok", "dispositivo": "falso", "modelo": "falso", "max_segundos": 60}
+    assert cliente.get("/salud").json() == {
+        "status": "ok", "dispositivo": "falso", "modelo": "falso", "max_segundos": 60, "voz_de_cochi": None,
+    }
 
 
 # --- Privacidad (CLAUDE.md, regla 1): el audio y el texto solo viven en memoria -----------------------------------

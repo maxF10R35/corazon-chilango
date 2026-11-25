@@ -1,7 +1,8 @@
 """Cliente del servicio de voz (P15, docs/08 §8).
 
 PRIVACIDAD (CLAUDE.md, regla 1): el audio llega a la API en memoria, se reenvía al servicio de voz y se descarta;
-el texto transcrito entra al turno como si la persona lo hubiera escrito y tampoco se guarda. Los errores no
+el texto transcrito entra al turno como si la persona lo hubiera escrito y tampoco se guarda. La voz de Cochi
+(`sintetizar`) vuelve en memoria y se entrega a la app por un enlace temporal (`audios_cochi.py`). Los errores no
 llevan ni el audio ni el texto.
 """
 
@@ -51,3 +52,42 @@ def transcribir(audio: bytes, tipo: str | None) -> Transcripcion:
     except (urllib.error.URLError, TimeoutError, OSError, ValueError):
         raise VozNoDisponible() from None
     return Transcripcion(str(datos.get("texto", "")).strip(), float(datos.get("duracion_s", 0.0)))
+
+
+@dataclass(frozen=True)
+class AudioDeCochi:
+    datos: bytes
+    tipo: str
+    duracion_s: float
+
+
+def sintetizar(texto: str) -> AudioDeCochi:
+    """La voz de Cochi en MP3. Cualquier falla del servicio es `VozNoDisponible`: la app usa la voz del aparato."""
+    ajustes = get_settings()
+    peticion = urllib.request.Request(
+        f"{ajustes.voz_url.rstrip('/')}/hablar",
+        data=json.dumps({"texto": texto}).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(peticion, timeout=ajustes.voz_timeout_s) as respuesta:
+            datos = respuesta.read()
+            tipo = respuesta.headers.get("Content-Type", "audio/mpeg")
+            duracion = float(respuesta.headers.get("X-Duracion-S", "0") or 0)
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):  # HTTPError incluido
+        raise VozNoDisponible() from None
+    if not datos:
+        raise VozNoDisponible()
+    return AudioDeCochi(datos, tipo, duracion)
+
+
+def salud(timeout_s: float) -> dict[str, bool]:
+    """Qué partes del servicio de voz están listas. Sin respuesta, ninguna."""
+    url = f"{get_settings().voz_url.rstrip('/')}/salud"
+    try:
+        with urllib.request.urlopen(url, timeout=timeout_s) as respuesta:
+            datos = json.loads(respuesta.read())
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return {"voz_a_texto": False, "voz_de_cochi": False}
+    return {"voz_a_texto": datos.get("status") == "ok", "voz_de_cochi": bool(datos.get("voz_de_cochi"))}

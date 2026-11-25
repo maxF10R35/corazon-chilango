@@ -7,8 +7,8 @@ import { BotonGrande } from './BotonGrande';
 export { OPCIONES_VOZ } from '../voz/voz';
 
 /**
- * Lee un texto en voz alta con una voz del propio teléfono o computadora (expo-speech): el texto no sale del
- * aparato. Si no hay una voz en español en el aparato, no aparece (ver AvisoSinVoz). En el navegador la primera
+ * Lee un texto en voz alta con la voz de Cochi (`voz.ts`): la de nuestro servicio de voz o, de respaldo, una del
+ * propio teléfono o computadora. Si no hay ninguna, no aparece (ver AvisoSinVoz). En el navegador la primera
  * lectura necesita un toque de la persona.
  */
 export function BotonEscuchar({ texto, tema }: { texto: string; tema: string }) {

@@ -43,6 +43,9 @@ export type Platica = {
 
 export const LO_QUE_SE_OYO = 'Amanecí contenta, ya desayuné.';
 
+/** El servicio de voz simulado: qué está listo y si la voz de Cochi falla. */
+export type VozSimulada = { voz_a_texto: boolean; voz_de_cochi: boolean; falla_cochi?: boolean };
+
 const turno = (respuesta: string): RespuestaTurno => ({
   respuesta,
   modo_crisis: false,
@@ -88,6 +91,7 @@ export function persona(id: string, nombre: string, activos: TipoConsentimiento[
       cierre: {},
     } as Platica,
     sesiones: 3, // pláticas guardadas (sin texto), para «Borrar mi historial»
+    voz: { voz_a_texto: true, voz_de_cochi: false } as VozSimulada, // sin voz del servidor: la del aparato
   };
 }
 
@@ -97,6 +101,7 @@ export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: Usu
   const llamadas: Llamada[] = [];
   const fallas = new Map<string, number>(); // ruta → código de error que responde
   let sesiones = 0;
+  let voces = 0;
   const id = estado.resumen.id;
   const base = `/personas/${id}`;
 
@@ -123,6 +128,7 @@ export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: Usu
 
     if (metodo === 'GET') {
       if (ruta === '/demo/usuarios') return responder(200, usuarios);
+      if (ruta === '/voz/estado') return responder(200, { voz_a_texto: estado.voz.voz_a_texto, voz_de_cochi: estado.voz.voz_de_cochi });
       if (ruta === '/health') return responder(200, { status: 'ok', app: 'x', modo: 'demo' });
       if (ruta === base) return responder(200, estado.resumen);
       if (ruta === `${base}/consentimientos`) return responder(200, estado.consentimientos);
@@ -206,6 +212,11 @@ export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: Usu
         frases_sugeridas: FRASES,
         ...estado.platica.inicio,
       });
+    }
+    if (metodo === 'POST' && ruta === '/voz/cochi') {
+      if (estado.voz.falla_cochi) return responder(503, { detail: { motivo: 'voz_no_disponible', mensaje: '…' } });
+      voces += 1;
+      return responder(200, { audio: `/voz/audio/token-${voces}`, duracion_s: 2.5 });
     }
     if (metodo === 'POST' && /^\/sesiones\/[^/]+\/turno-voz$/.test(ruta)) {
       const oido = estado.platica.oir(cuerpo.bytes);

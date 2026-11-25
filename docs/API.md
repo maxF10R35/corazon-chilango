@@ -14,6 +14,8 @@
   regresa en respuestas ni en errores (los 422 no incluyen `input`). En `POST /sesiones/{id}/turno-voz` el
   audio se manda al servicio de voz y se descarta; lo que se entendió regresa solo a la persona que habló.
   En este documento la transcripción del ejemplo es simulada (el recorrido no usa el servicio de voz).
+- **Voz de Cochi**: `POST /voz/cochi` devuelve un enlace temporal; el MP3 vive solo en la memoria de la API
+  y vence a los 2 minutos. El texto no se guarda ni se registra. En los ejemplos, el audio es simulado.
 - **Fechas** en ISO 8601 con zona de CDMX (`-06:00`). `segundos_restantes` usa el reloj simulado.
 - **Errores**: 403 sin permiso, 404 no existe, 409 el estado no lo permite (p. ej. transición inválida),
   422 datos incompletos.
@@ -29,6 +31,9 @@
 | `POST` | `/sesiones/{sesion_id}/turno` | Persona mayor (solo su plática) |
 | `POST` | `/sesiones/{sesion_id}/terminar` | Persona mayor (solo su plática) |
 | `POST` | `/sesiones/{sesion_id}/turno-voz` | Persona mayor (solo su plática; el audio va al servicio de voz y se descarta) |
+| `GET` | `/voz/estado` | Cualquiera (sin encabezado): la app pregunta si hay micrófono y voz de Cochi |
+| `POST` | `/voz/cochi` | Cualquier usuario de la demo (lo que la app va a leer en voz alta) |
+| `GET` | `/voz/audio/{audio_id}` | El reproductor de la app (sin encabezado; el id es aleatorio y vence en 2 min) |
 | `GET` | `/personas/{persona_id}` | Persona mayor (la propia) |
 | `PUT` | `/personas/{persona_id}/pausa` | Persona mayor |
 | `GET` | `/personas/{persona_id}/consentimientos` | Persona mayor |
@@ -219,6 +224,56 @@ Respuesta `200`:
   },
   "esperando_confirmacion": false
 }
+```
+
+### `GET /voz/estado`
+
+**Quién la usa:** Cualquiera (sin encabezado): la app pregunta si hay micrófono y voz de Cochi
+
+Ejemplo: `GET /voz/estado` · `(sin encabezado)`
+
+Respuesta `200`:
+
+```json
+{
+  "voz_a_texto": true,
+  "voz_de_cochi": true
+}
+```
+
+### `POST /voz/cochi`
+
+**Quién la usa:** Cualquier usuario de la demo (lo que la app va a leer en voz alta)
+
+Ejemplo: `POST /voz/cochi` · `X-Demo-User: P-0031`
+
+Cuerpo:
+
+```json
+{
+  "texto": "Listo, Frank: le aviso a Salvador que le gustaría que le llamara."
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "audio": "/voz/audio/<id temporal del audio>",
+  "duracion_s": 2.4
+}
+```
+
+### `GET /voz/audio/{audio_id}`
+
+**Quién la usa:** El reproductor de la app (sin encabezado; el id es aleatorio y vence en 2 min)
+
+Ejemplo: `GET /voz/audio/<id temporal del audio>` · `(sin encabezado)`
+
+Respuesta `200`:
+
+```json
+"<audio/mpeg, 1024 bytes>"
 ```
 
 ## Persona mayor y su red

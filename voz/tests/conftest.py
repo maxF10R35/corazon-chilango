@@ -60,3 +60,27 @@ def transcriptor():
 def cliente(transcriptor):
     with TestClient(crear_app(Config(max_segundos=60, max_bytes=10_000_000), transcriptor)) as c:
         yield c
+
+
+class SintetizadorFalso:
+    """Sin modelo: medio segundo de tono por cada palabra; recuerda solo cuántos caracteres recibió."""
+
+    motor, voz, tasa = "falso", "falsa", 24_000
+
+    def __init__(self):
+        self.caracteres: list[int] = []
+
+    def sintetizar(self, texto: str) -> np.ndarray:
+        self.caracteres.append(len(texto))
+        return tono(0.5 * len(texto.split()), self.tasa)
+
+
+@pytest.fixture
+def sintetizador():
+    return SintetizadorFalso()
+
+
+@pytest.fixture
+def cliente_cochi(transcriptor, sintetizador):
+    with TestClient(crear_app(Config(), transcriptor, sintetizador)) as c:
+        yield c

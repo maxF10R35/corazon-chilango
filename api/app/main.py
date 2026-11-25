@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from .config import APP_NAME, get_settings
 from .db import crear_tablas
-from .routers import alertas, auth, contactos, coordinacion, demo, familiar, health, mis, personas, sesiones
+from .routers import alertas, auth, contactos, coordinacion, demo, familiar, health, mis, personas, sesiones, voz
 
 
 @asynccontextmanager
@@ -44,6 +44,7 @@ def create_app() -> FastAPI:
     app.include_router(coordinacion.router)
     app.include_router(mis.router)
     app.include_router(sesiones.router)
+    app.include_router(voz.router)
     app.add_exception_handler(RequestValidationError, errores_sin_texto)
     if settings.modo == "demo":
         app.include_router(demo.router)

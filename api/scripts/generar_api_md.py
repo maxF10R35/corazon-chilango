@@ -25,6 +25,7 @@ from app.db import get_session
 from app.domain import clock
 from app.main import create_app
 from app.seed import cargar_semilla
+from app.routers.voz import olvidar_estado
 from app.servicios import voz as servicio_voz
 
 # Rol que usa cada endpoint (docs/03). La API revisa el permiso en cada llamada con permisos.puede().
@@ -36,6 +37,9 @@ ROLES: dict[tuple[str, str], str] = {
     ("POST", "/sesiones/{sesion_id}/turno"): "Persona mayor (solo su plática)",
     ("POST", "/sesiones/{sesion_id}/turno-voz"): "Persona mayor (solo su plática; el audio va al servicio de voz y se descarta)",
     ("POST", "/sesiones/{sesion_id}/terminar"): "Persona mayor (solo su plática)",
+    ("GET", "/voz/estado"): "Cualquiera (sin encabezado): la app pregunta si hay micrófono y voz de Cochi",
+    ("POST", "/voz/cochi"): "Cualquier usuario de la demo (lo que la app va a leer en voz alta)",
+    ("GET", "/voz/audio/{audio_id}"): "El reproductor de la app (sin encabezado; el id es aleatorio y vence en 2 min)",
     ("GET", "/alertas"): "Familiar · Coordinación · Persona mayor (las suyas)",
     ("GET", "/alertas/{alerta_id}"): "Quien recibió la alerta · Coordinación en Pendiente · Persona mayor",
     ("POST", "/alertas/{alerta_id}/abrir"): "Familiar que la tiene asignada (Notificada → En revisión)",
@@ -83,6 +87,7 @@ SECCIONES = {
     "/health": "Sistema y entrada",
     "/auth": "Sistema y entrada",
     "/sesiones": "Conversación con Cochi",
+    "/voz": "Conversación con Cochi",
     "/personas": "Persona mayor y su red",
     "/contactos": "Persona mayor y su red",
     "/familiar": "Familiar",
@@ -94,7 +99,10 @@ SECCIONES = {
 # El recorrido no necesita el servicio de voz (ni la GPU): la transcripción del ejemplo es simulada.
 FRASE_POR_VOZ = "Dile al Chava que me llame en estos días."
 AUDIO_DE_EJEMPLO = (b"<grabacion de ejemplo>", "audio/webm")
-OCULTOS = {"sesion_id": "<id temporal de la plática>", "token": "<token de un solo uso>", "enlace": "/contactos/activar?token=<token>"}
+OCULTOS = {
+    "audio_id": "<id temporal del audio>",
+    "audio": "/voz/audio/<id temporal del audio>",
+    "sesion_id": "<id temporal de la plática>", "token": "<token de un solo uso>", "enlace": "/contactos/activar?token=<token>"}
 MAX_LISTA = 3
 
 
@@ -130,7 +138,12 @@ class Recorrido:
             respuesta = self.cliente.request(metodo, ruta, headers=encabezados, json=cuerpo)
         if not 200 <= respuesta.status_code < 300:
             sys.exit(f"{metodo} {ruta} como {quien}: {respuesta.status_code} {respuesta.text}")
-        datos = respuesta.json() if respuesta.content else None
+        if not respuesta.content:
+            datos = None
+        elif respuesta.headers.get("content-type", "").startswith("application/json"):
+            datos = respuesta.json()
+        else:  # p. ej. la voz de Cochi en MP3: solo se documenta qué llega
+            datos = f"<{respuesta.headers['content-type']}, {len(respuesta.content)} bytes>"
         self.ejemplos.setdefault(
             (metodo, plantilla),
             Ejemplo(metodo, plantilla, visible, quien, cuerpo, audio[1] if audio else None, respuesta.status_code, datos),
@@ -199,6 +212,10 @@ def recorrer(r: Recorrido) -> None:
     # Escenario 7: R1 de Frank a Salvador (dicha por voz), apoyo humano y alta de Fer.
     sesion = r("POST", "/sesiones/iniciar", "P-0031")["sesion_id"]
     r("POST", "/sesiones/{sesion_id}/turno-voz", "P-0031", audio=AUDIO_DE_EJEMPLO, sesion_id=sesion)
+    # La voz de Cochi (P15 paso E): la app pregunta qué hay, pide el audio y lo reproduce desde el enlace temporal.
+    r("GET", "/voz/estado")
+    ruta_audio = r("POST", "/voz/cochi", "P-0031", {"texto": "Listo, Frank: le aviso a Salvador que le gustaría que le llamara."})["audio"]
+    r("GET", "/voz/audio/{audio_id}", audio_id=ruta_audio.rsplit("/", 1)[1])
     r("POST", "/sesiones/{sesion_id}/terminar", "P-0031", sesion_id=sesion)
     r("POST", "/personas/{persona_id}/apoyo-humano", "F-SALVADOR", persona_id="P-0031")
     r("POST", "/personas/{persona_id}/solicitudes-contacto", "P-0031", {"nombre": "Fer"}, persona_id="P-0031")
@@ -258,6 +275,8 @@ def documento(rutas: list[tuple[str, str]], ejemplos: dict[tuple[str, str], Ejem
         "  regresa en respuestas ni en errores (los 422 no incluyen `input`). En `POST /sesiones/{id}/turno-voz` el",
         "  audio se manda al servicio de voz y se descarta; lo que se entendió regresa solo a la persona que habló.",
         "  En este documento la transcripción del ejemplo es simulada (el recorrido no usa el servicio de voz).",
+        "- **Voz de Cochi**: `POST /voz/cochi` devuelve un enlace temporal; el MP3 vive solo en la memoria de la API",
+        "  y vence a los 2 minutos. El texto no se guarda ni se registra. En los ejemplos, el audio es simulado.",
         "- **Fechas** en ISO 8601 con zona de CDMX (`-06:00`). `segundos_restantes` usa el reloj simulado.",
         "- **Errores**: 403 sin permiso, 404 no existe, 409 el estado no lo permite (p. ej. transición inválida),",
         "  422 datos incompletos.",
@@ -297,12 +316,16 @@ def rutas_de(app) -> list[tuple[str, str]]:
 @contextmanager
 def voz_simulada() -> Iterator[None]:
     """Sustituye el servicio de voz durante el recorrido y lo restituye después (la prueba corre en el mismo proceso)."""
-    original = servicio_voz.transcribir
+    originales = (servicio_voz.transcribir, servicio_voz.sintetizar, servicio_voz.salud)
     servicio_voz.transcribir = lambda _audio, _tipo: servicio_voz.Transcripcion(FRASE_POR_VOZ, 2.4)
+    servicio_voz.sintetizar = lambda _texto: servicio_voz.AudioDeCochi(b"ID3" + bytes(1021), "audio/mpeg", 2.4)
+    servicio_voz.salud = lambda _espera: {"voz_a_texto": True, "voz_de_cochi": True}
+    olvidar_estado()
     try:
         yield
     finally:
-        servicio_voz.transcribir = original
+        servicio_voz.transcribir, servicio_voz.sintetizar, servicio_voz.salud = originales
+        olvidar_estado()
 
 
 def generar() -> str:

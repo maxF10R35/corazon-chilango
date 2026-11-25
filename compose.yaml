@@ -39,6 +39,7 @@ services:
     environment:
       MODELO_DIR: /modelos/faster-whisper-large-v3-turbo
       VOZ_DISPOSITIVO: auto
+      VOZ_COCHI_MOTOR: ninguno # voz de Cochi (P15 paso E): se elige con las muestras (DECISIONES_PENDIENTES #31)
       HOME: /tmp
     command: uvicorn app.main:app --host 0.0.0.0 --port 8100 --no-access-log
 

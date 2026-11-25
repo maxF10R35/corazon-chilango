@@ -21,7 +21,7 @@ import { useSesion } from '../../state/sesion';
 import { useTema } from '../../theme/TemaContext';
 import { pedirMicrofono, permisoDelMicrofono, type Grabacion } from '../../voz/grabacion';
 import { useGrabadora } from '../../voz/grabadora';
-import { callar, hablar, useEstadoDeVoz } from '../../voz/voz';
+import { callar, consultarVozDelServidor, hablar, useEstadoDeVoz, useVozDelServidor } from '../../voz/voz';
 import { mensajeDeError } from './permisos';
 
 const t = copy.conversacion;
@@ -69,6 +69,9 @@ export function ConversacionPersona() {
   const [error, setError] = useState<{ mensaje: string; sesionPerdida: boolean } | null>(null);
   const { confirmar, dialogo } = useConfirmacion();
   const grabadora = useGrabadora(grabacion => void enviarVoz(grabacion));
+  const vozDelServidor = useVozDelServidor();
+  // Con el servicio de voz apagado no se ofrece el micrófono (null: todavía no se sabe; se ofrece).
+  const conMicrofono = grabadora.disponible && vozDelServidor?.vozATexto !== false;
   const abriendoMicrofono = useRef(false);
   const ocupado = pensando || grabadora.grabando;
 
@@ -98,6 +101,7 @@ export function ConversacionPersona() {
   }, [deCochi]);
 
   useEffect(() => {
+    void consultarVozDelServidor(); // por si el servicio de voz se prendió o se apagó desde la última plática
     void iniciar();
     return () => {
       callar();
@@ -333,7 +337,7 @@ export function ConversacionPersona() {
                 </View>
               )}
               <View accessibilityLiveRegion="polite">
-                {grabadora.disponible ? (
+                {conMicrofono ? (
                   // El botón también dice el estado (Toque y hable · Escuchando · Pensando): una fila menos abajo.
                   <BotonGrande
                     texto={grabadora.grabando ? m.escuchando : pensando ? estados.pensando : m.hablar}

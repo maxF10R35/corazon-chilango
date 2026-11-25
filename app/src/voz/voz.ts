@@ -1,18 +1,29 @@
 /**
- * Voz de Cochi con el texto a voz del propio teléfono o computadora (expo-speech). Solo se usan voces del aparato
- * (auditoría de privacidad de P10): en el navegador, las voces «de red» (`localService: false`, como las de Google
- * en Chrome) mandan el texto a un servidor externo, y el texto lleva nombres («¡Buenos días, Carmen!»); en Android,
- * las que terminan en «network». Si no hay una voz en español en el aparato, Cochi no lee en voz alta y la app lo
- * dice (`estadoDeVoz`). Prefiere una voz de México; si no, de Estados Unidos; si no, otra en español.
- * En el navegador no se puede hablar antes del primer toque de la persona.
+ * Voz de Cochi. Desde P15 (paso E) la genera nuestro servicio de voz con un modelo abierto, más humana que las del
+ * aparato: la app pide el audio a la API (`POST /voz/cochi`) y lo reproduce desde un enlace temporal. El texto solo
+ * va a nuestro servidor, nunca a servicios de otras empresas (docs/08 §8).
+ *
+ * Respaldo: si el servicio de voz no está, si falla o si todavía no hay usuario, se usa una voz del propio teléfono o
+ * computadora (expo-speech), solo voces del aparato (auditoría de privacidad de P10): en el navegador, las voces
+ * «de red» (`localService: false`, como las de Google en Chrome) mandan el texto a un servidor externo, y el texto
+ * lleva nombres («¡Buenos días, Carmen!»); en Android, las que terminan en «network». Prefiere una voz de México; si
+ * no, de Estados Unidos; si no, otra en español. Si no hay ninguna de las dos, Cochi no lee en voz alta y la app lo
+ * dice (`estadoDeVoz`). En el navegador no se puede hablar antes del primer toque de la persona.
  */
+import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import * as Speech from 'expo-speech';
 import { useSyncExternalStore } from 'react';
 
+import { api, hayUsuario } from '../api/client';
+
 export const OPCIONES_VOZ: Speech.SpeechOptions = { language: 'es-MX', rate: 0.9 };
+/** ⚙ Si el audio del servidor no avisa que terminó, se da por terminado esta cantidad de segundos después. */
+const MARGEN_FIN_S = 3;
 
 type Voz = Pick<Speech.Voice, 'identifier' | 'language'> & { localService?: boolean };
 export type EstadoVoz = 'pendiente' | 'con_voz' | 'sin_voz';
+/** Qué partes del servicio de voz están listas (`GET /voz/estado`); null mientras no se sabe. */
+export type VozDelServidor = { vozATexto: boolean; vozDeCochi: boolean };
 
 /** La voz funciona sin internet: el texto no sale del aparato. */
 export function esDelAparato(v: Voz): boolean {
@@ -31,25 +42,56 @@ export function elegirVozDe(voces: readonly Voz[]): string | undefined {
 }
 
 let voz: string | undefined;
+let aparatoListo = false;
+let servidor: VozDelServidor | null = null;
 let estado: EstadoVoz = 'pendiente';
 let preparada: Promise<void> | null = null;
+let consulta: Promise<void> | null = null;
 const oyentes = new Set<() => void>();
 
-function fijarEstado(nuevo: EstadoVoz): void {
-  estado = nuevo;
-  oyentes.forEach(avisar => avisar());
+function avisar(): void {
+  oyentes.forEach(oyente => oyente());
 }
 
-/** Busca la voz una sola vez (al abrir la app o al primer uso). Si falla o no hay, no se habla. */
-export function prepararVoz(): Promise<void> {
-  preparada ??= Speech.getAvailableVoicesAsync()
-    .then(voces => {
-      voz = elegirVozDe(voces);
+function recalcular(): void {
+  if (!aparatoListo) return;
+  estado = voz || servidor?.vozDeCochi ? 'con_voz' : 'sin_voz';
+  avisar();
+}
+
+/** Pregunta a la API qué partes de la voz están listas. Se repite al abrir cada plática. */
+export function consultarVozDelServidor(): Promise<void> {
+  consulta ??= api
+    .estadoVoz()
+    .then(e => {
+      servidor = { vozATexto: e.voz_a_texto, vozDeCochi: e.voz_de_cochi };
     })
     .catch(() => {
-      voz = undefined;
+      servidor = { vozATexto: false, vozDeCochi: false };
     })
-    .finally(() => fijarEstado(voz ? 'con_voz' : 'sin_voz'));
+    .finally(() => {
+      consulta = null;
+      recalcular();
+      avisar();
+    });
+  return consulta;
+}
+
+/** Busca la voz del aparato una sola vez y pregunta por la del servidor (al abrir la app o al primer uso). */
+export function prepararVoz(): Promise<void> {
+  preparada ??= Promise.all([
+    Speech.getAvailableVoicesAsync()
+      .then(voces => {
+        voz = elegirVozDe(voces);
+      })
+      .catch(() => {
+        voz = undefined;
+      }),
+    consultarVozDelServidor(),
+  ]).then(() => {
+    aparatoListo = true;
+    recalcular();
+  });
   return preparada;
 }
 
@@ -57,19 +99,31 @@ export function estadoDeVoz(): EstadoVoz {
   return estado;
 }
 
-/** Para la interfaz: si hay voz en español en el aparato (mientras se busca, «pendiente»). */
+/** Para la interfaz: si Cochi puede leer en voz alta (mientras se averigua, «pendiente»). */
 export function useEstadoDeVoz(): EstadoVoz {
+  return useSyncExternalStore(suscribir, estadoDeVoz, estadoDeVoz);
+}
+
+/** Para la plática: si el servicio de voz puede escuchar (null mientras no se sabe). */
+export function useVozDelServidor(): VozDelServidor | null {
   return useSyncExternalStore(
-    avisar => {
-      oyentes.add(avisar);
-      return () => oyentes.delete(avisar);
-    },
-    estadoDeVoz,
-    estadoDeVoz,
+    suscribir,
+    () => servidor,
+    () => servidor,
   );
 }
 
-function decir(texto: string, alTerminar?: () => void): void {
+function suscribir(oyente: () => void): () => void {
+  oyentes.add(oyente);
+  return () => oyentes.delete(oyente);
+}
+
+// --- Hablar ----------------------------------------------------------------------------------------------------------
+
+let turno = 0; // cada hablar() o callar() deja sin efecto lo que estaba por sonar
+let sonando: { reproductor: AudioPlayer; alTerminar?: () => void; reloj: ReturnType<typeof setTimeout> } | null = null;
+
+function decirConAparato(texto: string, alTerminar?: () => void): void {
   if (!voz) {
     alTerminar?.(); // sin voz del aparato no se usa ninguna otra: el texto sigue en pantalla
     return;
@@ -83,15 +137,63 @@ function decir(texto: string, alTerminar?: () => void): void {
   });
 }
 
-export function hablar(texto: string, alTerminar?: () => void): void {
-  void Speech.stop();
-  if (estado === 'pendiente') {
-    void prepararVoz().then(() => decir(texto, alTerminar));
+function soltarReproductor(): void {
+  if (!sonando) return;
+  clearTimeout(sonando.reloj);
+  try {
+    sonando.reproductor.pause();
+    sonando.reproductor.remove();
+  } catch {
+    // ya estaba suelto
+  }
+  sonando = null;
+}
+
+async function decirConServidor(texto: string, mio: number, alTerminar?: () => void): Promise<void> {
+  let listo: { audio: string; duracion_s: number };
+  try {
+    listo = await api.vozDeCochi(texto);
+  } catch {
+    if (mio !== turno) return;
+    // El servicio de voz no respondió: el resto de la plática usa la voz del aparato.
+    if (servidor) servidor = { ...servidor, vozDeCochi: false };
+    recalcular();
+    decirConAparato(texto, alTerminar);
     return;
   }
-  decir(texto, alTerminar);
+  if (mio !== turno) return;
+  const reproductor = createAudioPlayer({ uri: `${api.url}${listo.audio}` });
+  const terminar = (conRespaldo: boolean) => {
+    if (sonando?.reproductor !== reproductor) return;
+    soltarReproductor();
+    if (conRespaldo) decirConAparato(texto, alTerminar);
+    else alTerminar?.();
+  };
+  sonando = { reproductor, alTerminar, reloj: setTimeout(() => terminar(false), (listo.duracion_s + MARGEN_FIN_S) * 1000) };
+  reproductor.addListener('playbackStatusUpdate', status => {
+    if (status.didJustFinish) terminar(false);
+    else if ((status as { error?: string | null }).error) terminar(true); // p. ej. el navegador no lo dejó sonar
+  });
+  reproductor.play();
+}
+
+export function hablar(texto: string, alTerminar?: () => void): void {
+  callar();
+  const mio = turno;
+  const decir = () => {
+    if (mio !== turno) return;
+    if (servidor?.vozDeCochi && hayUsuario()) void decirConServidor(texto, mio, alTerminar);
+    else decirConAparato(texto, alTerminar);
+  };
+  const espera = estado === 'pendiente' ? prepararVoz() : consulta;
+  if (espera) void espera.then(decir);
+  else decir();
 }
 
 export function callar(): void {
+  turno += 1;
   void Speech.stop();
+  const pendiente = sonando?.alTerminar;
+  soltarReproductor();
+  pendiente?.(); // como el onStopped de la voz del aparato
 }
