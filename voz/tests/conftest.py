@@ -63,15 +63,21 @@ def cliente(transcriptor):
 
 
 class SintetizadorFalso:
-    """Sin modelo: medio segundo de tono por cada palabra; recuerda solo cuántos caracteres recibió."""
+    """Sin modelo: medio segundo de tono por cada palabra; recuerda solo cuántos caracteres y qué voz recibió."""
 
-    motor, voz, tasa = "falso", "falsa", 24_000
+    motor, voz, voces, tasa = "falso", "dora", ("dora", "alex"), 24_000
 
     def __init__(self):
         self.caracteres: list[int] = []
+        self.voces_pedidas: list[str | None] = []
 
-    def sintetizar(self, texto: str) -> np.ndarray:
+    def sintetizar(self, texto: str, voz: str | None = None) -> np.ndarray:
+        if voz is not None and voz not in self.voces:
+            from app.sintetizador import VozDesconocida
+
+            raise VozDesconocida(voz)
         self.caracteres.append(len(texto))
+        self.voces_pedidas.append(voz)
         return tono(0.5 * len(texto.split()), self.tasa)
 
 

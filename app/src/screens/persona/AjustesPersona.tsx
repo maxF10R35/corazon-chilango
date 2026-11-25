@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { BotonGrande } from '../../components/BotonGrande';
 import { CuentaDemo } from '../../components/CuentaDemo';
+import { ElegirVozCochi } from '../../components/ElegirVozCochi';
 import { useConfirmacion } from '../../components/Dialogo';
 import { Pantalla } from '../../components/Pantalla';
 import { Tarjeta } from '../../components/Tarjeta';
@@ -53,6 +54,7 @@ export function AjustesPersona() {
       <BotonGrande texto={a.senales} variante="secundario" icono="chart-timeline-variant" onPress={() => navegacion.navigate('Senales')} />
       <BotonGrande texto={a.ficha} variante="secundario" icono="account-heart-outline" onPress={() => navegacion.navigate('Ficha')} />
       <BotonGrande texto={a.borrarHistorial} variante="secundario" icono="delete-sweep-outline" onPress={borrar} />
+      <ElegirVozCochi />
       {aviso && (
         <Tarjeta acento="terciario">
           <Texto peso="negrita" accessibilityLiveRegion="polite">

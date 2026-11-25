@@ -69,7 +69,6 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | # | Qué falta decidir | Origen | Estado hoy |
 |---|-------------------|--------|------------|
 | 29 | Revisión humana de las respuestas de Cochi de la evaluación de P14 (reporte en `api/tests/eval/reportes/`) | P14 paso 0 | En curso; la combinación B se usa como supuesto mientras tanto |
-| 31 | Voz de Cochi: qué modelo abierto suena más humano en español de México | P15 | Muestras de 9 candidatos en `entregas/muestras_voz/` (25/11); medidas en `docs/08` §8. Falta que el equipo las escuche y elija; mientras, la voz del aparato |
 | 32 | Dónde correr el servicio de voz en el piloto (GPU rentada todo el día, solo en horario o sin servidor) y si hay GPU en regiones de México | P15 | Costos en `docs/08` §8: para un piloto pequeño la GPU cuesta más que una API de voz, pero mantiene la voz en nuestro servidor |
 | 33 | Rediseño de la pantalla de la persona mayor: hoy está saturada y tapa las respuestas de Cochi y el botón «Toque y hable» | Prueba en el celular, 24/11 | Después de P15 |
 
@@ -97,3 +96,4 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | Reconocimiento de voz | P15 | Equipo (24/11): Whisper large-v3-turbo en un servicio de voz propio con GPU | `docs/08` §8 |
 | Cómo termina la grabación | P15 | Equipo (24/11): al tocar el botón o tras unos 4 a 5 s de silencio (⚙ 4.5 s) | `docs/04` §3 |
 | Voz de Cochi | P15 | Equipo (24/11): generada en el servidor, más humana que las voces del aparato (el modelo, en #31) | `docs/08` §8 |
+| Modelo de la voz de Cochi (#31) | P15 | Equipo (25/11), tras escuchar 9 candidatos: Kokoro-82M, por calidad y rendimiento, con las dos voces («dora», mujer, por omisión; «alex», hombre) a elegir en Ajustes | `docs/08` §8, `voz/app/kokoro.py` |

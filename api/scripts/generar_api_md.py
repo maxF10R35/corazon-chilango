@@ -214,7 +214,9 @@ def recorrer(r: Recorrido) -> None:
     r("POST", "/sesiones/{sesion_id}/turno-voz", "P-0031", audio=AUDIO_DE_EJEMPLO, sesion_id=sesion)
     # La voz de Cochi (P15 paso E): la app pregunta qué hay, pide el audio y lo reproduce desde el enlace temporal.
     r("GET", "/voz/estado")
-    ruta_audio = r("POST", "/voz/cochi", "P-0031", {"texto": "Listo, Frank: le aviso a Salvador que le gustaría que le llamara."})["audio"]
+    ruta_audio = r(
+        "POST", "/voz/cochi", "P-0031", {"texto": "Listo, Frank: le aviso a Salvador que le gustaría que le llamara.", "voz": "alex"}
+    )["audio"]
     r("GET", "/voz/audio/{audio_id}", audio_id=ruta_audio.rsplit("/", 1)[1])
     r("POST", "/sesiones/{sesion_id}/terminar", "P-0031", sesion_id=sesion)
     r("POST", "/personas/{persona_id}/apoyo-humano", "F-SALVADOR", persona_id="P-0031")
@@ -318,8 +320,8 @@ def voz_simulada() -> Iterator[None]:
     """Sustituye el servicio de voz durante el recorrido y lo restituye después (la prueba corre en el mismo proceso)."""
     originales = (servicio_voz.transcribir, servicio_voz.sintetizar, servicio_voz.salud)
     servicio_voz.transcribir = lambda _audio, _tipo: servicio_voz.Transcripcion(FRASE_POR_VOZ, 2.4)
-    servicio_voz.sintetizar = lambda _texto: servicio_voz.AudioDeCochi(b"ID3" + bytes(1021), "audio/mpeg", 2.4)
-    servicio_voz.salud = lambda _espera: {"voz_a_texto": True, "voz_de_cochi": True}
+    servicio_voz.sintetizar = lambda _texto, _voz=None: servicio_voz.AudioDeCochi(b"ID3" + bytes(1021), "audio/mpeg", 2.4)
+    servicio_voz.salud = lambda _espera: {"voz_a_texto": True, "voz_de_cochi": True, "voces": ["dora", "alex"]}
     olvidar_estado()
     try:
         yield

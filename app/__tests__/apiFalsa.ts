@@ -128,7 +128,12 @@ export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: Usu
 
     if (metodo === 'GET') {
       if (ruta === '/demo/usuarios') return responder(200, usuarios);
-      if (ruta === '/voz/estado') return responder(200, { voz_a_texto: estado.voz.voz_a_texto, voz_de_cochi: estado.voz.voz_de_cochi });
+      if (ruta === '/voz/estado')
+        return responder(200, {
+          voz_a_texto: estado.voz.voz_a_texto,
+          voz_de_cochi: estado.voz.voz_de_cochi,
+          voces: estado.voz.voz_de_cochi ? ['dora', 'alex'] : [],
+        });
       if (ruta === '/health') return responder(200, { status: 'ok', app: 'x', modo: 'demo' });
       if (ruta === base) return responder(200, estado.resumen);
       if (ruta === `${base}/consentimientos`) return responder(200, estado.consentimientos);

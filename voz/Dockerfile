@@ -1,5 +1,6 @@
-# Servicio de voz (P15): voz a texto con Whisper. Corre en la GPU NVIDIA si Docker la expone (compose.gpu.yaml)
-# y, si no, en el procesador. El modelo no va en la imagen: se monta desde modelos/ (fuera de git).
+# Servicio de voz (P15): voz a texto con Whisper (en la GPU NVIDIA si Docker la expone, compose.gpu.yaml; si no, en
+# el procesador) y la voz de Cochi con Kokoro (en el procesador). Los modelos no van en la imagen: se montan desde
+# modelos/ (fuera de git).
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -7,8 +8,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
-# espeak-ng solo genera frases sintéticas para la prueba con el modelo real (tests/test_modelo_real.py).
+# espeak-ng: Kokoro lo usa para pasar el español a fonemas; también genera las frases de tests/test_modelo_real.py.
 RUN apt-get update && apt-get install -y --no-install-recommends espeak-ng && rm -rf /var/lib/apt/lists/*
+
+# PyTorch sin CUDA (Kokoro corre en el procesador): pesa mucho menos que el de GPU. Va aparte porque viene de su
+# propio índice; requirements.txt lo da por instalado.
+RUN pip install --root-user-action=ignore --index-url https://download.pytorch.org/whl/cpu torch==2.15.0+cpu
 
 WORKDIR /code
 COPY requirements.txt .

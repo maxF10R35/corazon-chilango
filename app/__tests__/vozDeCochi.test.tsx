@@ -7,6 +7,7 @@ import { api as cliente, type UsuarioDemo } from '../src/api/client';
 import { ASSISTANT_NAME, copy, formatear } from '../src/copy/es-MX';
 import { Navegacion } from '../src/navigation/Navegacion';
 import { ProveedorSesion } from '../src/state/sesion';
+import { elegirVozDeCochi } from '../src/voz/voz';
 import { crearApiFalsa, persona, type VozSimulada } from './apiFalsa';
 import { microfono, reproductores } from './expoAudioFalso';
 
@@ -39,6 +40,7 @@ const pedidas = (api: ReturnType<typeof crearApiFalsa>) => api.llamadas.filter(l
 beforeEach(() => {
   jest.clearAllMocks();
   microfono.reiniciar();
+  elegirVozDeCochi('dora'); // la de omisión: la elección vive en memoria entre pruebas
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
   jest.spyOn(Vibration, 'vibrate').mockImplementation(() => undefined);
 });
@@ -47,7 +49,7 @@ test('con la voz del servidor, Cochi saluda con ella y no con la del aparato', a
   const api = preparar();
   await abrirPlatica();
   await waitFor(() => expect(createAudioPlayer).toHaveBeenCalledTimes(1));
-  expect(pedidas(api)[0].cuerpo).toEqual({ texto: SALUDO });
+  expect(pedidas(api)[0].cuerpo).toEqual({ texto: SALUDO, voz: 'dora' });
   expect(reproductores[0].uri).toBe(`${cliente.url}/voz/audio/token-1`);
   expect(reproductores[0].play).toHaveBeenCalled();
   expect(Speech.speak).not.toHaveBeenCalledWith(SALUDO, expect.anything());
@@ -123,4 +125,41 @@ test('sin el servicio de voz no se ofrece el micrófono: queda el estado de ante
     expect(screen.queryByLabelText(formatear(t.microfono.hablarEtiqueta, { asistente: ASSISTANT_NAME }))).toBeNull(),
   );
   expect(screen.getAllByText(copy.platicar.estados.lista).length).toBeGreaterThan(0);
+});
+
+describe('elegir la voz de Cochi en Ajustes', () => {
+  const v = copy.ajustes.vozCochi;
+  const MUESTRA = formatear(v.muestra, { asistente: ASSISTANT_NAME });
+
+  async function abrirAjustes() {
+    await render(
+      <ProveedorSesion usuarioInicial={CARMEN}>
+        <Navegacion />
+      </ProveedorSesion>,
+    );
+    const u = userEvent.setup();
+    await u.press(await screen.findByLabelText(copy.navegacion.ajustes));
+    return u;
+  }
+
+  test('mujer por omisión; al elegir «hombre» Cochi lo dice con esa voz y la plática la usa', async () => {
+    const api = preparar();
+    const u = await abrirAjustes();
+    expect(await screen.findByText(formatear(v.titulo, { asistente: ASSISTANT_NAME }))).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: v.voces.dora })).toBeChecked();
+    await u.press(screen.getByRole('radio', { name: v.voces.alex }));
+    expect(screen.getByRole('radio', { name: v.voces.alex })).toBeChecked();
+    await waitFor(() => expect(pedidas(api).at(-1)?.cuerpo).toEqual({ texto: MUESTRA, voz: 'alex' }));
+    // De vuelta en la plática, Cochi saluda con la voz elegida.
+    await u.press(screen.getByLabelText(copy.navegacion.platicar));
+    await u.press(await screen.findByLabelText(formatear(copy.platicar.toqueEtiqueta, { asistente: ASSISTANT_NAME })));
+    await waitFor(() => expect(pedidas(api).at(-1)?.cuerpo).toEqual({ texto: SALUDO, voz: 'alex' }));
+  });
+
+  test('con la voz del aparato no hay qué elegir: la tarjeta no aparece', async () => {
+    preparar({ voz_de_cochi: false });
+    await abrirAjustes();
+    expect(await screen.findByLabelText(copy.ajustes.borrarHistorial)).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByText(formatear(v.titulo, { asistente: ASSISTANT_NAME }))).toBeNull());
+  });
 });

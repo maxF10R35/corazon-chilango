@@ -28,12 +28,14 @@ _estado: dict[str, object] = {"valor": None, "hasta": 0.0}
 
 class TextoParaVoz(BaseModel):
     texto: str = Field(min_length=1, max_length=1000)
+    voz: str | None = Field(default=None, pattern=r"^[a-z]{1,20}$")  # «dora» o «alex» (GET /voz/estado)
 
 
 @dataclass(frozen=True)
 class EstadoVoz:
     voz_a_texto: bool
     voz_de_cochi: bool
+    voces: list[str]  # las voces de Cochi que se pueden elegir; la primera es la de omisión
 
 
 @dataclass(frozen=True)
@@ -49,7 +51,7 @@ async def estado() -> EstadoVoz:
         try:
             valor = await asyncio.wait_for(run_in_threadpool(servicio_voz.salud, ESPERA_SALUD_S), ESPERA_SALUD_S + 0.5)
         except TimeoutError:  # p. ej. el nombre del servicio tarda en no resolverse
-            valor = {"voz_a_texto": False, "voz_de_cochi": False}
+            valor = dict(servicio_voz.SIN_VOZ)
         _estado.update(valor=EstadoVoz(**valor), hasta=time.monotonic() + VIGENCIA_ESTADO_S)
     return _estado["valor"]  # type: ignore[return-value]
 
@@ -61,10 +63,10 @@ def olvidar_estado() -> None:
 
 @router.post("/cochi")
 async def voz_de_cochi(cuerpo: TextoParaVoz, _actor: ActorActual) -> AudioListo:
-    """Cualquier usuario de la demo: el texto es lo que la app está por leer en voz alta. Si falla, 503 con
-    `motivo: voz_no_disponible` y la app usa la voz del aparato."""
+    """Cualquier usuario de la demo: el texto es lo que la app está por leer en voz alta, con la voz que la persona
+    eligió en Ajustes. Si falla, 503 con `motivo: voz_no_disponible` y la app usa la voz del aparato."""
     try:
-        audio = await run_in_threadpool(servicio_voz.sintetizar, cuerpo.texto)
+        audio = await run_in_threadpool(servicio_voz.sintetizar, cuerpo.texto, cuerpo.voz)
     except servicio_voz.VozNoDisponible:
         raise HTTPException(
             503, {"motivo": "voz_no_disponible", "mensaje": "La voz de Cochi no está disponible."}

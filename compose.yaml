@@ -39,7 +39,10 @@ services:
     environment:
       MODELO_DIR: /modelos/faster-whisper-large-v3-turbo
       VOZ_DISPOSITIVO: auto
-      VOZ_COCHI_MOTOR: ninguno # voz de Cochi (P15 paso E): se elige con las muestras (DECISIONES_PENDIENTES #31)
+      VOZ_COCHI_MOTOR: kokoro # voz de Cochi: Kokoro-82M, elegido por el equipo el 25/11 (docs/08 §8)
+      VOZ_COCHI_VOZ: dora # por omisión; la persona puede elegir «alex» en Ajustes
+      KOKORO_DIR: /modelos/kokoro-82m
+      HF_HUB_OFFLINE: "1" # el servicio no se conecta a internet; app.descargar sí, una vez
       HOME: /tmp
     command: uvicorn app.main:app --host 0.0.0.0 --port 8100 --no-access-log
 

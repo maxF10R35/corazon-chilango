@@ -67,7 +67,8 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
    de la Vida (800 911 2000). "Terminar plática" se oculta mientras dure el modo crisis.
 6. **Ajustes** — permisos, mis familiares (en orden de jerarquía) y solicitudes (sin botón "Agregar" si ya tiene
    familiares; en su lugar "Pedir a {principal} que agregue a alguien"), pausa/viaje, "Mis señales" con "No era así",
-   "Así me gusta platicar" (rasgos confirmados, con borrar), borrar historial.
+   "Así me gusta platicar" (rasgos confirmados, con borrar), borrar historial. Con la voz del servidor (P15),
+   "La voz de Cochi": "Voz de mujer" (la de omisión) o "Voz de hombre"; al tocar una, Cochi la dice.
 
 Perfil **Familiar**:
 7. **B · Seguimiento** — lista de alertas: fecha, motivo en lenguaje simple, nivel en lenguaje simple, estado

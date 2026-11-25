@@ -6,6 +6,9 @@ av==19.0.2
 # Librerías de CUDA para usar la GPU NVIDIA; sin GPU, el servicio usa el procesador.
 nvidia-cublas-cu12==12.9.3.13
 nvidia-cudnn-cu12==9.28.1.4
+# Voz de Cochi (P15 paso E): Kokoro-82M (Apache 2.0). PyTorch para CPU se instala antes, en el Dockerfile.
+kokoro==0.9.4
+misaki[en]==0.9.4
 
 # Pruebas (httpx2 lo usa el TestClient de FastAPI/Starlette)
 pytest==9.2.0

@@ -19,7 +19,7 @@ from pydantic import BaseModel
 
 from .audio import TASA, AudioDemasiadoLargo, AudioInvalido, codificar_mp3, decodificar
 from .config import Config, leer_config
-from .sintetizador import Sintetizador, cargar_sintetizador
+from .sintetizador import Sintetizador, VozDesconocida, cargar_sintetizador
 from .transcriptor import Transcriptor, TranscriptorWhisper
 
 registro = logging.getLogger("voz")
@@ -27,6 +27,7 @@ registro = logging.getLogger("voz")
 
 class Texto(BaseModel):
     texto: str
+    voz: str | None = None  # p. ej. "dora" o "alex"; sin ella, la voz por omisión
 
 
 def crear_app(
@@ -63,9 +64,9 @@ def crear_app(
     def error(codigo: int, mensaje: str) -> JSONResponse:
         return JSONResponse(status_code=codigo, content={"detail": mensaje})
 
-    def voz_de_cochi() -> dict[str, str] | None:
+    def voz_de_cochi() -> dict[str, object] | None:
         s = estado["sintetizador"]
-        return {"motor": s.motor, "voz": s.voz} if s is not None else None
+        return {"motor": s.motor, "voz": s.voz, "voces": list(s.voces)} if s is not None else None
 
     @app.get("/salud")
     def salud() -> dict[str, object]:
@@ -116,7 +117,10 @@ def crear_app(
             return error(400, "No llegó texto.")
         if len(texto) > config.max_caracteres:
             return error(413, "El texto es demasiado largo.")
-        senal = await run_in_threadpool(s.sintetizar, texto)
+        try:
+            senal = await run_in_threadpool(s.sintetizar, texto, cuerpo.voz)
+        except VozDesconocida:
+            return error(400, "Esa voz no existe.")
         if senal.size == 0:
             return error(500, "Error del servicio de voz.")
         mp3 = await run_in_threadpool(codificar_mp3, senal, s.tasa)

@@ -61,12 +61,14 @@ class AudioDeCochi:
     duracion_s: float
 
 
-def sintetizar(texto: str) -> AudioDeCochi:
-    """La voz de Cochi en MP3. Cualquier falla del servicio es `VozNoDisponible`: la app usa la voz del aparato."""
+def sintetizar(texto: str, voz: str | None = None) -> AudioDeCochi:
+    """La voz de Cochi en MP3, con la voz pedida («dora» o «alex») o la de omisión. Cualquier falla del servicio
+    (también una voz que no existe) es `VozNoDisponible`: la app usa la voz del aparato."""
     ajustes = get_settings()
+    cuerpo = {"texto": texto} if voz is None else {"texto": texto, "voz": voz}
     peticion = urllib.request.Request(
         f"{ajustes.voz_url.rstrip('/')}/hablar",
-        data=json.dumps({"texto": texto}).encode(),
+        data=json.dumps(cuerpo).encode(),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
@@ -82,12 +84,20 @@ def sintetizar(texto: str) -> AudioDeCochi:
     return AudioDeCochi(datos, tipo, duracion)
 
 
-def salud(timeout_s: float) -> dict[str, bool]:
-    """Qué partes del servicio de voz están listas. Sin respuesta, ninguna."""
+SIN_VOZ = {"voz_a_texto": False, "voz_de_cochi": False, "voces": []}
+
+
+def salud(timeout_s: float) -> dict[str, object]:
+    """Qué partes del servicio de voz están listas y qué voces de Cochi hay. Sin respuesta, ninguna."""
     url = f"{get_settings().voz_url.rstrip('/')}/salud"
     try:
         with urllib.request.urlopen(url, timeout=timeout_s) as respuesta:
             datos = json.loads(respuesta.read())
     except (urllib.error.URLError, TimeoutError, OSError, ValueError):
-        return {"voz_a_texto": False, "voz_de_cochi": False}
-    return {"voz_a_texto": datos.get("status") == "ok", "voz_de_cochi": bool(datos.get("voz_de_cochi"))}
+        return dict(SIN_VOZ)
+    cochi = datos.get("voz_de_cochi") or {}
+    return {
+        "voz_a_texto": datos.get("status") == "ok",
+        "voz_de_cochi": bool(cochi),
+        "voces": [str(v) for v in cochi.get("voces", [])] if isinstance(cochi, dict) else [],
+    }

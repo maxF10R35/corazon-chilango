@@ -23,7 +23,7 @@ const MARGEN_FIN_S = 3;
 type Voz = Pick<Speech.Voice, 'identifier' | 'language'> & { localService?: boolean };
 export type EstadoVoz = 'pendiente' | 'con_voz' | 'sin_voz';
 /** Qué partes del servicio de voz están listas (`GET /voz/estado`); null mientras no se sabe. */
-export type VozDelServidor = { vozATexto: boolean; vozDeCochi: boolean };
+export type VozDelServidor = { vozATexto: boolean; vozDeCochi: boolean; voces: string[] };
 
 /** La voz funciona sin internet: el texto no sale del aparato. */
 export function esDelAparato(v: Voz): boolean {
@@ -42,6 +42,8 @@ export function elegirVozDe(voces: readonly Voz[]): string | undefined {
 }
 
 let voz: string | undefined;
+/** La voz de Cochi que eligió la persona en Ajustes (null: la de omisión). Vive en memoria, como «Voz de Cochi». */
+let vozElegida: string | null = null;
 let aparatoListo = false;
 let servidor: VozDelServidor | null = null;
 let estado: EstadoVoz = 'pendiente';
@@ -64,10 +66,10 @@ export function consultarVozDelServidor(): Promise<void> {
   consulta ??= api
     .estadoVoz()
     .then(e => {
-      servidor = { vozATexto: e.voz_a_texto, vozDeCochi: e.voz_de_cochi };
+      servidor = { vozATexto: e.voz_a_texto, vozDeCochi: e.voz_de_cochi, voces: e.voces ?? [] };
     })
     .catch(() => {
-      servidor = { vozATexto: false, vozDeCochi: false };
+      servidor = { vozATexto: false, vozDeCochi: false, voces: [] };
     })
     .finally(() => {
       consulta = null;
@@ -113,6 +115,20 @@ export function useVozDelServidor(): VozDelServidor | null {
   );
 }
 
+/** La voz de Cochi elegida, o la de omisión del servidor (la primera de sus voces). */
+export function vozDeCochiElegida(): string | null {
+  return vozElegida ?? servidor?.voces[0] ?? null;
+}
+
+export function useVozDeCochiElegida(): string | null {
+  return useSyncExternalStore(suscribir, vozDeCochiElegida, vozDeCochiElegida);
+}
+
+export function elegirVozDeCochi(nueva: string): void {
+  vozElegida = nueva;
+  avisar();
+}
+
 function suscribir(oyente: () => void): () => void {
   oyentes.add(oyente);
   return () => oyentes.delete(oyente);
@@ -152,7 +168,8 @@ function soltarReproductor(): void {
 async function decirConServidor(texto: string, mio: number, alTerminar?: () => void): Promise<void> {
   let listo: { audio: string; duracion_s: number };
   try {
-    listo = await api.vozDeCochi(texto);
+    const elegida = vozDeCochiElegida();
+    listo = await api.vozDeCochi(texto, elegida && servidor?.voces.includes(elegida) ? elegida : undefined);
   } catch {
     if (mio !== turno) return;
     // El servicio de voz no respondió: el resto de la plática usa la voz del aparato.

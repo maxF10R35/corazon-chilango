@@ -197,7 +197,7 @@ export type RespuestaTurno = {
 /** Turno por voz (P15): lo de un turno escrito más lo que se entendió, que se muestra en la burbuja de la persona. */
 export type RespuestaTurnoVoz = RespuestaTurno & { transcripcion: string };
 /** Qué partes del servicio de voz están listas (P15). */
-export type EstadoVozServidor = { voz_a_texto: boolean; voz_de_cochi: boolean };
+export type EstadoVozServidor = { voz_a_texto: boolean; voz_de_cochi: boolean; voces: string[] };
 /** La voz de Cochi lista para sonar: `audio` es una ruta temporal de la API (vence en ⚙ 2 min). */
 export type AudioDeCochi = { audio: string; duracion_s: number };
 /** Por qué no se pudo usar una grabación (`detail.motivo` de `POST /sesiones/{id}/turno-voz`). */

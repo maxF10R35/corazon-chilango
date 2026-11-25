@@ -54,8 +54,9 @@ corazon-chilango/
 - **Voz (P15)**: la persona toca «Toque y hable» y habla; la grabación termina al tocar de nuevo o tras ⚙ 4.5 s
   de silencio. La app manda el audio a nuestro **servicio de voz** (Whisper large-v3-turbo, código abierto, con
   GPU), que lo convierte en texto en memoria y lo descarta; ese texto entra al mismo turno. Cochi responde con voz
-  generada en el mismo servicio (modelo abierto, se elige en P15). Ningún audio se guarda ni sale a servicios de
-  otras empresas (`docs/08` §8). Escribir o tocar frases sigue disponible.
+  generada en el mismo servicio (Kokoro-82M, en el procesador; voz de mujer «dora» o de hombre «alex», a elegir en
+  Ajustes). Ningún audio se guarda ni sale a servicios de otras empresas (`docs/08` §8). Escribir o tocar frases
+  sigue disponible.
 - **Clasificador experimental simulado**: determinista por palabras clave, devuelve etiqueta +
   confianza (baja/media/alta) + versión. Detrás de una interfaz para cambiarlo por un LLM después.
 

@@ -121,7 +121,17 @@ equipo del 24/11 (ver `BITACORA.md` y `DECISIONES_PENDIENTES.md`).
 - **Respaldo**: si el servicio de voz no responde, la persona escribe o toca una frase y Cochi usa una voz del propio
   aparato (nunca voces «de red»); si tampoco hay, solo escribe. La app lo sabe con `GET /voz/estado` al abrir cada
   plática: sin voz a texto no ofrece el micrófono, y si la voz de Cochi falla una vez, usa la del aparato el resto
-  de la plática. Mientras el equipo no elija la voz (#31), el servicio arranca sin motor (`VOZ_COCHI_MOTOR=ninguno`).
+  de la plática.
+- **La voz de Cochi** (decisión del equipo del 25/11, #31): **Kokoro-82M** (Apache 2.0), en el procesador del
+  servicio de voz, con dos voces: «dora» (mujer, la de omisión) y «alex» (hombre).
+  - Las dos comparten el modelo (cada voz es un archivo de medio megabyte), así que tener ambas no gasta más.
+  - La persona elige en Ajustes → «La voz de Cochi», y al tocar una la escucha. La elección vive en la memoria de la
+    app, como el interruptor «Voz de Cochi».
+  - Los archivos se descargan una vez a `modelos/kokoro-82m` (314 MB) y el servicio corre sin conexión
+    (`HF_HUB_OFFLINE=1`).
+  - Los mensajes de Kokoro (loguru) están apagados, y una prueba con el modelo real verifica que el texto no llegue a
+    los registros.
+  - Medido el 25/11: una respuesta de 8.3 s queda lista en unos 3.2 s (MP3 de 65 KB).
 - **En la API** (paso C): `POST /sesiones/{id}/turno-voz` recibe la grabación tal cual. Primero revisa que la
   plática sea de quien habla: el audio de una petición que no procede no se manda a transcribir. Lo que se entendió
   regresa **solo a la persona que habló**, junto con la respuesta de siempre. Si algo falla, la respuesta trae un
@@ -192,8 +202,8 @@ igual que el texto.
     inaudible.
   - Pocket TTS: copiar una voz pide aceptar términos en Hugging Face con una cuenta.
   - Qwen3-TTS: el paquete de referencia no está optimizado para esta GPU.
-- **Falta lo principal**: qué tan humana y cálida suena cada voz. Eso solo lo decide el equipo escuchando
-  (#31). Mientras no se elija, el servicio arranca sin voz (`VOZ_COCHI_MOTOR=ninguno`) y Cochi usa la del aparato.
+- **Decisión** (25/11): el equipo escuchó las muestras y eligió Kokoro, con «dora» y «alex», por el balance entre
+  calidad y rendimiento.
 
 ### Costo de una máquina con GPU para el piloto
 

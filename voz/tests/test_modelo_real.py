@@ -1,6 +1,6 @@
-"""Prueba con el modelo real (Whisper large-v3-turbo) y frases ficticias sintéticas (espeak-ng).
+"""Prueba con los modelos reales (Whisper large-v3-turbo y Kokoro-82M) y frases ficticias sintéticas.
 
-Se corre a mano porque necesita el modelo descargado en modelos/ y tarda unos segundos:
+Se corre a mano porque necesita los modelos descargados en modelos/ y tarda unos segundos:
     docker compose -f compose.yaml -f compose.gpu.yaml run --rm -e VOZ_MODELO_REAL=1 voz pytest -q tests/test_modelo_real.py
 """
 
@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 import unicodedata
+from dataclasses import replace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -38,3 +39,22 @@ def test_el_modelo_real_transcribe_frases_sinteticas(frase):
         r = c.post("/transcribir", content=wav)
     assert r.status_code == 200
     assert palabras(r.json()["texto"]) == palabras(frase)
+
+
+@pytest.fixture(scope="module")
+def con_kokoro():
+    with TestClient(crear_app(replace(leer_config(), motor_cochi="kokoro"))) as c:
+        yield c
+
+
+@pytest.mark.parametrize("voz", ["dora", "alex"])
+def test_la_voz_de_cochi_se_entiende_y_el_texto_no_se_registra(con_kokoro, voz, capfd, caplog):
+    frase = "Fue un gusto platicar con usted, Carmen. Aquí estoy cuando quiera platicar."
+    assert con_kokoro.get("/salud").json()["voz_de_cochi"]["voces"] == ["dora", "alex"]
+    capfd.readouterr()  # descarta lo que salió al cargar los modelos
+    mp3 = con_kokoro.post("/hablar", json={"texto": frase, "voz": voz})
+    assert mp3.status_code == 200 and mp3.headers["content-type"] == "audio/mpeg"
+    oido = con_kokoro.post("/transcribir", content=mp3.content).json()["texto"]
+    assert palabras(oido) == palabras(frase)
+    salida = capfd.readouterr()
+    assert "Carmen" not in salida.out + salida.err + caplog.text

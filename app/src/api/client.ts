@@ -247,8 +247,9 @@ export const api = {
     pedir<RespuestaTurno>('POST', `/sesiones/${encodeURIComponent(sesionId)}/turno`, { texto }),
   /** Sin usuario: la app lo pregunta al abrir. */
   estadoVoz: () => pedir<EstadoVozServidor>('GET', '/voz/estado', undefined, null),
-  vozDeCochi: (texto: string) =>
-    pedir<AudioDeCochi>('POST', '/voz/cochi', { texto }, usuarioActual, TIEMPO_LIMITE_VOZ_COCHI_MS),
+  /** `voz`: «dora» o «alex» (las de `estadoVoz().voces`); sin ella, la de omisión del servidor. */
+  vozDeCochi: (texto: string, voz?: string) =>
+    pedir<AudioDeCochi>('POST', '/voz/cochi', voz ? { texto, voz } : { texto }, usuarioActual, TIEMPO_LIMITE_VOZ_COCHI_MS),
   turnoVoz: (sesionId: string, grabacion: Grabacion) =>
     pedirConAudio<RespuestaTurnoVoz>(`/sesiones/${encodeURIComponent(sesionId)}/turno-voz`, grabacion),
   terminarPlatica: (sesionId: string) =>

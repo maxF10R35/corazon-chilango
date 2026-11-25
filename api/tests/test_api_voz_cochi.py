@@ -25,10 +25,12 @@ MP3 = b"ID3 audio ficticio"
 class VozDeCochiFalsa:
     def __init__(self):
         self.textos: list[int] = []  # solo el largo de cada texto
+        self.voces: list[str | None] = []
         self.error: Exception | None = None
 
-    def __call__(self, texto: str) -> servicio_voz.AudioDeCochi:
+    def __call__(self, texto: str, voz: str | None = None) -> servicio_voz.AudioDeCochi:
         self.textos.append(len(texto))
+        self.voces.append(voz)
         if self.error:
             raise self.error
         return servicio_voz.AudioDeCochi(MP3, "audio/mpeg", 3.25)
@@ -61,6 +63,13 @@ def test_la_voz_de_cochi_llega_por_un_enlace_temporal(cliente, cochi):
     assert audio.headers["content-type"] == "audio/mpeg"
     assert audio.headers["cache-control"] == "no-store"
     assert cliente.get(cuerpo["audio"]).status_code == 200  # el reproductor puede volver a pedirlo
+
+
+def test_la_voz_elegida_llega_al_servicio_de_voz(cliente, cochi):
+    assert cliente.post("/voz/cochi", json={"texto": "Hola", "voz": "alex"}, headers=CARMEN).status_code == 200
+    assert cliente.post("/voz/cochi", json={"texto": "Hola"}, headers=CARMEN).status_code == 200
+    assert cochi.voces == ["alex", None]
+    assert cliente.post("/voz/cochi", json={"texto": "Hola", "voz": "Alex; rm"}, headers=CARMEN).status_code == 422
 
 
 def test_cualquier_usuario_de_la_demo_puede_oir_a_cochi_pero_no_sin_usuario(cliente, cochi):
@@ -120,11 +129,12 @@ def test_el_estado_dice_que_partes_de_la_voz_estan_listas_y_se_recuerda_un_rato(
 
     def salud(_espera):
         llamadas.append(1)
-        return {"voz_a_texto": True, "voz_de_cochi": False}
+        return {"voz_a_texto": True, "voz_de_cochi": True, "voces": ["dora", "alex"]}
 
     monkeypatch.setattr(servicio_voz, "salud", salud)
-    assert cliente.get("/voz/estado").json() == {"voz_a_texto": True, "voz_de_cochi": False}
-    assert cliente.get("/voz/estado").json() == {"voz_a_texto": True, "voz_de_cochi": False}
+    esperado = {"voz_a_texto": True, "voz_de_cochi": True, "voces": ["dora", "alex"]}
+    assert cliente.get("/voz/estado").json() == esperado
+    assert cliente.get("/voz/estado").json() == esperado
     assert len(llamadas) == 1
 
 
@@ -132,7 +142,7 @@ def test_si_el_servicio_de_voz_tarda_el_estado_dice_que_no_hay_voz(cliente, monk
     monkeypatch.setattr(router_voz, "ESPERA_SALUD_S", 0.1)
     monkeypatch.setattr(servicio_voz, "salud", lambda _espera: time.sleep(2) or {"voz_a_texto": True, "voz_de_cochi": True})
     inicio = time.monotonic()
-    assert cliente.get("/voz/estado").json() == {"voz_a_texto": False, "voz_de_cochi": False}
+    assert cliente.get("/voz/estado").json() == {"voz_a_texto": False, "voz_de_cochi": False, "voces": []}
     assert time.monotonic() - inicio < 1.5
 
 
@@ -160,7 +170,11 @@ def test_el_cliente_pide_la_voz_y_lee_tipo_y_duracion(monkeypatch):
 
     monkeypatch.setattr(servicio_voz.urllib.request, "urlopen", urlopen)
     assert servicio_voz.sintetizar("Hola") == servicio_voz.AudioDeCochi(MP3, "audio/mpeg", 2.5)
-    assert vistas == [("http://voz:8100/hablar", b'{"texto": "Hola"}')]
+    assert servicio_voz.sintetizar("Hola", "alex") == servicio_voz.AudioDeCochi(MP3, "audio/mpeg", 2.5)
+    assert vistas == [
+        ("http://voz:8100/hablar", b'{"texto": "Hola"}'),
+        ("http://voz:8100/hablar", b'{"texto": "Hola", "voz": "alex"}'),
+    ]
 
 
 @pytest.mark.parametrize(
@@ -174,10 +188,10 @@ def test_el_cliente_traduce_las_fallas_de_la_voz_de_cochi(monkeypatch, falla):
     monkeypatch.setattr(servicio_voz.urllib.request, "urlopen", urlopen)
     with pytest.raises(servicio_voz.VozNoDisponible):
         servicio_voz.sintetizar("Hola")
-    assert servicio_voz.salud(1) == {"voz_a_texto": False, "voz_de_cochi": False}
+    assert servicio_voz.salud(1) == {"voz_a_texto": False, "voz_de_cochi": False, "voces": []}
 
 
 def test_salud_lee_lo_que_dice_el_servicio(monkeypatch):
-    cuerpo = b'{"status": "ok", "voz_de_cochi": {"motor": "x", "voz": "y"}}'
+    cuerpo = b'{"status": "ok", "voz_de_cochi": {"motor": "kokoro-82m", "voz": "dora", "voces": ["dora", "alex"]}}'
     monkeypatch.setattr(servicio_voz.urllib.request, "urlopen", lambda *_a, **_k: _Respuesta(cuerpo, {}))
-    assert servicio_voz.salud(1) == {"voz_a_texto": True, "voz_de_cochi": True}
+    assert servicio_voz.salud(1) == {"voz_a_texto": True, "voz_de_cochi": True, "voces": ["dora", "alex"]}

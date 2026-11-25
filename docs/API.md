@@ -237,7 +237,11 @@ Respuesta `200`:
 ```json
 {
   "voz_a_texto": true,
-  "voz_de_cochi": true
+  "voz_de_cochi": true,
+  "voces": [
+    "dora",
+    "alex"
+  ]
 }
 ```
 
@@ -251,7 +255,8 @@ Cuerpo:
 
 ```json
 {
-  "texto": "Listo, Frank: le aviso a Salvador que le gustaría que le llamara."
+  "texto": "Listo, Frank: le aviso a Salvador que le gustaría que le llamara.",
+  "voz": "alex"
 }
 ```
 

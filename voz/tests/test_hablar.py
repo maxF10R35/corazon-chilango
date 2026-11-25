@@ -34,8 +34,20 @@ def test_devuelve_la_voz_en_mp3_con_su_duracion(cliente_cochi, sintetizador):
     assert sintetizador.caracteres == [len(FRASE)]
 
 
-def test_salud_dice_que_voz_de_cochi_hay(cliente_cochi):
-    assert cliente_cochi.get("/salud").json()["voz_de_cochi"] == {"motor": "falso", "voz": "falsa"}
+def test_salud_dice_que_voz_de_cochi_hay_y_sus_voces(cliente_cochi):
+    assert cliente_cochi.get("/salud").json()["voz_de_cochi"] == {"motor": "falso", "voz": "dora", "voces": ["dora", "alex"]}
+
+
+def test_se_puede_pedir_cada_voz_y_sin_voz_va_la_de_omision(cliente_cochi, sintetizador):
+    assert cliente_cochi.post("/hablar", json={"texto": FRASE, "voz": "alex"}).status_code == 200
+    assert cliente_cochi.post("/hablar", json={"texto": FRASE}).status_code == 200
+    assert sintetizador.voces_pedidas == ["alex", None]
+
+
+def test_una_voz_que_no_existe_responde_400(cliente_cochi, sintetizador):
+    r = cliente_cochi.post("/hablar", json={"texto": FRASE, "voz": "pedro"})
+    assert r.status_code == 400 and "Hortensia" not in r.text
+    assert sintetizador.caracteres == []
 
 
 def test_sin_motor_responde_503_y_salud_lo_dice(transcriptor):
@@ -74,9 +86,9 @@ def test_no_registra_ni_escribe_el_texto(cliente_cochi, caplog):
 
 def test_un_error_del_motor_no_devuelve_detalles():
     class Roto:
-        motor, voz, tasa = "roto", "rota", 24_000
+        motor, voz, voces, tasa = "roto", "rota", ("rota",), 24_000
 
-        def sintetizar(self, texto):
+        def sintetizar(self, texto, voz=None):
             raise RuntimeError(f"detalle interno: {texto}")
 
     with TestClient(crear_app(Config(), TranscriptorFalso(), Roto()), raise_server_exceptions=False) as c:

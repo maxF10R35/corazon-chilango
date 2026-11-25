@@ -687,6 +687,13 @@ export const copy = {
     ficha: 'Así me gusta platicar',
     borrarHistorial: 'Borrar mi historial',
     volver: 'Volver',
+    /** P15: la voz de Cochi que genera nuestro servicio de voz (Kokoro). Propuestos para /revisar-lenguaje. */
+    vozCochi: {
+      titulo: 'La voz de {asistente}',
+      intro: 'Elija cómo quiere que le hable. Al tocar una, la escucha.',
+      voces: { dora: 'Voz de mujer', alex: 'Voz de hombre' } as Record<string, string>,
+      muestra: 'Hola, soy {asistente}. Así le voy a hablar.',
+    },
   },
 
   /**
