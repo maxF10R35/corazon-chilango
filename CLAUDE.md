@@ -34,6 +34,8 @@ corazon-chilango/
 ├── api/        FastAPI + SQLModel + SQLite   → TPS, CRM y MIS como módulos
 ├── app/        Expo (React Native) + TypeScript, con soporte web para la demo
 ├── data/seed/  datos ficticios en JSON (fechas relativas con "hace_dias")
+├── voz/        servicio de voz (P15): Whisper para la plática por voz; el audio solo vive en memoria
+├── modelos/    modelos descargados (Whisper), fuera de git
 ├── docs/       especificación funcional (fuente de verdad)
 ├── prompts/    prompts por fase para Claude Code
 ├── tools/      scripts de verificación (lenguaje prohibido)
@@ -110,6 +112,11 @@ Transiciones exactas en `docs/01_proceso_y_reglas.md`. No agregues estados.
 docker compose up api                       # http://localhost:8000/docs
 docker compose run --rm api pytest -q
 docker compose run --rm -T api python -m scripts.generar_api_md > docs/API.md   # regenerar docs/API.md
+
+# Servicio de voz (P15) — con GPU NVIDIA agregar `-f compose.yaml -f compose.gpu.yaml`
+docker compose run --rm voz python -m app.descargar   # una vez: el modelo (1.6 GB) a modelos/
+docker compose -f compose.yaml -f compose.gpu.yaml up voz   # http://localhost:8100/salud
+docker compose run --rm voz pytest -q
 
 # API con venv (desde api/), si hay python3-venv o uv
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate

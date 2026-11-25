@@ -1,0 +1,12 @@
+# Le da al servicio de voz la GPU NVIDIA. Va aparte para que quien no tenga GPU pueda correr todo en el procesador.
+#   docker compose -f compose.yaml -f compose.gpu.yaml up voz
+# Requiere que Docker vea la GPU (en Windows con WSL lo hace Docker Desktop con el controlador de NVIDIA).
+services:
+  voz:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

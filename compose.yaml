@@ -23,6 +23,24 @@ services:
       HOME: /tmp
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
+  # --- Servicio de voz (P15): Whisper para la plática por voz. No arranca con `docker compose up api`. --------------
+  #   docker compose -f compose.yaml -f compose.gpu.yaml up voz   → con la GPU NVIDIA (sin el segundo archivo: procesador)
+  #   docker compose run --rm voz pytest -q                       → pruebas
+  #   docker compose run --rm voz python -m app.descargar         → descarga el modelo a modelos/ (1.6 GB, fuera de git)
+  voz:
+    build: ./voz
+    user: "${UID:-1000}:${GID:-1000}"
+    ports:
+      - "127.0.0.1:8100:8100" # solo para pruebas a mano; la API lo llama por la red de compose
+    volumes:
+      - ./voz:/code
+      - ./modelos:/modelos
+    environment:
+      MODELO_DIR: /modelos/faster-whisper-large-v3-turbo
+      VOZ_DISPOSITIVO: auto
+      HOME: /tmp
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8100 --no-access-log
+
   # --- Pruebas en pantalla (P10). Solo con el perfil e2e: `docker compose up api` no las arranca. -----------------
   api-e2e:
     profiles: ["e2e"]
