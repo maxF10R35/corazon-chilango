@@ -113,7 +113,7 @@ equipo del 24/11 (ver `BITACORA.md` y `DECISIONES_PENDIENTES.md`).
 
 | Paso | Qué hace | Dónde | Qué se guarda |
 |------|----------|-------|---------------|
-| Grabar | «Toque y hable» abre el micrófono; termina al tocar de nuevo o tras ⚙ 4.5 s de silencio (máximo ⚙ 60 s) | App (`expo-audio`, que también graba en el navegador) | Nada |
+| Grabar | «Toque y hable» abre el micrófono; termina al tocar de nuevo o tras ⚙ 4.5 s de silencio (máximo ⚙ 60 s) | App (`expo-audio`): en el navegador, su grabadora (MediaRecorder) deja el audio en memoria; en el teléfono, `AudioStream` entrega el audio en pedazos y la app arma un WAV en memoria, sin el archivo temporal que dejaría la grabadora normal | Nada |
 | Voz a texto | Whisper large-v3-turbo (licencia MIT) con faster-whisper, en español | Servicio de voz propio: contenedor con GPU (procesador como respaldo, más lento) | Nada: el audio vive en memoria y se descarta |
 | Turno | El texto entra a las 4 capas de §2; la app muestra lo que se entendió como burbuja de la persona | API | Lo mismo que hoy: `Sesion` sin texto |
 | Texto a voz | La respuesta de Cochi se convierte en voz con un modelo abierto, más humano que las voces del aparato | Servicio de voz propio | Nada |
@@ -132,7 +132,12 @@ equipo del 24/11 (ver `BITACORA.md` y `DECISIONES_PENDIENTES.md`).
   | `sin_voz` | 422 | No se entendió nada (silencio); no cuenta como turno |
   | `voz_no_disponible` | 503 | El servicio de voz está apagado o sin modelo |
 
-  Medido el 24/11 con frases sintéticas: el turno completo (API, Whisper en GPU y reglas) tarda 0.4 s. Con el
+  Medido el 24/11 con frases sintéticas: el turno completo (API, Whisper en GPU y reglas) tarda 0.4 s.
+- **En la app** (paso D): el silencio se mide con el volumen del micrófono. Cuenta como voz lo que pasa ⚙ 12 dB
+  sobre el nivel más bajo que se ha oído, entre ⚙ −45 y ⚙ −30 dBFS, así que se adapta al ruido del cuarto
+  (`app/src/voz/silencio.ts`). La primera vez, la app explica para qué es el micrófono antes de que el sistema
+  pida el permiso. Si no hay permiso o no hay servicio de voz, lo dice y la persona sigue escribiendo o tocando
+  frases. Con el
   servicio de voz apagado, la primera respuesta 503 tarda unos 8 s, porque Docker tarda en reportar que el nombre
   `voz` no existe. Mientras tanto la app muestra «Pensando» (paso D).
 - **Medido el 24/11** (laptop con RTX 4050): Whisper transcribe una frase de 3 a 4 s en 0.4 a 1.1 s y 410 s de audio

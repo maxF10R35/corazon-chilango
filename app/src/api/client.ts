@@ -9,6 +9,7 @@
  */
 
 import { copy } from '../copy/es-MX';
+import type { Grabacion } from '../voz/grabacion';
 import type {
   AdelantoDemo,
   AlertaVista,
@@ -34,6 +35,7 @@ import type {
   RespuestaCierre,
   RespuestaInicio,
   RespuestaTurno,
+  RespuestaTurnoVoz,
   ResumenPersona,
   Salud,
   SenalPlatica,
@@ -48,6 +50,8 @@ export type * from './tipos';
 
 const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000').replace(/\/+$/, '');
 const TIEMPO_LIMITE_MS = 8000;
+/** ⚙ Un turno por voz sube la grabación y espera a Whisper (la API le da hasta 30 s al servicio de voz). */
+const TIEMPO_LIMITE_VOZ_MS = 40_000;
 
 let usuarioActual: string | null = null;
 /** Usuario sembrado con el que firma el Panel de demo (docs/03: Demo/Admin). */
@@ -66,6 +70,8 @@ export class ErrorApi extends Error {
     readonly estado?: number,
     /** Lo que el servidor pide para continuar, p. ej. "confirmo_consecuencia" al retirar el aviso en crisis. */
     readonly requiere?: string,
+    /** Por qué falló, cuando el servidor lo dice (p. ej. "sin_voz" en un turno por voz). */
+    readonly motivo?: string,
   ) {
     super(copy.errores[tipo]);
     this.name = 'ErrorApi';
@@ -81,17 +87,22 @@ export function tipoDeError(estado: number): TipoError {
   return 'desconocido';
 }
 
-async function requerimiento(respuesta: Response): Promise<string | undefined> {
+/** Del `detail` estructurado del servidor solo se leen `requiere` y `motivo`; su `mensaje` no se muestra. */
+async function errorDe(respuesta: Response): Promise<ErrorApi> {
+  let requiere: string | undefined;
+  let motivo: string | undefined;
   try {
     const cuerpo = (await respuesta.json()) as { detail?: unknown };
     const detalle = cuerpo.detail;
-    if (detalle && typeof detalle === 'object' && 'requiere' in detalle) {
-      return String((detalle as { requiere: unknown }).requiere);
+    if (detalle && typeof detalle === 'object') {
+      const { requiere: r, motivo: m } = detalle as { requiere?: unknown; motivo?: unknown };
+      if (r !== undefined) requiere = String(r);
+      if (m !== undefined) motivo = String(m);
     }
   } catch {
     // sin cuerpo JSON: no hay nada que pedir
   }
-  return undefined;
+  return new ErrorApi(tipoDeError(respuesta.status), respuesta.status, requiere, motivo);
 }
 
 async function pedir<T>(
@@ -113,10 +124,31 @@ async function pedir<T>(
       body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
       signal: control.signal,
     });
-    if (!respuesta.ok) {
-      throw new ErrorApi(tipoDeError(respuesta.status), respuesta.status, await requerimiento(respuesta));
-    }
+    if (!respuesta.ok) throw await errorDe(respuesta);
     if (respuesta.status === 204) return undefined as T;
+    return (await respuesta.json()) as T;
+  } catch (error) {
+    if (error instanceof ErrorApi) throw error;
+    throw new ErrorApi('red');
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
+
+/** Turno por voz: la grabación va tal cual en el cuerpo y no se guarda en ningún lado (CLAUDE.md, regla 1). */
+async function pedirConAudio<T>(ruta: string, grabacion: Grabacion): Promise<T> {
+  const encabezados: Record<string, string> = { Accept: 'application/json', 'Content-Type': grabacion.tipo };
+  if (usuarioActual) encabezados['X-Demo-User'] = usuarioActual;
+  const control = new AbortController();
+  const temporizador = setTimeout(() => control.abort(), TIEMPO_LIMITE_VOZ_MS);
+  try {
+    const respuesta = await fetch(`${API_URL}${ruta}`, {
+      method: 'POST',
+      headers: encabezados,
+      body: grabacion.cuerpo,
+      signal: control.signal,
+    });
+    if (!respuesta.ok) throw await errorDe(respuesta);
     return (await respuesta.json()) as T;
   } catch (error) {
     if (error instanceof ErrorApi) throw error;
@@ -203,6 +235,8 @@ export const api = {
   iniciarPlatica: () => pedir<RespuestaInicio>('POST', '/sesiones/iniciar'),
   turno: (sesionId: string, texto: string) =>
     pedir<RespuestaTurno>('POST', `/sesiones/${encodeURIComponent(sesionId)}/turno`, { texto }),
+  turnoVoz: (sesionId: string, grabacion: Grabacion) =>
+    pedirConAudio<RespuestaTurnoVoz>(`/sesiones/${encodeURIComponent(sesionId)}/turno-voz`, grabacion),
   terminarPlatica: (sesionId: string) =>
     pedir<RespuestaCierre>('POST', `/sesiones/${encodeURIComponent(sesionId)}/terminar`),
 };

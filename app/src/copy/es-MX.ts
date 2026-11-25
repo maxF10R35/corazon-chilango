@@ -240,7 +240,8 @@ export const copy = {
     toqueEtiqueta: 'Toque y hable: platicar con {asistente}',
     estados: {
       lista: 'Lista para escucharle',
-      escuchando: 'Escribiendo', // sin reconocimiento de voz en la demo: no hay micrófono que escuche
+      escuchando: 'Escuchando', // solo con el micrófono abierto (docs/04 §3, punto 4)
+      escribiendo: 'Escribiendo', // sin micrófono: la persona escribe o toca una frase
       pensando: 'Pensando',
     },
     permisosActivos: 'Sus permisos activos',
@@ -281,6 +282,32 @@ export const copy = {
     volver: 'Volver a Platicar',
     terminada: 'Esta plática ya terminó.',
     otraPlatica: 'Empezar otra plática',
+    /** Plática por voz (P15, docs/04 §3–4). Propuestos para /revisar-lenguaje al cerrar la fase. */
+    microfono: {
+      hablar: 'Toque y hable',
+      hablarEtiqueta: 'Toque y hable: dígale algo a {asistente}',
+      escuchando: 'Escuchando · Toque para terminar',
+      escuchandoEtiqueta: 'Escuchando. Toque cuando termine de hablar',
+      permisoTitulo: 'Usar el micrófono',
+      antes:
+        'Para escucharle necesito usar el micrófono. Solo escucho mientras dice «Escuchando»; puede tocar el botón para terminar.',
+      usar: 'Usar el micrófono',
+      ahoraNo: 'Ahora no',
+      sinMicrofono: 'Aquí no puedo usar el micrófono. Puede escribir o tocar una frase.',
+      sinPermiso:
+        'No tengo permiso para usar el micrófono. Puede escribir o tocar una frase, o dar el permiso en los ajustes de su teléfono o navegador.',
+      noAbrio: 'No pude abrir el micrófono. Intente otra vez, o escriba o toque una frase.',
+      /** Por `motivo` de la API (`MotivoVoz`); «noCapto» es cuando la grabación llegó vacía a la app. */
+      errores: {
+        sin_voz: 'No le escuché bien. ¿Me lo repite? Toque y hable otra vez.',
+        noCapto: 'No le escuché bien. ¿Me lo repite? Toque y hable otra vez.',
+        audio_invalido: 'No pude oír la grabación. Toque y hable otra vez.',
+        audio_largo: 'Fue mucho para una sola vez. ¿Me lo dice en partes más cortas?',
+        voz_no_disponible: 'Ahora no puedo escucharle. Puede escribir o tocar una frase.',
+      },
+      /** La pregunta del sistema en iOS (app.config.ts). */
+      permisoSistema: 'Para escucharle cuando toca «Toque y hable». Su voz no se guarda.',
+    },
   },
 
   /** Botón de crisis (D8): Línea de la Vida, gratuita (docs/04 §3, punto 5). */
@@ -748,7 +775,7 @@ export const copy = {
     voz: {
       titulo: 'Qué pasa con lo que platica',
       texto:
-        'En esta demostración, mi voz la produce su propio teléfono o computadora, sin usar servicios de internet, y no se graba audio. Lo que usted escribe o dice se usa solo durante la plática y luego se borra: {app} guarda solo la fecha, cuánto duró, una señal experimental de cómo se sintió y si mencionó algún malestar (sí o no); nunca sus palabras. Si más adelante se usa un servicio externo de voz o de conversación, recibiría un número de identificación sin su nombre y el texto de cada turno con los nombres cambiados, y tendría que borrarlo en un máximo de 24 horas.',
+        'Cuando usted habla, su voz viaja a nuestro servidor solo para convertirla en texto; ahí se borra al terminar el turno y no se guarda. Mi voz la produce su propio teléfono o computadora, sin usar servicios de internet. Lo que usted dice o escribe se usa solo durante la plática y luego se borra: {app} guarda solo la fecha, cuánto duró, una señal experimental de cómo se sintió y si mencionó algún malestar (sí o no); nunca sus palabras ni su voz. Si más adelante se usa un servicio externo de conversación, recibiría un número de identificación sin su nombre y el texto de cada turno con los nombres cambiados, y tendría que borrarlo en un máximo de 24 horas.',
     },
   },
 

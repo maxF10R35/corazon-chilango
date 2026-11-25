@@ -36,8 +36,12 @@ export const FRASES = ['Amanecí tranquila, salí a caminar al jardín.', 'Avís
 export type Platica = {
   inicio: Partial<RespuestaInicio>;
   responder: (texto: string) => Partial<RespuestaTurno> | Promise<Partial<RespuestaTurno>>;
+  /** Turno por voz: lo que «entiende» el servicio de voz de una grabación de `bytes`, o el error con su motivo. */
+  oir: (bytes: number) => string | { codigo: number; motivo: string };
   cierre: Partial<RespuestaCierre>;
 };
+
+export const LO_QUE_SE_OYO = 'Amanecí contenta, ya desayuné.';
 
 const turno = (respuesta: string): RespuestaTurno => ({
   respuesta,
@@ -80,6 +84,7 @@ export function persona(id: string, nombre: string, activos: TipoConsentimiento[
     platica: {
       inicio: {},
       responder: () => ({}),
+      oir: () => LO_QUE_SE_OYO,
       cierre: {},
     } as Platica,
     sesiones: 3, // pláticas guardadas (sin texto), para «Borrar mi historial»
@@ -105,7 +110,13 @@ export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: Usu
   const fetchFalso = jest.fn(async (url: string, opciones?: RequestInit) => {
     const ruta = url.replace(/^https?:\/\/[^/]+/, '');
     const metodo = opciones?.method ?? 'GET';
-    const cuerpo = opciones?.body ? JSON.parse(opciones.body as string) : undefined;
+    const tipo = (opciones?.headers as Record<string, string> | undefined)?.['Content-Type'] ?? '';
+    // Un turno por voz manda la grabación tal cual: de ella solo se registra el tipo y el tamaño.
+    const cuerpo = !opciones?.body
+      ? undefined
+      : tipo.startsWith('audio/')
+        ? { tipo, bytes: (opciones.body as ArrayBuffer).byteLength }
+        : JSON.parse(opciones.body as string);
     llamadas.push({ metodo, ruta, cuerpo });
     const falla = fallas.get(ruta);
     if (falla) return responder(falla, { detail: 'texto del servidor que la app no muestra' });
@@ -195,6 +206,11 @@ export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: Usu
         frases_sugeridas: FRASES,
         ...estado.platica.inicio,
       });
+    }
+    if (metodo === 'POST' && /^\/sesiones\/[^/]+\/turno-voz$/.test(ruta)) {
+      const oido = estado.platica.oir(cuerpo.bytes);
+      if (typeof oido !== 'string') return responder(oido.codigo, { detail: { motivo: oido.motivo, mensaje: 'texto del servidor que la app no muestra' } });
+      return responder(200, { transcripcion: oido, ...turno('Qué gusto platicar con usted.'), ...(await estado.platica.responder(oido)) });
     }
     const enPlatica = ruta.match(/^\/sesiones\/([^/]+)\/(turno|terminar)$/);
     if (metodo === 'POST' && enPlatica?.[2] === 'turno') {

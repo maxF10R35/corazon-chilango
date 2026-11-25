@@ -54,6 +54,9 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
    avisó a su familia (ver §4).
 5. **Conversación con Cochi** — burbujas (la de la persona muestra lo que se entendió de su voz), frases sugeridas
    (guion), respuesta en voz alta con la voz generada en nuestro servicio de voz (P15), botón "Terminar plática".
+   Con voz (P15), el botón "Toque y hable" de abajo también dice el estado: "Toque y hable", "Escuchando · Toque
+   para terminar" (ícono de detener) o "Pensando". Mientras escucha no se pueden mandar frases ni terminar la plática.
+   Sin micrófono queda el estado de antes (Lista para escucharle / Escribiendo / Pensando).
    Fuera de crisis, Cochi nunca ofrece avisar ni anuncia avisos automáticos en las burbujas (banner); solo confirma
    lo que la persona pidió (R1). Al terminar: "Guardé solo cómo se sintió hoy, no lo que me contó."
    **Modo crisis** (R4): Cochi dice con transparencia que avisó (textos del protocolo) y aparece el **botón de
@@ -137,6 +140,12 @@ Perfil **Coordinación**:
   malestar (sí o no); nunca sus palabras ni su voz. Si más adelante se usa un servicio externo de conversación,
   recibiría un número de identificación sin su nombre y el texto de cada turno con los nombres cambiados, y tendría
   que borrarlo en un máximo de 24 horas."
+  Hasta el paso E de P15, la app usa una versión intermedia: la voz de Cochi todavía sale del aparato («Mi voz la
+  produce su propio teléfono o computadora…»). También dice «no se guarda» en lugar de «no se graba», porque la app
+  sí graba mientras dice «Escuchando».
+- Avisos de la plática por voz (P15, propuestos para `/revisar-lenguaje`): están en `es-MX.ts` →
+  `conversacion.microfono`. Cubren el micrófono sin permiso, el micrófono que no abre, «No le escuché bien. ¿Me lo
+  repite?», la grabación demasiado larga y el servicio de voz no disponible.
 
 ## 5. Lenguaje prohibido
 

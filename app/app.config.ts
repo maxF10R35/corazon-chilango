@@ -1,6 +1,6 @@
 import type { ExpoConfig } from 'expo/config';
 
-import { APP_NAME } from './src/copy/es-MX.ts';
+import { APP_NAME, copy } from './src/copy/es-MX.ts';
 
 // El nombre visible sale de APP_NAME (CLAUDE.md §3, regla 11); no lo escriba aquí a mano.
 const config: ExpoConfig = {
@@ -25,7 +25,12 @@ const config: ExpoConfig = {
   web: {
     favicon: './assets/favicon.png',
   },
-  plugins: ['expo-asset', 'expo-font'],
+  plugins: [
+    'expo-asset',
+    'expo-font',
+    // P15: micrófono para la plática por voz (Android: RECORD_AUDIO; iOS: el texto de la pregunta del sistema).
+    ['expo-audio', { microphonePermission: copy.conversacion.microfono.permisoSistema }],
+  ],
 };
 
 export default config;

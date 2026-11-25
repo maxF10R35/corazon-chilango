@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, Vibration, View } from 'react-native';
 
-import { ErrorApi, api, type BannerAviso as Aviso } from '../../api/client';
+import { ErrorApi, api, type BannerAviso as Aviso, type MotivoVoz, type RespuestaTurno } from '../../api/client';
 import { AvisoSinVoz } from '../../components/AvisoSinVoz';
 import { BannerAviso } from '../../components/BannerAviso';
 import { BotonCrisis } from '../../components/BotonCrisis';
@@ -10,6 +10,7 @@ import { BotonEscuchar } from '../../components/BotonEscuchar';
 import { BotonGrande } from '../../components/BotonGrande';
 import { CampoTexto } from '../../components/CampoTexto';
 import { Chip } from '../../components/Chip';
+import { useConfirmacion } from '../../components/Dialogo';
 import { Cargando } from '../../components/EstadoCarga';
 import { Icono } from '../../components/Icono';
 import { InterruptorGrande } from '../../components/InterruptorGrande';
@@ -18,10 +19,13 @@ import { Texto } from '../../components/Texto';
 import { ASSISTANT_NAME, copy, formatear } from '../../copy/es-MX';
 import { useSesion } from '../../state/sesion';
 import { useTema } from '../../theme/TemaContext';
+import { pedirMicrofono, permisoDelMicrofono, type Grabacion } from '../../voz/grabacion';
+import { useGrabadora } from '../../voz/grabadora';
 import { callar, hablar, useEstadoDeVoz } from '../../voz/voz';
 import { mensajeDeError } from './permisos';
 
 const t = copy.conversacion;
+const m = copy.conversacion.microfono;
 const estados = copy.platicar.estados;
 
 type Burbuja = { de: 'cochi' | 'persona'; texto: string };
@@ -31,6 +35,10 @@ type Burbuja = { de: 'cochi' | 'persona'; texto: string };
  * guardan en el teléfono y se borran al salir. Si la persona sale sin «Terminar plática», se cierra en segundo
  * plano para que la sesión se guarde con las mismas reglas. En crisis no hay «Terminar plática» y aparece el botón
  * de crisis; los textos de crisis son los del guion que manda la API.
+ *
+ * Plática por voz (P15): «Toque y hable» abre el micrófono y lo cierra al tocar de nuevo, tras ⚙ 4.5 s de silencio o
+ * a los ⚙ 60 s. La grabación va a la API y se suelta; la burbuja de la persona muestra lo que se entendió. Sin
+ * micrófono, sin permiso o sin servicio de voz, la persona escribe o toca una frase, como antes.
  */
 export function ConversacionPersona() {
   const tema = useTema();
@@ -55,10 +63,14 @@ export function ConversacionPersona() {
   const [enCrisis, setEnCrisis] = useState(false);
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [texto, setTexto] = useState('');
-  const [escuchando, setEscuchando] = useState(false);
+  const [escribiendo, setEscribiendo] = useState(false);
   const [pensando, setPensando] = useState(false);
   const [terminada, setTerminada] = useState(false);
   const [error, setError] = useState<{ mensaje: string; sesionPerdida: boolean } | null>(null);
+  const { confirmar, dialogo } = useConfirmacion();
+  const grabadora = useGrabadora(grabacion => void enviarVoz(grabacion));
+  const abriendoMicrofono = useRef(false);
+  const ocupado = pensando || grabadora.grabando;
 
   const deCochi = useCallback((dicho: string) => {
     setBurbujas(actuales => [...actuales, { de: 'cochi', texto: dicho }]);
@@ -106,31 +118,85 @@ export function ConversacionPersona() {
     mostrarBanner(nuevo); // también queda arriba en Platicar
   };
 
+  const recibirTurno = (respuesta: RespuestaTurno) => {
+    deCochi(respuesta.respuesta);
+    setEsperando(respuesta.esperando_confirmacion);
+    recibirAviso(respuesta.banner);
+    if (respuesta.modo_crisis && !enCrisisRef.current) {
+      enCrisisRef.current = true;
+      Vibration.vibrate(200); // D8: vibración suave una sola vez, cuando aparece el botón de crisis
+      setEnCrisis(true);
+      marcarCrisis();
+    }
+  };
+
+  const fallaDelTurno = (e: unknown) => {
+    const sesionPerdida = e instanceof ErrorApi && e.estado === 404;
+    setError({ mensaje: sesionPerdida ? t.terminada : mensajeDeError(e), sesionPerdida });
+  };
+
   const enviar = async (dicho: string) => {
     const limpio = dicho.trim();
     const id = sesionId.current;
-    if (!limpio || !id || pensando) return;
+    if (!limpio || !id || ocupado) return;
     setTexto('');
     setError(null);
     setVerFrases(false); // así lo último que dijo Cochi queda a la vista
     setBurbujas(actuales => [...actuales, { de: 'persona', texto: limpio }]);
     setPensando(true);
     try {
-      const respuesta = await api.turno(id, limpio);
-      deCochi(respuesta.respuesta);
-      setEsperando(respuesta.esperando_confirmacion);
-      recibirAviso(respuesta.banner);
-      if (respuesta.modo_crisis && !enCrisisRef.current) {
-        enCrisisRef.current = true;
-        Vibration.vibrate(200); // D8: vibración suave una sola vez, cuando aparece el botón de crisis
-        setEnCrisis(true);
-        marcarCrisis();
-      }
+      recibirTurno(await api.turno(id, limpio));
     } catch (e) {
-      const sesionPerdida = e instanceof ErrorApi && e.estado === 404;
-      setError({ mensaje: sesionPerdida ? t.terminada : mensajeDeError(e), sesionPerdida });
+      fallaDelTurno(e);
     } finally {
       setPensando(false);
+    }
+  };
+
+  const avisoDeVoz = (mensaje: string) => {
+    setVerFrases(false); // si no, el aviso queda arriba de las frases, fuera de la vista
+    setError({ mensaje, sesionPerdida: false });
+  };
+
+  const enviarVoz = async (grabacion: Grabacion | null) => {
+    const id = sesionId.current;
+    if (!id) return;
+    if (!grabacion) return avisoDeVoz(m.errores.noCapto);
+    setError(null);
+    setVerFrases(false);
+    setPensando(true);
+    try {
+      const respuesta = await api.turnoVoz(id, grabacion);
+      setBurbujas(actuales => [...actuales, { de: 'persona', texto: respuesta.transcripcion }]);
+      recibirTurno(respuesta);
+    } catch (e) {
+      const motivo = e instanceof ErrorApi ? e.motivo : undefined;
+      if (motivo && motivo in m.errores) avisoDeVoz(m.errores[motivo as MotivoVoz]);
+      else fallaDelTurno(e);
+    } finally {
+      setPensando(false);
+    }
+  };
+
+  /** Antes de la primera vez, la app explica para qué es el micrófono (docs/04 §4) y luego lo pide al sistema. */
+  const tocarMicrofono = async () => {
+    if (grabadora.grabando) return grabadora.terminar();
+    if (pensando || abriendoMicrofono.current) return;
+    abriendoMicrofono.current = true;
+    setError(null);
+    try {
+      const permiso = await permisoDelMicrofono();
+      if (permiso === 'negado') return avisoDeVoz(m.sinPermiso);
+      if (permiso === 'preguntar') {
+        if (!(await confirmar({ titulo: m.permisoTitulo, mensaje: m.antes, confirmar: m.usar, cancelar: m.ahoraNo }))) return;
+        if (!(await pedirMicrofono())) return avisoDeVoz(m.sinPermiso);
+      }
+      callar(); // que la voz de Cochi no quede en la grabación
+      await grabadora.empezar();
+    } catch {
+      avisoDeVoz(m.noAbrio);
+    } finally {
+      abriendoMicrofono.current = false;
     }
   };
 
@@ -151,7 +217,7 @@ export function ConversacionPersona() {
     }
   };
 
-  const estado = pensando ? estados.pensando : escuchando ? estados.escuchando : estados.lista;
+  const estadoSinMicrofono = pensando ? estados.pensando : escribiendo ? estados.escribiendo : estados.lista;
   const ultimaDeCochi = [...burbujas].reverse().find(b => b.de === 'cochi');
   const puedeEscribir = !terminada && !iniciando && !(error?.sesionPerdida ?? false);
 
@@ -227,7 +293,7 @@ export function ConversacionPersona() {
                 <Texto peso="negrita">{t.frases}</Texto>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tema.espacios.s }}>
                   {frases.map(frase => (
-                    <FraseSugerida key={frase} frase={frase} deshabilitada={pensando} onPress={() => enviar(frase)} />
+                    <FraseSugerida key={frase} frase={frase} deshabilitada={ocupado} onPress={() => enviar(frase)} />
                   ))}
                 </View>
               </>
@@ -253,21 +319,43 @@ export function ConversacionPersona() {
               {esperando && (
                 <View style={{ flexDirection: 'row', gap: tema.espacios.s }}>
                   <View style={{ flex: 1 }}>
-                    <BotonGrande texto={copy.comun.si} icono="check" deshabilitado={pensando} onPress={() => enviar(copy.comun.si)} />
+                    <BotonGrande texto={copy.comun.si} icono="check" deshabilitado={ocupado} onPress={() => enviar(copy.comun.si)} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <BotonGrande
                       texto={copy.comun.no}
                       icono="close"
                       variante="secundario"
-                      deshabilitado={pensando}
+                      deshabilitado={ocupado}
                       onPress={() => enviar(copy.comun.no)}
                     />
                   </View>
                 </View>
               )}
               <View accessibilityLiveRegion="polite">
-                <Chip texto={estado} icono={pensando ? 'dots-horizontal' : 'ear-hearing'} tono="primario" />
+                {grabadora.disponible ? (
+                  // El botón también dice el estado (Toque y hable · Escuchando · Pensando): una fila menos abajo.
+                  <BotonGrande
+                    texto={grabadora.grabando ? m.escuchando : pensando ? estados.pensando : m.hablar}
+                    etiqueta={
+                      grabadora.grabando
+                        ? m.escuchandoEtiqueta
+                        : pensando
+                          ? estados.pensando
+                          : formatear(m.hablarEtiqueta, { asistente: ASSISTANT_NAME })
+                    }
+                    icono={grabadora.grabando ? 'stop-circle-outline' : pensando ? 'dots-horizontal' : 'microphone'}
+                    variante={grabadora.grabando ? 'secundario' : 'principal'}
+                    deshabilitado={pensando}
+                    onPress={() => void tocarMicrofono()}
+                  />
+                ) : (
+                  <Chip
+                    texto={estadoSinMicrofono}
+                    icono={pensando ? 'dots-horizontal' : escribiendo ? 'pencil' : 'ear-hearing'}
+                    tono="primario"
+                  />
+                )}
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: tema.espacios.s }}>
                 <View style={{ flex: 1 }}>
@@ -280,16 +368,16 @@ export function ConversacionPersona() {
                     returnKeyType="send"
                     submitBehavior="submit"
                     onSubmitEditing={() => enviar(texto)}
-                    onFocus={() => setEscuchando(true)}
-                    onBlur={() => setEscuchando(false)}
+                    onFocus={() => setEscribiendo(true)}
+                    onBlur={() => setEscribiendo(false)}
                   />
                 </View>
                 <Pressable
                   onPress={() => enviar(texto)}
-                  disabled={pensando || texto.trim() === ''}
+                  disabled={ocupado || texto.trim() === ''}
                   accessibilityRole="button"
                   accessibilityLabel={t.enviar}
-                  accessibilityState={{ disabled: pensando || texto.trim() === '' }}
+                  accessibilityState={{ disabled: ocupado || texto.trim() === '' }}
                   style={{
                     width: tema.tactil,
                     height: tema.tactil,
@@ -299,7 +387,7 @@ export function ConversacionPersona() {
                     borderWidth: tema.bordes.grueso,
                     borderColor: tema.colores.bordeFuerte,
                     backgroundColor: tema.colores.primario,
-                    opacity: pensando || texto.trim() === '' ? 0.55 : 1,
+                    opacity: ocupado || texto.trim() === '' ? 0.55 : 1,
                   }}
                 >
                   <Icono nombre="send" tamano={tema.tamanos.subtitulo} color={tema.colores.sobrePrimario} />
@@ -310,7 +398,7 @@ export function ConversacionPersona() {
                   texto={t.terminar}
                   variante="secundario"
                   icono="stop-circle-outline"
-                  deshabilitado={pensando}
+                  deshabilitado={ocupado}
                   onPress={terminar}
                 />
               )}
@@ -319,6 +407,7 @@ export function ConversacionPersona() {
         )}
         {enCrisis && <BotonCrisis />}
       </View>
+      {dialogo}
     </View>
   );
 }

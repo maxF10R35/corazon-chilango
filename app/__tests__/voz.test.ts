@@ -1,7 +1,6 @@
 import * as Speech from 'expo-speech';
 
 import { elegirVozDe, hablar, prepararVoz } from '../src/voz/voz';
-import { reconocedor } from '../src/voz/reconocimiento';
 
 const voz = (identifier: string, language: string, localService?: boolean) => ({ identifier, language, localService });
 
@@ -18,10 +17,6 @@ test('habla con la voz elegida en español de México y corta lo anterior', asyn
   hablar('Hola, Carmen');
   expect(Speech.stop).toHaveBeenCalled();
   expect(Speech.speak).toHaveBeenLastCalledWith('Hola, Carmen', expect.objectContaining({ language: 'es-MX', voice: 'mx' }));
-});
-
-test('el reconocimiento de voz todavía no está disponible (TODO de P07)', async () => {
-  await expect(reconocedor.disponible()).resolves.toBe(false);
 });
 
 test('solo voces del aparato: descarta las de red del navegador y las «network» de Android (P10)', () => {

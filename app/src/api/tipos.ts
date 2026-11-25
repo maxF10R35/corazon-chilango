@@ -194,6 +194,10 @@ export type RespuestaTurno = {
   banner: BannerAviso | null;
   esperando_confirmacion: boolean;
 };
+/** Turno por voz (P15): lo de un turno escrito más lo que se entendió, que se muestra en la burbuja de la persona. */
+export type RespuestaTurnoVoz = RespuestaTurno & { transcripcion: string };
+/** Por qué no se pudo usar una grabación (`detail.motivo` de `POST /sesiones/{id}/turno-voz`). */
+export type MotivoVoz = 'sin_voz' | 'audio_invalido' | 'audio_largo' | 'voz_no_disponible';
 export type RespuestaCierre = { cierre: string; guardada: boolean; modo_crisis: boolean; banner: BannerAviso | null };
 
 /** «Mis señales»: una por plática, sin texto (docs/02 §1). */

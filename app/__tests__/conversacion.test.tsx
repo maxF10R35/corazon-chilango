@@ -60,10 +60,10 @@ test('también se puede escribir; mientras espera dice «Pensando»', async () =
   const u = await abrirPlatica();
   await u.type(screen.getByLabelText(t.escribir), 'Hoy hace frío');
   await u.press(screen.getByLabelText(t.enviar));
-  expect(screen.getByText(copy.platicar.estados.pensando)).toBeOnTheScreen();
+  expect(screen.getByText(copy.platicar.estados.pensando)).toBeOnTheScreen(); // el botón del micrófono dice el estado
   responder();
   expect(await screen.findByText('Le escucho.')).toBeOnTheScreen();
-  expect(screen.getByText(copy.platicar.estados.lista)).toBeOnTheScreen();
+  expect(screen.getByLabelText(formatear(t.microfono.hablarEtiqueta, { asistente: ASSISTANT_NAME }))).toBeOnTheScreen();
 });
 
 test('R1: Cochi confirma en su respuesta y aparece el banner, que se queda en Platicar (D9)', async () => {
