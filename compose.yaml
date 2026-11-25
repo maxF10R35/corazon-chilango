@@ -20,6 +20,7 @@ services:
       DATABASE_URL: sqlite:////code/demo.db
       SEED_DIR: /data/seed
       LENGUAJE_PROHIBIDO: /tools/lenguaje_prohibido.json
+      VOZ_URL: http://voz:8100 # servicio de voz (P15); si no está arriba, el turno por voz responde 503
       HOME: /tmp
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 

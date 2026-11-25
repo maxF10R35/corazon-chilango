@@ -11,7 +11,9 @@
 - **La API devuelve datos, no frases**: la app arma los textos con `app/src/copy/es-MX.ts`. La excepción es
   la conversación, cuyas respuestas salen del guion aprobado (`conversacion_guion.json`).
 - **Privacidad**: el texto de un turno entra en `POST /sesiones/{id}/turno` y no sale de ahí; no se guarda ni
-  regresa en respuestas ni en errores (los 422 no incluyen `input`).
+  regresa en respuestas ni en errores (los 422 no incluyen `input`). En `POST /sesiones/{id}/turno-voz` el
+  audio se manda al servicio de voz y se descarta; lo que se entendió regresa solo a la persona que habló.
+  En este documento la transcripción del ejemplo es simulada (el recorrido no usa el servicio de voz).
 - **Fechas** en ISO 8601 con zona de CDMX (`-06:00`). `segundos_restantes` usa el reloj simulado.
 - **Errores**: 403 sin permiso, 404 no existe, 409 el estado no lo permite (p. ej. transición inválida),
   422 datos incompletos.
@@ -26,6 +28,7 @@
 | `POST` | `/sesiones/iniciar` | Persona mayor |
 | `POST` | `/sesiones/{sesion_id}/turno` | Persona mayor (solo su plática) |
 | `POST` | `/sesiones/{sesion_id}/terminar` | Persona mayor (solo su plática) |
+| `POST` | `/sesiones/{sesion_id}/turno-voz` | Persona mayor (solo su plática; el audio va al servicio de voz y se descarta) |
 | `GET` | `/personas/{persona_id}` | Persona mayor (la propia) |
 | `PUT` | `/personas/{persona_id}/pausa` | Persona mayor |
 | `GET` | `/personas/{persona_id}/consentimientos` | Persona mayor |
@@ -181,7 +184,7 @@ Respuesta `200`:
 
 ```json
 {
-  "cierre": "Fue un gusto platicar con usted, Luis. Guardé solo cómo se sintió hoy, no lo que me contó. ¡Al rato nos hablamos!",
+  "cierre": "Fue un gusto platicar con usted, Luis. Guardé solo cómo se sintió hoy, no lo que me contó. Aquí estoy cuando quiera platicar.",
   "guardada": true,
   "modo_crisis": false,
   "banner": {
@@ -189,6 +192,32 @@ Respuesta `200`:
     "para": "familiar",
     "nombre": "Ana"
   }
+}
+```
+
+### `POST /sesiones/{sesion_id}/turno-voz`
+
+**Quién la usa:** Persona mayor (solo su plática; el audio va al servicio de voz y se descarta)
+
+Ejemplo: `POST /sesiones/<id temporal de la plática>/turno-voz` · `X-Demo-User: P-0031`
+
+Cuerpo: la grabación tal cual (`Content-Type: audio/webm`). En el ejemplo se entendió:
+«Dile al Chava que me llame en estos días.»
+
+Respuesta `200`:
+
+```json
+{
+  "transcripcion": "Dile al Chava que me llame en estos días.",
+  "respuesta": "Listo, Frank: le aviso a Salvador que le gustaría que le llamara. Solo le digo eso, no lo que platicamos.",
+  "modo_crisis": false,
+  "nivel_crisis": "ninguno",
+  "banner": {
+    "regla": "R1",
+    "para": "familiar",
+    "nombre": "Salvador"
+  },
+  "esperando_confirmacion": false
 }
 ```
 

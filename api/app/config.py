@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     modo: str = "demo"
     # Origen extra para CORS, p. ej. la app web abierta desde otra máquina de la red: http://192.168.1.50:8081
     cors_origen_lan: str = ""
+    # Servicio de voz (P15, docs/08 §8): en compose se llama por su nombre de servicio.
+    voz_url: str = "http://voz:8100"
+    voz_timeout_s: float = 30.0
+    voz_max_bytes: int = 10_000_000  # el mismo límite que el servicio de voz
 
     @property
     def cors_origenes(self) -> list[str]:

@@ -266,6 +266,11 @@ class ServicioConversacion:
         """Solo para pruebas de privacidad."""
         return list(self._sesiones.values())
 
+    def verificar(self, sesion_id: str, persona_id: str) -> None:
+        """Confirma que la plática existe y es de esta persona sin tocar el turno. El turno por voz lo pide antes
+        de mandar el audio a transcribir: el audio de una petición que no procede no sale de la API."""
+        self._obtener(sesion_id, persona_id)
+
     # --- Turnos -----------------------------------------------------------------------------------
 
     def _obtener(self, sesion_id: str, persona_id: str) -> EstadoSesion:

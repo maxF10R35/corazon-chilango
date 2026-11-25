@@ -118,6 +118,21 @@ equipo del 24/11 (ver `BITACORA.md` y `DECISIONES_PENDIENTES.md`).
 
 - **Respaldo**: si el servicio de voz no responde, la persona escribe o toca una frase y Cochi usa una voz del propio
   aparato (nunca voces «de red»); si tampoco hay, solo escribe.
+- **En la API** (paso C): `POST /sesiones/{id}/turno-voz` recibe la grabación tal cual. Primero revisa que la
+  plática sea de quien habla: el audio de una petición que no procede no se manda a transcribir. Lo que se entendió
+  regresa **solo a la persona que habló**, junto con la respuesta de siempre. Si algo falla, la respuesta trae un
+  `motivo` para que la app diga qué pasó y la plática siga:
+
+  | `motivo` | Código | Cuándo |
+  |----------|--------|--------|
+  | `audio_invalido` | 400 | No llegó audio o no se pudo leer |
+  | `audio_largo` | 413 | Pasa de ⚙ 60 s o de ⚙ 10 MB |
+  | `sin_voz` | 422 | No se entendió nada (silencio); no cuenta como turno |
+  | `voz_no_disponible` | 503 | El servicio de voz está apagado o sin modelo |
+
+  Medido el 24/11 con frases sintéticas: el turno completo (API, Whisper en GPU y reglas) tarda 0.4 s. Con el
+  servicio de voz apagado, la primera respuesta 503 tarda unos 8 s, porque Docker tarda en reportar que el nombre
+  `voz` no existe. Mientras tanto la app muestra «Pensando» (paso D).
 - **Medido el 24/11** (laptop con RTX 4050): Whisper transcribe una frase de 3 a 4 s en 0.4 a 1.1 s y 410 s de audio
   real en 24 s; en el procesador tarda 7.6 a 8.7 s por frase, demasiado para platicar.
 - **Cuidados**:

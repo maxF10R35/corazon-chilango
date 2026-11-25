@@ -102,7 +102,7 @@ del protocolo de crisis más allá de nivel, hora y avisos enviados.
 | Entrada | Perfil y usuario de prueba; teléfono "+52 55 0000 0000" solo de muestra | Usuarios ficticios (`/auth/demo`); autenticación simulada: no se escribe ni se envía ningún número | Cualquiera |
 | Ajustes | "Repasar mis permisos con Cochi" | Los mismos datos que la configuración inicial | Persona mayor |
 | Conversación / configuración | Interruptor "Voz de Cochi", botones "Escuchar" y aviso "En este aparato no hay una voz en español…" | Texto de la respuesta → voz generada en nuestro servicio de voz, en memoria (P15); respaldo: voz del propio aparato, nunca voces de red (P10) | Persona mayor |
-| Conversación | Botón "Toque y hable" con el estado "Escuchando" y la burbuja con lo que se entendió | Audio del micrófono → servicio de voz (Whisper) → texto del turno; el audio y el texto solo viven en memoria durante el turno (P15) | Persona mayor |
+| Conversación | Botón "Toque y hable" con el estado "Escuchando" y la burbuja con lo que se entendió | Audio del micrófono → servicio de voz (Whisper) → texto del turno; el audio y el texto solo viven en memoria durante el turno; la API devuelve lo entendido solo a la persona que habló (`POST /sesiones/{id}/turno-voz`, P15) | Persona mayor |
 | B / C | Aviso "Su solicitud está pendiente" o "Ya está en la lista de {nombre}. Cuando le dé acceso, lo verá aquí." (y nada más) | Vinculo `solicitud_pendiente` / `aceptado` | Familiar sin acceso |
 | C | Elegir a quién ver, si acompaña a varias personas | Vinculo del familiar | Familiar |
 | C | "Tomas confirmadas hoy: 2 de 3" | TomaMedicamento de hoy + Medicamento (sin dosis) | Familiar `orden` 1 con permiso `medicamentos` |

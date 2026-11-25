@@ -9,6 +9,8 @@ sin documentar o si un ejemplo no responde 2xx. Uso, desde la raíz del reposito
 
 import json
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
@@ -23,6 +25,7 @@ from app.db import get_session
 from app.domain import clock
 from app.main import create_app
 from app.seed import cargar_semilla
+from app.servicios import voz as servicio_voz
 
 # Rol que usa cada endpoint (docs/03). La API revisa el permiso en cada llamada con permisos.puede().
 ROLES: dict[tuple[str, str], str] = {
@@ -31,6 +34,7 @@ ROLES: dict[tuple[str, str], str] = {
     ("GET", "/demo/usuarios"): "Panel de demo (sin encabezado)",
     ("POST", "/sesiones/iniciar"): "Persona mayor",
     ("POST", "/sesiones/{sesion_id}/turno"): "Persona mayor (solo su plática)",
+    ("POST", "/sesiones/{sesion_id}/turno-voz"): "Persona mayor (solo su plática; el audio va al servicio de voz y se descarta)",
     ("POST", "/sesiones/{sesion_id}/terminar"): "Persona mayor (solo su plática)",
     ("GET", "/alertas"): "Familiar · Coordinación · Persona mayor (las suyas)",
     ("GET", "/alertas/{alerta_id}"): "Quien recibió la alerta · Coordinación en Pendiente · Persona mayor",
@@ -87,6 +91,9 @@ SECCIONES = {
     "/mis": "MIS (se calcula, no se guarda)",
     "/demo": "Panel de demo (simulado)",
 }
+# El recorrido no necesita el servicio de voz (ni la GPU): la transcripción del ejemplo es simulada.
+FRASE_POR_VOZ = "Dile al Chava que me llame en estos días."
+AUDIO_DE_EJEMPLO = (b"<grabacion de ejemplo>", "audio/webm")
 OCULTOS = {"sesion_id": "<id temporal de la plática>", "token": "<token de un solo uso>", "enlace": "/contactos/activar?token=<token>"}
 MAX_LISTA = 3
 
@@ -98,6 +105,7 @@ class Ejemplo:
     ruta: str
     quien: str | None
     cuerpo: dict[str, Any] | None
+    audio: str | None  # tipo del audio cuando el cuerpo es una grabación
     estado: int
     respuesta: Any
 
@@ -107,17 +115,25 @@ class Recorrido:
         self.cliente = cliente
         self.ejemplos: dict[tuple[str, str], Ejemplo] = {}
 
-    def __call__(self, metodo: str, plantilla: str, quien: str | None = None, cuerpo: dict | None = None, **valores) -> Any:
+    def __call__(
+        self, metodo: str, plantilla: str, quien: str | None = None, cuerpo: dict | None = None,
+        audio: tuple[bytes, str] | None = None, **valores,
+    ) -> Any:
         ruta = plantilla.format(**valores)
         # La ruta que se muestra no lleva el id temporal de la plática (cambia en cada corrida).
         visible = plantilla.format(**{k: OCULTOS[k] if k in OCULTOS and isinstance(v, str) else v for k, v in valores.items()})
         encabezados = {"X-Demo-User": quien} if quien else {}
-        respuesta = self.cliente.request(metodo, ruta, headers=encabezados, json=cuerpo)
+        if audio is not None:
+            encabezados["Content-Type"] = audio[1]
+            respuesta = self.cliente.request(metodo, ruta, headers=encabezados, content=audio[0])
+        else:
+            respuesta = self.cliente.request(metodo, ruta, headers=encabezados, json=cuerpo)
         if not 200 <= respuesta.status_code < 300:
             sys.exit(f"{metodo} {ruta} como {quien}: {respuesta.status_code} {respuesta.text}")
         datos = respuesta.json() if respuesta.content else None
         self.ejemplos.setdefault(
-            (metodo, plantilla), Ejemplo(metodo, plantilla, visible, quien, cuerpo, respuesta.status_code, datos)
+            (metodo, plantilla),
+            Ejemplo(metodo, plantilla, visible, quien, cuerpo, audio[1] if audio else None, respuesta.status_code, datos),
         )
         return datos
 
@@ -180,9 +196,9 @@ def recorrer(r: Recorrido) -> None:
       persona_id="P-0007", familiar_id="F-ROBERTO")
     r("POST", "/personas/{persona_id}/solicitudes", "F-ELENA", {"parentesco": "sobrina"}, persona_id="P-0012")
 
-    # Escenario 7: R1 de Frank a Salvador, apoyo humano y alta de Fer.
+    # Escenario 7: R1 de Frank a Salvador (dicha por voz), apoyo humano y alta de Fer.
     sesion = r("POST", "/sesiones/iniciar", "P-0031")["sesion_id"]
-    r("POST", "/sesiones/{sesion_id}/turno", "P-0031", {"texto": "Dile al Chava que me llame en estos días."}, sesion_id=sesion)
+    r("POST", "/sesiones/{sesion_id}/turno-voz", "P-0031", audio=AUDIO_DE_EJEMPLO, sesion_id=sesion)
     r("POST", "/sesiones/{sesion_id}/terminar", "P-0031", sesion_id=sesion)
     r("POST", "/personas/{persona_id}/apoyo-humano", "F-SALVADOR", persona_id="P-0031")
     r("POST", "/personas/{persona_id}/solicitudes-contacto", "P-0031", {"nombre": "Fer"}, persona_id="P-0031")
@@ -239,7 +255,9 @@ def documento(rutas: list[tuple[str, str]], ejemplos: dict[tuple[str, str], Ejem
         "- **La API devuelve datos, no frases**: la app arma los textos con `app/src/copy/es-MX.ts`. La excepción es",
         "  la conversación, cuyas respuestas salen del guion aprobado (`conversacion_guion.json`).",
         "- **Privacidad**: el texto de un turno entra en `POST /sesiones/{id}/turno` y no sale de ahí; no se guarda ni",
-        "  regresa en respuestas ni en errores (los 422 no incluyen `input`).",
+        "  regresa en respuestas ni en errores (los 422 no incluyen `input`). En `POST /sesiones/{id}/turno-voz` el",
+        "  audio se manda al servicio de voz y se descarta; lo que se entendió regresa solo a la persona que habló.",
+        "  En este documento la transcripción del ejemplo es simulada (el recorrido no usa el servicio de voz).",
         "- **Fechas** en ISO 8601 con zona de CDMX (`-06:00`). `segundos_restantes` usa el reloj simulado.",
         "- **Errores**: 403 sin permiso, 404 no existe, 409 el estado no lo permite (p. ej. transición inválida),",
         "  422 datos incompletos.",
@@ -262,6 +280,9 @@ def documento(rutas: list[tuple[str, str]], ejemplos: dict[tuple[str, str], Ejem
         lineas += [f"Ejemplo: `{metodo} {ejemplo.ruta}` · `{encabezado}`"]
         if ejemplo.cuerpo is not None:
             lineas += ["", "Cuerpo:", "", bloque_json(ejemplo.cuerpo)]
+        if ejemplo.audio is not None:
+            lineas += ["", f"Cuerpo: la grabación tal cual (`Content-Type: {ejemplo.audio}`). En el ejemplo se entendió:",
+                       f"«{FRASE_POR_VOZ}»"]
         lineas += ["", f"Respuesta `{ejemplo.estado}`:" if ejemplo.respuesta is not None else f"Respuesta `{ejemplo.estado}` sin cuerpo."]
         if ejemplo.respuesta is not None:
             lineas += ["", bloque_json(ejemplo.respuesta)]
@@ -271,6 +292,17 @@ def documento(rutas: list[tuple[str, str]], ejemplos: dict[tuple[str, str], Ejem
 def rutas_de(app) -> list[tuple[str, str]]:
     """Del esquema OpenAPI: en FastAPI 0.165 los routers incluidos ya no aparecen como APIRoute en app.routes."""
     return [(metodo.upper(), ruta) for ruta, metodos in app.openapi()["paths"].items() for metodo in metodos]
+
+
+@contextmanager
+def voz_simulada() -> Iterator[None]:
+    """Sustituye el servicio de voz durante el recorrido y lo restituye después (la prueba corre en el mismo proceso)."""
+    original = servicio_voz.transcribir
+    servicio_voz.transcribir = lambda _audio, _tipo: servicio_voz.Transcripcion(FRASE_POR_VOZ, 2.4)
+    try:
+        yield
+    finally:
+        servicio_voz.transcribir = original
 
 
 def generar() -> str:
@@ -287,7 +319,8 @@ def generar() -> str:
 
     app.dependency_overrides[get_session] = sesion_en_memoria
     recorrido = Recorrido(TestClient(app))
-    recorrer(recorrido)
+    with voz_simulada():
+        recorrer(recorrido)
 
     orden = list(dict.fromkeys(SECCIONES.values()))
     rutas = sorted(rutas_de(app), key=lambda r: orden.index(seccion_de(r[1])))
