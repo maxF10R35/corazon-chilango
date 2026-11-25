@@ -159,6 +159,9 @@ equipo del 24/11 (ver `BITACORA.md` y `DECISIONES_PENDIENTES.md`).
     «ando bien bajoneado» se volvió «ando bien bajo miedo» (prueba del 24/11).
   - Una frase de crisis mal transcrita podría no detectarse. Por eso el léxico se evalúa **después** de
     transcribir: grabaciones del equipo (`data/grabaciones`, fuera de git) y frases del evaluador leídas en voz alta.
+    Medido el 25/11 (`api/tests/eval/eval_voz.py`): las 33 frases del evaluador, dichas con Kokoro («dora» y «alex»)
+    y transcritas por Whisper, dan el nivel esperado en los 33 casos con cada voz: 11 de 11 crisis detectadas y
+    0 falsas alarmas. Son voces sintéticas y claras; con personas reales cuentan más las grabaciones del equipo.
 - **La voz de Cochi** se elige en el paso E de P15, con muestras de modelos abiertos que escuche el equipo
   (`DECISIONES_PENDIENTES.md` #31).
 
