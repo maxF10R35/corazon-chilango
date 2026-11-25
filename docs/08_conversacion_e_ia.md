@@ -152,6 +152,49 @@ equipo del 24/11 (ver `BITACORA.md` y `DECISIONES_PENDIENTES.md`).
 - **La voz de Cochi** se elige en el paso E de P15, con muestras de modelos abiertos que escuche el equipo
   (`DECISIONES_PENDIENTES.md` #31).
 
+### Voz de Cochi: muestras del 25/11
+
+Siete frases del guion: saludo, soledad, R1, una frase larga, la Línea de la Vida con números, cambiar de lugar y el
+cierre. Las muestras y una página para escucharlas lado a lado están en `entregas/muestras_voz/` (fuera de git).
+
+La voz de referencia es **sintética**. Se diseñó con Qwen3-TTS VoiceDesign a partir de una descripción («mujer
+mexicana de unos 45 años, cálida y tranquila»), así que no es la voz de ninguna persona. Se eligió, entre tres
+intentos, el único que Whisper transcribió completo y sin tutear; los otros dos decían «Cuéntame».
+
+Medido en la laptop del equipo (RTX 4050, 6 GB). «Velocidad» es el tiempo de generación dividido entre la duración
+del audio: menos de 1 es más rápido que hablar. «Se entiende» es la proporción de palabras que Whisper transcribió
+igual que el texto.
+
+| Candidato | Licencia | Corre en | Velocidad | Memoria de GPU | Se entiende |
+|-----------|----------|----------|-----------|----------------|-------------|
+| Chatterbox, paquete de español de México y Latinoamérica (copia la voz de referencia) | MIT | GPU | 1.10 | 3.9 GB | 100 % |
+| Qwen3-TTS 0.6B (copia la voz de referencia) | Apache 2.0 | GPU | 2.60 | 2.9 GB | 98 % |
+| Kokoro-82M, voces «dora» y «alex» de su catálogo | Apache 2.0 | Procesador | 0.37 | — | 100 % |
+| Pocket TTS (Kyutai), voz «lola» de su catálogo | CC-BY 4.0 | Procesador | 0.42 | — | 92 % |
+| Chatterbox multilingüe v2 (copia la voz de referencia) | MIT | GPU | 1.11 | 5.4 GB | 99 % |
+| Piper, voces de México «claude» y «ald» | Código GPL-3; voces Apache 2.0 y Unlicense | Procesador | 0.04 | — | 93 a 97 % |
+
+- **Velocidad**: si la voz no llega en partes, la persona espera lo que tarda la generación antes de oír a Cochi.
+  - Con Chatterbox, una respuesta de 8 s tarda unos 9 s en empezar a sonar.
+  - Con Kokoro tarda unos 3 s.
+  - Generar por oraciones y reproducir la primera mientras se generan las demás reduce la espera con cualquier
+    modelo.
+- **GPU**: en la laptop caben Whisper (1 a 1.5 GB) y Chatterbox (3.9 GB), pero casi sin margen. En una GPU rentada
+  de 16 a 24 GB caben con holgura.
+- **Números**: «24 horas: 800 911 2000» es la frase que más falla.
+  - Qwen, Pocket TTS, Piper y Chatterbox v2 la leen mal.
+  - Chatterbox LatAm y Kokoro la leen bien.
+  - Antes de generar conviene escribir los números con letra («ochocientos, novecientos once, dos mil»).
+- **Pendientes de cada candidato**:
+  - Chatterbox LatAm: el paquete no carga con el código publicado (0.1.7). Al decodificador le faltan dos valores
+    fijos que el código calcula solo (filtros mel y ventana); para las muestras se completaron así. Resemble AI
+    lo retiró comercialmente en agosto de 2026 (sigue abierto, sin soporte), y sus audios llevan una marca de agua
+    inaudible.
+  - Pocket TTS: copiar una voz pide aceptar términos en Hugging Face con una cuenta.
+  - Qwen3-TTS: el paquete de referencia no está optimizado para esta GPU.
+- **Falta lo principal**: qué tan humana y cálida suena cada voz. Eso solo lo decide el equipo escuchando
+  (#31). Mientras no se elija, el servicio arranca sin voz (`VOZ_COCHI_MOTOR=ninguno`) y Cochi usa la del aparato.
+
 ### Costo de una máquina con GPU para el piloto
 
 Para Whisper y la voz de Cochi basta una GPU de 16 a 24 GB. Precios por hora consultados el 24/11/2026 en sitios
