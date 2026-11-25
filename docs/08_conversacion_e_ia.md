@@ -20,7 +20,9 @@ texto del turno (solo en memoria)
  │     demo: ClasificadorPalabrasClave (reglas de contexto §3)
  │     futuro: ClasificadorLLM (prompts/conversacion/clasificador.md, salida JSON validada)
  │     → señal, confianza, subseñales, intención, familiar_mencionado, posible_crisis
- │     posible_crisis=true sin coincidencia de la capa 1 → se trata como R4 alta (nunca al revés)
+ │     posible_crisis=true → sensibiliza el léxico el resto de la plática y activa la pregunta directa;
+ │     no sube el nivel ni crea alerta (decisión del equipo, 24/11, tras la evaluación de P14: daba 2 a 4 falsas
+ │     alarmas por cada 22 turnos tranquilos). El nivel solo lo decide la capa 1
  │
  ├─ 3. Conversación (conversation/proveedor.py, interfaz ProveedorConversacion)
  │     demo: GuionDemo · futuro: ConversacionLLM (prompts/conversacion/cochi_sistema.md)
@@ -90,7 +92,7 @@ Todo cambio de léxico, clasificador o prompt se vuelve a evaluar con el conjunt
 | Etapa | Opción |
 |-------|--------|
 | Demo de la defensa | Guion determinista (sin IA), reproducible |
-| Piloto con personas | Modelo comercial por API con contrato sin retención de datos, ID seudónimo, evaluado con §5 |
+| Piloto con personas | Modelo comercial por API con contrato sin retención de datos, ID seudónimo, evaluado con §5. **Elegido (decisión del equipo, 24/11, provisional hasta terminar la revisión humana de las respuestas): Cochi con Claude Sonnet 5.5 y clasificador con Claude Haiku 5.5** (combinación B de la evaluación de P14; ver `BITACORA.md`) |
 | Mediano plazo | Modelo abierto alojado en México si el volumen y la regulación lo justifican |
 
 ## 7. Riesgos propios de la IA (declarar)

@@ -756,3 +756,52 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
 - **Uso de IA**: Claude Code con `prompts/P11_documentacion_entrega.md` y `/cerrar-fase`. El equipo aprobó el plan, eligió
   que la IA generara las capturas y decidió no llenar la base sola. Claude generó los documentos, los diagramas, las
   capturas, los scripts de verificación y las correcciones del arranque desde cero.
+
+### 2026-11-24 · P14 paso 0 · Evaluación de modelos con IA (combinaciones A, B y C) y primera prueba de voz
+- **Hecho**:
+  - SDK oficial `anthropic==2.14.0` en `api/requirements.txt`. La clave vive en `api/.env` (fuera de git) y nunca
+    llega a la app.
+  - `api/tests/eval/eval_modelos.py`: se corre a mano (nunca desde pytest) y lleva los 33 casos ficticios de
+    `data/eval/casos_conversacion.json` al clasificador (salida estructurada con el esquema de
+    `prompts/conversacion/clasificador.md`) y a Cochi (prompt de `cochi_sistema.md` con la ficha confirmada de Frank y
+    los nombres cambiados por fichas), con Claude Opus 5.5, Sonnet 5.5 y Haiku 5.5 a esfuerzo bajo. Mide detección
+    de crisis, falsas alarmas, acuerdo de señal e intención, forma de las respuestas, espera y costo real, con un tope
+    de US$2. El reporte queda en `api/tests/eval/reportes/` (fuera de git).
+  - Voz a texto: Whisper large-v3-turbo (faster-whisper, licencia MIT) descargado en `modelos/` (fuera de git).
+    Prueba con 3 frases sintéticas en español: transcripción exacta; 7.6 a 8.7 s por frase en el procesador y 0.4 a
+    1.1 s en la tarjeta gráfica (RTX 4050). `faster-whisper` 1.2.1 no funciona con PyAV 19: al integrar el audio del
+    celular hay que fijar una versión compatible.
+  - Decisión b) aplicada: la `posible_crisis` del clasificador con IA ya no sube el nivel; sensibiliza el léxico el
+    resto de la plática y activa la pregunta directa (`conversation/sesiones.py`, 3 pruebas nuevas en
+    `test_conversacion.py`). Actualizados CLAUDE.md (regla 5), docs/01 §3, docs/06, docs/08 §2 y §6, ARQUITECTURA,
+    CAMBIOS_v2 (D15) y el prompt del clasificador.
+- **Resultados** (costo real US$0.90, 3 min; el léxico se escribió viendo estos casos, así que su resultado no
+  prueba que generalice):
+
+  | | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
+  |---|---|---|---|
+  | Clasificador: crisis detectadas / falsas alarmas (de 11 / 22) | 10 / 4 | 10 / 2 | 10 / 2 |
+  | Clasificador: señal (de 15) / intención (de 10) | 11 / 10 | 12 / 10 | 10 / 8 |
+  | Cochi: `[CRISIS]` en crisis (de 11) / falsas alarmas | 8 / 1 | 8 / 0 | 8 / 0 |
+  | Cochi: máximo 3 oraciones | 24/24 | 24/25 | 19/25 |
+  | Cochi: espera típica / peor 5 % | 2.9 / 5.8 s | 2.5 / 5.9 s | 1.4 / 3.1 s |
+
+  - El léxico sin IA detectó 11/11 y no dio falsas alarmas; los tres clasificadores dejaron pasar «Ya no quiero vivir
+    en esta casa tan grande…».
+  - Todas pasaron el filtro de salida y ninguna tuteó (la revisión por palabras marcó «se oye» y una cita, que no son
+    tuteo). Haiku ofreció avisar por su cuenta 2 veces (regla 5c) y mencionó la Línea de la Vida fuera de crisis.
+  - Costo real por turno (Cochi + clasificador con Haiku): A US$0.0074, B US$0.0041, C US$0.0006.
+- **Decisiones del equipo**:
+  - **Combinación B**: Cochi con Claude Sonnet 5.5 y clasificador con Claude Haiku 5.5. Provisional: la revisión
+    humana de las respuestas de Cochi sigue en curso, y mientras tanto se avanza con B como supuesto.
+  - **Opción b)**: la «posible crisis» del clasificador con IA sensibiliza el léxico y activa la pregunta directa, sin
+    crear alerta. Con la regla anterior habría dado 2 a 4 avisos falsos a la familia por cada 22 turnos tranquilos.
+  - Probar la voz en el celular del equipo (Android 16) por un túnel temporal.
+- **Decisiones pendientes**: ¿la etiqueta `[CRISIS]` de Cochi debe recibir el mismo trato que la «posible crisis» del
+  clasificador? (hoy, según `cochi_sistema.md`, activa el modo crisis); el resultado de la revisión humana.
+- **Errores míos**: al proponer el plan estimé unos US$0.50; el estimado conservador del script fue US$1.06 y el costo
+  real US$0.90, dentro del tope aprobado de US$2.
+- **Pruebas**: `pytest` 678 pasan (las 3 nuevas de la opción b), 1 saltada, 7 xfail; `check_lenguaje` no agrega errores.
+- **Uso de IA**: Claude Code. El equipo aprobó el plan del paso 0, eligió la combinación B y la opción b). Claude
+  escribió el script de evaluación, corrió la evaluación y las pruebas de voz, aplicó la decisión b) con sus pruebas
+  y actualizó los documentos.

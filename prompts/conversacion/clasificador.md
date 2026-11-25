@@ -1,8 +1,9 @@
 # Prompt del clasificador con IA (ClasificadorLLM, futuro)
 
 Uso: segunda opinión del clasificador por turno. La salida se **valida contra el esquema** (pydantic); si no es JSON
-válido o no cumple el esquema → se usa `ClasificadorPalabrasClave`. `posible_crisis=true` solo puede **subir** el nivel
-de R4 (mínimo `alta`); nunca anula la capa determinista.
+válido o no cumple el esquema → se usa `ClasificadorPalabrasClave`. `posible_crisis=true` no sube el nivel de R4 ni
+crea alerta: sensibiliza el léxico el resto de la plática y activa la pregunta directa (decisión del equipo, 24/11);
+nunca anula la capa determinista.
 
 ```text
 Eres un módulo de análisis de un programa de acompañamiento para personas mayores en la Ciudad de México.

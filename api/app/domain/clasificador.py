@@ -49,7 +49,7 @@ class ResultadoTurno:
     subsenales: frozenset[Subsenal]
     temas: frozenset[Tema]
     intencion: Intencion
-    posible_crisis: bool  # solo el clasificador con IA lo marca; solo puede SUBIR el nivel de R4
+    posible_crisis: bool  # solo el clasificador con IA lo marca; sensibiliza el léxico y activa la pregunta directa (24/11)
     version: str
 
 
@@ -227,7 +227,8 @@ class ClasificadorPalabrasClave:
 
 class ClasificadorLLM:
     """Futuro: prompts/conversacion/clasificador.md con salida JSON validada; si falla, se usa
-    ClasificadorPalabrasClave. `posible_crisis` solo puede subir el nivel de R4."""
+    ClasificadorPalabrasClave. `posible_crisis` no sube el nivel de R4: sensibiliza el léxico y activa la pregunta
+    directa (decisión del equipo, 24/11, docs/08 §2)."""
 
     def clasificar(self, texto: str) -> ResultadoTurno:
         raise NotImplementedError("El clasificador con IA no está habilitado en la demo.")

@@ -81,7 +81,7 @@ sequenceDiagram
   A->>S: POST /sesiones/{id}/turno (el texto solo vive en memoria)
   S->>L: ¿Dice algo que preocupa? (cada turno, antes de clasificar)
   opt Con consentimiento compartir_familiar
-    S->>C: Etiqueta, confianza e intención (puede subir el nivel de crisis, nunca bajarlo)
+    S->>C: Etiqueta, confianza e intención (su posible crisis sensibiliza el léxico, no sube el nivel)
   end
   alt Crisis alta (nivel 3) o inminente (nivel 4)
     S->>R: R4, solo con el consentimiento aviso_en_crisis
@@ -101,7 +101,8 @@ sequenceDiagram
 ```
 
 - **La IA conversa, las reglas deciden** (`docs/08`): el léxico de crisis es determinista y no depende del
-  clasificador; el clasificador (o un LLM, en el futuro) solo puede **subir** el nivel. Una retractación no cancela
+  clasificador; la «posible crisis» del clasificador con IA sensibiliza el léxico y activa la pregunta directa, sin
+  subir el nivel (decisión del equipo, 24/11). Una retractación no cancela
   el aviso.
 - **Sin consentimiento** vigente no se clasifica ni se guarda la sesión: queda un `EventoTecnico` con fecha y motivo.
   La única excepción es la R4, con el consentimiento `aviso_en_crisis`.

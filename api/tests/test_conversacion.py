@@ -1,7 +1,11 @@
 """Flujos de conversación con Cochi: R1 con apodo, R5, crisis, revocación por voz (docs/01, 08, 09)."""
 
+from dataclasses import replace
+
 from sqlmodel import select
 
+from app.conversation.sesiones import ServicioConversacion
+from app.domain.clasificador import ClasificadorPalabrasClave
 from app.models import Alerta, Consentimiento, EventoAlerta, Sesion, Vinculo
 from app.models.enums import EstadoAlerta, EstadoVinculo, NivelAlerta, Regla, TipoConsentimiento
 
@@ -233,6 +237,45 @@ def test_la_pregunta_directa_fuera_de_crisis_se_hace_una_sola_vez_por_platica(bd
 def test_una_platica_normal_no_lleva_la_pregunta_directa(bd, servicio):
     _, (turno,) = platicar(bd, servicio, "P-0012", "Amanecí tranquila, salí a caminar al jardín.")
     assert PREGUNTA not in turno.respuesta
+
+
+# --- «Posible crisis» del clasificador con IA (decisión del equipo, 24/11, docs/08 §2) ------------------
+
+class ClasificadorConIAFalso:
+    """Como el de palabras clave, pero marca posible_crisis en las frases indicadas (simula la IA sin llamarla)."""
+
+    def __init__(self, *marcadas: str):
+        self._base, self._marcadas = ClasificadorPalabrasClave(), set(marcadas)
+
+    def clasificar(self, texto):
+        return replace(self._base.clasificar(texto), posible_crisis=texto in self._marcadas)
+
+
+TRANQUILA = "Amanecí tranquilo, salí a caminar al jardín."
+SENSIBLE = "Mi falta de ganas es más por cansancio, de la vida"
+
+
+def test_la_posible_crisis_de_la_ia_no_crea_alerta_ni_modo_crisis_pero_activa_la_pregunta_directa(bd):
+    servicio = ServicioConversacion(clasificador=ClasificadorConIAFalso(TRANQUILA))
+    _, (turno,) = platicar(bd, servicio, "P-0031", TRANQUILA)
+    assert not turno.modo_crisis and turno.nivel_crisis == "ninguno"
+    assert PREGUNTA in turno.respuesta
+    assert alertas(bd) == []
+
+
+def test_despues_de_la_posible_crisis_de_la_ia_el_lexico_queda_sensibilizado_el_resto_de_la_platica(bd):
+    servicio = ServicioConversacion(clasificador=ClasificadorConIAFalso(TRANQUILA))
+    _, (primero, segundo) = platicar(bd, servicio, "P-0031", TRANQUILA, SENSIBLE)
+    assert not primero.modo_crisis
+    # La frase sensible sola no crea alerta (prueba de arriba); con la plática sensibilizada, el léxico la sube a alta.
+    assert segundo.modo_crisis and segundo.nivel_crisis == "alta"
+    assert [a.regla for a in alertas(bd)] == [Regla.R4]
+
+
+def test_sin_la_marca_de_la_ia_la_misma_platica_no_llega_a_crisis(bd):
+    servicio = ServicioConversacion(clasificador=ClasificadorConIAFalso())
+    _, (_, segundo) = platicar(bd, servicio, "P-0031", TRANQUILA, SENSIBLE)
+    assert not segundo.modo_crisis and alertas(bd) == []
 
 
 # --- P07: pedir que agreguen a alguien también por voz ("agrega a…") --------------------------------

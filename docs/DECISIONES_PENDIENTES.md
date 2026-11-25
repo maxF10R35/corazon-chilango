@@ -64,6 +64,13 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | 27 | Revisar de vez en cuando las frases de «agrega a…» del clasificador | P07 | Mantenimiento |
 | 28 | Reconocimiento de voz real | P06, P07 | Fuera del alcance (`docs/07`); la interfaz está preparada |
 
+### G. IA y voz (P14 y P15, desde el 24/11)
+
+| # | Qué falta decidir | Origen | Estado hoy |
+|---|-------------------|--------|------------|
+| 29 | Revisión humana de las respuestas de Cochi de la evaluación de P14 (reporte en `api/tests/eval/reportes/`) | P14 paso 0 | En curso; la combinación B se usa como supuesto mientras tanto |
+| 30 | ¿La etiqueta `[CRISIS]` de Cochi recibe el mismo trato que la «posible crisis» del clasificador (sensibilizar sin crear alerta)? | P14 paso 0 | Hoy activa el modo crisis (`prompts/conversacion/cochi_sistema.md`) |
+
 ## 2. Ya resueltas
 
 | Decisión | Origen | Cómo se resolvió | Dónde |
@@ -82,3 +89,5 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | «Generar propuesta de ficha» | P09 | Equipo: visible y deshabilitado hasta resolver el hallazgo 4 | P09 |
 | La voz de Cochi y los proveedores de red | P10 | Equipo: solo voces del propio aparato | P10 (`app/src/voz/voz.ts`) |
 | La base de datos vacía en un arranque nuevo | P11 | Equipo: se queda así; «Reiniciar datos» es el primer paso de la demo | P11 (`docs/MANUAL_DEMO.md`) |
+| Modelo de IA para Cochi y el clasificador | P14 paso 0 | Equipo (24/11): combinación B, Cochi con Claude Sonnet 5.5 y clasificador con Claude Haiku 5.5; provisional hasta la revisión humana (#29) | `docs/08` §6, `BITACORA.md` |
+| La «posible crisis» del clasificador con IA | P14 paso 0 | Equipo (24/11): sensibiliza el léxico y activa la pregunta directa, sin crear alerta | `docs/08` §2, `conversation/sesiones.py` |

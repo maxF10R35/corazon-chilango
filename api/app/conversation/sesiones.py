@@ -190,9 +190,9 @@ class ServicioConversacion:
         resultado = self._clasificador.clasificar(texto) if estado.consentimiento else None
         self._registrar_turno(estado, crisis_turno.sensibiliza, resultado)
 
+        # El nivel lo decide solo la capa 1. La «posible crisis» del clasificador con IA no lo sube: sensibiliza el
+        # léxico el resto de la plática y activa la pregunta directa (decisión del equipo, 24/11, docs/08 §2).
         nivel = crisis_turno.nivel
-        if resultado is not None and resultado.posible_crisis and nivel == NivelCrisis.NINGUNO:
-            nivel = NivelCrisis.ALTA  # el clasificador solo puede subir el nivel
         if nivel.orden < estado.nivel_crisis.orden:
             nivel = estado.nivel_crisis  # nunca baja dentro de la sesión
 
@@ -288,6 +288,8 @@ class ServicioConversacion:
         if Subsenal.PERCEPCION_DE_CARGA in r.subsenales:
             estado.sensibilizada = True
             estado.turnos.append((Etiqueta.SOLEDAD, Confianza.MEDIA))  # D4: cuenta como soledad media
+        if r.posible_crisis:
+            estado.sensibilizada = True  # decisión del 24/11: sensibiliza el léxico, no sube el nivel
         estado.subsenales |= {s.value for s in r.subsenales}
         estado.hubo_malestar_fisico |= Tema.MALESTAR_FISICO in r.temas
 
@@ -346,9 +348,11 @@ class ServicioConversacion:
         """Regla aprobada en P13: si la plática se vuelve sensible ("nadie me necesita") o aparece una frase
         sensible ("cansancio de la vida"), Cochi pregunta directo por ideas de muerte, una vez por plática.
         No crea alerta: si la persona dice que sí, la capa de crisis lo detecta en el turno siguiente.
-        Preguntar no aumenta el riesgo (Blades et al., 2018)."""
+        Preguntar no aumenta el riesgo (Blades et al., 2018). Desde el 24/11 también la activa la «posible crisis»
+        del clasificador con IA (docs/08 §2)."""
         percepcion = resultado is not None and Subsenal.PERCEPCION_DE_CARGA in resultado.subsenales
-        disparador = crisis_turno.sensibiliza or crisis_turno.coincide_sensible or percepcion
+        sospecha_ia = resultado is not None and resultado.posible_crisis
+        disparador = crisis_turno.sensibiliza or crisis_turno.coincide_sensible or percepcion or sospecha_ia
         if not disparador or estado.pregunta_directa_hecha or respuesta.esperando_confirmacion:
             return respuesta
         estado.pregunta_directa_hecha = True

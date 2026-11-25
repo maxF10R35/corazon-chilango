@@ -40,7 +40,8 @@ Salvaguardas:
 1. La regla R4 no depende del clasificador: usa un **léxico determinista con patrones flexibles** (variantes como
    "quisiera ya no estar vivo"), validado por especialistas, que se evalúa en **cada turno** antes de clasificar y se
    vuelve más sensible en la sesión cuando aparecen señales como "nadie me necesita"; preferimos falsos positivos.
-   Si el clasificador con IA sospecha crisis, solo puede **subir** el nivel, nunca anular el léxico.
+   Si el clasificador con IA sospecha crisis, no sube el nivel ni crea alerta: vuelve más sensible el léxico y
+   Cochi hace la pregunta directa (decisión del equipo, 24/11); nunca anula el léxico.
    Tiene dos niveles: alta (ideación, nivel 3) e inminente (plan o medio, nivel 4, aviso simultáneo a todos y a
    Coordinación). Una retractación posterior ("no te preocupes") no cancela el aviso.
 2. El asistente **siempre** responde con apoyo, ofrece la Línea de la Vida (800 911 2000) y recuerda el 911, aunque la

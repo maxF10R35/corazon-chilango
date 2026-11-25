@@ -67,7 +67,7 @@ Principio: **una etiqueta suelta nunca genera alerta**; solo suma a la tendencia
 | R1 · Lo pide ella | La persona pide avisar a un familiar ("avísale a mi hija", "dile al Chava que me llame"). Familiar resuelto con `09` §1. Basta la petición: Cochi **confirma en la misma respuesta**, sin pedir permiso | 1 | Solicitud explícita |
 | R2 · Patrón repetido | Señal del día `tristeza` o `soledad` con confianza ≥ media en ⚙ **3 de los últimos 5 días con plática** (con consentimiento) | 2 | Historial de sesiones |
 | R3 · Deja de usar la app | ⚙ **3 días** sin sesiones teniendo permiso vigente y sin "pausa" activa. Si la persona borró su historial, cuenta desde el borrado (P07) | 1 (aviso de continuidad) | Fechas de sesión |
-| R4 · alta | Ideación: coincidencia del **léxico de crisis** nivel `alta` (determinista), o `posible_crisis` del clasificador. Se avisa si está vigente `aviso_en_crisis` | 3 | `lexico_crisis.json` |
+| R4 · alta | Ideación: coincidencia del **léxico de crisis** nivel `alta` (determinista). La `posible_crisis` del clasificador con IA no crea la R4: sensibiliza el léxico y activa la pregunta directa (decisión del equipo, 24/11). Se avisa si está vigente `aviso_en_crisis` | 3 | `lexico_crisis.json` |
 | R4 · inminente | Plan, medio a la mano, búsqueda de método, o ideación + estar solo (`lexico_crisis.json` nivel `inminente`). Se avisa si está vigente `aviso_en_crisis` | 4 | `lexico_crisis.json` |
 | R5 · Solicitud administrativa | La persona confirma que quiere agregar a un contacto que no está en su lista (`09` §1 caso B): en la plática (al nombrarlo o al decir "agrega a…") o con el botón "Pedir a {principal} que agregue a alguien" (P07) | aparte (no es de bienestar) | Confirmación verbal |
 
