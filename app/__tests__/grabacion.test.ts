@@ -1,3 +1,4 @@
+import { partirEnOraciones } from '../src/voz/oraciones';
 import { AJUSTES_GRABACION, crearDetectorDeSilencio } from '../src/voz/silencio';
 import { armarWav, nivelDb } from '../src/voz/wav';
 
@@ -73,5 +74,23 @@ describe('audio en memoria', () => {
     expect(v.getUint32(28, true)).toBe(32000);
     expect(v.getUint32(40, true)).toBe(6);
     expect([...new Int16Array(wav, 44)]).toEqual([1, 2, 3]);
+  });
+});
+
+describe('la voz de Cochi por oraciones (P16, #34)', () => {
+  test('parte en oraciones y junta las muy cortas con la siguiente', () => {
+    expect(partirEnOraciones('¡Hola, Carmen! ¿Cómo amaneció?')).toEqual(['¡Hola, Carmen! ¿Cómo amaneció?']);
+    expect(
+      partirEnOraciones('Qué bonito que fue al mercado esta mañana. Las margaritas le van a alegrar la casa. ¿Cuántas plantas tiene?'),
+    ).toEqual(['Qué bonito que fue al mercado esta mañana.', 'Las margaritas le van a alegrar la casa.', '¿Cuántas plantas tiene?']);
+  });
+
+  test('no parte números ni dos puntos, y lo que queda sin punto también cuenta', () => {
+    expect(partirEnOraciones('La Línea de la Vida atiende las 24 horas: 800 911 2000. Abajo tiene un botón grande para llamar'))
+      .toEqual(['La Línea de la Vida atiende las 24 horas: 800 911 2000.', 'Abajo tiene un botón grande para llamar']);
+    expect(partirEnOraciones('   ')).toEqual([]);
+    expect(partirEnOraciones('Listo… ya quedó. Gracias por avisarme, se lo agradezco mucho.')).toEqual([
+      'Listo… ya quedó. Gracias por avisarme, se lo agradezco mucho.',
+    ]);
   });
 });

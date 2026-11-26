@@ -14,7 +14,8 @@ import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import * as Speech from 'expo-speech';
 import { useSyncExternalStore } from 'react';
 
-import { api, hayUsuario } from '../api/client';
+import { api, hayUsuario, type AudioDeCochi } from '../api/client';
+import { partirEnOraciones } from './oraciones';
 
 export const OPCIONES_VOZ: Speech.SpeechOptions = { language: 'es-MX', rate: 0.9 };
 /** ⚙ Si el audio del servidor no avisa que terminó, se da por terminado esta cantidad de segundos después. */
@@ -137,7 +138,11 @@ function suscribir(oyente: () => void): () => void {
 // --- Hablar ----------------------------------------------------------------------------------------------------------
 
 let turno = 0; // cada hablar() o callar() deja sin efecto lo que estaba por sonar
-let sonando: { reproductor: AudioPlayer; alTerminar?: () => void; reloj: ReturnType<typeof setTimeout> } | null = null;
+type Fin = 'fin' | 'error' | 'callado';
+/** El audio que suena ahora (una oración). */
+let sonando: { reproductor: AudioPlayer; acabar: (como: Fin) => void } | null = null;
+/** La frase completa que dice la voz del servidor: a quién avisar cuando termine o se interrumpa. */
+let enCurso: { alTerminar?: () => void } | null = null;
 
 function decirConAparato(texto: string, alTerminar?: () => void): void {
   if (!voz) {
@@ -153,45 +158,77 @@ function decirConAparato(texto: string, alTerminar?: () => void): void {
   });
 }
 
-function soltarReproductor(): void {
-  if (!sonando) return;
-  clearTimeout(sonando.reloj);
-  try {
-    sonando.reproductor.pause();
-    sonando.reproductor.remove();
-  } catch {
-    // ya estaba suelto
-  }
-  sonando = null;
+/** Suena una oración; termina al acabar el audio, si falla o si se calla a Cochi. */
+function reproducir(listo: AudioDeCochi): Promise<Fin> {
+  return new Promise(resolver => {
+    const reproductor = createAudioPlayer({ uri: `${api.url}${listo.audio}` });
+    let reloj: ReturnType<typeof setTimeout> | undefined;
+    const acabar = (como: Fin) => {
+      if (sonando?.reproductor !== reproductor) return;
+      sonando = null;
+      clearTimeout(reloj);
+      try {
+        reproductor.pause();
+        reproductor.remove();
+      } catch {
+        // ya estaba suelto
+      }
+      resolver(como);
+    };
+    sonando = { reproductor, acabar };
+    reloj = setTimeout(() => acabar('fin'), (listo.duracion_s + MARGEN_FIN_S) * 1000);
+    reproductor.addListener('playbackStatusUpdate', status => {
+      if (status.didJustFinish) acabar('fin');
+      else if ((status as { error?: string | null }).error) acabar('error'); // p. ej. el navegador no lo dejó sonar
+    });
+    reproductor.play();
+  });
+}
+
+/** Lo que falte lo dice la voz del aparato, y ella avisa al terminar. */
+function seguirConAparato(resto: string): void {
+  const alTerminar = enCurso?.alTerminar;
+  enCurso = null;
+  decirConAparato(resto, alTerminar);
 }
 
 async function decirConServidor(texto: string, mio: number, alTerminar?: () => void): Promise<void> {
-  let listo: { audio: string; duracion_s: number };
-  try {
-    const elegida = vozDeCochiElegida();
-    listo = await api.vozDeCochi(texto, elegida && servidor?.voces.includes(elegida) ? elegida : undefined);
-  } catch {
-    if (mio !== turno) return;
-    // El servicio de voz no respondió: el resto de la plática usa la voz del aparato.
-    if (servidor) servidor = { ...servidor, vozDeCochi: false };
-    recalcular();
-    decirConAparato(texto, alTerminar);
+  const oraciones = partirEnOraciones(texto);
+  if (oraciones.length === 0) {
+    alTerminar?.();
     return;
   }
-  if (mio !== turno) return;
-  const reproductor = createAudioPlayer({ uri: `${api.url}${listo.audio}` });
-  const terminar = (conRespaldo: boolean) => {
-    if (sonando?.reproductor !== reproductor) return;
-    soltarReproductor();
-    if (conRespaldo) decirConAparato(texto, alTerminar);
-    else alTerminar?.();
-  };
-  sonando = { reproductor, alTerminar, reloj: setTimeout(() => terminar(false), (listo.duracion_s + MARGEN_FIN_S) * 1000) };
-  reproductor.addListener('playbackStatusUpdate', status => {
-    if (status.didJustFinish) terminar(false);
-    else if ((status as { error?: string | null }).error) terminar(true); // p. ej. el navegador no lo dejó sonar
-  });
-  reproductor.play();
+  enCurso = { alTerminar };
+  const elegida = vozDeCochiElegida();
+  const conVoz = elegida && servidor?.voces.includes(elegida) ? elegida : undefined;
+  const pedir = (i: number) => api.vozDeCochi(oraciones[i], conVoz);
+  let siguiente: Promise<AudioDeCochi> | null = pedir(0);
+  for (let i = 0; i < oraciones.length; i += 1) {
+    let listo: AudioDeCochi;
+    try {
+      listo = await (siguiente as Promise<AudioDeCochi>);
+    } catch {
+      if (mio !== turno) return;
+      // El servicio de voz no respondió: lo que falta y el resto de la plática, con la voz del aparato.
+      if (servidor) servidor = { ...servidor, vozDeCochi: false };
+      recalcular();
+      seguirConAparato(oraciones.slice(i).join(' '));
+      return;
+    }
+    if (mio !== turno) return;
+    // Mientras suena esta oración se pide la siguiente.
+    siguiente = i + 1 < oraciones.length ? pedir(i + 1) : null;
+    siguiente?.catch(() => undefined); // si falla, se atiende al esperarla
+    const fin = await reproducir(listo);
+    if (mio !== turno || fin === 'callado') return;
+    if (fin === 'error') {
+      seguirConAparato(oraciones.slice(i).join(' '));
+      return;
+    }
+  }
+  const avisar = enCurso?.alTerminar;
+  enCurso = null;
+  avisar?.();
 }
 
 export function hablar(texto: string, alTerminar?: () => void): void {
@@ -210,7 +247,8 @@ export function hablar(texto: string, alTerminar?: () => void): void {
 export function callar(): void {
   turno += 1;
   void Speech.stop();
-  const pendiente = sonando?.alTerminar;
-  soltarReproductor();
+  sonando?.acabar('callado');
+  const pendiente = enCurso?.alTerminar;
+  enCurso = null;
   pendiente?.(); // como el onStopped de la voz del aparato
 }

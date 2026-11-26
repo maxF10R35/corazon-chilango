@@ -156,6 +156,13 @@ equipo del 24/11 (ver `BITACORA.md` y `DECISIONES_PENDIENTES.md`).
   - Los mensajes de Kokoro (loguru) están apagados, y una prueba con el modelo real verifica que el texto no llegue a
     los registros.
   - Medido el 25/11: una respuesta de 8.3 s queda lista en unos 3.2 s (MP3 de 65 KB).
+  - **Por oraciones (P16, #34):** la app parte la respuesta en oraciones; las muy cortas, como «¡Hola, Carmen!», se
+    juntan con la siguiente (`app/src/voz/oraciones.ts`). Pide la primera, la reproduce y mientras suena pide la
+    siguiente.
+    - Medido el 26/11: la primera oración está lista en 1.0 a 1.2 s, contra 3.2 a 5.0 s de la respuesta completa.
+      Cada oración siguiente tarda en generarse alrededor de 1 s mientras la anterior dura 2.6 a 3.5 s, así que la
+      voz no se corta.
+    - Si una oración falla, lo que falta lo dice la voz del aparato.
 - **En la API** (paso C): `POST /sesiones/{id}/turno-voz` recibe la grabación tal cual. Primero revisa que la
   plática sea de quien habla: el audio de una petición que no procede no se manda a transcribir. Lo que se entendió
   regresa **solo a la persona que habló**, junto con la respuesta de siempre. Si algo falla, la respuesta trae un

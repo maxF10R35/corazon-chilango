@@ -127,6 +127,49 @@ test('sin el servicio de voz no se ofrece el micrófono: queda el estado de ante
   expect(screen.getAllByText(copy.platicar.estados.lista).length).toBeGreaterThan(0);
 });
 
+test('una respuesta larga suena por oraciones: la primera enseguida y la siguiente se pide mientras suena', async () => {
+  const LARGA = [
+    'Qué bonito que fue al mercado esta mañana.',
+    'Las margaritas le van a alegrar mucho la casa.',
+    '¿Cuántas plantas tiene en su patio?',
+  ];
+  const datos = persona('P-0012', 'Carmen', ['compartir_familiar']);
+  Object.assign(datos.voz, { voz_a_texto: true, voz_de_cochi: true });
+  datos.platica.responder = () => ({ respuesta: LARGA.join(' ') });
+  const api = crearApiFalsa(datos);
+  const u = await abrirPlatica();
+  await waitFor(() => expect(reproductores).toHaveLength(1)); // el saludo
+  await u.type(screen.getByLabelText(t.escribir), 'Fui al mercado y compré margaritas');
+  await u.press(screen.getByLabelText(t.enviar));
+  await waitFor(() => expect(reproductores).toHaveLength(2)); // ya suena la primera oración
+  const textos = () => pedidas(api).slice(1).map(l => (l.cuerpo as { texto: string }).texto);
+  await waitFor(() => expect(textos()).toEqual([LARGA[0], LARGA[1]])); // la segunda se pidió mientras suena la primera
+  await act(async () => reproductores[1].terminar());
+  await waitFor(() => expect(reproductores).toHaveLength(3));
+  await waitFor(() => expect(textos()).toEqual(LARGA));
+  await act(async () => reproductores[2].terminar());
+  await waitFor(() => expect(reproductores).toHaveLength(4));
+  expect(reproductores[3].play).toHaveBeenCalled();
+});
+
+test('si se calla a Cochi a media respuesta, ya no suenan las oraciones que faltaban', async () => {
+  const datos = persona('P-0012', 'Carmen', ['compartir_familiar']);
+  Object.assign(datos.voz, { voz_a_texto: true, voz_de_cochi: true });
+  datos.platica.responder = () => ({ respuesta: 'Qué bonito que fue al mercado esta mañana. Las margaritas le van a alegrar mucho la casa.' });
+  crearApiFalsa(datos);
+  microfono.permiso = { granted: true, canAskAgain: true };
+  const u = await abrirPlatica();
+  await waitFor(() => expect(reproductores).toHaveLength(1));
+  await u.type(screen.getByLabelText(t.escribir), 'Fui al mercado');
+  await u.press(screen.getByLabelText(t.enviar));
+  await waitFor(() => expect(reproductores).toHaveLength(2));
+  await u.press(screen.getByLabelText(formatear(t.microfono.hablarEtiqueta, { asistente: ASSISTANT_NAME }))); // calla a Cochi
+  await screen.findByLabelText(t.microfono.escuchandoEtiqueta);
+  expect(reproductores[1].remove).toHaveBeenCalled();
+  await act(async () => reproductores[1].terminar()); // aunque el audio avisara que terminó
+  expect(reproductores).toHaveLength(2);
+});
+
 describe('elegir la voz de Cochi en Ajustes', () => {
   const v = copy.ajustes.vozCochi;
   const MUESTRA = formatear(v.muestra, { asistente: ASSISTANT_NAME });
