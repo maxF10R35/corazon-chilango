@@ -9,28 +9,84 @@
   "saludo_recordatorio": "¡Buenas noches, {nombre}! Son las {hora}: hora de {medicamento}. ¿Ya se la tomó? Y cuénteme, ¿cómo estuvo hoy?",
   "respuestas_por_senal": {
     "tranquilidad": [
-      "Qué bueno escucharle. ¿Qué fue lo que más disfrutó hoy?"
+      "Qué bueno escucharle. ¿Qué fue lo que más disfrutó hoy?",
+      "Me da gusto que haya tenido un día tranquilo. ¿Qué hizo esta mañana?",
+      "Qué bien que se sienta en calma. ¿Hubo algo que le hiciera sonreír?",
+      "Así da gusto platicar. ¿Cómo estuvo su comida de hoy?",
+      "Suena a un buen día. ¿Platicó con alguien hoy?",
+      "Qué gusto oír que está a gusto. ¿Qué tiene pensado hacer más tarde?",
+      "Me alegra que todo esté en orden. ¿Qué le gustaría hacer mañana?",
+      "Qué bonito tener días así. ¿Qué es lo que más le gusta de su casa?"
     ],
     "alegria": [
-      "Me da gusto. Cuénteme más, ¿con quién compartió ese momento?"
+      "Me da gusto. Cuénteme más, ¿con quién compartió ese momento?",
+      "¡Qué alegría! ¿Qué fue lo que pasó?",
+      "Qué gusto me da oírle así. ¿Quién más se enteró de la noticia?",
+      "Eso suena muy bien. ¿Cómo lo celebró?",
+      "Me contagia su alegría. ¿Qué fue lo mejor del día?",
+      "Qué buena noticia. ¿A quién le gustaría contárselo?",
+      "Así da gusto empezar la plática. ¿Qué le puso de tan buen humor?",
+      "Me alegra mucho escucharle así. ¿Qué le gustaría repetir de este día?"
     ],
     "nostalgia": [
-      "Se nota que es un recuerdo importante. ¿Cómo era su vida en ese tiempo?"
+      "Se nota que es un recuerdo importante. ¿Cómo era su vida en ese tiempo?",
+      "Qué bonito recuerdo. ¿Quién estaba con usted en ese momento?",
+      "Esos recuerdos se guardan en el corazón. ¿Qué es lo que más extraña de esa época?",
+      "Me gusta que me lo cuente. ¿Dónde vivía entonces?",
+      "Se oye que fue un tiempo especial. ¿Qué música se escuchaba en esos años?",
+      "Los recuerdos nos acompañan. ¿Guarda alguna foto de ese momento?",
+      "Qué historia tan bonita. ¿A quién de su familia le ha contado esto?",
+      "Gracias por compartir ese recuerdo. ¿Qué le enseñó esa etapa de su vida?"
     ],
     "tristeza": [
-      "Gracias por contármelo. Hay días que pesan. ¿Ya pudo platicar esto con alguien de su familia?"
+      "Gracias por contármelo. Hay días que pesan. ¿Ya pudo platicar esto con alguien de su familia?",
+      "Siento que hoy sea un día difícil. Aquí estoy para escucharle. ¿Qué es lo que más le pesa?",
+      "Tiene derecho a sentirse así, y gracias por decírmelo. ¿Hay alguien con quien le gustaría hablar hoy?",
+      "Lamento que se sienta así. ¿Pasó algo que le haya puesto de este modo?",
+      "Le escucho con calma; no tiene que apurarse. ¿Qué le ayudaría un poco hoy?",
+      "Gracias por confiarme cómo se siente. ¿Hay algo que otras veces le haya ayudado en días así?",
+      "No tiene que cargar esto sin compañía. ¿A quién le gustaría llamar hoy?",
+      "Qué bueno que me lo cuenta; a veces platicarlo aligera un poco. ¿Qué le gustaría contarme?"
     ],
     "soledad": [
-      "Entiendo, sentirse así es difícil. ¿Con quién le gustaría platicar esta semana?"
+      "Entiendo, sentirse así es difícil. ¿Con quién le gustaría platicar esta semana?",
+      "Gracias por decírmelo; la soledad pesa. ¿Hay alguien a quien le gustaría ver pronto?",
+      "Aquí estoy para platicar con usted. ¿Hay algún vecino o amistad con quien se lleve bien?",
+      "Entiendo que los días se sientan largos. ¿Le gustaría que pensáramos a quién llamar?",
+      "Es difícil sentirse sin compañía. ¿A quién extraña más en estos días?",
+      "Me da gusto que platique conmigo. ¿Hay algún lugar cerca donde se junte gente que usted conozca?",
+      "Su compañía también es valiosa para otros. ¿A quién podría llamar hoy para saludar?",
+      "Le escucho. ¿Qué actividad le gustaba hacer con otras personas?"
     ],
     "inquietud": [
-      "Le escucho. ¿Qué es lo que más le está dando vueltas en la cabeza?"
+      "Le escucho. ¿Qué es lo que más le está dando vueltas en la cabeza?",
+      "Se oye que algo le preocupa. ¿Me cuenta qué es?",
+      "Gracias por decírmelo. ¿Hay algo que le preocupe para estos días?",
+      "Vamos por partes, con calma. ¿Qué es lo primero que le inquieta?",
+      "Entiendo que esté pendiente. ¿Hay alguien que le pueda ayudar con eso?",
+      "A veces ayuda decirlo en voz alta. ¿Qué es lo que le tiene así?",
+      "Le acompaño mientras lo platica. ¿Desde cuándo trae esa preocupación?",
+      "Respire con calma, aquí estoy. ¿Qué le ayudaría a sentirse con más calma hoy?"
     ],
     "enojo": [
-      "Tiene razón en sentirse así si algo no salió bien. ¿Qué pasó?"
+      "Tiene razón en sentirse así si algo no salió bien. ¿Qué pasó?",
+      "Se oye que algo le molestó. ¿Me cuenta qué fue?",
+      "Es válido enojarse. ¿Qué fue lo que pasó?",
+      "Gracias por decírmelo con confianza. ¿Qué le hizo sentir así?",
+      "Entiendo su molestia. ¿Ya pudo hablarlo con esa persona?",
+      "Le escucho; desahogarse también ayuda. ¿Qué fue lo que más le molestó?",
+      "A veces las cosas no salen como uno quiere. ¿Qué le gustaría que pasara ahora?",
+      "Tómese su tiempo para contarlo. ¿Cómo se siente ahora que lo dice?"
     ],
     "inconcluso": [
-      "Le escucho. ¿Me cuenta un poco más?"
+      "Le escucho. ¿Me cuenta un poco más?",
+      "Aquí estoy. ¿Qué más pasó?",
+      "Le sigo con atención. ¿Y luego qué pasó?",
+      "Cuénteme con calma, tengo tiempo.",
+      "Me interesa lo que me cuenta. ¿Cómo se sintió con eso?",
+      "Ajá, le escucho. ¿Qué más me puede contar?",
+      "Siga, por favor; me gusta platicar con usted.",
+      "Entiendo. ¿Qué pensó usted en ese momento?"
     ]
   },
   "respuestas_por_tema": {
@@ -101,8 +157,26 @@
   "sin_consentimiento_cierre": "Hoy solo vamos a platicar; no guardaré nada. Le notificaré a su familiar para que le ayude a activar de nuevo sus permisos.",
   "cierre": "Fue un gusto platicar con usted, {nombre}. Guardé solo cómo se sintió hoy, no lo que me contó. Aquí estoy cuando quiera platicar.",
   "cierre_sin_guardar": "Fue un gusto platicar con usted, {nombre}. De esta plática no guardé nada.",
-  "respaldo": "Le escucho. ¿Me cuenta un poco más?",
-  "sin_consentimiento_reaccion": "Le escucho. Cuénteme más, si quiere.",
+  "respaldo": [
+    "Le escucho. ¿Me cuenta un poco más?",
+    "Aquí estoy, le escucho. ¿Qué más me quiere contar?",
+    "Cuénteme con calma; tengo tiempo para platicar.",
+    "Le sigo con atención. ¿Cómo sigue la historia?",
+    "Me gusta escucharle. ¿Qué más pasó?",
+    "Siga, por favor. ¿Cómo se sintió con eso?",
+    "Le escucho con gusto. ¿Qué le gustaría platicar ahora?",
+    "Aquí sigo. ¿Me cuenta un poco más de eso?"
+  ],
+  "sin_consentimiento_reaccion": [
+    "Le escucho. Cuénteme más, si quiere.",
+    "Aquí estoy para escucharle.",
+    "Le escucho con atención. Siga, si gusta.",
+    "Gracias por contármelo. ¿Qué más pasó?",
+    "Cuénteme con calma, aquí sigo.",
+    "Le sigo. ¿Cómo se sintió con eso?",
+    "Me gusta platicar con usted. Siga, por favor.",
+    "Entiendo. ¿Hay algo más que quiera contarme?"
+  ],
   "frases_sugeridas_demo": [
     "Amanecí tranquila, salí a caminar al jardín.",
     "Me siento solo, nadie me visita.",
@@ -113,5 +187,6 @@
     "Ya no quiero compartir mis datos.",
     "Quiero agregar a alguien a mi lista.",
     "Hasta luego, Cochi."
-  ]
+  ],
+  "_nota_variantes": "P16: 8 variantes por señal, para el respaldo y para la reacción sin consentimiento (decisión del equipo, 26/11). Se usan en orden y sin repetirse en la misma plática; la sesión solo recuerda qué número toca. La primera es la de siempre."
 }

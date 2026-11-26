@@ -115,3 +115,67 @@ def test_mientras_dura_el_nivel_inminente_cada_turno_repite_la_guia_de_seguridad
     )
     assert "vaya a otro lugar de la casa" in texto and "911" in texto and "contésteles" in texto
     assert LINEA not in texto and menciones == 2
+
+
+# --- Variedad (P16, decisión del equipo del 26/11) ---------------------------------------------------------------
+
+import json  # noqa: E402
+import re  # noqa: E402
+
+from app.archivos_semilla import leer_json_semilla  # noqa: E402
+from app.conversation.guion import TRANQUILAS  # noqa: E402
+from app.models.enums import Etiqueta  # noqa: E402
+
+GUION = leer_json_semilla("conversacion_guion.json")
+CON_VARIANTES = {
+    **{f"respuestas_por_senal.{k}": v for k, v in GUION["respuestas_por_senal"].items()},
+    "respaldo": GUION["respaldo"],
+    "sin_consentimiento_reaccion": GUION["sin_consentimiento_reaccion"],
+}
+TUTEO = re.compile(r"\b(tú|te|ti|tu|tus|cuéntame|dime|platícame|quieres|puedes|estás|tienes|sientes)\b", re.I)
+OFRECE_AVISAR = re.compile(r"(quiere|le gustaría) que (le )?(avise|diga|llame)|le aviso a", re.I)
+
+
+def test_cada_senal_el_respaldo_y_sin_consentimiento_tienen_8_variantes_distintas():
+    for clave, lista in CON_VARIANTES.items():
+        assert len(lista) == 8, clave
+        assert len(set(lista)) == 8, clave
+
+
+def test_las_variantes_pasan_el_filtro_hablan_de_usted_y_no_ofrecen_avisar():
+    for clave, lista in CON_VARIANTES.items():
+        for frase in lista:
+            assert es_segura(frase), (clave, frase)
+            assert not TUTEO.search(frase), (clave, frase)
+            assert not OFRECE_AVISAR.search(frase), (clave, frase)  # regla 5c
+            assert len(frase) <= 110, (clave, frase)  # frases cortas: se escuchan por voz
+
+
+def test_las_senales_tranquilas_tienen_reaccion_antes_de_la_pregunta():
+    """El guion usa la reacción y agrega un tema del banco: cada variante necesita texto antes de «¿»."""
+    for senal in TRANQUILAS:
+        for frase in GUION["respuestas_por_senal"][senal.value.replace("í", "i")]:
+            assert frase.split("¿")[0].strip(), frase
+
+
+def test_en_una_platica_no_se_repite_una_frase_hasta_usar_las_8():
+    vueltas: dict[str, int] = {}
+    dichas = [g.variante("respuestas_por_senal.inconcluso", vueltas) for _ in range(9)]
+    assert len(set(dichas[:8])) == 8
+    assert dichas[8] == dichas[0]  # después de la octava vuelve a empezar
+    assert vueltas == {"respuestas_por_senal.inconcluso": 9}
+
+
+def test_la_primera_variante_es_la_de_siempre_y_texto_devuelve_la_primera():
+    assert g.texto("respaldo") == "Le escucho. ¿Me cuenta un poco más?"
+    assert g.variante("respaldo", {}) == "Le escucho. ¿Me cuenta un poco más?"
+
+
+def test_cada_categoria_lleva_su_propia_cuenta():
+    vueltas: dict[str, int] = {}
+    inconclusa = clasificar("mmm pues no sé")
+    primera, _ = g.respuesta(inconclusa, 0, vueltas)
+    segunda, _ = g.respuesta(inconclusa, 0, vueltas)
+    assert primera != segunda
+    sin_consentimiento, _ = g.respuesta(None, 0, vueltas)
+    assert sin_consentimiento == GUION["sin_consentimiento_reaccion"][0]

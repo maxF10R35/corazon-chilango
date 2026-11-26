@@ -335,3 +335,15 @@ def test_sin_familiares_autorizados_cochi_explica_donde_agregar(bd, servicio):
 def test_sin_permiso_de_compartir_no_se_pide_nada(bd, servicio):
     _, (turno,) = platicar(bd, servicio, "P-0021", "Agrega a mi nieta Fer.")
     assert "no está en su lista" not in turno.respuesta and r5(bd) == []
+
+
+def test_sin_ia_el_guion_no_repite_la_respuesta_en_la_misma_platica(bd, servicio):
+    """P16: con 8 variantes por señal, 8 turnos que no se entienden reciben 8 respuestas distintas; la memoria de
+    la sesión solo lleva números (qué variante toca)."""
+    inicio = servicio.iniciar(bd, "P-0007")
+    respuestas = [servicio.turno(bd, inicio.sesion_id, "P-0007", "mmm pues no sé").respuesta for _ in range(8)]
+    assert len(set(respuestas)) == 8
+    (estado,) = [e for e in servicio.estados_en_memoria() if e.id == inicio.sesion_id]
+    assert all(isinstance(v, int) for v in estado.vueltas.values())
+    otra = servicio.iniciar(bd, "P-0012")
+    assert servicio.turno(bd, otra.sesion_id, "P-0012", "mmm pues no sé").respuesta == respuestas[0]  # cada plática empieza igual

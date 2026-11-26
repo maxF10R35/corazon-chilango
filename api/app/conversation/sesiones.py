@@ -38,7 +38,7 @@ from ..models.enums import (
 )
 from . import crisis
 from .. import repositorio as repo
-from .filtro_salida import filtrar
+from .filtro_salida import es_segura
 from .guion import GuionDemo
 
 
@@ -116,6 +116,7 @@ class EstadoSesion:
     pendiente: _Pendiente | None = None
     revoco: bool = False
     pregunta_directa_hecha: bool = False
+    vueltas: dict[str, int] = field(default_factory=dict)  # qué variante del guion toca (números, nunca texto)
 
 
 class ServicioConversacion:
@@ -204,9 +205,11 @@ class ServicioConversacion:
             respuesta = self._con_pregunta_directa(estado, crisis_turno, resultado, respuesta)
 
         db.commit()
-        respaldo = self._guion.texto("respaldo")
+        dicho = respuesta.respuesta
+        if not es_segura(dicho):  # capa 4: si el filtro la rechaza, una frase de respaldo que no se repita
+            dicho = self._guion.variante("respaldo", estado.vueltas)
         return RespuestaTurno(
-            filtrar(respuesta.respuesta, respaldo),
+            dicho,
             respuesta.modo_crisis,
             respuesta.nivel_crisis,
             respuesta.banner,
@@ -365,7 +368,7 @@ class ServicioConversacion:
         return RespuestaTurno(texto, False, respuesta.nivel_crisis, respuesta.banner, False)
 
     def _platicar(self, estado: EstadoSesion, resultado: ResultadoTurno | None) -> RespuestaTurno:
-        texto, uso_tema = self._guion.respuesta(resultado, estado.indice_tema)
+        texto, uso_tema = self._guion.respuesta(resultado, estado.indice_tema, estado.vueltas)
         if uso_tema:
             estado.indice_tema += 1
         return RespuestaTurno(texto, False, NivelCrisis.NINGUNO.value)
