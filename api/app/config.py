@@ -23,6 +23,16 @@ class Settings(BaseSettings):
     voz_url: str = "http://voz:8100"
     voz_timeout_s: float = 30.0
     voz_max_bytes: int = 10_000_000  # el mismo límite que el servicio de voz
+    # IA en la plática (P16, docs/08 §2): apagada por omisión; la defensa usa el guion. La clave solo en api/.env.
+    cochi_ia: bool = False
+    anthropic_api_key: str = ""
+    ia_modelo_cochi: str = "claude-sonnet-5-5"
+    ia_modelo_clasificador: str = "claude-haiku-5-5"
+    ia_espera_cochi_s: float = 8.0  # ⚙ si Claude tarda más, contesta el guion
+    ia_espera_clasificador_s: float = 5.0  # ⚙ si tarda más, clasifica el de palabras clave
+    ia_tope_usd: float = 3.50  # ⚙ tope de gasto (decisión del 26/11); al llegar, la IA se apaga sola
+    ia_historial_turnos: int = 6  # ⚙ turnos de la plática en curso que recibe Cochi (solo en memoria)
+    prompts_dir: str = "../prompts"
 
     @property
     def cors_origenes(self) -> list[str]:

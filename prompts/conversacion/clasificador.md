@@ -1,6 +1,7 @@
-# Prompt del clasificador con IA (ClasificadorLLM, futuro)
+# Prompt del clasificador con IA (Claude Haiku 5.5, P16)
 
-Uso: segunda opinión del clasificador por turno. La salida se **valida contra el esquema** (pydantic); si no es JSON
+Uso: `api/app/conversation/ia.py` (`MotorIA.clasificar`, P16) aporta la señal; la intención la sigue decidiendo
+`ClasificadorPalabrasClave`, para que la IA nunca dispare una acción. La salida se **valida contra el esquema** (pydantic); si no es JSON
 válido o no cumple el esquema → se usa `ClasificadorPalabrasClave`. `posible_crisis=true` no sube el nivel de R4 ni
 crea alerta: sensibiliza el léxico el resto de la plática y activa la pregunta directa (decisión del equipo, 24/11);
 nunca anula la capa determinista.

@@ -226,8 +226,8 @@ class ClasificadorPalabrasClave:
 
 
 class ClasificadorLLM:
-    """Futuro: prompts/conversacion/clasificador.md con salida JSON validada; si falla, se usa
-    ClasificadorPalabrasClave. `posible_crisis` no sube el nivel de R4: sensibiliza el léxico y activa la pregunta
+    """Marcador del dominio. Desde P16 el clasificador con IA vive en `conversation/ia.py` (`MotorIA.clasificar`),
+    fuera del dominio porque llama a un servicio externo; si falla, se usa ClasificadorPalabrasClave. `posible_crisis` no sube el nivel de R4: sensibiliza el léxico y activa la pregunta
     directa (decisión del equipo, 24/11, docs/08 §2)."""
 
     def clasificar(self, texto: str) -> ResultadoTurno:

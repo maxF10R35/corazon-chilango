@@ -1,6 +1,7 @@
 # Prompt de sistema · Cochi (modo normal)
 
-Uso: `ConversacionLLM` (futuro). Se arma en `api/app/conversation/prompt_cochi.py` sustituyendo las variables.
+Uso: Cochi con Claude Sonnet 5.5 (P16). Se arma en `api/app/conversation/ia.py` (`sistema_cochi`) sustituyendo las
+variables, con los rasgos también seudonimizados.
 En **modo crisis no se usa**: el sistema responde con `conversacion_guion.json → crisis`.
 Todo cambio a este prompt se vuelve a evaluar con `data/eval/casos_conversacion.json`.
 

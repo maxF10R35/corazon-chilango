@@ -3,11 +3,21 @@
 PRIVACIDAD (regla 1 de CLAUDE.md): el texto de cada turno solo vive dentro de `turno()`. En memoria
 se guardan únicamente valores cerrados (etiqueta, confianza, subseñales, nivel de crisis, reglas que se
 cumplieron, ids). Nada de texto se escribe en la BD, en logs ni en respuestas que no sean las del guion.
+Excepción aprobada el 26/11 (P16): con la IA prendida, los últimos ⚙ 6 turnos de la plática en curso viven en
+memoria seudonimizados, para que Cochi tenga contexto; se borran al terminar o al purgar la plática.
+
+IA (P16, docs/08 §2): la intención (avisos, revocar, agregar) la sigue decidiendo el clasificador de palabras clave:
+la IA conversa y aporta la señal, pero nunca dispara una acción. Si la IA falla, el guion y el clasificador de
+palabras clave.
 """
 
+import json
 import time
 import uuid
+from collections import deque
 from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import TimeoutError as EsperaAgotada
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -19,11 +29,13 @@ from ..domain.clasificacion import etiqueta_de_sesion
 from ..domain.clasificador import Clasificador, ClasificadorPalabrasClave, ResultadoTurno, Tema
 from ..domain.config_reglas import cargar_config
 from ..domain.contexto import ContextoPersona
-from ..domain.familiares import CasoMencion, nombre_para_agregar, nombre_suelto, resolver_mencion
+from ..config import get_settings
+from ..domain.familiares import CasoMencion, FamiliarConocido, nombre_para_agregar, nombre_suelto, resolver_mencion
 from ..domain.intenciones import Intencion, es_confirmacion
 from ..domain.lexico_crisis import NivelCrisis, evaluar_turno
 from ..domain.reglas import Disparo, aplicar_disparo, evaluar_reglas
 from ..domain.revocacion import revocar_compartir
+from ..domain.seudonimos import Seudonimizado, contexto_familiares, reidentificar, seudonimizar
 from ..domain.vinculos import Decision, decidir
 from ..models import EventoTecnico, Sesion
 from ..models.enums import (
@@ -40,6 +52,11 @@ from . import crisis
 from .. import repositorio as repo
 from .filtro_salida import es_segura
 from .guion import GuionDemo
+from .ia import MARCA_CRISIS, Clasificacion, MotorIA, prompt_clasificador, revisar_respuesta, sistema_cochi
+
+# Intenciones que disparan una acción: con ellas no se le pide respuesta a la IA (contesta el guion).
+_ACCIONES = frozenset({Intencion.REVOCAR, Intencion.AGREGAR_CONTACTO, Intencion.R1_SOLICITUD_AVISO})
+_HILOS = ThreadPoolExecutor(max_workers=4, thread_name_prefix="cochi-ia")
 
 
 class SesionNoEncontrada(LookupError):
@@ -93,6 +110,21 @@ class _Pendiente:
 
 
 @dataclass
+class _ContextoIA:
+    """Solo con la IA prendida y mientras dura la plática (decisión del 26/11). Los nombres reales vienen de la BD
+    y solo sirven para cambiarlos por fichas; el historial ya está seudonimizado."""
+
+    nombres: list[str]
+    familiares: list[FamiliarConocido]
+    sistema: str
+    diccionario: str
+    historial: deque = field(default_factory=deque)
+
+    def seudonimizar(self, texto: str) -> Seudonimizado:
+        return seudonimizar(texto, self.nombres, self.familiares)
+
+
+@dataclass
 class EstadoSesion:
     """Lo único que se recuerda de una plática mientras dura. Sin texto."""
 
@@ -117,6 +149,9 @@ class EstadoSesion:
     revoco: bool = False
     pregunta_directa_hecha: bool = False
     vueltas: dict[str, int] = field(default_factory=dict)  # qué variante del guion toca (números, nunca texto)
+    ia: _ContextoIA | None = None
+    sospecha_cochi: bool = False  # Cochi respondió [CRISIS] en este turno (#30)
+    modelo_clasificador: str | None = None  # si la IA clasificó algún turno (para la versión de la sesión)
 
 
 class ServicioConversacion:
@@ -125,9 +160,11 @@ class ServicioConversacion:
         clasificador: Clasificador | None = None,
         guion: GuionDemo | None = None,
         tiempo: Callable[[], float] = time.monotonic,
+        ia: MotorIA | None = None,
     ):
         self._clasificador = clasificador or ClasificadorPalabrasClave()
         self._guion = guion or GuionDemo()
+        self.ia = ia or MotorIA()
         self._tiempo = tiempo  # tiempo real transcurrido (no es la hora del día)
         self._sesiones: dict[str, EstadoSesion] = {}
         minutos = leer_json_semilla("config_reglas.json")["conversacion"]["inactividad_max_min"]
@@ -168,6 +205,8 @@ class ServicioConversacion:
             ultima_actividad=self._tiempo(),
         )
         self._sesiones[estado.id] = estado
+        if consentimiento and (self.ia.cochi_activa or self.ia.clasificador_activo):
+            estado.ia = self._contexto_ia(db, ctx, estado, ahora)
         saludo = self._guion.saludo(estado.nombre, ahora)
         # D10: un contacto nuevo que ya activó su cuenta espera que la persona lo autorice por voz.
         por_autorizar = [v for v in ctx.vinculos if v.estado == EstadoVinculo.ACEPTADO]
@@ -180,15 +219,42 @@ class ServicioConversacion:
             estado.id, saludo, consentimiento, estado.pendiente is not None, self._guion.frases_sugeridas()
         )
 
+    def _contexto_ia(self, db: Session, ctx: ContextoPersona, estado: EstadoSesion, ahora: datetime) -> _ContextoIA | None:
+        nombres = list(dict.fromkeys([estado.nombre, ctx.persona.nombre_pila]))
+        familiares = repo.familiares_conocidos(db, ctx, ahora)
+        ficha = repo.ficha_confirmada(db, estado.persona_id)
+        try:
+            sistema = sistema_cochi(ficha, lambda t: seudonimizar(t, nombres, familiares).texto)
+        except (OSError, ValueError):  # sin los prompts no hay IA en esta plática
+            self.ia.contabilidad.respaldo("sin_prompts")
+            return None
+        diccionario = seudonimizar(ficha.get("diccionario_personal", "(vacío)"), nombres, familiares).texto
+        maximo = 2 * get_settings().ia_historial_turnos
+        return _ContextoIA(nombres, familiares, sistema, diccionario, deque(maxlen=maximo))
+
     def turno(self, db: Session, sesion_id: str, persona_id: str, texto: str) -> RespuestaTurno:
         estado = self._obtener(sesion_id, persona_id)
         ahora, config = clock.ahora(), cargar_config()
         ctx = repo.cargar_contexto(db, estado.persona_id)
+        seud = estado.ia.seudonimizar(texto) if estado.ia is not None else None
 
         # Capa 1: crisis, siempre y antes de clasificar (regla 5).
         crisis_turno = evaluar_turno(texto, estado.nivel_crisis, estado.sensibilizada)
-        # Capa 2: clasificador, solo con consentimiento (regla 2).
+        # Capa 2: clasificador, solo con consentimiento (regla 2). La intención siempre es la de palabras clave.
         resultado = self._clasificador.clasificar(texto) if estado.consentimiento else None
+        cochi_ia = None
+        if resultado is not None and seud is not None:
+            # Cochi con IA se pide de una vez, en paralelo con el clasificador, si el turno va a ser plática libre.
+            libre = (
+                crisis_turno.nivel == NivelCrisis.NINGUNO
+                and estado.nivel_crisis == NivelCrisis.NINGUNO
+                and estado.pendiente is None
+                and resultado.intencion not in _ACCIONES
+            )
+            if libre and self.ia.puede("cochi"):
+                mensajes = [*estado.ia.historial, {"role": "user", "content": seud.texto}]
+                cochi_ia = _HILOS.submit(self.ia.responder, estado.ia.sistema, mensajes)
+            resultado = self._clasificar_con_ia(estado, seud, resultado)
         self._registrar_turno(estado, crisis_turno.sensibiliza, resultado)
 
         # El nivel lo decide solo la capa 1. La «posible crisis» del clasificador con IA no lo sube: sensibiliza el
@@ -201,13 +267,17 @@ class ServicioConversacion:
             texto_respuesta = self._turno_en_crisis(db, ctx, estado, nivel, crisis_turno, resultado)
             respuesta = RespuestaTurno(texto_respuesta, True, nivel.value)
         else:
-            respuesta = self._turno_normal(db, ctx, estado, texto, resultado)
+            respuesta = self._turno_normal(db, ctx, estado, texto, resultado, (cochi_ia, seud))
             respuesta = self._con_pregunta_directa(estado, crisis_turno, resultado, respuesta)
 
         db.commit()
         dicho = respuesta.respuesta
         if not es_segura(dicho):  # capa 4: si el filtro la rechaza, una frase de respaldo que no se repita
+            self.ia.contabilidad.marca("filtro")
             dicho = self._guion.variante("respaldo", estado.vueltas)
+        if estado.ia is not None and seud is not None and nivel == NivelCrisis.NINGUNO:
+            estado.ia.historial.append({"role": "user", "content": seud.texto})
+            estado.ia.historial.append({"role": "assistant", "content": estado.ia.seudonimizar(dicho).texto})
         return RespuestaTurno(
             dicho,
             respuesta.modo_crisis,
@@ -219,13 +289,17 @@ class ServicioConversacion:
     def terminar(self, db: Session, sesion_id: str, persona_id: str) -> RespuestaCierre:
         estado = self._obtener(sesion_id, persona_id)
         del self._sesiones[sesion_id]
+        estado.ia = None  # el historial de la plática se va con ella
         ahora, config = clock.ahora(), cargar_config()
         en_crisis = estado.nivel_crisis != NivelCrisis.NINGUNO
         banner = None
 
         if estado.consentimiento:
             ctx = repo.cargar_contexto(db, estado.persona_id)
-            sesion = self._consolidar(estado, config.version_clasificador)
+            version = config.version_clasificador
+            if estado.modelo_clasificador:
+                version = f"{version}+{estado.modelo_clasificador}"
+            sesion = self._consolidar(estado, version)
             db.add(sesion)
             db.flush()
             for disparo in evaluar_reglas(ctx, ahora, config, sesion_nueva=sesion):
@@ -337,7 +411,7 @@ class ServicioConversacion:
         estado.nivel_crisis = nivel
         return texto
 
-    def _turno_normal(self, db, ctx, estado, texto, resultado) -> RespuestaTurno:
+    def _turno_normal(self, db, ctx, estado, texto, resultado, cochi_ia=(None, None)) -> RespuestaTurno:
         normal = NivelCrisis.NINGUNO.value
         if estado.pendiente is not None:
             atendido = self._resolver_pendiente(db, ctx, estado, texto)
@@ -350,7 +424,7 @@ class ServicioConversacion:
             return self._agregar(db, ctx, estado, texto)
         if resultado is not None and resultado.intencion == Intencion.R1_SOLICITUD_AVISO:
             return self._r1(db, ctx, estado, texto)
-        return self._platicar(estado, resultado)
+        return self._platicar(estado, resultado, cochi_ia)
 
     def _con_pregunta_directa(self, estado, crisis_turno, resultado, respuesta) -> RespuestaTurno:
         """Regla aprobada en P13: si la plática se vuelve sensible ("nadie me necesita") o aparece una frase
@@ -359,7 +433,8 @@ class ServicioConversacion:
         Preguntar no aumenta el riesgo (Blades et al., 2018). Desde el 24/11 también la activa la «posible crisis»
         del clasificador con IA (docs/08 §2)."""
         percepcion = resultado is not None and Subsenal.PERCEPCION_DE_CARGA in resultado.subsenales
-        sospecha_ia = resultado is not None and resultado.posible_crisis
+        sospecha_ia = (resultado is not None and resultado.posible_crisis) or estado.sospecha_cochi
+        estado.sospecha_cochi = False
         disparador = crisis_turno.sensibiliza or crisis_turno.coincide_sensible or percepcion or sospecha_ia
         if not disparador or estado.pregunta_directa_hecha or respuesta.esperando_confirmacion:
             return respuesta
@@ -367,11 +442,55 @@ class ServicioConversacion:
         texto = f"{respuesta.respuesta} {self._guion.texto('crisis.pregunta_ideas')}"
         return RespuestaTurno(texto, False, respuesta.nivel_crisis, respuesta.banner, False)
 
-    def _platicar(self, estado: EstadoSesion, resultado: ResultadoTurno | None) -> RespuestaTurno:
+    def _platicar(self, estado: EstadoSesion, resultado: ResultadoTurno | None, cochi_ia=(None, None)) -> RespuestaTurno:
+        futuro, seud = cochi_ia
+        if futuro is not None:
+            dicho = self._respuesta_ia(estado, futuro, seud)
+            if dicho is not None:
+                return RespuestaTurno(dicho, False, NivelCrisis.NINGUNO.value)
         texto, uso_tema = self._guion.respuesta(resultado, estado.indice_tema, estado.vueltas)
         if uso_tema:
             estado.indice_tema += 1
         return RespuestaTurno(texto, False, NivelCrisis.NINGUNO.value)
+
+    def _respuesta_ia(self, estado: EstadoSesion, futuro: Future, seud: Seudonimizado) -> str | None:
+        """La respuesta de Cochi con IA ya con nombres, o None para que conteste el guion."""
+        try:
+            crudo = futuro.result(timeout=get_settings().ia_espera_cochi_s + 1)
+        except EsperaAgotada:
+            self.ia.contabilidad.respaldo("cochi_tiempo")
+            return None
+        if crudo is None:
+            return None
+        if MARCA_CRISIS in crudo:
+            # #30: el mismo trato que la «posible crisis»: sensibiliza el léxico y activa la pregunta directa.
+            self.ia.contabilidad.marca("marca_crisis")
+            estado.sensibilizada = True
+            estado.sospecha_cochi = True
+            return None
+        motivo = revisar_respuesta(crudo)
+        if motivo is not None:
+            self.ia.contabilidad.respaldo(f"cochi_{motivo}")
+            return None
+        return reidentificar(crudo, seud.mapa)
+
+    def _clasificar_con_ia(self, estado: EstadoSesion, seud: Seudonimizado, base: ResultadoTurno) -> ResultadoTurno:
+        """La señal de Claude Haiku; la intención, la de palabras clave. Si falla, el resultado de palabras clave."""
+        if not self.ia.puede("clasificador"):
+            return base
+        prompt = prompt_clasificador(
+            seud.texto,
+            estado.nivel_crisis.value,
+            estado.sensibilizada,
+            json.dumps(contexto_familiares(estado.ia.familiares), ensure_ascii=False),
+            estado.ia.diccionario,
+        )
+        clasificacion = self.ia.clasificar(prompt)
+        if clasificacion is None:
+            return base
+        modelo = get_settings().ia_modelo_clasificador
+        estado.modelo_clasificador = modelo
+        return _combinar(base, clasificacion, modelo)
 
     def _r1(self, db, ctx: ContextoPersona, estado: EstadoSesion, texto: str) -> RespuestaTurno:
         ahora = clock.ahora()
@@ -537,3 +656,15 @@ def _senal(turno: tuple[Etiqueta, Confianza]) -> Etiqueta:
 
 
 servicio = ServicioConversacion()
+
+
+def _combinar(base: ResultadoTurno, c: Clasificacion, modelo: str) -> ResultadoTurno:
+    return ResultadoTurno(
+        senal=Etiqueta("alegría" if c.senal == "alegria" else c.senal),
+        confianza=Confianza(c.confianza),
+        subsenales=frozenset(Subsenal(x) for x in c.subsenales),
+        temas=frozenset(Tema(x) for x in c.temas),
+        intencion=base.intencion,  # las acciones las decide el clasificador de palabras clave
+        posible_crisis=c.posible_crisis or base.posible_crisis,
+        version=modelo,
+    )

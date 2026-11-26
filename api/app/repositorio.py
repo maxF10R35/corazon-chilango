@@ -115,3 +115,11 @@ def guardar_eventos(db: Session, alerta: Alerta, eventos: Iterable[EventoAlerta]
         evento.alerta_id = alerta.id
         db.add(evento)
     db.add(alerta)
+
+
+def ficha_confirmada(db: Session, persona_id: str) -> dict[str, str]:
+    """Lo que la persona confirmó de sí misma (docs/09 §3): lo único de la ficha que recibe Cochi con IA."""
+    rasgos = db.exec(
+        select(RasgoFicha).where(RasgoFicha.persona_id == persona_id, RasgoFicha.estado == EstadoRasgo.CONFIRMADO)
+    ).all()
+    return {r.campo.value: r.valor for r in rasgos}

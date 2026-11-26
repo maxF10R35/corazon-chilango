@@ -18,14 +18,16 @@ texto del turno (solo en memoria)
  │
  ├─ 2. Clasificador (domain/clasificador.py, interfaz Clasificador)
  │     demo: ClasificadorPalabrasClave (reglas de contexto §3)
- │     futuro: ClasificadorLLM (prompts/conversacion/clasificador.md, salida JSON validada)
+ │     con IA (P16): Claude Haiku 5.5 da la señal (conversation/ia.py, clasificador.md, salida validada);
+ │     la intención sigue siendo la de palabras clave: la IA nunca dispara una acción
  │     → señal, confianza, subseñales, intención, familiar_mencionado, posible_crisis
  │     posible_crisis=true → sensibiliza el léxico el resto de la plática y activa la pregunta directa;
  │     no sube el nivel ni crea alerta (decisión del equipo, 24/11, tras la evaluación de P14: daba 2 a 4 falsas
  │     alarmas por cada 22 turnos tranquilos). El nivel solo lo decide la capa 1
  │
  ├─ 3. Conversación (conversation/proveedor.py, interfaz ProveedorConversacion)
- │     demo: GuionDemo · futuro: ConversacionLLM (prompts/conversacion/cochi_sistema.md)
+ │     demo: GuionDemo · con IA (P16): Claude Sonnet 5.5 en la plática libre (cochi_sistema.md); avisos,
+ │     revocación y confirmaciones siguen con el guion
  │     SOLO en modo normal. En modo crisis usa guion_crisis (textos fijos, se personaliza el nombre)
  │     Si Cochi con IA responde [CRISIS], la marca no se muestra y recibe el mismo trato que posible_crisis:
  │     sensibiliza el léxico y Cochi hace la pregunta directa del guion, sin crear alerta (equipo, 25/11)
@@ -51,6 +53,11 @@ salida después (la respuesta se convierte en voz en el mismo servicio). Ver §8
 - **Sin cambio:** el léxico de crisis va primero, y en crisis solo hablan los textos aprobados. `[CRISIS]` y
   `posible_crisis` sensibilizan el léxico sin crear alerta (#30).
 - **Pruebas con la API real:** tope total de US$3.50 hasta conseguir más créditos.
+- **Medido el 26/11** (`api/tests/eval/eval_cochi_ia.py`, 4 pláticas ficticias y 14 turnos):
+  - Tiempo por turno, con Haiku y Sonnet en paralelo: mediana de 2.3 s y máximo de 5.4 s. Costo: US$0.037.
+  - El control de la regla 5c bloqueó una respuesta que mencionaba el aviso y contestó el guion.
+  - Haiku marcó 2 «posible crisis» y Cochi respondió `[CRISIS]` una vez.
+  - Se encontró el hueco del léxico #36.
 
 ## 3. Reglas de contexto del clasificador (aprendidas en los ejercicios)
 

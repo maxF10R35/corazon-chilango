@@ -18,6 +18,19 @@ def reloj_en_inicio() -> Iterator[None]:
     clock.reiniciar()
 
 
+@pytest.fixture(autouse=True)
+def sin_ia_real(monkeypatch) -> None:
+    """Las pruebas nunca llaman a la API real de Anthropic (cuesta): sin clave y con la IA apagada, aunque api/.env
+    la tenga. Las pruebas de IA inyectan un cliente falso (tests/test_conversacion_ia.py)."""
+    from app.config import get_settings
+    from app.conversation import sesiones
+
+    monkeypatch.setattr(get_settings(), "anthropic_api_key", "")
+    monkeypatch.setattr(get_settings(), "cochi_ia", False)
+    monkeypatch.setattr(sesiones.servicio.ia, "cochi_activa", False)
+    monkeypatch.setattr(sesiones.servicio.ia, "clasificador_activo", False)
+
+
 @pytest.fixture
 def motor():
     motor = create_engine(
