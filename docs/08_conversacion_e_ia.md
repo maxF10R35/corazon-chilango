@@ -57,7 +57,9 @@ salida después (la respuesta se convierte en voz en el mismo servicio). Ver §8
   - Tiempo por turno, con Haiku y Sonnet en paralelo: mediana de 2.3 s y máximo de 5.4 s. Costo: US$0.037.
   - El control de la regla 5c bloqueó una respuesta que mencionaba el aviso y contestó el guion.
   - Haiku marcó 2 «posible crisis» y Cochi respondió `[CRISIS]` una vez.
-  - Se encontró el hueco del léxico #36.
+  - Se encontró el hueco del léxico #36, que se midió con `eval_parafrasis.py`: el léxico no reconoce frases
+    indirectas nuevas (0 de 8), la paráfrasis de Haiku casi no ayuda y la «posible crisis» en una plática
+    sensibilizada sí (detalle en DECISIONES_PENDIENTES #36).
 
 ## 3. Reglas de contexto del clasificador (aprendidas en los ejercicios)
 
