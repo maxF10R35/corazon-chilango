@@ -59,6 +59,9 @@ corazon-chilango/
   sigue disponible.
 - **Clasificador experimental simulado**: determinista por palabras clave, devuelve etiqueta +
   confianza (baja/media/alta) + versión. Detrás de una interfaz para cambiarlo por un LLM después.
+- **IA (P16)**: con el interruptor `COCHI_IA` (apagado por omisión), Cochi conversa con Claude Sonnet 5.5 y el
+  clasificador usa Claude Haiku 5.5. Cochi recibe los últimos ⚙ 6 turnos seudonimizados de la plática en curso, solo
+  en memoria. Si la IA falla, contesta el guion (`docs/08` §2). La clave vive solo en `api/.env`.
 
 ## 3. Reglas no negociables
 

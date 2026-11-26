@@ -38,6 +38,20 @@ texto del turno (solo en memoria)
 Con voz (P15) se agrega una capa 0 antes (voz a texto en nuestro servicio de voz; el audio se descarta) y una
 salida después (la respuesta se convierte en voz en el mismo servicio). Ver §8.
 
+**Con IA (P16, decisiones del equipo del 26/11).**
+- **Interruptor:** `COCHI_IA` está apagado por omisión, y la defensa usa el guion (§6). Prendido, la capa 2 usa
+  Claude Haiku 5.5 y la capa 3 Claude Sonnet 5.5.
+- **Memoria de la plática:** para conversar, Cochi recibe los últimos ⚙ 6 turnos de la misma plática (de la persona
+  y suyos). Viven solo en la memoria de la API, con nombres y apodos cambiados por fichas, y se borran al terminar o
+  al purgar la plática. Nunca recibe pláticas anteriores.
+- **Respaldos:**
+  - Si Claude tarda más de ⚙ 8 s, falla o el filtro de salida (capa 4) rechaza la respuesta, contesta el guion.
+  - Si el clasificador con IA falla, clasifica el de palabras clave.
+  - Si Cochi ofrece avisar a alguien por su cuenta (regla 5c), también contesta el guion.
+- **Sin cambio:** el léxico de crisis va primero, y en crisis solo hablan los textos aprobados. `[CRISIS]` y
+  `posible_crisis` sensibilizan el léxico sin crear alerta (#30).
+- **Pruebas con la API real:** tope total de US$3.50 hasta conseguir más créditos.
+
 ## 3. Reglas de contexto del clasificador (aprendidas en los ejercicios)
 
 | Caso | Ejemplo | Regla |
@@ -99,6 +113,7 @@ Todo cambio de léxico, clasificador o prompt se vuelve a evaluar con el conjunt
 | Demo de la defensa | Guion determinista (sin IA), reproducible |
 | Piloto con personas | Modelo comercial por API con contrato sin retención de datos, ID seudónimo, evaluado con §5. **Elegido (decisión del equipo, 24/11, provisional hasta terminar la revisión humana de las respuestas): Cochi con Claude Sonnet 5.5 y clasificador con Claude Haiku 5.5** (combinación B de la evaluación de P14; ver `BITACORA.md`) |
 | Voz (P15) | Voz a texto con Whisper large-v3-turbo y voz de Cochi con un modelo abierto, en un servicio de voz propio con GPU (decisión del equipo, 24/11; §8) |
+| IA en la app (P16) | Interruptor `COCHI_IA`, apagado por omisión; prendido usa la combinación B con memoria de ⚙ 6 turnos y respaldo al guion (§2). Desde P17 se cambia en la pantalla de administración |
 | Mediano plazo | Modelo abierto alojado en México si el volumen y la regulación lo justifican |
 
 ## 7. Riesgos propios de la IA (declarar)

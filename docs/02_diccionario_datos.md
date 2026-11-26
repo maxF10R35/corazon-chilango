@@ -54,6 +54,12 @@ en una R5, guardado solo en el motivo de esa alerta para que lo agreguen) · res
 (`malestar_fisico` es solo un tema de respuesta) · rasgos de personalidad inferidos sin confirmar · cualquier detalle
 del protocolo de crisis más allá de nivel, hora y avisos enviados.
 
+Con la IA prendida (P16), los últimos ⚙ 6 turnos de la plática en curso viven solo en la memoria de la API, con
+nombres y apodos cambiados por fichas, para que Cochi tenga contexto; se borran al terminar o al purgar la plática.
+A Anthropic (Claude) sale solo ese texto seudonimizado y un ID aleatorio de la sesión: nunca el ID real, el nombre,
+el teléfono ni pláticas anteriores (`08` §2). Sin un contrato de cero retención con Anthropic, solo se usan datos
+ficticios.
+
 ## 2. Trazabilidad pantalla → dato
 
 | Pantalla | Elemento visible | Dato / origen | Quién lo ve |

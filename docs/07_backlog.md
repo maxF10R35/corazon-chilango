@@ -16,8 +16,10 @@
 | 11 | P11 | Documentación final y capturas | Diccionario sincronizado con pantallas; bitácora de IA completa |
 | v2 | P12 | Aplicar CAMBIOS_v2 (D1–D16) al código existente | Matriz de `docs/CAMBIOS_v2.md` con estado por decisión; pruebas en verde |
 | v2 | P13 | Evaluador de conversación con `data/eval/casos_conversacion.json` | Reporte con sensibilidad R4 por nivel; inminente = 100 % |
-| v3 | P14 | IA conversacional: Cochi y clasificador con modelo comercial | Paso 0 hecho el 24/11 (evaluación A, B y C; elegida B, provisional); la integración a la app sigue pendiente |
+| v3 | P14 | IA conversacional: Cochi y clasificador con modelo comercial | Paso 0 hecho el 24/11 (evaluación A, B y C; elegida B, provisional); la integración pasó a P16 |
 | v3 | P15 | Plática por voz: voz a texto (Whisper) y voz de Cochi en un servicio propio | Un turno por voz de punta a punta en el celular; léxico de crisis evaluado después de transcribir; ningún audio guardado |
+| v3 | P16 | Cochi con IA (Claude), voz de Cochi por oraciones y guion con 8 variantes por señal | Plática con IA y voz de punta a punta en el celular; sin IA, el guion no repite frases; léxico 33/33; gasto dentro del tope; ningún texto guardado |
+| v3 | P17 | Pantalla de administración: estado, interruptores, usuarios, uso y conteos | Solo el rol Administración entra; apagar la IA desde ahí cambia la siguiente plática; ninguna cifra lleva texto de pláticas |
 
 **Fuera de alcance** (anotar en "Futuro"): notificaciones push, despliegue en nube, integración SIPC-AM, DSS,
 ubicación/actividades cercanas. (El modelo de lenguaje y el reconocimiento de voz entraron con P14 y P15.)

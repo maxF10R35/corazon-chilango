@@ -142,6 +142,9 @@ Perfil **Coordinación**:
   adelante se usa un servicio externo de conversación, recibiría un número de identificación sin su nombre y el texto
   de cada turno con los nombres cambiados, y tendría que borrarlo en un máximo de 24 horas." Dice «no se guarda» (y no
   «no se graba») porque la app sí graba mientras el botón dice «Escuchando».
+- «Qué pasa con lo que platica», párrafo de la IA (P16, propuesta para `/revisar-lenguaje`): el texto actual dice que
+  un servicio externo «tendría que borrarlo en un máximo de 24 horas». Eso solo se cumple con un contrato de cero
+  retención, que hoy no existe. Se cambia en P16 por una frase que diga qué sale y a quién, sin prometer plazos.
 - Avisos de la plática por voz y la tarjeta «La voz de {asistente}» (P15, aprobados el 26/11): están en `es-MX.ts` →
   `conversacion.microfono` y `ajustes.vozCochi`. Cubren el micrófono sin permiso, el micrófono que no abre, «No le
   escuché bien. ¿Me lo repite?», «La grabación fue muy larga. ¿Me lo dice en partes más cortas?», el servicio de voz

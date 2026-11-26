@@ -71,7 +71,7 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | 29 | Revisión humana de las respuestas de Cochi de la evaluación de P14 (reporte en `api/tests/eval/reportes/`) | P14 paso 0 | En curso; la combinación B se usa como supuesto mientras tanto |
 | 32 | Dónde correr el servicio de voz en el piloto (GPU rentada todo el día, solo en horario o sin servidor) y si hay GPU en regiones de México | P15 | Costos en `docs/08` §8: para un piloto pequeño la GPU cuesta más que una API de voz, pero mantiene la voz en nuestro servidor |
 | 33 | Rediseño de la pantalla de la persona mayor: hoy está saturada y tapa las respuestas de Cochi y el botón «Toque y hable» | Prueba en el celular, 24/11 | Después de P15 |
-| 34 | La voz de Cochi tarda en empezar con las respuestas largas (unos 3 s para 8 s de audio): generarla y mandarla por oraciones, y reproducir la primera mientras se generan las demás | Prueba en el celular, 26/11 | Propuesta del equipo; después de P15 |
+| 34 | La voz de Cochi tarda en empezar con las respuestas largas (unos 3 s para 8 s de audio): generarla y mandarla por oraciones, y reproducir la primera mientras se generan las demás | Prueba en el celular, 26/11 | Se hace en P16 (paso D) |
 | 35 | La transcripción en el celular «no es muy precisa» con voces reales: revisar con las grabaciones del equipo (`data/grabaciones/whisper/comparacion.md`) y decidir si se ajusta (palabras de la región en el prompt inicial de Whisper, otro tamaño de modelo) | Prueba en el celular, 26/11 | Las frases sintéticas del evaluador salen 33/33; con voces reales falta medir |
 
 ## 2. Ya resueltas
@@ -98,4 +98,9 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | Reconocimiento de voz | P15 | Equipo (24/11): Whisper large-v3-turbo en un servicio de voz propio con GPU | `docs/08` §8 |
 | Cómo termina la grabación | P15 | Equipo (24/11): al tocar el botón o tras unos 4 a 5 s de silencio (⚙ 4.5 s) | `docs/04` §3 |
 | Voz de Cochi | P15 | Equipo (24/11): generada en el servidor, más humana que las voces del aparato (el modelo, en #31) | `docs/08` §8 |
+| Memoria de la plática para la IA | P16 | Equipo (26/11): los últimos ⚙ 6 turnos de la plática en curso, seudonimizados, solo en memoria; se borran al terminar | `docs/08` §2, `docs/02` §1 |
+| La IA en la app | P16 | Equipo (26/11): interruptor apagado por omisión; la defensa usa el guion | `docs/08` §6 |
+| Tope de gasto en pruebas con la API real | P16 | Equipo (26/11): US$3.50 en total hasta conseguir más créditos | `docs/08` §2 |
+| Variedad del guion | P16 | Equipo (26/11): 8 variantes por señal | `prompts/P16_cochi_con_ia.md` |
+| Pantalla de control | P17 | Equipo (26/11): rol nuevo «Administración» con contraseña (solo su hash en la API); muestra el número de usuarios (personas mayores y familiares) y los interruptores se cambian desde ahí | `prompts/P17_pantalla_administracion.md` |
 | Modelo de la voz de Cochi (#31) | P15 | Equipo (25/11), tras escuchar 9 candidatos: Kokoro-82M, por calidad y rendimiento, con las dos voces («dora», mujer, por omisión; «alex», hombre) a elegir en Ajustes | `docs/08` §8, `voz/app/kokoro.py` |
