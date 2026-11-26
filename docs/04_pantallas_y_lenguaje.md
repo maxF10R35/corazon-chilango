@@ -132,21 +132,20 @@ Perfil **Coordinación**:
 - Inconcluso (filas por día del familiar y "Mis señales"): "Señal inconclusa".
 - Coordinación (lista y detalle): "Este servicio no es de emergencia. Si hay peligro, llame al 911."
 - Botón de Coordinación en R4 inminente: "Registré llamada al 911".
-- Antes de pedir el micrófono (P15, propuesta para `/revisar-lenguaje`): "Para escucharle necesito usar el
-  micrófono. Solo escucho mientras dice «Escuchando»; puede tocar el botón para terminar."
-- «Qué pasa con lo que platica» (P15, propuesta para `/revisar-lenguaje`): "Cuando usted habla, su voz viaja a
-  nuestro servidor solo para convertirla en texto; ahí se borra al terminar el turno y no se graba. Mi voz también la
-  produce nuestro servidor, sin servicios de otras empresas. Lo que usted dice se usa solo durante la plática y luego
-  se borra: {app} guarda solo la fecha, cuánto duró, una señal experimental de cómo se sintió y si mencionó algún
-  malestar (sí o no); nunca sus palabras ni su voz. Si más adelante se usa un servicio externo de conversación,
-  recibiría un número de identificación sin su nombre y el texto de cada turno con los nombres cambiados, y tendría
-  que borrarlo en un máximo de 24 horas."
-  Hasta el paso E de P15, la app usa una versión intermedia: la voz de Cochi todavía sale del aparato («Mi voz la
-  produce su propio teléfono o computadora…»). También dice «no se guarda» en lugar de «no se graba», porque la app
-  sí graba mientras dice «Escuchando».
-- Avisos de la plática por voz (P15, propuestos para `/revisar-lenguaje`): están en `es-MX.ts` →
-  `conversacion.microfono`. Cubren el micrófono sin permiso, el micrófono que no abre, «No le escuché bien. ¿Me lo
-  repite?», la grabación demasiado larga y el servicio de voz no disponible.
+- Antes de pedir el micrófono (P15, aprobado el 26/11): "Para escucharle necesito usar el micrófono. Solo escucho
+  mientras el botón dice «Escuchando»; tóquelo para terminar."
+- «Qué pasa con lo que platica» (P15, aprobado el 26/11): "Cuando usted habla, su voz viaja a nuestro servidor solo
+  para convertirla en texto; ahí se borra al terminar el turno y no se guarda. Mi voz también la produce nuestro
+  servidor, sin servicios de otras empresas; si no está disponible, uso la voz de su teléfono o computadora. Lo que
+  usted dice o escribe se usa solo durante la plática y luego se borra: {app} guarda solo la fecha, cuánto duró, una
+  señal experimental de cómo se sintió y si mencionó algún malestar (sí o no); nunca sus palabras ni su voz. Si más
+  adelante se usa un servicio externo de conversación, recibiría un número de identificación sin su nombre y el texto
+  de cada turno con los nombres cambiados, y tendría que borrarlo en un máximo de 24 horas." Dice «no se guarda» (y no
+  «no se graba») porque la app sí graba mientras el botón dice «Escuchando».
+- Avisos de la plática por voz y la tarjeta «La voz de {asistente}» (P15, aprobados el 26/11): están en `es-MX.ts` →
+  `conversacion.microfono` y `ajustes.vozCochi`. Cubren el micrófono sin permiso, el micrófono que no abre, «No le
+  escuché bien. ¿Me lo repite?», «La grabación fue muy larga. ¿Me lo dice en partes más cortas?», el servicio de voz
+  no disponible, y «Voz de mujer» / «Voz de hombre».
 
 ## 5. Lenguaje prohibido
 

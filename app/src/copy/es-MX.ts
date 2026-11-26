@@ -282,7 +282,7 @@ export const copy = {
     volver: 'Volver a Platicar',
     terminada: 'Esta plática ya terminó.',
     otraPlatica: 'Empezar otra plática',
-    /** Plática por voz (P15, docs/04 §3–4). Propuestos para /revisar-lenguaje al cerrar la fase. */
+    /** Plática por voz (P15, docs/04 §3–4). Revisados con /revisar-lenguaje el 26/11. */
     microfono: {
       hablar: 'Toque y hable',
       hablarEtiqueta: 'Toque y hable: dígale algo a {asistente}',
@@ -290,7 +290,7 @@ export const copy = {
       escuchandoEtiqueta: 'Escuchando. Toque cuando termine de hablar',
       permisoTitulo: 'Usar el micrófono',
       antes:
-        'Para escucharle necesito usar el micrófono. Solo escucho mientras dice «Escuchando»; puede tocar el botón para terminar.',
+        'Para escucharle necesito usar el micrófono. Solo escucho mientras el botón dice «Escuchando»; tóquelo para terminar.',
       usar: 'Usar el micrófono',
       ahoraNo: 'Ahora no',
       sinMicrofono: 'Aquí no puedo usar el micrófono. Puede escribir o tocar una frase.',
@@ -302,7 +302,7 @@ export const copy = {
         sin_voz: 'No le escuché bien. ¿Me lo repite? Toque y hable otra vez.',
         noCapto: 'No le escuché bien. ¿Me lo repite? Toque y hable otra vez.',
         audio_invalido: 'No pude oír la grabación. Toque y hable otra vez.',
-        audio_largo: 'Fue mucho para una sola vez. ¿Me lo dice en partes más cortas?',
+        audio_largo: 'La grabación fue muy larga. ¿Me lo dice en partes más cortas?',
         voz_no_disponible: 'Ahora no puedo escucharle. Puede escribir o tocar una frase.',
       },
       /** La pregunta del sistema en iOS (app.config.ts). */
@@ -687,7 +687,7 @@ export const copy = {
     ficha: 'Así me gusta platicar',
     borrarHistorial: 'Borrar mi historial',
     volver: 'Volver',
-    /** P15: la voz de Cochi que genera nuestro servicio de voz (Kokoro). Propuestos para /revisar-lenguaje. */
+    /** P15: la voz de Cochi que genera nuestro servicio de voz (Kokoro). Revisados el 26/11. */
     vozCochi: {
       titulo: 'La voz de {asistente}',
       intro: 'Elija cómo quiere que le hable. Al tocar una, la escucha.',
@@ -782,7 +782,7 @@ export const copy = {
     voz: {
       titulo: 'Qué pasa con lo que platica',
       texto:
-        'Cuando usted habla, su voz viaja a nuestro servidor solo para convertirla en texto; ahí se borra al terminar el turno y no se guarda. Mi voz la produce su propio teléfono o computadora, sin usar servicios de internet. Lo que usted dice o escribe se usa solo durante la plática y luego se borra: {app} guarda solo la fecha, cuánto duró, una señal experimental de cómo se sintió y si mencionó algún malestar (sí o no); nunca sus palabras ni su voz. Si más adelante se usa un servicio externo de conversación, recibiría un número de identificación sin su nombre y el texto de cada turno con los nombres cambiados, y tendría que borrarlo en un máximo de 24 horas.',
+        'Cuando usted habla, su voz viaja a nuestro servidor solo para convertirla en texto; ahí se borra al terminar el turno y no se guarda. Mi voz también la produce nuestro servidor, sin servicios de otras empresas; si no está disponible, uso la voz de su teléfono o computadora. Lo que usted dice o escribe se usa solo durante la plática y luego se borra: {app} guarda solo la fecha, cuánto duró, una señal experimental de cómo se sintió y si mencionó algún malestar (sí o no); nunca sus palabras ni su voz. Si más adelante se usa un servicio externo de conversación, recibiría un número de identificación sin su nombre y el texto de cada turno con los nombres cambiados, y tendría que borrarlo en un máximo de 24 horas.',
     },
   },
 
