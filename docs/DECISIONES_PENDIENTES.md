@@ -71,6 +71,8 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | 29 | Revisión humana de las respuestas de Cochi de la evaluación de P14 (reporte en `api/tests/eval/reportes/`) | P14 paso 0 | En curso; la combinación B se usa como supuesto mientras tanto |
 | 32 | Dónde correr el servicio de voz en el piloto (GPU rentada todo el día, solo en horario o sin servidor) y si hay GPU en regiones de México | P15 | Costos en `docs/08` §8: para un piloto pequeño la GPU cuesta más que una API de voz, pero mantiene la voz en nuestro servidor |
 | 33 | Rediseño de la pantalla de la persona mayor: hoy está saturada y tapa las respuestas de Cochi y el botón «Toque y hable» | Prueba en el celular, 24/11 | Después de P15 |
+| 34 | La voz de Cochi tarda en empezar con las respuestas largas (unos 3 s para 8 s de audio): generarla y mandarla por oraciones, y reproducir la primera mientras se generan las demás | Prueba en el celular, 26/11 | Propuesta del equipo; después de P15 |
+| 35 | La transcripción en el celular «no es muy precisa» con voces reales: revisar con las grabaciones del equipo (`data/grabaciones/whisper/comparacion.md`) y decidir si se ajusta (palabras de la región en el prompt inicial de Whisper, otro tamaño de modelo) | Prueba en el celular, 26/11 | Las frases sintéticas del evaluador salen 33/33; con voces reales falta medir |
 
 ## 2. Ya resueltas
 

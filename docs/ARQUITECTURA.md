@@ -3,7 +3,8 @@
 Prototipo demostrable con datos ficticios (piloto Coyoacán). Un monorepo con una **app** (Expo: React Native con
 soporte web), una **API** (FastAPI + SQLModel) organizada como **TPS, CRM y MIS**, y una base **SQLite**. Las reglas
 viven en un **dominio puro** (sin FastAPI) que se prueba aparte. Lo que en un piloto real sería un servicio externo
-(voz, IA, correo, notificaciones) aquí está simulado o es trabajo futuro, y así se declara en la app.
+(IA, correo, notificaciones) aquí está simulado o es trabajo futuro, y así se declara en la app. La voz corre en un
+servicio propio (P15), sin servicios de otras empresas.
 
 ## 1. Componentes
 
@@ -11,7 +12,8 @@ viven en un **dominio puro** (sin FastAPI) que se prueba aparte. Lo que en un pi
 flowchart TB
   subgraph Aparato["Teléfono o navegador"]
     APP["App Expo (React Native + web)<br/>Persona mayor · Familiar · Coordinación<br/>Panel de demo (solo en modo demo)"]
-    TTS["Voz del propio aparato<br/>(expo-speech, solo voces locales)"]
+    TTS["Voz del propio aparato, de respaldo<br/>(expo-speech, solo voces locales)"]
+    MIC["Micrófono (expo-audio)<br/>la grabación solo en memoria"]
   end
 
   subgraph Servidor["API (FastAPI, Docker)"]
@@ -24,12 +26,13 @@ flowchart TB
     DB[("SQLite<br/>sin texto de las pláticas")]
   end
 
-  VOZ["Proveedor de voz externo<br/>(simulado: no se usa)"]
+  VOZ["Servicio de voz propio (P15, Docker)<br/>Whisper large-v3-turbo en GPU: voz → texto<br/>Kokoro-82M en procesador: voz de Cochi (dora · alex)<br/>todo en memoria, sin conexión"]
   IA["Proveedor de IA<br/>(futuro, con seudonimización)"]
   CORREO["Correo de activación<br/>(simulado: buzón en el Panel)"]
 
   APP -- "HTTPS · JSON" --> HTTP
   APP --> TTS
+  APP --> MIC
   HTTP --> TPS
   HTTP --> CRM
   HTTP --> MIS
@@ -40,12 +43,12 @@ flowchart TB
   TPS --> DB
   CRM --> DB
   MIS -. "solo lee" .-> DB
-  APP -.-> VOZ
+  HTTP -- "audio del turno · texto de Cochi" --> VOZ
   DOM -.-> IA
   CRM -.-> CORREO
 
   classDef externo stroke-dasharray: 6 4
-  class VOZ,IA,CORREO externo
+  class IA,CORREO externo
 ```
 
 Las líneas y los bordes punteados son componentes externos que hoy están simulados o son trabajo futuro (tabla de la
@@ -134,14 +137,13 @@ sequenceDiagram
 | Escenarios de la demo | **Implementado** | 1 a 10 por la API; 1 a 5 también en pantalla | `api/tests/test_escenarios.py`, `e2e/pruebas/escenarios.spec.ts` |
 | Clasificador de señales | **Simulado** | Experimental y determinista (palabras clave con reglas de contexto), con etiqueta, confianza y versión | `domain/clasificador.py` (`ClasificadorPalabrasClave`) |
 | Conversación de Cochi | **Simulado** | Guion fijo aprobado (`conversacion_guion.json`), con filtro de salida | `conversation/guion.py` (`GuionDemo`) |
-| Voz | **Simulado** | La persona escribe o toca frases sugeridas; Cochi lee en voz alta con una voz del propio aparato (nunca de red) | `app/src/voz/voz.ts`; `reconocimiento.ts` no está implementado |
+| Plática por voz (P15) | **Implementado** | «Toque y hable» graba en memoria y termina al tocar o tras ⚙ 4.5 s de silencio; Whisper transcribe en nuestro servicio de voz y el texto entra al mismo turno. Cochi responde con Kokoro («dora» o «alex», a elegir en Ajustes). Si el servicio está apagado, la persona escribe o toca frases y Cochi usa la voz del aparato | `voz/`, `routers/sesiones.py` (`turno-voz`), `routers/voz.py`, `app/src/voz/`; `e2e/pruebas/voz.spec.ts`, `api/tests/eval/eval_voz.py` (33/33) |
 | Autenticación | **Simulado** | Se elige un usuario de prueba; la API recibe `X-Demo-User` | `routers/dependencias.py`, pantalla de entrada |
 | Reloj | **Simulado** | Empieza el lunes 23/11/2026 a las 9:00 y solo avanza desde el Panel | `domain/clock.py`, Panel de demo |
 | Correo de activación | **Simulado** | El enlace de un solo uso aparece en el Panel; no se envía ningún correo | `servicios/contactos.py` (`BUZON`) |
 | Avisos al familiar | **Simulado** | Aparecen en su app al consultar; no hay notificaciones push | `AlertasFamiliar.tsx` |
 | Llamadas (SOS, Llamar, Línea de la Vida) | **Simulado** | Abren el marcador del teléfono; la app no hace la llamada ni sabe qué pasa en ella | `BotonSOS.tsx`, `BotonCrisis.tsx` |
 | Datos | **Simulado** | 100 % ficticios (teléfonos `+52 55 0000 0xxx`, correos `@ejemplo.com`) | `data/seed/seed.json` |
-| Reconocimiento de voz | **Futuro** | Interfaz preparada; si un motor manda audio afuera, hay que declararlo antes en Permisos y `docs/02` | `app/src/voz/reconocimiento.ts` |
 | IA para conversar y clasificar | **Futuro** | Prompts y seudonimización listos; el clasificador con IA no está habilitado | `prompts/conversacion/`, `domain/seudonimos.py`, `ClasificadorLLM` |
 | «Generar propuesta de ficha» | **Futuro** | Botón deshabilitado hasta resolver el hallazgo 4 | Panel de demo |
 | Despliegue en la nube, PostgreSQL, cifrado en reposo | **Futuro** | Propuesta en `docs/06` §C.2 | — |

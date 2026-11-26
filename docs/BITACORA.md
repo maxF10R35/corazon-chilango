@@ -805,3 +805,64 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
 - **Uso de IA**: Claude Code. El equipo aprobó el plan del paso 0, eligió la combinación B y la opción b). Claude
   escribió el script de evaluación, corrió la evaluación y las pruebas de voz, aplicó la decisión b) con sus pruebas
   y actualizó los documentos.
+
+### 2026-11-26 · Fase 15 · Plática por voz: voz a texto con Whisper y voz de Cochi con Kokoro (P15)
+- **Hecho**:
+  - **A · Documentos** (`2e7c82d`): qué cambia con la voz (docs/02, 04, 08 §8, CLAUDE.md), costos de una máquina con
+    GPU y decisiones pendientes.
+  - **B · Servicio de voz** (`33f646c`, `voz/`): Whisper large-v3-turbo con faster-whisper en la GPU (procesador de
+    respaldo). El audio se decodifica con PyAV desde la memoria; no se escriben archivos ni registros.
+    - Mide 0.35 s por frase en la RTX 4050.
+    - faster-whisper 1.2.1 no lee bien con PyAV 19: decodificamos nosotros y le pasamos la señal.
+  - **C · API** (`738fabf`): `POST /sesiones/{id}/turno-voz`. Primero revisa los permisos (el audio de una petición
+    que no procede no se transcribe) y luego mete lo entendido al mismo turno de siempre. Los errores traen `motivo`:
+    `audio_invalido`, `audio_largo`, `sin_voz` (no cuenta como turno) y `voz_no_disponible`.
+  - **D · App** (`6608e50`): «Toque y hable» graba en memoria y termina al tocar, tras ⚙ 4.5 s de silencio (con un
+    umbral que se adapta al ruido) o a los ⚙ 60 s.
+    - En el navegador graba con MediaRecorder; en el teléfono, con `AudioStream`, que arma un WAV sin archivo
+      temporal.
+    - La primera vez explica para qué es el micrófono. El botón también dice el estado, así que no agrega filas.
+  - **E · Voz de Cochi**: `754e542` (motor intercambiable, enlace temporal de 2 min, voz del aparato de respaldo),
+    `796be4b` (muestras de 9 candidatos con una voz de referencia sintética) y `bd4c302`.
+    - En `bd4c302`, Kokoro-82M corre en el procesador con «dora» y «alex», a elegir en Ajustes.
+  - **F · Pruebas**:
+    - `eval_voz.py` (`ede8221`): las 33 frases del evaluador dichas con las dos voces y transcritas dan 33/33 en el
+      léxico de crisis (11/11 crisis, 0 falsas alarmas).
+    - `e2e/pruebas/voz.spec.ts` (`1296de1`), con un micrófono simulado: la burbuja muestra lo entendido y una frase
+      de crisis dicha por voz hace aparecer el botón.
+    - Prueba en el celular del equipo por el túnel.
+    - Revisión de lenguaje aprobada (`ec9cd73`) y auditoría de privacidad sin hallazgos.
+- **Decisiones del equipo**:
+  - **24/11:**
+    - Voz a texto con Whisper en un servicio propio con GPU.
+    - La grabación termina por el botón o tras 4 a 5 s de silencio.
+    - La voz de Cochi se genera en el servidor.
+  - **25/11:**
+    - La marca `[CRISIS]` de Cochi recibe el trato de «posible crisis» (#30).
+    - Tras escuchar las muestras, Kokoro por calidad y rendimiento, con las dos voces a elegir (#31).
+  - **26/11:** se aprobaron las propuestas 1 a 4 de la revisión de lenguaje.
+- **Prueba en el celular (26/11)**: las dos voces funcionaron y el texto se captó, aunque la transcripción «no es muy
+  precisa». Con respuestas largas, la voz de Cochi tarda en empezar; el equipo propone mandarla en pedazos.
+- **Decisiones pendientes**:
+  - #34: generar la voz por oraciones para que empiece antes.
+  - #35: medir la precisión de la transcripción con voces reales.
+  - #33: rediseño de la pantalla saturada.
+  - #32: dónde correr la GPU en el piloto.
+  - Recordar la voz elegida entre sesiones; hoy vive en la memoria de la app, como «Voz de Cochi».
+- **Errores míos**:
+  - El 25/11 construí cinco imágenes con PyTorch al mismo tiempo para las muestras: llenaron el disco y se cayeron
+    WSL, Docker y la sesión. Después se construyó una imagen a la vez, revisando el espacio, y se borró lo mío al
+    terminar.
+  - Al limpiar leí mal la lista de la caché de Docker (Size va antes de Description) y borré una entrada de 4.2 GB.
+    Por su fecha era de mis pruebas del paso B; se verificó que la caché de los otros proyectos seguía intacta.
+- **Pruebas**:
+  - `pytest` 713 pasan (1 saltada, 7 xfail).
+  - Servicio de voz: 24, más 5 con los modelos reales.
+  - `jest` 265.
+  - En pantalla: 11 con la voz prendida; las 2 de voz se saltan con el servicio apagado.
+  - `check_lenguaje`: 0 errores y 0 advertencias.
+  - `/verificar-privacidad`: sin hallazgos.
+- **Uso de IA**: Claude Code con `prompts/P15_platica_por_voz.md`, `/revisar-lenguaje`, `/verificar-privacidad` y
+  `/cerrar-fase`. El equipo aprobó el plan, escuchó las muestras y eligió la voz, aprobó los textos y probó en su
+  celular. Claude investigó modelos y precios, escribió el servicio de voz, la API, la app y las pruebas, generó y
+  midió las muestras y actualizó los documentos.
