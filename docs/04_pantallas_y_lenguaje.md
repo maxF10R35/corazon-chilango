@@ -41,6 +41,8 @@ Elementos que **muestran datos que el sistema no recolecta** o contradicen el di
 Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
 1. **Inicio de sesión** — teléfono +52, "Entrar", "Escuchar ayuda por voz". (Autenticación simulada: lista de usuarios ficticios.)
 2. **Selección de perfil** — Soy persona mayor / Soy familiar o persona cuidadora / Coordinación del piloto.
+   En la app instalada (P17), al final, el botón "Servidor" lleva a "Conectar con el servidor". Ahí se escribe la
+   dirección de la computadora, se prueba y se guarda en el teléfono. En la web no aparece.
 3. **Configuración inicial con Cochi** (primer uso) — Cochi explica por voz cada permiso y la persona responde sí/no:
    compartir con familiar, recordatorios, ubicación (desactivado por defecto), aviso a Coordinación si nadie responde,
    **aviso en crisis** (con la explicación de la excepción), **contacto para momentos difíciles**, **domicilio de
@@ -147,6 +149,11 @@ Perfil **Coordinación**:
   `conversacion.microfono` y `ajustes.vozCochi`. Cubren el micrófono sin permiso, el micrófono que no abre, «No le
   escuché bien. ¿Me lo repite?», «La grabación fue muy larga. ¿Me lo dice en partes más cortas?», el servicio de voz
   no disponible, y «Voz de mujer» / «Voz de hombre».
+
+- Conectar con el servidor y errores del formulario del familiar (P17, propuestos para `/revisar-lenguaje`): están
+  en `es-MX.ts` → `entrada.servidor`, `configuracion.familiarErrores`, `errores.datosCampos` y `campos`. Ejemplos:
+  «Escriba la dirección de la computadora donde corre {app}…», «En la demostración el teléfono debe tener este
+  formato: +52 55 0000 0441.» y «Revise estos datos: teléfono, correo.»
 
 ## 5. Lenguaje prohibido
 

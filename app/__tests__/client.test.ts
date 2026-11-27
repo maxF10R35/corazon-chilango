@@ -90,3 +90,19 @@ test('un 204 no tiene cuerpo', async () => {
   fetchFalso.mockResolvedValue(respuesta(204));
   await expect(api.salud()).resolves.toBeUndefined();
 });
+
+test('un 422 de la API dice qué campos no pasaron (#38), sin repetir lo que se envió', async () => {
+  fetchFalso.mockResolvedValue(
+    respuesta(422, {
+      detail: [
+        { loc: ['body', 'telefono'], msg: 'Value error, Usa un teléfono ficticio…', type: 'value_error' },
+        { loc: ['body', 'correo'], msg: 'Value error, Usa un correo ficticio…', type: 'value_error' },
+      ],
+    }),
+  );
+  fijarUsuario('P-0044');
+  const error = await api.darDeAltaContacto('P-0044', { nombre_pila: 'Paty', parentesco: 'hija', telefono: '5512345678', correo: 'p@gmail.com' }).catch(e => e);
+  expect(error).toBeInstanceOf(ErrorApi);
+  expect(error.estado).toBe(422);
+  expect(error.campos).toEqual(['telefono', 'correo']);
+});

@@ -6,20 +6,26 @@ import {
   useFonts,
 } from '@expo-google-fonts/nunito';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Navegacion } from './src/navigation/Navegacion';
 import { ProveedorDemo } from './src/state/demo';
+import { cargarServidor } from './src/state/servidor';
 import { ProveedorSesion } from './src/state/sesion';
 import { prepararVoz } from './src/voz/voz';
 
 export default function App() {
   const [fuentesListas] = useFonts({ Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold });
+  const [servidorListo, setServidorListo] = useState(false);
   useEffect(() => {
-    void prepararVoz();
+    // Primero la dirección guardada del servidor (P17); luego todo lo que habla con la API.
+    void cargarServidor().then(() => {
+      setServidorListo(true);
+      void prepararVoz();
+    });
   }, []);
-  if (!fuentesListas) return null;
+  if (!fuentesListas || !servidorListo) return null;
   return (
     <SafeAreaProvider>
       <ProveedorSesion>

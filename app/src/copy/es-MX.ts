@@ -195,6 +195,25 @@ export const copy = {
     notaPerfil: 'Podrá cambiar de perfil o activar el alto contraste en cualquier momento.',
     panelDemo: 'Panel de demo',
     panelDemoAyuda: 'Herramientas de la demostración: reloj simulado, bitácora y cambio rápido de usuario',
+    /** P17: en la app instalada, a qué computadora se conecta. Propuestos para /revisar-lenguaje. */
+    servidor: {
+      boton: 'Servidor',
+      botonEtiqueta: 'Servidor: {url}',
+      ayuda: 'La computadora a la que se conecta la app',
+      titulo: 'Conectar con el servidor',
+      intro:
+        'Escriba la dirección de la computadora donde corre {app}. Debe estar en la misma red Wi-Fi que este teléfono.',
+      etiqueta: 'Dirección del servidor',
+      ejemplo: 'http://192.168.1.50:8000',
+      actual: 'Ahora se conecta a: {url}',
+      probar: 'Probar y guardar',
+      probando: 'Probando la conexión…',
+      listo: 'Conectado. La dirección quedó guardada; ya puede elegir quién usará la app.',
+      fallo:
+        'No pudimos conectarnos a {url}. Revise que este teléfono y la computadora estén en el mismo Wi-Fi y que la dirección esté bien escrita.',
+      invalida: 'Escriba una dirección como http://192.168.1.50:8000.',
+      volver: 'Volver',
+    },
     pasoEntrar: 'Paso 2 de 2: Entrar',
     tituloEntrar: 'Iniciar sesión en {app}',
     telefono: 'Número de teléfono',
@@ -807,9 +826,18 @@ export const copy = {
     familiarNombre: 'Nombre',
     familiarParentesco: 'Parentesco, por ejemplo: hija',
     familiarTelefono: 'Teléfono',
+    familiarTelefonoEjemplo: '+52 55 0000 0441',
     familiarCorreo: 'Correo',
+    familiarCorreoEjemplo: 'nombre@ejemplo.com',
     familiarAyuda:
       'En la demostración use un teléfono como +52 55 0000 0441 y un correo que termine en @ejemplo.com.',
+    /** #38 (P17): qué le falta a cada dato del familiar. Propuestos para /revisar-lenguaje. */
+    familiarErrores: {
+      nombre_pila: 'Escriba el nombre.',
+      parentesco: 'Escriba el parentesco, por ejemplo: hija.',
+      telefono: 'En la demostración el teléfono debe tener este formato: +52 55 0000 0441.',
+      correo: 'En la demostración el correo debe terminar en @ejemplo.com.',
+    } as Record<string, string>,
     familiarGuardar: 'Agregar',
     familiarListo:
       'Listo. Le mandamos a {nombre} un enlace para activar su cuenta. Cuando lo haga, le preguntaré si quiere que vea cómo ha estado.',
@@ -832,7 +860,19 @@ export const copy = {
     conflicto: 'Ese cambio no se puede hacer en este momento.',
     datos: 'Falta un dato o hay un dato que no es válido.',
     desconocido: 'Algo salió mal. Intente de nuevo.',
+    /** #38 (P17): un 422 dice qué datos revisar. */
+    datosCampos: 'Revise estos datos: {campos}.',
   },
+  /** Nombre de cada dato, para decir cuál revisar (errores.datosCampos). */
+  campos: {
+    nombre_pila: 'nombre',
+    parentesco: 'parentesco',
+    telefono: 'teléfono',
+    correo: 'correo',
+    apodos: 'apodos',
+    texto: 'texto',
+    valor: 'respuesta',
+  } as Record<string, string>,
 
   /** Estado de la alerta: el nombre válido (CLAUDE.md §4) y una línea en lenguaje simple. */
   estadosAlerta: {

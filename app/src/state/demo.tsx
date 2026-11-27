@@ -22,6 +22,8 @@ type Demo = {
   /** null si no hay ninguna alerta con plazo por vencer (409). */
   irAlProximoVencimiento: () => Promise<AdelantoDemo | null>;
   reiniciar: () => Promise<string>;
+  /** Vuelve a preguntar a la API si está en modo demo (p. ej. después de cambiar de servidor). */
+  reconsultar: () => Promise<void>;
 };
 
 const sinDemo = async () => {
@@ -33,6 +35,7 @@ const INACTIVO: Demo = {
   adelantar: sinDemo,
   irAlProximoVencimiento: sinDemo,
   reiniciar: sinDemo,
+  reconsultar: async () => undefined,
 };
 
 const DemoContext = createContext<Demo>(INACTIVO);
@@ -97,8 +100,11 @@ export function ProveedorDemo({ children }: { children: ReactNode }) {
   }, []);
 
   const valor = useMemo(
-    () => (activo ? { activo, ahora, adelantar, irAlProximoVencimiento, reiniciar } : INACTIVO),
-    [activo, ahora, adelantar, irAlProximoVencimiento, reiniciar],
+    () =>
+      activo
+        ? { activo, ahora, adelantar, irAlProximoVencimiento, reiniciar, reconsultar: consultar }
+        : { ...INACTIVO, reconsultar: consultar },
+    [activo, ahora, adelantar, irAlProximoVencimiento, reiniciar, consultar],
   );
   return <DemoContext.Provider value={valor}>{children}</DemoContext.Provider>;
 }

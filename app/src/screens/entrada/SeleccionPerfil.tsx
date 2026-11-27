@@ -11,7 +11,9 @@ import { Texto } from '../../components/Texto';
 import { copy, formatear } from '../../copy/es-MX';
 import { abrirPanel } from '../../navigation/raiz';
 import type { RaizParams } from '../../navigation/tipos';
+import { api } from '../../api/client';
 import { useDemo } from '../../state/demo';
+import { SE_ELIGE_SERVIDOR } from '../../state/servidor';
 import { useTema } from '../../theme/TemaContext';
 
 const PERFILES: { rol: Exclude<Rol, 'demo'>; icono: NombreIcono; variante: Variante }[] = [
@@ -61,6 +63,16 @@ export function SeleccionPerfil({ navigation }: NativeStackScreenProps<RaizParam
       </Tarjeta>
       {modoDemo && (
         <BotonGrande texto={t.panelDemo} ayuda={t.panelDemoAyuda} variante="secundario" icono="tune-variant" onPress={abrirPanel} />
+      )}
+      {SE_ELIGE_SERVIDOR && (
+        <BotonGrande
+          texto={t.servidor.boton}
+          etiqueta={formatear(t.servidor.botonEtiqueta, { url: api.url })}
+          ayuda={t.servidor.ayuda}
+          variante="secundario"
+          icono="lan-connect"
+          onPress={() => navigation.navigate('Servidor')}
+        />
       )}
     </Pantalla>
   );

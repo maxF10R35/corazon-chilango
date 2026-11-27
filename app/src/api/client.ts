@@ -50,7 +50,43 @@ import type {
 
 export type * from './tipos';
 
-const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000').replace(/\/+$/, '');
+/** La de la compilación (EXPO_PUBLIC_API_URL); en el teléfono se puede cambiar en «Servidor» (P17). */
+export const API_URL_INICIAL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000').replace(/\/+$/, '');
+let API_URL = API_URL_INICIAL;
+/** ⚙ Para «Probar conexión»: si la computadora no contesta en este tiempo, se avisa. */
+const TIEMPO_PRUEBA_MS = 5000;
+
+/** Cambia el servidor al que habla la app (sin barra al final). */
+export function fijarServidor(url: string): void {
+  API_URL = url.replace(/\/+$/, '');
+}
+
+/**
+ * Lo que la persona escribió, como dirección: agrega http:// si falta. null si no parece una dirección
+ * (por ejemplo `192.168.1.50:8000` o `http://mi-compu.local:8000`).
+ */
+export function normalizarServidor(texto: string): string | null {
+  const limpio = texto.trim().replace(/\/+$/, '');
+  if (!limpio) return null;
+  const con = /^https?:\/\//i.test(limpio) ? limpio : `http://${limpio}`;
+  return /^https?:\/\/[\w.-]+(:\d{1,5})?(\/[\w./-]*)?$/i.test(con) ? con : null;
+}
+
+/** ¿Contesta la API en esa dirección? Sin usuario, con un tiempo corto. */
+export async function probarServidor(url: string): Promise<boolean> {
+  const control = new AbortController();
+  const temporizador = setTimeout(() => control.abort(), TIEMPO_PRUEBA_MS);
+  try {
+    const respuesta = await fetch(`${url}/health`, { headers: { Accept: 'application/json' }, signal: control.signal });
+    if (!respuesta.ok) return false;
+    const salud = (await respuesta.json()) as { status?: string };
+    return salud.status === 'ok';
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
 const TIEMPO_LIMITE_MS = 8000;
 /** ⚙ Un turno por voz sube la grabación y espera a Whisper (la API le da hasta 30 s al servicio de voz). */
 const TIEMPO_LIMITE_VOZ_MS = 40_000;
@@ -81,6 +117,8 @@ export class ErrorApi extends Error {
     readonly requiere?: string,
     /** Por qué falló, cuando el servidor lo dice (p. ej. "sin_voz" en un turno por voz). */
     readonly motivo?: string,
+    /** En un 422: qué campos no pasaron (p. ej. ["telefono"]). El texto lo pone la app. */
+    readonly campos: string[] = [],
   ) {
     super(copy.errores[tipo]);
     this.name = 'ErrorApi';
@@ -100,10 +138,18 @@ export function tipoDeError(estado: number): TipoError {
 async function errorDe(respuesta: Response): Promise<ErrorApi> {
   let requiere: string | undefined;
   let motivo: string | undefined;
+  const campos: string[] = [];
   try {
     const cuerpo = (await respuesta.json()) as { detail?: unknown };
     const detalle = cuerpo.detail;
-    if (detalle && typeof detalle === 'object') {
+    if (Array.isArray(detalle)) {
+      // Errores de validación de FastAPI (sin `input`: main.py lo quita): el último tramo de `loc` es el campo.
+      for (const error of detalle) {
+        const loc = (error as { loc?: unknown[] }).loc;
+        const campo = Array.isArray(loc) ? loc[loc.length - 1] : undefined;
+        if (typeof campo === 'string' && !campos.includes(campo)) campos.push(campo);
+      }
+    } else if (detalle && typeof detalle === 'object') {
       const { requiere: r, motivo: m } = detalle as { requiere?: unknown; motivo?: unknown };
       if (r !== undefined) requiere = String(r);
       if (m !== undefined) motivo = String(m);
@@ -111,7 +157,7 @@ async function errorDe(respuesta: Response): Promise<ErrorApi> {
   } catch {
     // sin cuerpo JSON: no hay nada que pedir
   }
-  return new ErrorApi(tipoDeError(respuesta.status), respuesta.status, requiere, motivo);
+  return new ErrorApi(tipoDeError(respuesta.status), respuesta.status, requiere, motivo, campos);
 }
 
 async function pedir<T>(
@@ -171,7 +217,9 @@ async function pedirConAudio<T>(ruta: string, grabacion: Grabacion): Promise<T> 
 const persona = (id: string) => `/personas/${encodeURIComponent(id)}`;
 
 export const api = {
-  url: API_URL,
+  get url(): string {
+    return API_URL;
+  },
   salud: () => pedir<Salud>('GET', '/health'),
   usuarios: () => pedir<UsuarioDemo[]>('GET', '/demo/usuarios'),
   /** Panel de demo: solo existe con la API en modo demo. */

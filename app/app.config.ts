@@ -12,8 +12,19 @@ const config: ExpoConfig = {
   userInterfaceStyle: 'light',
   ios: {
     supportsTablet: true,
+    bundleIdentifier: 'mx.corazonchilango.app',
   },
   android: {
+    // P17 (decisión del equipo, 26/11): APK para la red local.
+    package: 'mx.corazonchilango.app',
+    versionCode: 1,
+    // Solo lo necesario: micrófono (plática por voz) y vibración (aviso del botón de crisis). Internet lo agrega Expo.
+    permissions: ['android.permission.RECORD_AUDIO', 'android.permission.VIBRATE'],
+    blockedPermissions: [
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+    ],
     adaptiveIcon: {
       backgroundColor: '#E6F4FE',
       foregroundImage: './assets/android-icon-foreground.png',
@@ -30,6 +41,8 @@ const config: ExpoConfig = {
     'expo-font',
     // P15: micrófono para la plática por voz (Android: RECORD_AUDIO; iOS: el texto de la pregunta del sistema).
     ['expo-audio', { microphonePermission: copy.conversacion.microfono.permisoSistema }],
+    // P17: en la red local la API va por HTTP sin cifrar; Android lo bloquea si no se permite (solo datos ficticios).
+    ['expo-build-properties', { android: { usesCleartextTraffic: true } }],
   ],
 };
 

@@ -6,6 +6,8 @@ import { Encabezado } from '../components/Encabezado';
 import { APP_NAME, copy } from '../copy/es-MX';
 import { PanelDemo } from '../screens/demo/PanelDemo';
 import { InicioSesion } from '../screens/entrada/InicioSesion';
+import { Servidor } from '../screens/entrada/Servidor';
+import { SE_ELIGE_SERVIDOR } from '../state/servidor';
 import { SeleccionPerfil } from '../screens/entrada/SeleccionPerfil';
 import { useDemo } from '../state/demo';
 import { useSesion } from '../state/sesion';
@@ -48,6 +50,9 @@ export function Navegacion() {
           <>
             <Raiz.Screen name="Perfil" component={SeleccionPerfil} options={{ title: copy.navegacion.perfil }} />
             <Raiz.Screen name="InicioSesion" component={InicioSesion} options={{ title: copy.navegacion.entrar }} />
+            {SE_ELIGE_SERVIDOR && (
+              <Raiz.Screen name="Servidor" component={Servidor} options={{ title: copy.entrada.servidor.titulo }} />
+            )}
           </>
         ) : usuario.rol === 'persona_mayor' ? (
           <Raiz.Screen name="PersonaMayor" component={AreaPersonaMayor} options={{ headerShown: false }} />

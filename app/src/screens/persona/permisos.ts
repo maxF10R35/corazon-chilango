@@ -79,5 +79,10 @@ export async function cambiarPermiso(
 }
 
 export function mensajeDeError(error: unknown): string {
+  if (error instanceof ErrorApi && error.estado === 422 && error.campos.length > 0) {
+    // #38: decir qué datos revisar, no solo «falta un dato».
+    const nombres = error.campos.map(c => copy.campos[c] ?? c);
+    return formatear(copy.errores.datosCampos, { campos: nombres.join(', ') });
+  }
   return error instanceof ErrorApi ? error.message : copy.errores.desconocido;
 }

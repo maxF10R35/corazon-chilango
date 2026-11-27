@@ -1,5 +1,7 @@
 /** Simulacros comunes de las pruebas: áreas seguras sin dispositivo y la voz sin motor de lectura real. */
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+// Almacenamiento del teléfono (P17: solo la dirección del servidor).
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 // Micrófono simulado (P15): cada prueba decide el permiso y lo que «se oye» (__tests__/expoAudioFalso.ts).
 jest.mock('expo-audio', () => require('./__tests__/expoAudioFalso'));
 jest.mock('expo-speech', () => ({

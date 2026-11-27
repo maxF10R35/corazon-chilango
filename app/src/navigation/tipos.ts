@@ -4,6 +4,7 @@ import type { Rol } from '../api/client';
  * cualquiera, el Panel de demo (P09). */
 export type RaizParams = {
   Perfil: undefined;
+  Servidor: undefined;
   InicioSesion: { perfil: Exclude<Rol, 'demo'> };
   PersonaMayor: undefined;
   Familiar: undefined;
