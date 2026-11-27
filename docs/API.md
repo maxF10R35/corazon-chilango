@@ -47,6 +47,11 @@
 | `POST` | `/personas/{persona_id}/solicitudes-contacto` | Persona mayor (pide a su principal que agregue a alguien: R5) |
 | `DELETE` | `/personas/{persona_id}/historial` | Persona mayor (borra las señales de sus pláticas) |
 | `GET` | `/personas/{persona_id}/medicamentos` | Persona mayor · Familiar principal con el permiso `medicamentos` |
+| `POST` | `/personas/{persona_id}/medicamentos` | La persona (queda activo) o su familiar principal con el permiso de recordatorios (queda propuesto) |
+| `PUT` | `/personas/{persona_id}/medicamentos/{medicamento_id}` | La persona: cambia la hora |
+| `DELETE` | `/personas/{persona_id}/medicamentos/{medicamento_id}` | La persona: lo quita (sus tomas pasadas se conservan) |
+| `POST` | `/personas/{persona_id}/medicamentos/{medicamento_id}/confirmar` | La persona: confirma lo que propuso su familiar principal |
+| `POST` | `/personas/{persona_id}/medicamentos/{medicamento_id}/rechazar` | La persona: rechaza lo que propuso su familiar principal |
 | `POST` | `/personas/{persona_id}/medicamentos/{medicamento_id}/tomas` | Persona mayor |
 | `POST` | `/personas/{persona_id}/apoyo-humano` | Familiar principal (con alerta abierta y permiso de escalamiento; solo la recibe Coordinación) |
 | `GET` | `/personas/{persona_id}/senales` | Persona mayor |
@@ -67,6 +72,9 @@
 | `GET` | `/mis/continuidad/{persona_id}` | Familiar principal · Persona mayor (la suya) |
 | `GET` | `/mis/linea-base/{persona_id}` | Familiar principal · Persona mayor (la suya) |
 | `GET` | `/mis/evolucion/{persona_id}` | Familiar principal · Persona mayor (la suya) |
+| `GET` | `/mis/senales/{persona_id}` | Familiar principal o la propia persona (panel: señal de cada día, 14 o 28 días) |
+| `GET` | `/mis/continuidad-semanal/{persona_id}` | Familiar principal o la propia persona (panel: días con plática por semana) |
+| `GET` | `/mis/eventos/{persona_id}` | Solo el familiar principal (sin texto de pláticas ni notas) |
 | `GET` | `/mis/pendientes` | Familiar · Coordinación (alertas donde es responsable) |
 | `GET` | `/demo/usuarios` | Panel de demo (sin encabezado) |
 | `POST` | `/demo/reset` | Panel de demo |
@@ -615,16 +623,20 @@ Respuesta `200`:
 {
   "medicamentos": [
     {
-      "id": 1,
-      "nombre": "Calcio",
-      "hora": "19:30",
-      "activo": true
-    },
-    {
       "id": 2,
       "nombre": "Pastilla de la presión",
       "hora": "08:00",
-      "activo": true
+      "activo": true,
+      "estado": "activo",
+      "propuesto_por": null
+    },
+    {
+      "id": 1,
+      "nombre": "Calcio",
+      "hora": "19:30",
+      "activo": true,
+      "estado": "activo",
+      "propuesto_por": null
     }
   ],
   "hoy": {
@@ -634,17 +646,129 @@ Respuesta `200`:
 }
 ```
 
-### `POST /personas/{persona_id}/medicamentos/{medicamento_id}/tomas`
+### `POST /personas/{persona_id}/medicamentos`
 
-**Quién la usa:** Persona mayor
+**Quién la usa:** La persona (queda activo) o su familiar principal con el permiso de recordatorios (queda propuesto)
 
-Ejemplo: `POST /personas/P-0012/medicamentos/1/tomas` · `X-Demo-User: P-0012`
+Ejemplo: `POST /personas/P-0012/medicamentos` · `X-Demo-User: P-0012`
+
+Cuerpo:
+
+```json
+{
+  "nombre": "Vitamina D",
+  "hora": "13:00"
+}
+```
 
 Respuesta `201`:
 
 ```json
 {
-  "medicamento_id": 1,
+  "id": 4,
+  "nombre": "Vitamina D",
+  "hora": "13:00",
+  "activo": true,
+  "estado": "activo",
+  "propuesto_por": null
+}
+```
+
+### `PUT /personas/{persona_id}/medicamentos/{medicamento_id}`
+
+**Quién la usa:** La persona: cambia la hora
+
+Ejemplo: `PUT /personas/P-0012/medicamentos/4` · `X-Demo-User: P-0012`
+
+Cuerpo:
+
+```json
+{
+  "hora": "13:30"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "id": 4,
+  "nombre": "Vitamina D",
+  "hora": "13:30",
+  "activo": true,
+  "estado": "activo",
+  "propuesto_por": null
+}
+```
+
+### `DELETE /personas/{persona_id}/medicamentos/{medicamento_id}`
+
+**Quién la usa:** La persona: lo quita (sus tomas pasadas se conservan)
+
+Ejemplo: `DELETE /personas/P-0012/medicamentos/4` · `X-Demo-User: P-0012`
+
+Respuesta `200`:
+
+```json
+{
+  "id": 4,
+  "nombre": "Vitamina D",
+  "hora": "13:30",
+  "activo": false,
+  "estado": "retirado",
+  "propuesto_por": null
+}
+```
+
+### `POST /personas/{persona_id}/medicamentos/{medicamento_id}/confirmar`
+
+**Quién la usa:** La persona: confirma lo que propuso su familiar principal
+
+Ejemplo: `POST /personas/P-0012/medicamentos/5/confirmar` · `X-Demo-User: P-0012`
+
+Respuesta `200`:
+
+```json
+{
+  "id": 5,
+  "nombre": "Metformina",
+  "hora": "14:00",
+  "activo": true,
+  "estado": "activo",
+  "propuesto_por": "Lucía"
+}
+```
+
+### `POST /personas/{persona_id}/medicamentos/{medicamento_id}/rechazar`
+
+**Quién la usa:** La persona: rechaza lo que propuso su familiar principal
+
+Ejemplo: `POST /personas/P-0012/medicamentos/6/rechazar` · `X-Demo-User: P-0012`
+
+Respuesta `200`:
+
+```json
+{
+  "id": 6,
+  "nombre": "Omeprazol",
+  "hora": "07:00",
+  "activo": false,
+  "estado": "rechazado",
+  "propuesto_por": "Lucía"
+}
+```
+
+### `POST /personas/{persona_id}/medicamentos/{medicamento_id}/tomas`
+
+**Quién la usa:** Persona mayor
+
+Ejemplo: `POST /personas/P-0012/medicamentos/2/tomas` · `X-Demo-User: P-0012`
+
+Respuesta `201`:
+
+```json
+{
+  "medicamento_id": 2,
   "fecha": "2026-11-23T20:00:00-06:00"
 }
 ```
@@ -1294,6 +1418,97 @@ Respuesta `200`:
 }
 ```
 
+### `GET /mis/senales/{persona_id}`
+
+**Quién la usa:** Familiar principal o la propia persona (panel: señal de cada día, 14 o 28 días)
+
+Ejemplo: `GET /mis/senales/P-0012` · `X-Demo-User: F-LUCIA`
+
+Respuesta `200`:
+
+```json
+{
+  "dias": [
+    {
+      "fecha": "2026-11-10",
+      "senal": "tranquilidad",
+      "mostrar_como": "senal"
+    },
+    {
+      "fecha": "2026-11-11",
+      "senal": "alegría",
+      "mostrar_como": "senal"
+    },
+    {
+      "fecha": "2026-11-12",
+      "senal": "tranquilidad",
+      "mostrar_como": "senal"
+    },
+    "… 11 más"
+  ]
+}
+```
+
+### `GET /mis/continuidad-semanal/{persona_id}`
+
+**Quién la usa:** Familiar principal o la propia persona (panel: días con plática por semana)
+
+Ejemplo: `GET /mis/continuidad-semanal/P-0012` · `X-Demo-User: F-LUCIA`
+
+Respuesta `200`:
+
+```json
+{
+  "semanas": [
+    {
+      "desde": "2026-11-10",
+      "hasta": "2026-11-16",
+      "dias_con_platica": 7,
+      "de": 7
+    },
+    {
+      "desde": "2026-11-17",
+      "hasta": "2026-11-23",
+      "dias_con_platica": 5,
+      "de": 7
+    }
+  ]
+}
+```
+
+### `GET /mis/eventos/{persona_id}`
+
+**Quién la usa:** Solo el familiar principal (sin texto de pláticas ni notas)
+
+Ejemplo: `GET /mis/eventos/P-0012` · `X-Demo-User: F-LUCIA`
+
+Respuesta `200`:
+
+```json
+{
+  "eventos": [
+    {
+      "tipo": "medicamento",
+      "fecha": "2026-11-23T20:00:00-06:00",
+      "medicamento": "Pastilla de la presión"
+    },
+    {
+      "tipo": "platica",
+      "fecha": "2026-11-22T10:05:00-06:00",
+      "senal": "tranquilidad",
+      "mostrar_como": "senal"
+    },
+    {
+      "tipo": "sin_platica",
+      "fecha": "2026-11-21T00:00:00-06:00",
+      "dia": "2026-11-21"
+    },
+    "… 11 más"
+  ],
+  "con_medicamentos": true
+}
+```
+
 ### `GET /mis/pendientes`
 
 **Quién la usa:** Familiar · Coordinación (alertas donde es responsable)
@@ -1656,18 +1871,6 @@ Respuesta `200`:
   "uso": {
     "dias": [
       {
-        "dia": "2026-11-20",
-        "turnos_ia": 0,
-        "turnos_guion": 0,
-        "llamadas": 0,
-        "tokens_entrada": 0,
-        "tokens_salida": 0,
-        "usd": 0.0,
-        "respaldos": 0,
-        "segundos_maximo": 0.0,
-        "segundos_promedio": null
-      },
-      {
         "dia": "2026-11-21",
         "turnos_ia": 0,
         "turnos_guion": 0,
@@ -1681,6 +1884,18 @@ Respuesta `200`:
       },
       {
         "dia": "2026-11-22",
+        "turnos_ia": 0,
+        "turnos_guion": 0,
+        "llamadas": 0,
+        "tokens_entrada": 0,
+        "tokens_salida": 0,
+        "usd": 0.0,
+        "respaldos": 0,
+        "segundos_maximo": 0.0,
+        "segundos_promedio": null
+      },
+      {
+        "dia": "2026-11-23",
         "turnos_ia": 0,
         "turnos_guion": 0,
         "llamadas": 0,
@@ -1758,7 +1973,7 @@ Respuesta `200`:
     {
       "clave": "cochi_ia",
       "valor": false,
-      "fecha": "2026-11-26T22:59:16.465083-06:00",
+      "fecha": "2026-11-27T13:18:55.504309-06:00",
       "actor_id": "ADMIN"
     }
   ],

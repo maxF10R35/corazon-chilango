@@ -11,6 +11,7 @@ from sqlmodel import Field, SQLModel
 from .columnas import campo_enum
 from .enums import (
     Confianza,
+    EstadoMedicamento,
     EstadoAlerta,
     Etiqueta,
     NivelAlerta,
@@ -106,13 +107,17 @@ class AccionFamiliar(SQLModel, table=True):
 
 
 class Medicamento(SQLModel, table=True):
-    """Sin dosis. Solo recordatorio."""
+    """Sin dosis. Solo recordatorio. `activo` va siempre de la mano con `estado` (activo ⇔ estado activo); las
+    columnas de P19 se agregan al arrancar en bases que ya existían (db.migrar)."""
 
     id: int | None = Field(default=None, primary_key=True)
     persona_id: str = Field(foreign_key="persona.id", index=True)
     nombre: str
     hora: time
     activo: bool = True
+    estado: EstadoMedicamento = campo_enum(EstadoMedicamento, default=EstadoMedicamento.ACTIVO)
+    propuesto_por: str | None = None  # familiar principal que lo propuso; la persona lo confirma (regla 5c)
+    fecha_estado: datetime | None = None
 
 
 class TomaMedicamento(SQLModel, table=True):

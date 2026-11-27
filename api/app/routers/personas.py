@@ -16,7 +16,14 @@ from ..domain import clock
 from ..domain.config_reglas import cargar_config
 from ..domain.consentimientos import configuracion_pendiente, declinar, otorgar, revocar, ultimo_por_tipo
 from ..domain.familiares import CasoMencion, resolver_mencion
-from ..domain.medicamentos import proximo_recordatorio, tomas_de_hoy
+from ..domain.medicamentos import (
+    CambioDeMedicamentoInvalido,
+    cambiar_estado,
+    fijar_estado,
+    proximo_recordatorio,
+    tomas_de_hoy,
+    validar_nombre,
+)
 from ..domain.permisos import Accion
 from ..domain.reglas import Disparo, aplicar_disparo
 from ..domain.revocacion import revocar_compartir
@@ -34,6 +41,7 @@ from ..models import (
 )
 from ..models.enums import (
     CampoFicha,
+    EstadoMedicamento,
     EstadoRasgo,
     EstadoVinculo,
     OrigenRasgo,
@@ -421,20 +429,136 @@ def borrar_historial(persona_id: str, actor: ActorActual, db: BD) -> dict[str, i
 # --- Medicamentos ----------------------------------------------------------------------------------------
 
 
+VISIBLES = (EstadoMedicamento.ACTIVO, EstadoMedicamento.PROPUESTO)
+SIN_DOSIS = {
+    "vacio": "Escriba el nombre del medicamento.",
+    "largo": "El nombre es demasiado largo.",
+    "dosis": "Escriba solo el nombre, sin la dosis.",
+}
+
+
+class NuevoMedicamento(BaseModel):
+    nombre: str = Field(min_length=1, max_length=120)
+    hora: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")  # «08:00»
+
+
+class CambioHora(BaseModel):
+    hora: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+
+
+def _hora(texto: str):
+    return datetime.strptime(texto, "%H:%M").time()
+
+
+def _vista_medicamento(db, m: Medicamento) -> dict[str, Any]:
+    propuso = repo.nombre_de(db, m.propuesto_por, TipoResponsable.FAMILIAR) if m.propuesto_por else None
+    return {
+        "id": m.id,
+        "nombre": m.nombre,
+        "hora": m.hora.strftime("%H:%M"),
+        "activo": m.activo,
+        "estado": m.estado.value,
+        "propuesto_por": propuso,
+    }
+
+
+def _medicamento_de(db, persona_id: str, medicamento_id: int) -> Medicamento:
+    m = db.get(Medicamento, medicamento_id)
+    if m is None or m.persona_id != persona_id or m.estado not in VISIBLES:
+        raise HTTPException(404, "No existe ese medicamento.")
+    return m
+
+
 @router.get("/{persona_id}/medicamentos")
 def medicamentos(persona_id: str, actor: ActorActual, db: BD) -> dict[str, Any]:
-    """Sin dosis. El familiar principal los ve solo con el permiso `medicamentos`."""
+    """Sin dosis. Los activos y los propuestos (P19). El familiar principal los ve solo con el permiso `medicamentos`."""
     ctx = contexto(db, persona_id)
     exigir(actor, Accion.VER_MEDICAMENTOS, recurso(ctx), "No tiene permiso para ver los medicamentos.")
     meds = db.exec(select(Medicamento).where(Medicamento.persona_id == persona_id)).all()
     ids = [m.id for m in meds]
     tomas = db.exec(select(TomaMedicamento).where(TomaMedicamento.medicamento_id.in_(ids))).all() if ids else []
+    visibles = sorted((m for m in meds if m.estado in VISIBLES), key=lambda m: m.hora)
     return {
-        "medicamentos": [
-            {"id": m.id, "nombre": m.nombre, "hora": m.hora.strftime("%H:%M"), "activo": m.activo} for m in meds
-        ],
+        "medicamentos": [_vista_medicamento(db, m) for m in visibles],
         "hoy": tomas_de_hoy(meds, tomas, clock.ahora()),
     }
+
+
+@router.post("/{persona_id}/medicamentos", status_code=201)
+def agregar_medicamento(persona_id: str, cuerpo: NuevoMedicamento, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """P19: la persona lo agrega y queda activo; el familiar principal con el permiso `medicamentos` lo propone y
+    queda `propuesto` hasta que ella lo confirme (regla 5c). Sin dosis: solo nombre y hora."""
+    ctx = contexto(db, persona_id)
+    r = recurso(ctx)
+    es_la_persona = actor.id == persona_id
+    if es_la_persona:
+        exigir(actor, Accion.GESTIONAR_MEDICAMENTOS, r)
+    else:
+        exigir(actor, Accion.PROPONER_MEDICAMENTO, r, "Solo el familiar principal, con el permiso de recordatorios, puede proponer un medicamento.")
+    try:
+        nombre = validar_nombre(cuerpo.nombre)
+    except ValueError as e:
+        raise HTTPException(422, {"motivo": str(e), "campos": ["nombre"], "mensaje": SIN_DOSIS[str(e)]}) from None
+    m = Medicamento(persona_id=persona_id, nombre=nombre, hora=_hora(cuerpo.hora))
+    fijar_estado(m, EstadoMedicamento.ACTIVO if es_la_persona else EstadoMedicamento.PROPUESTO, clock.ahora())
+    m.propuesto_por = None if es_la_persona else actor.id
+    db.add(m)
+    db.commit()
+    db.refresh(m)
+    return _vista_medicamento(db, m)
+
+
+@router.put("/{persona_id}/medicamentos/{medicamento_id}")
+def cambiar_hora(persona_id: str, medicamento_id: int, cuerpo: CambioHora, actor: ActorActual, db: BD) -> dict[str, Any]:
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.GESTIONAR_MEDICAMENTOS, recurso(ctx), "Solo la persona cambia sus recordatorios.")
+    m = _medicamento_de(db, persona_id, medicamento_id)
+    m.hora = _hora(cuerpo.hora)
+    m.fecha_estado = clock.ahora()
+    db.add(m)
+    db.commit()
+    return _vista_medicamento(db, m)
+
+
+@router.delete("/{persona_id}/medicamentos/{medicamento_id}")
+def quitar_medicamento(persona_id: str, medicamento_id: int, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """Queda `retirado`: deja de avisar, pero sus tomas pasadas se conservan."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.GESTIONAR_MEDICAMENTOS, recurso(ctx), "Solo la persona quita sus recordatorios.")
+    m = _medicamento_de(db, persona_id, medicamento_id)
+    try:
+        cambiar_estado(m, EstadoMedicamento.RETIRADO, clock.ahora())
+    except CambioDeMedicamentoInvalido:
+        raise HTTPException(409, "Ese medicamento todavía es una propuesta: confírmela o recházela.") from None
+    db.add(m)
+    db.commit()
+    return _vista_medicamento(db, m)
+
+
+@router.post("/{persona_id}/medicamentos/{medicamento_id}/confirmar")
+def confirmar_medicamento(persona_id: str, medicamento_id: int, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """La persona confirma lo que propuso su familiar principal (regla 5c): desde ahí le avisa."""
+    return _decidir_medicamento(persona_id, medicamento_id, "confirmar", actor, db)
+
+
+@router.post("/{persona_id}/medicamentos/{medicamento_id}/rechazar")
+def rechazar_medicamento(persona_id: str, medicamento_id: int, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """La persona rechaza lo que propuso su familiar principal: no le avisa."""
+    return _decidir_medicamento(persona_id, medicamento_id, "rechazar", actor, db)
+
+
+def _decidir_medicamento(persona_id: str, medicamento_id: int, decision: str, actor, db) -> dict[str, Any]:
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.GESTIONAR_MEDICAMENTOS, recurso(ctx), "Solo la persona confirma sus recordatorios.")
+    m = _medicamento_de(db, persona_id, medicamento_id)
+    destino = EstadoMedicamento.ACTIVO if decision == "confirmar" else EstadoMedicamento.RECHAZADO
+    try:
+        cambiar_estado(m, destino, clock.ahora())
+    except CambioDeMedicamentoInvalido:
+        raise HTTPException(409, "Ese medicamento ya estaba decidido.") from None
+    db.add(m)
+    db.commit()
+    return _vista_medicamento(db, m)
 
 
 @router.post("/{persona_id}/medicamentos/{medicamento_id}/tomas", status_code=201)

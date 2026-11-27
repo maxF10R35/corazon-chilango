@@ -38,6 +38,7 @@ class Accion(StrEnum):
     SOLICITAR_APOYO = "solicitar_apoyo"
     VER_MEDICAMENTOS = "ver_medicamentos"
     GESTIONAR_MEDICAMENTOS = "gestionar_medicamentos"
+    PROPONER_MEDICAMENTO = "proponer_medicamento"  # P19: el familiar principal con el permiso; ella confirma
     MODIFICAR_CONSENTIMIENTO = "modificar_consentimiento"
     MODIFICAR_PAUSA = "modificar_pausa"
     MARCAR_NO_ERA_ASI = "marcar_no_era_asi"
@@ -168,7 +169,7 @@ def _familiar(actor: Actor, accion: Accion, r: Recurso) -> bool:
     principal = posicion == 0
     if accion in _SOLO_PRINCIPAL:
         return principal
-    if accion == A.VER_MEDICAMENTOS:
+    if accion in (A.VER_MEDICAMENTOS, A.PROPONER_MEDICAMENTO):
         return principal and ctx.vigente(TipoConsentimiento.MEDICAMENTOS, r.ahora)
     if r.alerta is None:
         return principal and accion == A.VER_TELEFONO

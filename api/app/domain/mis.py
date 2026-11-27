@@ -58,6 +58,39 @@ def _resumen(dias: list[tuple[date, Etiqueta, Confianza]]) -> dict[str, Any] | N
     return {"senal": senal.value, "dias": mayor, "de": 7, "confianza": confianza.value}
 
 
+def ultimos_dias(ahora: datetime, dias: int) -> list[date]:
+    hoy = en_cdmx(ahora).date()
+    return [hoy - timedelta(days=d) for d in range(dias - 1, -1, -1)]
+
+
+def senales_periodo(sesiones: Iterable[Sesion], ahora: datetime, dias: int) -> dict[str, Any]:
+    """P19, gráfica «Señales por día» del panel: la señal del día de los últimos `dias` (14 o 28), sin confianza
+    (como las filas por día de la tendencia, decisión del 18/11)."""
+    por_dia = senales_por_dia(validas(sesiones))
+    lista = []
+    for d in ultimos_dias(ahora, dias):
+        if d not in por_dia:
+            lista.append({"fecha": d.isoformat(), "senal": None, "mostrar_como": "sin_platica"})
+            continue
+        etiqueta, _ = por_dia[d]
+        inconclusa = etiqueta == Etiqueta.INCONCLUSO
+        lista.append({"fecha": d.isoformat(), "senal": etiqueta.value, "mostrar_como": "inconcluso" if inconclusa else "senal"})
+    return {"dias": lista}
+
+
+def continuidad_semanal(sesiones: Iterable[Sesion], ahora: datetime, semanas: int) -> dict[str, Any]:
+    """P19, gráfica «Días con plática por semana»: bloques de 7 días hacia atrás desde hoy, del más antiguo al actual."""
+    con_platica = {dia_local(s.inicio) for s in validas(sesiones)}
+    dias = ultimos_dias(ahora, 7 * semanas)
+    bloques = [dias[i : i + 7] for i in range(0, len(dias), 7)]
+    return {
+        "semanas": [
+            {"desde": b[0].isoformat(), "hasta": b[-1].isoformat(), "dias_con_platica": len(set(b) & con_platica), "de": 7}
+            for b in bloques
+        ]
+    }
+
+
 def continuidad(sesiones: Iterable[Sesion], ahora: datetime) -> dict[str, int]:
     dias = set(semana(ahora))
     con_platica = {dia_local(s.inicio) for s in validas(sesiones)} & dias

@@ -83,6 +83,14 @@ ROLES: dict[tuple[str, str], str] = {
     ("GET", "/demo/enlaces"): "Panel de demo",
     ("GET", "/coordinacion"): "Coordinación (su horario de cobertura con el reloj simulado)",
     ("POST", "/demo/reset"): "Panel de demo",
+    ("POST", "/personas/{persona_id}/medicamentos"): "La persona (queda activo) o su familiar principal con el permiso de recordatorios (queda propuesto)",
+    ("PUT", "/personas/{persona_id}/medicamentos/{medicamento_id}"): "La persona: cambia la hora",
+    ("DELETE", "/personas/{persona_id}/medicamentos/{medicamento_id}"): "La persona: lo quita (sus tomas pasadas se conservan)",
+    ("POST", "/personas/{persona_id}/medicamentos/{medicamento_id}/confirmar"): "La persona: confirma lo que propuso su familiar principal",
+    ("POST", "/personas/{persona_id}/medicamentos/{medicamento_id}/rechazar"): "La persona: rechaza lo que propuso su familiar principal",
+    ("GET", "/mis/senales/{persona_id}"): "Familiar principal o la propia persona (panel: señal de cada día, 14 o 28 días)",
+    ("GET", "/mis/continuidad-semanal/{persona_id}"): "Familiar principal o la propia persona (panel: días con plática por semana)",
+    ("GET", "/mis/eventos/{persona_id}"): "Solo el familiar principal (sin texto de pláticas ni notas)",
     ("POST", "/admin/entrar"): "Administración (sin encabezado, con la contraseña; cada 3 fallos: 5 min, luego 10 min, luego 1 h)",
     ("POST", "/admin/salir"): "Administración (cierra su sesión)",
     ("GET", "/admin"): "Administración: servicios, interruptores, usuarios, uso de la IA y parámetros (solo números)",
@@ -203,6 +211,25 @@ def recorrer(r: Recorrido) -> None:
     medicamento = r("GET", "/personas/{persona_id}/medicamentos", "P-0012", persona_id="P-0012")["medicamentos"][0]["id"]
     r("POST", "/personas/{persona_id}/medicamentos/{medicamento_id}/tomas", "P-0012",
       persona_id="P-0012", medicamento_id=medicamento)
+    # P19: medicamentos. Carmen agrega uno; Lucía propone otro y Carmen lo confirma; un tercero lo rechaza.
+    propio = r("POST", "/personas/{persona_id}/medicamentos", "P-0012", {"nombre": "Vitamina D", "hora": "13:00"},
+               persona_id="P-0012")["id"]
+    propuesto = r("POST", "/personas/{persona_id}/medicamentos", "F-LUCIA", {"nombre": "Metformina", "hora": "14:00"},
+                  persona_id="P-0012")["id"]
+    r("POST", "/personas/{persona_id}/medicamentos/{medicamento_id}/confirmar", "P-0012", persona_id="P-0012",
+      medicamento_id=propuesto)
+    otro = r("POST", "/personas/{persona_id}/medicamentos", "F-LUCIA", {"nombre": "Omeprazol", "hora": "07:00"},
+             persona_id="P-0012")["id"]
+    r("POST", "/personas/{persona_id}/medicamentos/{medicamento_id}/rechazar", "P-0012", persona_id="P-0012",
+      medicamento_id=otro)
+    r("PUT", "/personas/{persona_id}/medicamentos/{medicamento_id}", "P-0012", {"hora": "13:30"}, persona_id="P-0012",
+      medicamento_id=propio)
+    r("DELETE", "/personas/{persona_id}/medicamentos/{medicamento_id}", "P-0012", persona_id="P-0012",
+      medicamento_id=propio)
+    # P19: el panel del familiar.
+    r("GET", "/mis/senales/{persona_id}", "F-LUCIA", persona_id="P-0012")
+    r("GET", "/mis/continuidad-semanal/{persona_id}", "F-LUCIA", persona_id="P-0012")
+    r("GET", "/mis/eventos/{persona_id}", "F-LUCIA", persona_id="P-0012")
     senal = r("GET", "/personas/{persona_id}/senales", "P-0012", persona_id="P-0012")[0]["sesion_id"]
     r("PUT", "/personas/{persona_id}/senales/{sesion_id}/no-era-asi", "P-0012", persona_id="P-0012", sesion_id=senal)
     r("PUT", "/personas/{persona_id}/consentimientos/{tipo}", "P-0021", {"vigente": True},

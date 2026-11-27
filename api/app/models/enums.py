@@ -107,6 +107,15 @@ class TipoAccion(StrEnum):
     LLAMO_911 = "llamo_911"  # solo Coordinación, en R4 inminente
 
 
+class EstadoMedicamento(StrEnum):
+    """P19 (docs/02 §1): la persona lo agrega (activo) o el familiar principal lo propone y ella confirma."""
+
+    ACTIVO = "activo"
+    PROPUESTO = "propuesto"
+    RECHAZADO = "rechazado"
+    RETIRADO = "retirado"
+
+
 class TipoEventoTecnico(StrEnum):
     SESION_SIN_CONSENTIMIENTO = "sesion_sin_consentimiento"
     SOLICITUD_ACCESO = "solicitud_acceso"
