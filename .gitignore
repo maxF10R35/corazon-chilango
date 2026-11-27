@@ -42,3 +42,6 @@ data/grabaciones/
 e2e/.web/
 e2e/test-results/
 e2e/playwright-report/
+
+# Entregas (documentos del equipo y APK de 28 MB): se arman con entregas/construir/ y tools/compilar_apk.sh, fuera de git
+entregas/
