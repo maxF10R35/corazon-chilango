@@ -75,6 +75,11 @@
 | `POST` | `/demo/reloj/proximo-vencimiento` | Panel de demo |
 | `GET` | `/demo/bitacora` | Panel de demo |
 | `GET` | `/demo/enlaces` | Panel de demo |
+| `POST` | `/admin/entrar` | Administración (sin encabezado, con la contraseña; cada 3 fallos: 5 min, luego 10 min, luego 1 h) |
+| `POST` | `/admin/salir` | Administración (cierra su sesión) |
+| `GET` | `/admin` | Administración: servicios, interruptores, usuarios, uso de la IA y parámetros (solo números) |
+| `PUT` | `/admin/interruptores/{clave}` | Administración: IA para todos desde la siguiente plática |
+| `POST` | `/admin/probar-ia` | Administración: una llamada mínima a Claude (cuenta para el tope) |
 
 ## Sistema y entrada
 
@@ -149,7 +154,9 @@ Respuesta `200`:
     "Ya no quiero compartir mis datos.",
     "Quiero agregar a alguien a mi lista.",
     "Hasta luego, Cochi."
-  ]
+  ],
+  "ia_cochi": false,
+  "ia_clasificador": false
 }
 ```
 
@@ -1554,4 +1561,223 @@ Respuesta `200`:
     "estado": "sin_usar"
   }
 ]
+```
+
+## Administración
+
+### `POST /admin/entrar`
+
+**Quién la usa:** Administración (sin encabezado, con la contraseña; cada 3 fallos: 5 min, luego 10 min, luego 1 h)
+
+Ejemplo: `POST /admin/entrar` · `(sin encabezado)`
+
+Cuerpo:
+
+```json
+{
+  "clave": "clave-de-ejemplo"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "sesion": "<token de la sesión de administración>",
+  "vence_en_s": 28800
+}
+```
+
+### `POST /admin/salir`
+
+**Quién la usa:** Administración (cierra su sesión)
+
+Ejemplo: `POST /admin/salir` · `X-Admin-Token: <token de la sesión de administración>`
+
+Respuesta `200`:
+
+```json
+{
+  "ok": true
+}
+```
+
+### `GET /admin`
+
+**Quién la usa:** Administración: servicios, interruptores, usuarios, uso de la IA y parámetros (solo números)
+
+Ejemplo: `GET /admin` · `X-Admin-Token: <token de la sesión de administración>`
+
+Respuesta `200`:
+
+```json
+{
+  "servicios": {
+    "api": {
+      "ok": true,
+      "modo": "demo"
+    },
+    "voz": {
+      "responde": true,
+      "voz_a_texto": true,
+      "voz_de_cochi": true,
+      "voces": [
+        "dora",
+        "alex"
+      ],
+      "dispositivo": "cuda",
+      "modelo_voz_a_texto": "large-v3-turbo",
+      "motor_cochi": "kokoro"
+    },
+    "ia": {
+      "clave_configurada": false,
+      "modelo_cochi": "claude-sonnet-5-5",
+      "modelo_clasificador": "claude-haiku-5-5",
+      "ultima_respuesta": null,
+      "ultimo_error": null,
+      "tope_alcanzado": false
+    }
+  },
+  "interruptores": {
+    "vigentes": {
+      "cochi_ia": false,
+      "clasificador_ia": false
+    },
+    "historial": [],
+    "aplica": "siguiente_platica"
+  },
+  "usuarios": {
+    "personas_mayores": 5,
+    "familiares_principales": 4,
+    "demas_contactos": 4,
+    "contactos_sin_autorizar": 2,
+    "coordinacion": 1
+  },
+  "uso": {
+    "dias": [
+      {
+        "dia": "2026-11-20",
+        "turnos_ia": 0,
+        "turnos_guion": 0,
+        "llamadas": 0,
+        "tokens_entrada": 0,
+        "tokens_salida": 0,
+        "usd": 0.0,
+        "respaldos": 0,
+        "segundos_maximo": 0.0,
+        "segundos_promedio": null
+      },
+      {
+        "dia": "2026-11-21",
+        "turnos_ia": 0,
+        "turnos_guion": 0,
+        "llamadas": 0,
+        "tokens_entrada": 0,
+        "tokens_salida": 0,
+        "usd": 0.0,
+        "respaldos": 0,
+        "segundos_maximo": 0.0,
+        "segundos_promedio": null
+      },
+      {
+        "dia": "2026-11-22",
+        "turnos_ia": 0,
+        "turnos_guion": 0,
+        "llamadas": 0,
+        "tokens_entrada": 0,
+        "tokens_salida": 0,
+        "usd": 0.0,
+        "respaldos": 0,
+        "segundos_maximo": 0.0,
+        "segundos_promedio": null
+      },
+      "… 4 más"
+    ],
+    "modelos": {},
+    "respaldos": {},
+    "seguridad": {
+      "posible_crisis": 0,
+      "marca_crisis": 0,
+      "crisis_por_ia": 0,
+      "filtro": 0
+    },
+    "gasto_total_usd": 0.0,
+    "tope_usd": 3.5
+  },
+  "parametros": {
+    "r2_minimo": 3,
+    "r2_ventana_dias": 5,
+    "r3_dias_sin_platica": 3,
+    "pausa_maxima_dias": 14,
+    "tolerancia_horas": {
+      "1": 24,
+      "2": 6,
+      "3": 1.5,
+      "4": 0.25
+    },
+    "r5_tolerancia_horas": 72,
+    "coordinacion_llama_911_tras_min": 15,
+    "max_menciones_linea_vida": 2,
+    "platica_inactiva_min": 30,
+    "consentimiento_vigencia_dias": 365,
+    "linea_base_dias": 14,
+    "version_clasificador": "demo-reglas-0.2",
+    "ia_modelo_cochi": "claude-sonnet-5-5",
+    "ia_modelo_clasificador": "claude-haiku-5-5",
+    "ia_espera_cochi_s": 8.0,
+    "ia_espera_clasificador_s": 5.0,
+    "ia_historial_turnos": 6,
+    "ia_tope_usd": 3.5
+  }
+}
+```
+
+### `PUT /admin/interruptores/{clave}`
+
+**Quién la usa:** Administración: IA para todos desde la siguiente plática
+
+Ejemplo: `PUT /admin/interruptores/cochi_ia` · `X-Admin-Token: <token de la sesión de administración>`
+
+Cuerpo:
+
+```json
+{
+  "valor": false
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "vigentes": {
+    "cochi_ia": false,
+    "clasificador_ia": false
+  },
+  "historial": [
+    {
+      "clave": "cochi_ia",
+      "valor": false,
+      "fecha": "2026-11-26T22:59:16.465083-06:00",
+      "actor_id": "ADMIN"
+    }
+  ],
+  "aplica": "siguiente_platica"
+}
+```
+
+### `POST /admin/probar-ia`
+
+**Quién la usa:** Administración: una llamada mínima a Claude (cuenta para el tope)
+
+Ejemplo: `POST /admin/probar-ia` · `X-Admin-Token: <token de la sesión de administración>`
+
+Respuesta `200`:
+
+```json
+{
+  "ok": false,
+  "motivo": "sin_clave",
+  "modelo": "claude-haiku-5-5"
+}
 ```

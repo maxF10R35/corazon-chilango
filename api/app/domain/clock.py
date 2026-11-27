@@ -1,5 +1,8 @@
 """Reloj simulado (CLAUDE.md §2). Ninguna otra parte del código consulta la hora real.
 
+Única excepción (P18): `ahora_real()`, para fechar las cifras de uso de la IA, porque el gasto ocurre en tiempo real
+y el reloj de la demo salta días con el Panel.
+
 Todas las fechas llevan zona horaria. La BD (SQLModel) las guarda en UTC; el reloj las da en
 hora de la Ciudad de México (UTC−06:00, sin horario de verano desde 2022).
 """
@@ -59,6 +62,11 @@ def obtener_reloj() -> RelojSimulado:
 
 def ahora() -> datetime:
     return obtener_reloj().ahora()
+
+
+def ahora_real() -> datetime:
+    """Hora real de CDMX. Solo para las cifras de uso de la IA (P18); las reglas usan siempre `ahora()`."""
+    return datetime.now(ZONA_CDMX)
 
 
 def adelantar(horas: float) -> datetime:

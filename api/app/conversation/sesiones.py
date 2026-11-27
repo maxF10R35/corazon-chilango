@@ -83,6 +83,9 @@ class RespuestaInicio:
     consentimiento: bool
     esperando_confirmacion: bool = False
     frases_sugeridas: tuple[str, ...] = ()  # simulan la voz en la demo (guion)
+    # P18: si en esta plática Cochi responde con IA o la IA da la señal; la app se lo muestra a la persona.
+    ia_cochi: bool = False
+    ia_clasificador: bool = False
 
 
 @dataclass(frozen=True)
@@ -153,6 +156,10 @@ class EstadoSesion:
     ia: _ContextoIA | None = None
     sospecha_cochi: bool = False  # Cochi respondió [CRISIS] en este turno (#30)
     modelo_clasificador: str | None = None  # si la IA clasificó algún turno (para la versión de la sesión)
+    # P18: los interruptores que había al empezar; un cambio desde Administración aplica desde la siguiente plática.
+    cochi_ia: bool = False
+    clasificador_ia: bool = False
+    respondio_ia: bool = False  # en el turno en curso contestó Claude (para las cifras)
 
 
 class ServicioConversacion:
@@ -206,7 +213,11 @@ class ServicioConversacion:
             ultima_actividad=self._tiempo(),
         )
         self._sesiones[estado.id] = estado
-        if consentimiento and (self.ia.cochi_activa or self.ia.clasificador_activo):
+        if consentimiento:  # sin consentimiento solo se platica con el guion (regla 2)
+            omision = {"cochi_ia": self.ia.cochi_activa, "clasificador_ia": self.ia.clasificador_activo}
+            vigentes = repo.interruptores(db, omision)
+            estado.cochi_ia, estado.clasificador_ia = vigentes["cochi_ia"], vigentes["clasificador_ia"]
+        if estado.cochi_ia or estado.clasificador_ia:
             estado.ia = self._contexto_ia(db, ctx, estado, ahora)
         saludo = self._guion.saludo(estado.nombre, ahora)
         # D10: un contacto nuevo que ya activó su cuenta espera que la persona lo autorice por voz.
@@ -216,8 +227,16 @@ class ServicioConversacion:
             nombre = repo.nombre_de(db, vinculo.familiar_id, TipoResponsable.FAMILIAR)
             estado.pendiente = _Pendiente("autorizar_contacto", opciones=(vinculo.familiar_id,), nombre=nombre)
             saludo += " " + self._guion.texto("R5.contacto_nuevo_listo", familiar=nombre)
+        self.ia.contabilidad.volcar(db)  # también lee lo ya gastado, para el tope
+        con_ia = estado.ia is not None and self.ia.disponible()
         return RespuestaInicio(
-            estado.id, saludo, consentimiento, estado.pendiente is not None, self._guion.frases_sugeridas()
+            estado.id,
+            saludo,
+            consentimiento,
+            estado.pendiente is not None,
+            self._guion.frases_sugeridas(),
+            ia_cochi=con_ia and estado.cochi_ia,
+            ia_clasificador=con_ia and estado.clasificador_ia,
         )
 
     def _contexto_ia(self, db: Session, ctx: ContextoPersona, estado: EstadoSesion, ahora: datetime) -> _ContextoIA | None:
@@ -253,7 +272,7 @@ class ServicioConversacion:
                 and estado.pendiente is None
                 and resultado.intencion not in _ACCIONES
             )
-            if libre and self.ia.puede("cochi"):
+            if libre and self.ia.puede("cochi", estado.cochi_ia):
                 mensajes = [*estado.ia.historial, {"role": "user", "content": seud.texto}]
                 cochi_ia = _HILOS.submit(self.ia.responder, estado.ia.sistema, mensajes)
             resultado = self._clasificar_con_ia(estado, seud, resultado)
@@ -284,6 +303,10 @@ class ServicioConversacion:
         if not es_segura(dicho):  # capa 4: si el filtro la rechaza, una frase de respaldo que no se repita
             self.ia.contabilidad.marca("filtro")
             dicho = self._guion.variante("respaldo", estado.vueltas)
+            estado.respondio_ia = False
+        self.ia.contabilidad.turno("ia" if estado.respondio_ia else "guion")
+        estado.respondio_ia = False
+        self.ia.contabilidad.volcar(db)
         if estado.ia is not None and seud is not None and nivel == NivelCrisis.NINGUNO:
             estado.ia.historial.append({"role": "user", "content": seud.texto})
             estado.ia.historial.append({"role": "assistant", "content": estado.ia.seudonimizar(dicho).texto})
@@ -342,6 +365,7 @@ class ServicioConversacion:
             )
             guardada = False
         db.commit()
+        self.ia.contabilidad.volcar(db)
         return RespuestaCierre(self._guion.texto(clave, nombre=estado.nombre), guardada, en_crisis, banner)
 
     def reiniciar(self) -> None:
@@ -456,6 +480,7 @@ class ServicioConversacion:
         if futuro is not None:
             dicho = self._respuesta_ia(estado, futuro, seud)
             if dicho is not None:
+                estado.respondio_ia = True
                 return RespuestaTurno(dicho, False, NivelCrisis.NINGUNO.value)
         texto, uso_tema = self._guion.respuesta(resultado, estado.indice_tema, estado.vueltas)
         if uso_tema:
@@ -502,7 +527,7 @@ class ServicioConversacion:
 
     def _clasificar_con_ia(self, estado: EstadoSesion, seud: Seudonimizado, base: ResultadoTurno) -> ResultadoTurno:
         """La señal de Claude Haiku; la intención, la de palabras clave. Si falla, el resultado de palabras clave."""
-        if not self.ia.puede("clasificador"):
+        if not self.ia.puede("clasificador", estado.clasificador_ia):
             return base
         prompt = prompt_clasificador(
             seud.texto,

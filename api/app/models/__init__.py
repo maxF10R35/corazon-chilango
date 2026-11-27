@@ -9,6 +9,7 @@ from .crm import (
     TokenActivacion,
     Vinculo,
 )
+from .sistema import AjusteSistema, ContadorDiario
 from .tps import (
     AccionFamiliar,
     Alerta,
@@ -21,6 +22,8 @@ from .tps import (
 
 __all__ = [
     "AccionFamiliar",
+    "AjusteSistema",
+    "ContadorDiario",
     "Alerta",
     "Consentimiento",
     "Coordinador",

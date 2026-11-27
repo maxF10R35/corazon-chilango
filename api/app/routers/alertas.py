@@ -22,6 +22,8 @@ router = APIRouter(prefix="/alertas", tags=["alertas"])
 def listar(actor: ActorActual, db: BD) -> dict[str, list[dict[str, Any]]]:
     if actor.rol == Rol.DEMO:
         raise HTTPException(403, "El Panel de demo usa /demo/bitacora.")
+    if actor.rol == Rol.ADMINISTRACION:
+        raise HTTPException(403, "Administración no ve las alertas de las personas.")
     revisar_y_guardar(db)
     ahora = clock.ahora()
     vistas = [servicio.vista(db, ctx, a, actor, ahora) for ctx, a in servicio.visibles(db, actor, ahora)]

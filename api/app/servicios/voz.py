@@ -87,6 +87,26 @@ def sintetizar(texto: str, voz: str | None = None) -> AudioDeCochi:
 SIN_VOZ = {"voz_a_texto": False, "voz_de_cochi": False, "voces": []}
 
 
+def diagnostico(timeout_s: float) -> dict[str, object]:
+    """Para la pantalla de administración (P18): lo de `salud` más el dispositivo (cuda o cpu) y los modelos."""
+    url = f"{get_settings().voz_url.rstrip('/')}/salud"
+    try:
+        with urllib.request.urlopen(url, timeout=timeout_s) as respuesta:
+            datos = json.loads(respuesta.read())
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return {**SIN_VOZ, "responde": False, "dispositivo": None, "modelo_voz_a_texto": None, "motor_cochi": None}
+    cochi = datos.get("voz_de_cochi") or {}
+    return {
+        "responde": True,
+        "voz_a_texto": datos.get("status") == "ok",
+        "voz_de_cochi": bool(cochi),
+        "voces": [str(v) for v in cochi.get("voces", [])] if isinstance(cochi, dict) else [],
+        "dispositivo": datos.get("dispositivo"),
+        "modelo_voz_a_texto": datos.get("modelo"),
+        "motor_cochi": cochi.get("motor") if isinstance(cochi, dict) else None,
+    }
+
+
 def salud(timeout_s: float) -> dict[str, object]:
     """Qué partes del servicio de voz están listas y qué voces de Cochi hay. Sin respuesta, ninguna."""
     url = f"{get_settings().voz_url.rstrip('/')}/salud"

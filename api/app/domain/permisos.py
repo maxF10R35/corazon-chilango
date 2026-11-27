@@ -23,6 +23,7 @@ class Rol(StrEnum):
     FAMILIAR = "familiar"
     COORDINACION = "coordinacion"
     DEMO = "demo"
+    ADMINISTRACION = "administracion"  # P18: equipo técnico; entra con contraseña, nunca ve datos de una persona
 
 
 class Accion(StrEnum):
@@ -57,6 +58,8 @@ class Accion(StrEnum):
     PEDIR_CONTACTO = "pedir_contacto"  # P07: la persona pide a su principal que agregue a alguien (R5)
     BORRAR_HISTORIAL = "borrar_historial"  # P07: la persona borra las señales de sus pláticas
     VER_HORARIO_COORDINACION = "ver_horario_coordinacion"  # P09: su perfil y horario de cobertura
+    VER_ADMINISTRACION = "ver_administracion"  # P18: estado, conteos y cifras (solo números)
+    CAMBIAR_INTERRUPTOR = "cambiar_interruptor"  # P18: IA para todos, desde la siguiente plática
 
 
 @dataclass(frozen=True)
@@ -76,6 +79,7 @@ class Recurso:
 
 A = Accion
 _DEMO = frozenset({A.ADELANTAR_RELOJ, A.REINICIAR_DEMO, A.VER_BITACORA, A.VER_ENLACES_ACTIVACION})
+_ADMINISTRACION = frozenset({A.VER_ADMINISTRACION, A.CAMBIAR_INTERRUPTOR})
 _PERSONA = frozenset(
     {
         A.VER_HISTORIAL_SENALES,
@@ -105,6 +109,10 @@ _SOBRE_UNA_ALERTA = frozenset(
 def puede(actor: Actor, accion: Accion, recurso: Recurso) -> bool:
     if accion in _DEMO:
         return actor.rol == Rol.DEMO
+    if accion in _ADMINISTRACION:
+        return actor.rol == Rol.ADMINISTRACION
+    if actor.rol == Rol.ADMINISTRACION:
+        return False  # docs/03: Administración no ve nada de una persona
     if accion == A.VER_HORARIO_COORDINACION:
         return actor.rol == Rol.COORDINACION  # no es sobre una persona: no lleva contexto
     if actor.rol == Rol.DEMO or recurso.ctx is None:

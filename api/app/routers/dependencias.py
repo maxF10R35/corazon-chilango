@@ -10,6 +10,7 @@ from ..db import get_session
 from ..domain import clock
 from ..domain.contexto import ContextoPersona
 from ..domain.permisos import Accion, Actor, Recurso, Rol, puede
+from ..servicios import administracion
 from ..servicios.usuarios import usuarios_disponibles
 
 MENSAJES = {
@@ -24,8 +25,17 @@ POR_DEFECTO = "No tiene permiso para esta acción."
 BD = Annotated[Session, Depends(get_session)]
 
 
-def actor_actual(db: BD, x_demo_user: Annotated[str | None, Header()] = None) -> Actor:
+def actor_actual(
+    db: BD,
+    x_demo_user: Annotated[str | None, Header()] = None,
+    x_admin_token: Annotated[str | None, Header()] = None,
+) -> Actor:
+    # P18: con una sesión de administración válida, el rol es Administración (la matriz decide qué puede).
+    if administracion.sesion_valida(x_admin_token):
+        return Actor(administracion.ACTOR_ID, Rol.ADMINISTRACION)
     if not x_demo_user:
+        if x_admin_token:
+            raise HTTPException(401, {"motivo": "sesion_admin", "mensaje": "La sesión de administración terminó."})
         raise HTTPException(401, "Falta el encabezado X-Demo-User (autenticación simulada).")
     usuario = next((u for u in usuarios_disponibles(db) if u["id"] == x_demo_user), None)
     if usuario is None:

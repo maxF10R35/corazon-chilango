@@ -23,6 +23,7 @@ from .models import (
     Sesion,
     Vinculo,
 )
+from .models.sistema import TABLAS_DEL_SISTEMA
 from .models.enums import (
     AltaPor,
     CampoFicha,
@@ -76,7 +77,9 @@ def cargar_semilla(session: Session) -> dict[str, int]:
 
     session.rollback()
     motor = session.get_bind()
-    SQLModel.metadata.drop_all(motor)
+    # Los interruptores y las cifras de uso (P18) no son datos de la demo: el reinicio no los toca.
+    de_la_demo = [t for t in SQLModel.metadata.sorted_tables if t.name not in TABLAS_DEL_SISTEMA]
+    SQLModel.metadata.drop_all(motor, tables=de_la_demo)
     SQLModel.metadata.create_all(motor)
 
     personas = [_persona(r) for r in _registros(semilla, "personas")]

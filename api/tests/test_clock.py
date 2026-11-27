@@ -51,12 +51,15 @@ def test_la_hora_del_reloj_lleva_la_zona_de_cdmx():
 
 
 def test_ningun_modulo_usa_la_hora_real():
-    """CLAUDE.md §2: toda la lógica de tiempo pasa por domain/clock.py."""
+    """CLAUDE.md §2: toda la lógica de tiempo pasa por domain/clock.py. Única excepción (P18): `clock.ahora_real()`,
+    una sola vez, para fechar las cifras de uso de la IA."""
     prohibido = re.compile(r"datetime\.now\(|datetime\.utcnow\(|date\.today\(|time\.time\(")
     raiz = Path(__file__).resolve().parents[1] / "app"
     culpables = [
         str(ruta.relative_to(raiz))
         for ruta in raiz.rglob("*.py")
-        if prohibido.search(ruta.read_text(encoding="utf-8"))
+        if ruta.name != "clock.py" and prohibido.search(ruta.read_text(encoding="utf-8"))
     ]
     assert culpables == []
+    reloj = (raiz / "domain" / "clock.py").read_text(encoding="utf-8")
+    assert len(prohibido.findall(reloj)) == 1 and "def ahora_real" in reloj

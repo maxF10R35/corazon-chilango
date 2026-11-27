@@ -20,12 +20,15 @@ from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, create_engine
 
 from app import models  # noqa: F401  (registra todas las tablas)
-from app.config import APP_NAME
+from app.config import APP_NAME, get_settings
 from app.db import get_session
 from app.domain import clock
+from app.domain.clave_admin import generar_hash
 from app.main import create_app
 from app.seed import cargar_semilla
+from app.routers import sesiones as router_sesiones
 from app.routers.voz import olvidar_estado
+from app.servicios import administracion
 from app.servicios import voz as servicio_voz
 
 # Rol que usa cada endpoint (docs/03). La API revisa el permiso en cada llamada con permisos.puede().
@@ -80,6 +83,11 @@ ROLES: dict[tuple[str, str], str] = {
     ("GET", "/demo/enlaces"): "Panel de demo",
     ("GET", "/coordinacion"): "Coordinación (su horario de cobertura con el reloj simulado)",
     ("POST", "/demo/reset"): "Panel de demo",
+    ("POST", "/admin/entrar"): "Administración (sin encabezado, con la contraseña; cada 3 fallos: 5 min, luego 10 min, luego 1 h)",
+    ("POST", "/admin/salir"): "Administración (cierra su sesión)",
+    ("GET", "/admin"): "Administración: servicios, interruptores, usuarios, uso de la IA y parámetros (solo números)",
+    ("PUT", "/admin/interruptores/{clave}"): "Administración: IA para todos desde la siguiente plática",
+    ("POST", "/admin/probar-ia"): "Administración: una llamada mínima a Claude (cuenta para el tope)",
 }
 
 # En este orden aparecen en el documento.
@@ -95,6 +103,7 @@ SECCIONES = {
     "/coordinacion": "Coordinación",
     "/mis": "MIS (se calcula, no se guarda)",
     "/demo": "Panel de demo (simulado)",
+    "/admin": "Administración",
 }
 # El recorrido no necesita el servicio de voz (ni la GPU): la transcripción del ejemplo es simulada.
 FRASE_POR_VOZ = "Dile al Chava que me llame en estos días."
@@ -102,7 +111,10 @@ AUDIO_DE_EJEMPLO = (b"<grabacion de ejemplo>", "audio/webm")
 OCULTOS = {
     "audio_id": "<id temporal del audio>",
     "audio": "/voz/audio/<id temporal del audio>",
-    "sesion_id": "<id temporal de la plática>", "token": "<token de un solo uso>", "enlace": "/contactos/activar?token=<token>"}
+    "sesion_id": "<id temporal de la plática>", "token": "<token de un solo uso>", "enlace": "/contactos/activar?token=<token>",
+    "sesion": "<token de la sesión de administración>"}
+ADMIN = "ADMIN"  # en el recorrido, «quien» para las llamadas con la sesión de administración
+CLAVE_DE_EJEMPLO = "clave-de-ejemplo"  # solo para este recorrido; la real vive como hash en api/.env
 MAX_LISTA = 3
 
 
@@ -122,6 +134,7 @@ class Recorrido:
     def __init__(self, cliente: TestClient) -> None:
         self.cliente = cliente
         self.ejemplos: dict[tuple[str, str], Ejemplo] = {}
+        self.token_admin = ""
 
     def __call__(
         self, metodo: str, plantilla: str, quien: str | None = None, cuerpo: dict | None = None,
@@ -130,7 +143,10 @@ class Recorrido:
         ruta = plantilla.format(**valores)
         # La ruta que se muestra no lleva el id temporal de la plática (cambia en cada corrida).
         visible = plantilla.format(**{k: OCULTOS[k] if k in OCULTOS and isinstance(v, str) else v for k, v in valores.items()})
-        encabezados = {"X-Demo-User": quien} if quien else {}
+        if quien == ADMIN:
+            encabezados = {"X-Admin-Token": self.token_admin}
+        else:
+            encabezados = {"X-Demo-User": quien} if quien else {}
         if audio is not None:
             encabezados["Content-Type"] = audio[1]
             respuesta = self.cliente.request(metodo, ruta, headers=encabezados, content=audio[0])
@@ -235,6 +251,13 @@ def recorrer(r: Recorrido) -> None:
     r("DELETE", "/personas/{persona_id}/ficha/{rasgo_id}", "P-0031", persona_id="P-0031", rasgo_id=rasgos["habitual"])
 
     r("DELETE", "/personas/{persona_id}/historial", "P-0012", persona_id="P-0012")
+
+    # Administración (P18): entra con la contraseña, revisa, apaga la IA para la siguiente plática y sale.
+    r.token_admin = r("POST", "/admin/entrar", None, {"clave": CLAVE_DE_EJEMPLO})["sesion"]
+    r("GET", "/admin", ADMIN)
+    r("PUT", "/admin/interruptores/{clave}", ADMIN, {"valor": False}, clave="cochi_ia")
+    r("POST", "/admin/probar-ia", ADMIN)
+    r("POST", "/admin/salir", ADMIN)
     r("POST", "/demo/reset", "DEMO")
 
 
@@ -297,7 +320,10 @@ def documento(rutas: list[tuple[str, str]], ejemplos: dict[tuple[str, str], Ejem
             lineas += ["", f"## {actual}"]
         ejemplo = ejemplos[(metodo, plantilla)]
         lineas += ["", f"### `{metodo} {plantilla}`", "", f"**Quién la usa:** {ROLES[(metodo, plantilla)]}", ""]
-        encabezado = f"X-Demo-User: {ejemplo.quien}" if ejemplo.quien else "(sin encabezado)"
+        if ejemplo.quien == ADMIN:
+            encabezado = "X-Admin-Token: <token de la sesión de administración>"
+        else:
+            encabezado = f"X-Demo-User: {ejemplo.quien}" if ejemplo.quien else "(sin encabezado)"
         lineas += [f"Ejemplo: `{metodo} {ejemplo.ruta}` · `{encabezado}`"]
         if ejemplo.cuerpo is not None:
             lineas += ["", "Cuerpo:", "", bloque_json(ejemplo.cuerpo)]
@@ -318,15 +344,19 @@ def rutas_de(app) -> list[tuple[str, str]]:
 @contextmanager
 def voz_simulada() -> Iterator[None]:
     """Sustituye el servicio de voz durante el recorrido y lo restituye después (la prueba corre en el mismo proceso)."""
-    originales = (servicio_voz.transcribir, servicio_voz.sintetizar, servicio_voz.salud)
+    originales = (servicio_voz.transcribir, servicio_voz.sintetizar, servicio_voz.salud, servicio_voz.diagnostico)
     servicio_voz.transcribir = lambda _audio, _tipo: servicio_voz.Transcripcion(FRASE_POR_VOZ, 2.4)
     servicio_voz.sintetizar = lambda _texto, _voz=None: servicio_voz.AudioDeCochi(b"ID3" + bytes(1021), "audio/mpeg", 2.4)
     servicio_voz.salud = lambda _espera: {"voz_a_texto": True, "voz_de_cochi": True, "voces": ["dora", "alex"]}
+    servicio_voz.diagnostico = lambda _espera: {
+        "responde": True, "voz_a_texto": True, "voz_de_cochi": True, "voces": ["dora", "alex"],
+        "dispositivo": "cuda", "modelo_voz_a_texto": "large-v3-turbo", "motor_cochi": "kokoro",
+    }
     olvidar_estado()
     try:
         yield
     finally:
-        servicio_voz.transcribir, servicio_voz.sintetizar, servicio_voz.salud = originales
+        servicio_voz.transcribir, servicio_voz.sintetizar, servicio_voz.salud, servicio_voz.diagnostico = originales
         olvidar_estado()
 
 
@@ -344,8 +374,23 @@ def generar() -> str:
 
     app.dependency_overrides[get_session] = sesion_en_memoria
     recorrido = Recorrido(TestClient(app))
-    with voz_simulada():
-        recorrer(recorrido)
+    ajustes = get_settings()
+    # El recorrido nunca llama a Claude (cuesta y haría el documento distinto en cada corrida): sin clave y con la IA
+    # apagada, aunque api/.env la tenga. Se restituye al terminar.
+    originales = (ajustes.admin_clave_hash, ajustes.anthropic_api_key, ajustes.cochi_ia)
+    ia = router_sesiones.servicio.ia
+    ia_original = (ia.cochi_activa, ia.clasificador_activo, ia._cliente)
+    ajustes.admin_clave_hash, ajustes.anthropic_api_key, ajustes.cochi_ia = generar_hash(CLAVE_DE_EJEMPLO), "", False
+    ia.cochi_activa = ia.clasificador_activo = False
+    ia._cliente = None
+    administracion.reiniciar()
+    try:
+        with voz_simulada():
+            recorrer(recorrido)
+    finally:
+        ajustes.admin_clave_hash, ajustes.anthropic_api_key, ajustes.cochi_ia = originales
+        ia.cochi_activa, ia.clasificador_activo, ia._cliente = ia_original
+        administracion.reiniciar()
 
     orden = list(dict.fromkeys(SECCIONES.values()))
     rutas = sorted(rutas_de(app), key=lambda r: orden.index(seccion_de(r[1])))

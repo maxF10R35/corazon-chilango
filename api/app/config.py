@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     ia_tope_usd: float = 3.50  # ⚙ tope de gasto (decisión del 26/11); al llegar, la IA se apaga sola
     ia_historial_turnos: int = 6  # ⚙ turnos de la plática en curso que recibe Cochi (solo en memoria)
     prompts_dir: str = "../prompts"
+    # Administración (P18): solo el hash de la contraseña (scripts/clave_admin.py lo escribe aquí); nunca en claro.
+    admin_clave_hash: str = ""
+    admin_sesion_horas: float = 8.0
 
     @property
     def cors_origenes(self) -> list[str]:

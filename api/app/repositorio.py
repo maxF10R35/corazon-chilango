@@ -23,6 +23,7 @@ from .models import (
     Vinculo,
 )
 from .models.enums import CampoFicha, EstadoRasgo, TipoEventoTecnico, TipoResponsable
+from .models.sistema import AjusteSistema
 
 
 def cargar_contextos(db: Session) -> list[ContextoPersona]:
@@ -123,3 +124,31 @@ def ficha_confirmada(db: Session, persona_id: str) -> dict[str, str]:
         select(RasgoFicha).where(RasgoFicha.persona_id == persona_id, RasgoFicha.estado == EstadoRasgo.CONFIRMADO)
     ).all()
     return {r.campo.value: r.valor for r in rasgos}
+
+
+# --- Interruptores de la IA (P18) ----------------------------------------------------------------------------------
+
+INTERRUPTORES = ("cochi_ia", "clasificador_ia")
+
+
+def interruptores(db: Session, por_omision: dict[str, bool]) -> dict[str, bool]:
+    """El valor vigente de cada interruptor: la última fila de su clave o, sin ninguna, el de omisión (api/.env)."""
+    vigentes = dict(por_omision)
+    for fila in db.exec(select(AjusteSistema).order_by(col(AjusteSistema.id))).all():
+        vigentes[fila.clave] = fila.valor
+    return {clave: bool(vigentes.get(clave, False)) for clave in INTERRUPTORES}
+
+
+def guardar_interruptor(db: Session, clave: str, valor: bool, actor_id: str, fecha: datetime) -> AjusteSistema:
+    if clave not in INTERRUPTORES:
+        raise ValueError(clave)
+    fila = AjusteSistema(clave=clave, valor=valor, fecha=fecha, actor_id=actor_id)
+    db.add(fila)
+    db.commit()
+    db.refresh(fila)
+    return fila
+
+
+def historial_interruptores(db: Session, limite: int = 20) -> list[AjusteSistema]:
+    return list(db.exec(select(AjusteSistema).order_by(col(AjusteSistema.id).desc()).limit(limite)).all())
+
