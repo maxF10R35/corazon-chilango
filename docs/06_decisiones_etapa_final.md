@@ -68,13 +68,13 @@ Decisión del equipo (26/11), todavía no construida (P20):
 - **Lo decide la persona en vida**: en la configuración inicial elige si su historial se **borra** (opción por
   omisión) o si se entrega un **resumen** de su tendencia a un familiar que ella designa; puede cambiarlo en Ajustes.
 - **«Resumen por fallecimiento»** en la interfaz del familiar autorizado: se habilita solo **después de 7 días sin
-  platicar** (la R3 ya avisó al tercer día). Propuesta de implementación: no se habilita con «Pausa / estoy de viaje»
-  activa.
-- **Verificación** 🔎: el familiar presenta el acta de defunción; Coordinación la verifica. No se guarda copia del
+  platicar** (la R3 ya avisó al tercer día), y no se habilita mientras esté activa «Pausa / estoy de viaje».
+- **Verificación**: el familiar presenta el acta de defunción y Coordinación la verifica. No se guarda copia del
   acta: solo quién la verificó y cuándo. Sin verificación no cambia nada.
 - Con la verificación, la cuenta se da de baja: alertas abiertas → `Cerrada por revocación` con motivo "baja de la
-  cuenta". Si eligió el resumen, se entrega al familiar designado (señal por semana y continuidad; nunca texto, que
-  no existe); si eligió borrar, la familia recibe un aviso de que ella lo eligió.
+  cuenta". Si eligió el resumen, se entrega al familiar designado: la señal de cada semana y la continuidad, nunca
+  texto (no existe). Si eligió borrar, la familia recibe un aviso de que ella lo eligió.
+- Los tres puntos anteriores (pausa, verificación sin copia y contenido del resumen) los confirmó el equipo el 26/11.
 - **Plazos** 🔎: señales, ficha, medicamentos y datos de contacto se borran a los 30 días de la verificación; la
   bitácora mínima (alertas, eventos, quién cerró, historial de consentimientos), sin contenido emocional, se conserva
   12 meses para trazabilidad.

@@ -996,11 +996,11 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   - **Voz en producción**: local con la GPU del equipo al inicio y después una máquina con GPU en la nube (IaaS), por
     privacidad. Claude, como SaaS, solo con un contrato de cero retención.
   - El documento lleva tres capturas y no se pone numeración.
-- **Decisiones pendientes** (propuestas que completan la del equipo, a confirmar):
-  - Que Coordinación verifique el acta sin guardar copia.
-  - Que la opción no se habilite con «Pausa / estoy de viaje» activa.
-  - Qué lleva el resumen: señal por semana y continuidad.
-  - Los plazos de 30 días y 12 meses, con asesoría legal (#14).
+- **Propuestas de Claude que el equipo confirmó** (26/11), para completar la del fallecimiento:
+  - Coordinación verifica el acta sin guardar copia; solo queda quién la verificó y cuándo.
+  - La opción no se habilita con «Pausa / estoy de viaje» activa.
+  - El resumen lleva la señal de cada semana y la continuidad; nunca texto.
+- **Decisión pendiente**: los plazos de 30 días y 12 meses, con asesoría legal (#14).
 - **Fuentes verificadas el 26/11**:
   - La LFPDPPP vigente se publicó en el DOF el 20/03/2025 y pide consentimiento expreso y por escrito para datos
     sensibles.
