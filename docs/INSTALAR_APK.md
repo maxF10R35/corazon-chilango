@@ -70,7 +70,17 @@ normal. Sin el servicio de voz la app funciona igual: se escribe o se tocan fras
 
 ## 3. Abrir el puerto 8000 en el firewall de Windows
 
-En **PowerShell como administrador** (lo corre una persona del equipo; Claude no tiene esos permisos):
+**Primero revise si ya está abierto.** Docker Desktop suele crear su propia regla de entrada, «Docker Desktop Backend»,
+que deja pasar todos los puertos publicados por Docker: en la computadora del equipo ya existía (26/11), y el
+teléfono llegó a la API sin agregar nada. Para revisarlo, abra en el navegador del teléfono
+`http://<IP de la computadora>:8000/health` (paso 4). Si responde `"status":"ok"`, salte al paso 5.
+
+> **Cuidado:** esa regla de Docker vale también en redes **públicas**. Mientras la API esté prendida, cualquiera
+> conectado a la misma red puede usarla. En una red que no sea la de su casa, apague la API
+> (`docker compose stop api`).
+
+Si no responde, abra el puerto en **PowerShell como administrador**. Lo corre una persona del equipo; Claude no tiene
+esos permisos:
 
 ```powershell
 New-NetFirewallRule -DisplayName "Corazon Chilango API (demo)" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Private
@@ -92,7 +102,16 @@ el teléfono, abra en su navegador `http://192.168.1.50:8000/health` (con su nú
 
 ## 5. Instalar y conectar
 
-1. **Pasar el APK al teléfono.** Cópielo por cable, por correo o con un enlace de descarga desde la computadora.
+1. **Pasar el APK al teléfono.** Cópielo por cable o por correo. También puede descargarlo por la red, sirviendo solo
+   ese archivo un rato (en WSL, desde la raíz):
+
+   ```bash
+   mkdir -p /tmp/apk && cp entregas/corazon-chilango-*.apk /tmp/apk/corazon-chilango.apk
+   docker run --rm -d --name descarga-apk -p 8099:8000 -v /tmp/apk:/srv:ro python:3.12-slim python -m http.server 8000 -d /srv
+   ```
+
+   En el teléfono abra `http://<IP de la computadora>:8099/corazon-chilango.apk`. Al terminar:
+   `docker stop descarga-apk`.
 2. **Permitir la instalación.** Al abrir el archivo, Android pide permiso para «instalar apps desconocidas»; acéptelo
    para esa app (el explorador de archivos o el navegador).
 3. **Conectar con el servidor.** Abra Corazón Chilango. En la pantalla de entrada toque «Servidor», escriba
