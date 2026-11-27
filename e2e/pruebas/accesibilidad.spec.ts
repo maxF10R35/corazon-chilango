@@ -89,6 +89,12 @@ test('persona mayor: entrada, Platicar, plática, Mi familia, Ajustes y Permisos
   hallazgos.push(...(await medir(page, 'Mi familia', PERSONA_MAYOR)));
   await irA(page, copy.navegacion.ajustes);
   hallazgos.push(...(await medir(page, 'Ajustes', PERSONA_MAYOR)));
+  await irA(page, copy.ajustes.medicamentos); // P19
+  await expect(visible(page, `text=${copy.medicamentos.intro}`)).toBeVisible();
+  hallazgos.push(...(await medir(page, 'Mis medicamentos', PERSONA_MAYOR)));
+  await irA(page, copy.medicamentos.agregar);
+  hallazgos.push(...(await medir(page, 'Agregar un medicamento', PERSONA_MAYOR)));
+  await irA(page, copy.ajustes.volver);
   await irA(page, copy.ajustes.permisos);
   hallazgos.push(...(await medir(page, 'Permisos', PERSONA_MAYOR)));
   test.info().attach('hallazgos', { body: JSON.stringify(hallazgos, null, 2), contentType: 'application/json' });

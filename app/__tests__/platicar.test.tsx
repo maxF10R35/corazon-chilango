@@ -42,14 +42,21 @@ beforeEach(() => {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
 });
 
-test('pantalla A: saludo, pregunta, estado, permisos activos y recordatorio con «Ya me la tomé»', async () => {
+const a = copy.ajustes;
+
+async function abrirAjustes(u: ReturnType<typeof userEvent.setup>) {
+  await u.press(screen.getByLabelText(copy.navegacion.ajustes));
+  await screen.findByLabelText(a.medicamentos); // solo está en Ajustes
+}
+
+test('pantalla A (P19, más simple): saludo, pregunta, «Toque y hable» y recordatorio con «Ya me la tomé»', async () => {
   const api = crearApiFalsa(carmen());
   const u = await abrir();
   expect(screen.getByText(t.pregunta)).toBeOnTheScreen();
-  expect(screen.getByText(t.estados.lista)).toBeOnTheScreen();
-  for (const chip of [t.chips.compartir_familiar, t.chips.medicamentos, t.chips.aviso_en_crisis]) {
-    expect(screen.getByText(chip)).toBeOnTheScreen();
-  }
+  // Los permisos y «Dejar de compartir» se mudaron a Ajustes; el estado solo se ve en la plática.
+  expect(screen.queryByText(t.estados.lista)).toBeNull();
+  expect(screen.queryByText(a.chips.compartir_familiar)).toBeNull();
+  expect(screen.queryByLabelText(a.dejarDeCompartir)).toBeNull();
   expect(screen.getByText('19:30 · Calcio')).toBeOnTheScreen();
   await u.press(screen.getByLabelText(formatear(t.yaMeLaTomeEtiqueta, { medicamento: 'Calcio' })));
   expect(api.cambios()).toEqual([{ metodo: 'POST', ruta: '/personas/P-0012/medicamentos/2/tomas', cuerpo: undefined }]);
@@ -64,11 +71,22 @@ test('si el próximo recordatorio es de mañana, no se puede confirmar hoy', asy
   expect(screen.queryByText(t.yaMeLaTome)).toBeNull();
 });
 
-test('sin permisos activos lo dice, y no ofrece dejar de compartir', async () => {
+test('en Ajustes: sus permisos activos y «Dejar de compartir»', async () => {
+  crearApiFalsa(carmen());
+  const u = await abrir();
+  await abrirAjustes(u);
+  for (const chip of [a.chips.compartir_familiar, a.chips.medicamentos, a.chips.aviso_en_crisis]) {
+    expect(await screen.findByText(chip)).toBeOnTheScreen();
+  }
+  expect(screen.getByLabelText(a.dejarDeCompartir)).toBeOnTheScreen();
+});
+
+test('sin permisos activos, Ajustes lo dice y no ofrece dejar de compartir', async () => {
   crearApiFalsa(carmen({ permisos_activos: [], proximo_recordatorio: null }));
-  await abrir();
-  expect(screen.getByText(t.sinPermisos)).toBeOnTheScreen();
-  expect(screen.queryByLabelText(t.dejarDeCompartir)).toBeNull();
+  const u = await abrir();
+  await abrirAjustes(u);
+  expect(await screen.findByText(a.sinPermisos)).toBeOnTheScreen();
+  expect(screen.queryByLabelText(a.dejarDeCompartir)).toBeNull();
 });
 
 test('«Toque y hable» abre la plática', async () => {
@@ -78,10 +96,11 @@ test('«Toque y hable» abre la plática', async () => {
   expect(screen.getByLabelText(copy.ajustes.volver)).toBeOnTheScreen();
 });
 
-test('dejar de compartir en dos pasos y después elige conservar su historial', async () => {
+test('dejar de compartir (desde Ajustes) en dos pasos y después elige conservar su historial', async () => {
   const api = crearApiFalsa(carmen());
   const u = await abrir();
-  await u.press(screen.getByLabelText(t.dejarDeCompartir));
+  await abrirAjustes(u);
+  await u.press(await screen.findByLabelText(a.dejarDeCompartir));
   expect(screen.getByText(copy.permisos.confirmarCompartir.mensaje)).toBeOnTheScreen();
   await u.press(screen.getByLabelText(copy.permisos.confirmarCompartir.confirmar));
   expect(await screen.findByText(copy.historial.preguntaTrasRevocar.mensaje)).toBeOnTheScreen();
@@ -89,17 +108,19 @@ test('dejar de compartir en dos pasos y después elige conservar su historial', 
   expect(api.cambios()).toEqual([
     { metodo: 'PUT', ruta: '/personas/P-0012/consentimientos/compartir_familiar', cuerpo: { vigente: false, confirmo_consecuencia: false } },
   ]);
-  expect(screen.queryByLabelText(t.dejarDeCompartir)).toBeNull();
+  expect(screen.queryByLabelText(a.dejarDeCompartir)).toBeNull();
 });
 
 test('después de dejar de compartir puede borrar su historial, con segunda confirmación', async () => {
   const api = crearApiFalsa(carmen());
   const u = await abrir();
-  await u.press(screen.getByLabelText(t.dejarDeCompartir));
+  await abrirAjustes(u);
+  await u.press(await screen.findByLabelText(a.dejarDeCompartir));
   await u.press(screen.getByLabelText(copy.permisos.confirmarCompartir.confirmar));
-  await u.press(await screen.findByLabelText(copy.historial.preguntaTrasRevocar.confirmar));
+  await u.press((await screen.findAllByLabelText(copy.historial.preguntaTrasRevocar.confirmar)).at(-1)!);
   expect(await screen.findByText(copy.historial.segundoPaso.mensaje)).toBeOnTheScreen();
-  await u.press(screen.getByLabelText(copy.historial.segundoPaso.confirmar));
+  // En Ajustes también está el botón «Borrar mi historial»: el de la confirmación es el último.
+  await u.press(screen.getAllByLabelText(copy.historial.segundoPaso.confirmar).at(-1)!);
   expect(api.cambios().at(-1)).toEqual({ metodo: 'DELETE', ruta: '/personas/P-0012/historial', cuerpo: undefined });
   expect(await screen.findByText(copy.historial.listo)).toBeOnTheScreen();
 });

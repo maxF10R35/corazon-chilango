@@ -200,7 +200,7 @@ lectura.
    [captura: e4-banner-r1.png]
    ![Carmen: banner de R1](capturas/e4-banner-r1.png)
 
-2. «Terminar plática» → «Volver» → «Dejar de compartir» → «Sí, dejar de compartir» (y «Conservar mi historial»).
+2. «Terminar plática» → «Volver» → «Ajustes» → «Dejar de compartir» (en Ajustes desde P19) → «Sí, dejar de compartir» (y «Conservar mi historial»).
 
    [captura: e4-confirmar-dejar-de-compartir.png]
    ![Confirmar dejar de compartir](capturas/e4-confirmar-dejar-de-compartir.png)

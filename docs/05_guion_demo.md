@@ -42,7 +42,7 @@ esperar el vencimiento, y Ana la ve solo en lectura.
 ## Escenario 4 · Revocación (Doña Carmen)
 1. Carmen dice "Avísale a mi hija que me hable" → sin preguntar, alerta R1 nivel 1 a Lucía; banner
    "Le avisamos a Lucía que le gustaría platicar."
-2. Carmen → "Dejar de compartir" → confirma.
+2. Carmen → Ajustes → "Dejar de compartir" (en Ajustes desde P19) → confirma.
 3. Lucía → ve **solo** "Carmen dejó de compartir el {fecha de demo}". La alerta queda `Cerrada por revocación`
    (visible en la bitácora del Panel de demo, no para Lucía).
 

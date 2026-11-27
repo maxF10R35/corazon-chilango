@@ -6,6 +6,7 @@ import type {
   AlertaVista,
   ContactoDificil,
   EstadoConsentimiento,
+  MedicamentoVista,
   RasgoFicha,
   RespuestaCierre,
   RespuestaInicio,
@@ -84,6 +85,7 @@ export function persona(id: string, nombre: string, activos: TipoConsentimiento[
     alertas: [] as AlertaVista[],
     senales: [] as SenalPlatica[],
     ficha: [] as RasgoFicha[],
+    medicamentos: [] as MedicamentoVista[], // P19: «Mis medicamentos»
     platica: {
       inicio: {},
       responder: () => ({}),
@@ -141,6 +143,30 @@ export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: Usu
       if (ruta === '/alertas') return responder(200, { alertas: estado.alertas });
       if (ruta === `${base}/senales`) return responder(200, estado.senales);
       if (ruta === `${base}/ficha`) return responder(200, estado.ficha);
+      if (ruta === `${base}/medicamentos`) {
+        const visibles = estado.medicamentos.filter(m => m.estado === 'activo' || m.estado === 'propuesto');
+        return responder(200, { medicamentos: visibles, hoy: { confirmadas: 0, programadas: visibles.filter(m => m.estado === 'activo').length } });
+      }
+    }
+    // P19: medicamentos, como la API real (sin dosis; propuestas que la persona confirma o rechaza).
+    if (metodo === 'POST' && ruta === `${base}/medicamentos`) {
+      if (/\d+\s*(mg|ml|tabletas?)\b/i.test(cuerpo.nombre)) {
+        return responder(422, { detail: { motivo: 'dosis', campos: ['nombre'], mensaje: 'texto del servidor que la app no muestra' } });
+      }
+      const nuevo: MedicamentoVista = {
+        id: 100 + estado.medicamentos.length, nombre: cuerpo.nombre.trim(), hora: cuerpo.hora, activo: true, estado: 'activo', propuesto_por: null,
+      };
+      estado.medicamentos.push(nuevo);
+      return responder(201, nuevo);
+    }
+    const unMedicamento = ruta.match(/^\/personas\/[^/]+\/medicamentos\/(\d+)(?:\/(confirmar|rechazar))?$/);
+    if (unMedicamento) {
+      const m = estado.medicamentos.find(x => x.id === Number(unMedicamento[1]))!;
+      if (metodo === 'PUT') m.hora = cuerpo.hora;
+      if (metodo === 'DELETE') Object.assign(m, { estado: 'retirado', activo: false });
+      if (unMedicamento[2] === 'confirmar') Object.assign(m, { estado: 'activo', activo: true });
+      if (unMedicamento[2] === 'rechazar') Object.assign(m, { estado: 'rechazado', activo: false });
+      return responder(200, m);
     }
     const cambio = ruta.match(/^\/personas\/[^/]+\/consentimientos\/(\w+)$/);
     if (metodo === 'PUT' && cambio) {

@@ -1,15 +1,14 @@
 import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { api, type ResumenPersona, type TipoConsentimiento } from '../../api/client';
+import { api, type ResumenPersona } from '../../api/client';
 import { BannerAviso } from '../../components/BannerAviso';
 import { BotonCrisis } from '../../components/BotonCrisis';
 import { BotonGrande } from '../../components/BotonGrande';
 import { BotonToqueYHable } from '../../components/BotonToqueYHable';
 import { Chip } from '../../components/Chip';
-import { useConfirmacion } from '../../components/Dialogo';
 import { Cargando, ErrorCarga } from '../../components/EstadoCarga';
 import { Pantalla } from '../../components/Pantalla';
 import { Tarjeta } from '../../components/Tarjeta';
@@ -19,17 +18,18 @@ import type { PersonaMayorAreaParams } from '../../navigation/tipos';
 import { useSesion } from '../../state/sesion';
 import { useCarga } from '../../state/useCarga';
 import { useTema } from '../../theme/TemaContext';
-import { borrarHistorial } from './historial';
-import { cambiarPermiso, mensajeDeError } from './permisos';
+import { sincronizarAvisosDe } from '../../recordatorios/avisos';
+import { mensajeDeError } from './permisos';
 
 const t = copy.platicar;
-const SIN_CHIP: TipoConsentimiento[] = ['ubicacion'];
 
 type Datos = { resumen: ResumenPersona; r4Abierta: boolean };
 
 /**
- * Pantalla A · Platicar (docs/04 §3, punto 4). Cada elemento tiene su fila en docs/02 §2. El botón de crisis se
- * queda mientras haya una R4 abierta o si hubo crisis en esta sesión de la app (texto de cierre del guion).
+ * Pantalla A · Platicar (docs/04 §3, punto 4). Más simple desde P19 (decisión del equipo del 27/11): saludo, «Toque
+ * y hable», el próximo recordatorio y SOS; los permisos y «Dejar de compartir» están en Ajustes. Cada elemento tiene
+ * su fila en docs/02 §2. El botón de crisis se queda mientras haya una R4 abierta o si hubo crisis en esta sesión de
+ * la app (texto de cierre del guion). Al cargar, los avisos de medicamentos del teléfono se ponen al día.
  */
 export function PlaticarPersona() {
   const tema = useTema();
@@ -40,7 +40,6 @@ export function PlaticarPersona() {
     const [resumen, { alertas }] = await Promise.all([api.persona(id), api.alertas()]);
     return { resumen, r4Abierta: alertas.some(a => a.regla === 'R4' && a.abierta) };
   }, [id]);
-  const { confirmar, dialogo } = useConfirmacion();
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -51,6 +50,9 @@ export function PlaticarPersona() {
       void actualizar();
     }, [actualizar]),
   );
+  useEffect(() => {
+    void sincronizarAvisosDe(id); // P19: los avisos del teléfono, iguales a «Mis medicamentos»
+  }, [id]);
 
   const ejecutar = async (accion: () => Promise<void>) => {
     setOcupado(true);
@@ -64,13 +66,6 @@ export function PlaticarPersona() {
       setOcupado(false);
     }
   };
-
-  const dejarDeCompartir = () =>
-    ejecutar(async () => {
-      if (!(await cambiarPermiso(id, 'compartir_familiar', false, true, confirmar))) return;
-      await actualizar();
-      if (await borrarHistorial(id, confirmar, true)) setAviso(copy.historial.listo);
-    });
 
   const confirmarToma = (medicamentoId: number) =>
     ejecutar(async () => {
@@ -95,11 +90,7 @@ export function PlaticarPersona() {
           <Texto tamano="subtitulo" peso="negrita" centrado>
             {t.pregunta}
           </Texto>
-          <View style={{ alignItems: 'center' }}>
-            <Chip texto={t.estados.lista} icono="ear-hearing" tono="primario" />
-          </View>
           <BotonToqueYHable onPress={() => navegacion.navigate('Conversacion')} />
-          <PermisosActivos activos={carga.datos.resumen.permisos_activos} />
           <Recordatorio resumen={carga.datos.resumen} ocupado={ocupado} onConfirmar={confirmarToma} />
           {aviso && (
             <Tarjeta acento="terciario">
@@ -115,39 +106,10 @@ export function PlaticarPersona() {
               </Texto>
             </Tarjeta>
           )}
-          {carga.datos.resumen.permisos_activos.includes('compartir_familiar') && (
-            <BotonGrande
-              texto={t.dejarDeCompartir}
-              variante="secundario"
-              icono="account-cancel-outline"
-              deshabilitado={ocupado}
-              onPress={dejarDeCompartir}
-            />
-          )}
         </>
       )}
-      {dialogo}
       <View style={{ height: tema.espacios.s }} />
     </Pantalla>
-  );
-}
-
-function PermisosActivos({ activos }: { activos: TipoConsentimiento[] }) {
-  const tema = useTema();
-  const visibles = activos.filter(a => !SIN_CHIP.includes(a));
-  return (
-    <Tarjeta>
-      <Texto peso="extra" accessibilityRole="header">
-        {t.permisosActivos}
-      </Texto>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tema.espacios.s }}>
-        {visibles.length === 0 ? (
-          <Chip texto={t.sinPermisos} icono="shield-off-outline" />
-        ) : (
-          visibles.map(tipo => <Chip key={tipo} texto={t.chips[tipo]} icono="shield-check-outline" tono="terciario" />)
-        )}
-      </View>
-    </Tarjeta>
   );
 }
 

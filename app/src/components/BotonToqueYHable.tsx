@@ -8,7 +8,7 @@ import { Texto } from './Texto';
 /** Botón circular grande de la pantalla A (pantalla_principal.png, con trato de usted). */
 export function BotonToqueYHable({ onPress }: { onPress: () => void }) {
   const tema = useTema();
-  const diametro = 220;
+  const diametro = 260; // más alto desde P19: es lo principal de «Platicar»
   return (
     <View style={{ alignItems: 'center' }}>
       <Pressable

@@ -4,6 +4,8 @@ jest.mock('react-native-safe-area-context', () => require('react-native-safe-are
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 // Micrófono simulado (P15): cada prueba decide el permiso y lo que «se oye» (__tests__/expoAudioFalso.ts).
 jest.mock('expo-audio', () => require('./__tests__/expoAudioFalso'));
+// Avisos de medicamentos (P19): se registran los programados, sin sistema de avisos real.
+jest.mock('expo-notifications', () => require('./__tests__/notificacionesFalsas'));
 jest.mock('expo-speech', () => ({
   speak: jest.fn(),
   stop: jest.fn(() => Promise.resolve()),

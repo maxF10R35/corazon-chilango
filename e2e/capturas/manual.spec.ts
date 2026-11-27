@@ -123,7 +123,8 @@ test('Escenario 4 · Carmen deja de compartir', async ({ page }) => {
   await captura(page, 'e4-banner-r1');
   await visible(page, `[aria-label="${copy.conversacion.terminar}"]`).click();
   await tocar(page, `[aria-label="${copy.ajustes.volver}"]`);
-  await visible(page, `[aria-label="${copy.platicar.dejarDeCompartir}"]`).click();
+  await tocar(page, `[aria-label="${copy.navegacion.ajustes}"]`);
+  await tocar(page, `[aria-label="${copy.ajustes.dejarDeCompartir}"]`);
   await expect(page.getByLabel(copy.permisos.confirmarCompartir.confirmar, { exact: true })).toBeVisible();
   await captura(page, 'e4-confirmar-dejar-de-compartir');
   await page.getByLabel(copy.permisos.confirmarCompartir.confirmar, { exact: true }).click();

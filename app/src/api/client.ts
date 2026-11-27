@@ -31,6 +31,7 @@ import type {
   Evolucion,
   LineaBase,
   MedicamentosDeHoy,
+  MedicamentoVista,
   Pendientes,
   PerfilCoordinacion,
   PersonaDeFamiliar,
@@ -312,6 +313,15 @@ export const api = {
   evolucion: (id: string) => pedir<Evolucion>('GET', `/mis/evolucion/${encodeURIComponent(id)}`),
   pendientes: () => pedir<Pendientes>('GET', '/mis/pendientes'),
   medicamentos: (id: string) => pedir<MedicamentosDeHoy>('GET', `${persona(id)}/medicamentos`),
+  /** P19: la persona lo agrega (activo) o su familiar principal lo propone (ella confirma). */
+  agregarMedicamento: (id: string, nombre: string, hora: string) =>
+    pedir<MedicamentoVista>('POST', `${persona(id)}/medicamentos`, { nombre, hora }),
+  cambiarHoraMedicamento: (id: string, medicamentoId: number, hora: string) =>
+    pedir<MedicamentoVista>('PUT', `${persona(id)}/medicamentos/${medicamentoId}`, { hora }),
+  quitarMedicamento: (id: string, medicamentoId: number) =>
+    pedir<MedicamentoVista>('DELETE', `${persona(id)}/medicamentos/${medicamentoId}`),
+  decidirMedicamento: (id: string, medicamentoId: number, decision: 'confirmar' | 'rechazar') =>
+    pedir<MedicamentoVista>('POST', `${persona(id)}/medicamentos/${medicamentoId}/${decision}`),
   apoyoHumano: (id: string) => pedir<VistaAlerta>('POST', `${persona(id)}/apoyo-humano`),
 
   iniciarPlatica: () => pedir<RespuestaInicio>('POST', '/sesiones/iniciar'),

@@ -29,10 +29,10 @@ test.beforeEach(async ({ request, page }) => {
 });
 
 test('Escenario 1 · Carmen platica sin alerta y solo se guarda cómo se sintió', async ({ page }) => {
-  // 1. Entrar como Carmen: saludo, permisos activos y recordatorio 19:30 Calcio.
+  // 1. Entrar como Carmen: saludo, «Toque y hable» y recordatorio 19:30 Calcio (los permisos están en Ajustes, P19).
   await entrarComo(page, 'Doña Carmen (persona mayor)');
   await expect(textoVisible(page, formatear(copy.inicio.saludo, { nombre: 'Carmen' }))).toBeVisible();
-  await expect(textoVisible(page, copy.platicar.permisosActivos)).toBeVisible();
+  await expect(visible(page, `[aria-label="${formatear(copy.platicar.toqueEtiqueta, { asistente: ASSISTANT_NAME })}"]`)).toBeVisible();
   await expect(textoVisible(page, formatear(copy.platicar.recordatorioLinea, { hora: '19:30', medicamento: 'Calcio' }))).toBeVisible();
 
   // 2–4. «Toque y hable» → saluda y pregunta cómo amaneció → responde por sus plantas → «Terminar plática».
@@ -139,12 +139,13 @@ test('Escenario 4 · Carmen deja de compartir y Lucía solo ve el aviso', async 
   await platicar(page, ['Avísale a mi hija que me hable.']);
   await expect(textoVisible(page, formatear(copy.fijos.bannerR1, { familiar: 'Lucía' }))).toBeVisible();
 
-  // 2. Carmen regresa a Platicar → «Dejar de compartir» → confirma (y conserva su historial).
+  // 2. Carmen va a Ajustes → «Dejar de compartir» (ahí desde P19) → confirma (y conserva su historial).
   await tocar(page, `[aria-label="${copy.ajustes.volver}"]`);
-  await visible(page, `[aria-label="${copy.platicar.dejarDeCompartir}"]`).click();
+  await tocar(page, `[aria-label="${copy.navegacion.ajustes}"]`);
+  await tocar(page, `[aria-label="${copy.ajustes.dejarDeCompartir}"]`);
   await page.getByLabel(copy.permisos.confirmarCompartir.confirmar, { exact: true }).click();
   await page.getByLabel(copy.historial.preguntaTrasRevocar.cancelar, { exact: true }).click();
-  await expect(page.getByLabel(copy.platicar.dejarDeCompartir)).toHaveCount(0);
+  await expect(page.getByLabel(copy.ajustes.dejarDeCompartir)).toHaveCount(0);
 
   // 3. Lucía ve solo «Carmen dejó de compartir el…»; la alerta quedó «Cerrada por revocación» en la bitácora.
   await entrarComo(page, 'Lucía (hija de Carmen)');

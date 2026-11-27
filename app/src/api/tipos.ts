@@ -244,8 +244,17 @@ export type LineaBase = {
 };
 export type Evolucion = { ayudo: number; de: number };
 export type Pendientes = { pendientes: number; alertas: number[] };
+/** P19: los activos y los propuestos por el familiar principal (que la persona confirma). Sin dosis. */
+export type MedicamentoVista = {
+  id: number;
+  nombre: string;
+  hora: string;
+  activo: boolean;
+  estado: 'activo' | 'propuesto' | 'rechazado' | 'retirado';
+  propuesto_por: string | null;
+};
 export type MedicamentosDeHoy = {
-  medicamentos: { id: number; nombre: string; hora: string; activo: boolean }[];
+  medicamentos: MedicamentoVista[];
   hoy: { confirmadas: number; programadas: number };
 };
 
