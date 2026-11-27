@@ -41,6 +41,7 @@ export function textoVisible(page: Page, texto: string | RegExp) {
 export async function tocar(page: Page, selector: string): Promise<void> {
   const elemento = visible(page, selector);
   await expect(elemento).toBeVisible();
+  await elemento.scrollIntoViewIfNeeded(); // como un dedo: primero se desplaza hasta verlo
   const caja = await elemento.boundingBox();
   if (!caja) throw new Error(`Sin caja en pantalla: ${selector}`);
   await page.mouse.click(caja.x + caja.width / 2, caja.y + caja.height / 2);

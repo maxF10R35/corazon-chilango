@@ -293,7 +293,7 @@ export const copy = {
     /** P18: cuando en esta plática hay IA (Cochi o la señal). Aprobado por el equipo el 26/11. */
     avisoIA: 'En esta plática, {asistente} usa inteligencia artificial.',
     avisoIAEtiqueta: 'En esta plática, {asistente} usa inteligencia artificial. Toque para saber qué pasa con lo que platica.',
-    avisoIACerrar: 'Ocultar la explicación',
+    avisoIACerrar: 'Cerrar',
     vozDeCochi: 'Voz de {asistente}',
     burbujaCochi: '{asistente} dice: {texto}',
     burbujaPersona: 'Usted dijo: {texto}',
@@ -918,7 +918,7 @@ export const copy = {
       intro: 'Valen para todas las personas desde su siguiente plática; la que está en curso sigue como empezó.',
       cochi_ia: '{asistente} conversa con IA',
       clasificador_ia: 'La señal la da la IA',
-      prendido: 'Prendido',
+      prendido: 'Encendido', // las mismas palabras que el interruptor (permisos.activo / apagado)
       apagado: 'Apagado',
       prender: {
         titulo: '¿Prender «{nombre}»?',

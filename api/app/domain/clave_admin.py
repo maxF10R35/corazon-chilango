@@ -12,16 +12,18 @@ _N, _R, _P = 2**14, 8, 1
 
 
 def generar_hash(clave: str) -> str:
-    """`scrypt$N$r$p$sal$hash`, con sal nueva cada vez."""
+    """`scrypt:N:r:p:sal:hash`, con sal nueva cada vez. Sin `$`: Docker Compose los toma como variables al leer
+    api/.env y el hash llegaría roto a la API."""
     sal = secrets.token_bytes(16)
     derivada = hashlib.scrypt(clave.encode(), salt=sal, n=_N, r=_R, p=_P, dklen=32)
     b64 = lambda b: base64.b64encode(b).decode()  # noqa: E731
-    return f"scrypt${_N}${_R}${_P}${b64(sal)}${b64(derivada)}"
+    return f"scrypt:{_N}:{_R}:{_P}:{b64(sal)}:{b64(derivada)}"
 
 
 def verificar(clave: str, guardado: str) -> bool:
     try:
-        tipo, n, r, p, sal, esperado = guardado.split("$")
+        separador = ":" if guardado.startswith("scrypt:") else "$"  # el primer formato (P18 paso B) usaba $
+        tipo, n, r, p, sal, esperado = guardado.split(separador)
         if tipo != "scrypt":
             return False
         derivada = hashlib.scrypt(

@@ -126,3 +126,18 @@ test('Coordinación y Panel de demo', async ({ page, request }) => {
   test.info().attach('hallazgos', { body: JSON.stringify(hallazgos, null, 2), contentType: 'application/json' });
   expect(hallazgos).toEqual([]);
 });
+
+test('Administración: entrar y la pantalla (P18)', async ({ page, request }) => {
+  const t = copy.administracion;
+  await tocar(page, `[aria-label="${copy.entrada.administracion}"]`);
+  await expect(visible(page, `[aria-label="${t.entrar.etiqueta}"]`)).toBeVisible();
+  const hallazgos = [...(await medir(page, 'Entrar a Administración', GENERAL))];
+  await visible(page, `[aria-label="${t.entrar.etiqueta}"]`).fill('clave-e2e');
+  await irA(page, t.entrar.boton);
+  await expect(visible(page, `text=${t.parametros.titulo}`)).toBeVisible();
+  hallazgos.push(...(await medir(page, 'Administración', GENERAL)));
+  await request.post('/api/admin/salir'); // sin efecto: la sesión es de la página; se cierra al terminar la prueba
+  test.info().attach('hallazgos', { body: JSON.stringify(hallazgos, null, 2), contentType: 'application/json' });
+  expect(hallazgos).toEqual([]);
+});
+

@@ -63,6 +63,12 @@ services:
       LENGUAJE_PROHIBIDO: /tools/lenguaje_prohibido.json
       MODO: demo
       HOME: /tmp
+      # La API lee api/.env (la carpeta api/ está montada): estas variables mandan sobre él, para que las pruebas en
+      # pantalla nunca llamen a Claude con la clave real (cuesta y saca texto, aunque sea ficticio).
+      ANTHROPIC_API_KEY: ""
+      COCHI_IA: "false"
+      # P18: contraseña de Administración solo para las pruebas en pantalla («clave-e2e»).
+      ADMIN_CLAVE_HASH: "scrypt:16384:8:1:1fHpnO/gAfon8hUj+BYZSQ==:yatCjVfKVXhkaXbSmKU/OGDS4pOPtOb/xB9v2vCOeJs="
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
 
   e2e:

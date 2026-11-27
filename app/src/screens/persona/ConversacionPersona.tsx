@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, Vibration, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Vibration, View } from 'react-native';
 
 import { ErrorApi, api, type BannerAviso as Aviso, type MotivoVoz, type RespuestaTurno } from '../../api/client';
 import { AvisoSinVoz } from '../../components/AvisoSinVoz';
@@ -479,18 +479,17 @@ function FraseSugerida({ frase, deshabilitada, onPress }: { frase: string; desha
 
 /**
  * P18: en esta plática hay inteligencia artificial (decisión del equipo, 26/11). Ícono y texto, fijo arriba; al
- * tocarlo se despliega «Qué pasa con lo que platica» sin salir de la plática.
+ * tocarlo, «Qué pasa con lo que platica» se abre en una ventana encima, para no quitarle espacio a la plática.
  */
 function AvisoIA({ abierto, onAlternar }: { abierto: boolean; onAlternar: () => void }) {
   const tema = useTema();
   const explicacion = formatear(copy.permisos.voz.texto, { app: APP_NAME });
   return (
-    <View style={{ gap: tema.espacios.s }}>
+    <>
       <Pressable
         onPress={onAlternar}
         accessibilityRole="button"
-        accessibilityLabel={abierto ? t.avisoIACerrar : formatear(t.avisoIAEtiqueta, { asistente: ASSISTANT_NAME })}
-        accessibilityState={{ expanded: abierto }}
+        accessibilityLabel={formatear(t.avisoIAEtiqueta, { asistente: ASSISTANT_NAME })}
         style={{
           flexDirection: 'row',
           alignItems: 'center',
@@ -503,18 +502,32 @@ function AvisoIA({ abierto, onAlternar }: { abierto: boolean; onAlternar: () => 
         <Texto peso="negrita" style={{ flexShrink: 1 }}>
           {formatear(t.avisoIA, { asistente: ASSISTANT_NAME })}
         </Texto>
-        <Icono nombre={abierto ? 'chevron-up' : 'chevron-down'} tamano={tema.tamanos.subtitulo} color={tema.colores.texto} />
+        <Icono nombre="information-outline" tamano={tema.tamanos.subtitulo} color={tema.colores.texto} />
       </Pressable>
-      {abierto && (
-        <Tarjeta acento="borde">
-          <Texto tamano="subtitulo" peso="extra" accessibilityRole="header">
-            {copy.permisos.voz.titulo}
-          </Texto>
-          <Texto>{explicacion}</Texto>
-          <BotonEscuchar texto={explicacion} tema={copy.permisos.voz.titulo} />
-        </Tarjeta>
-      )}
-    </View>
+      <Modal visible={abierto} transparent animationType="none" onRequestClose={onAlternar}>
+        <View style={{ flex: 1, justifyContent: 'center', padding: tema.espacios.l, backgroundColor: 'rgba(0,0,0,0.55)' }}>
+          <View
+            accessibilityViewIsModal
+            style={{
+              maxHeight: '90%',
+              backgroundColor: tema.colores.superficie,
+              borderColor: tema.colores.bordeFuerte,
+              borderWidth: tema.bordes.grueso,
+              borderRadius: tema.bordes.radio,
+              boxShadow: tema.sombra,
+            }}
+          >
+            <ScrollView contentContainerStyle={{ padding: tema.espacios.l, gap: tema.espacios.m }}>
+              <Texto tamano="subtitulo" peso="extra" accessibilityRole="header">
+                {copy.permisos.voz.titulo}
+              </Texto>
+              <Texto>{explicacion}</Texto>
+              <BotonEscuchar texto={explicacion} tema={copy.permisos.voz.titulo} />
+              <BotonGrande texto={t.avisoIACerrar} icono="close" onPress={onAlternar} />
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 }
-

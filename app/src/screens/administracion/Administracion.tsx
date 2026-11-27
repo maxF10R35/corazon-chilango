@@ -214,10 +214,9 @@ function Contenido({
           const activo = interruptores.vigentes[clave];
           return (
             <View key={clave} style={{ flexDirection: 'row', alignItems: 'center', gap: tema.espacios.s }}>
-              <View style={{ flex: 1 }}>
-                <Texto peso="negrita">{nombreDe(clave)}</Texto>
-                <Texto color="textoSecundario">{activo ? t.interruptores.prendido : t.interruptores.apagado}</Texto>
-              </View>
+              <Texto peso="negrita" style={{ flex: 1 }}>
+                {nombreDe(clave)}
+              </Texto>
               <InterruptorGrande etiqueta={nombreDe(clave)} activo={activo} deshabilitado={ocupado} onCambio={nuevo => onCambiar(clave, nuevo)} />
             </View>
           );

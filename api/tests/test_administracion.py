@@ -64,7 +64,8 @@ def platica(api, quien, *frases):
 
 def test_el_hash_verifica_solo_la_contrasena_correcta():
     guardado = generar_hash("una-clave")
-    assert guardado.startswith("scrypt$") and "una-clave" not in guardado
+    assert guardado.startswith("scrypt:") and "una-clave" not in guardado
+    assert "$" not in guardado  # Docker Compose interpreta los $ de api/.env como variables
     assert verificar("una-clave", guardado)
     assert not verificar("otra-clave", guardado)
     assert generar_hash("una-clave") != guardado  # sal nueva cada vez
@@ -265,7 +266,7 @@ def test_los_conteos_de_usuarios_coinciden_con_la_base(api, motor):
 def test_la_pantalla_nunca_muestra_la_clave_ni_el_hash(api, monkeypatch):
     monkeypatch.setattr(get_settings(), "anthropic_api_key", "sk-ant-clave-de-prueba")
     texto = api.get("/admin", headers=entrar(api)).text
-    assert "sk-ant" not in texto and "scrypt$" not in texto and '"clave_configurada":true' in texto.replace(" ", "")
+    assert "sk-ant" not in texto and "scrypt:" not in texto and '"clave_configurada":true' in texto.replace(" ", "")
 
 
 def test_el_script_escribe_solo_el_hash_en_el_env(tmp_path, monkeypatch):
