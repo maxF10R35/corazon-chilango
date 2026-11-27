@@ -104,10 +104,13 @@ Reglas fijas del modo crisis:
 7. Sin marcado automático al 911 (los sistemas operativos no lo permiten a apps comunes y no hay ubicación). Último recurso humano: Coordinación con domicilio autorizado.
 8. Mientras dure el nivel `inminente`, cada turno repite la guía de seguridad (avisé, cambie de lugar, conteste el
    teléfono o la puerta, 911), sin volver a mencionar la Línea de la Vida.
-9. **Pregunta directa fuera de crisis** (aprobada por el equipo en P13): si la plática se vuelve sensible ("nadie me
-   necesita", "no me siento útil") o aparece una frase sensible sin sensibilizar ("cansancio de la vida"), Cochi
-   agrega la pregunta directa sobre ideas de muerte, **una vez por plática** y **sin crear alerta**; si la persona
-   dice que sí, la capa de crisis lo detecta en el turno siguiente.
+9. **Preguntas graduales fuera de crisis** (P13; graduales desde P19, decisión del equipo del 27/11, #37, provisional
+   hasta validarla con especialistas): cada turno sensible (la plática se vuelve sensible, "nadie me necesita", una
+   frase sensible sin sensibilizar como "cansancio de la vida", o la sospecha de la IA) avanza un paso, sin crear
+   alerta: 1) «¿Se ha sentido mal estos días? ¿Más de ánimo o del cuerpo?», 2) «Ya veo. Cuénteme más, ¿qué ha
+   sentido?», 3) la pregunta directa sobre ideas de muerte, **una vez por plática**. Si la persona dice que sí, la
+   capa de crisis lo detecta en el turno siguiente; y si en cualquier turno el léxico detecta crisis, se salta al
+   protocolo de inmediato, como siempre. No se pregunta «¿aviso a un familiar?» (regla 5c).
 
 ## 5. Evaluación de la conversación
 `data/eval/casos_conversacion.json` contiene los turnos de los 4 ejercicios + casos trampa, con lo esperado.

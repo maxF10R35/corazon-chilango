@@ -24,7 +24,7 @@ Si un elemento de pantalla no tiene fila aquí, **no se muestra**.
 | `Alerta` | id, persona_id, regla (`R1..R5`, la que la creó), nivel (`1/2/3/4`; R5 no usa nivel de bienestar), familiar_objetivo_id (primera persona cuando no es el orden 1 — R1: familiar nombrado; R4 alta: contacto para momentos difíciles, familiar o Coordinación; R5: a quién se pide; nullable), notificados_adicionales (lista de familiares que la recibieron fuera de turno: R1 nombrando a alguien con la alerta ya abierta), estado, responsable_tipo (`familiar/coordinacion`), responsable_id, posicion_cadena (0, 1, 2…), inicio_responsable, creada_en, cerrada_en, cerrada_por, motivo_cierre | Una sola alerta de bienestar (R1–R4) abierta por persona; el nivel solo sube. R5 va aparte. El plazo se calcula (`01` §6), no se guarda |
 | `EventoAlerta` | id, alerta_id, de_estado, a_estado, fecha, actor_id, motivo | Bitácora no borrable. También registra reasignaciones, subidas de nivel y avisos simultáneos de R4 inminente (`de_estado = a_estado`) |
 | `AccionFamiliar` | id, alerta_id, actor_id, tipo (`llame/visite/descarte/no_puedo_atender/intento_contacto/solicito_apoyo/agregue_contacto/llamo_911`), nota, fecha | No editable; se pueden agregar notas. También la registra Coordinación. `intento_contacto` no cambia el estado. `llamo_911` solo Coordinación |
-| `Medicamento` | id, persona_id, nombre, hora, activo | Sin dosis. Solo recordatorio |
+| `Medicamento` | id, persona_id, nombre, hora, activo, estado (`activo`/`propuesto`/`rechazado`/`retirado`), propuesto_por (familiar_id, nullable), fecha_estado | Sin dosis. Solo recordatorio. La persona lo agrega, cambia la hora o lo quita; el familiar principal con el permiso `medicamentos` lo **propone** y solo queda activo cuando la persona lo confirma (regla 5c). Cada hora es un medicamento aparte. P19: las columnas nuevas se agregan al arrancar, sin borrar datos |
 | `TomaMedicamento` | id, medicamento_id, fecha, confirmada (bool) | La persona confirma |
 
 ### Administración (P18)
@@ -45,6 +45,12 @@ sesión de administración y la cuenta de intentos fallidos viven en la memoria 
 - `linea_base(persona)` → con ⚙ 14 días o más con plática: días de cada señal en los últimos 7 contra el promedio
   semanal de los días anteriores; se reporta "más" o "menos" si la diferencia es de 1 día o más (`09` §4). Antes de
   los 14 días: "Aún conociendo su forma de platicar". (Fórmula aprobada por el equipo en P05.)
+- `senales_por_dia(persona, dias)` (P19) → la señal del día de los últimos 14 o 28 días (o "sin plática"), para la
+  gráfica; la confianza sigue solo en el resumen semanal.
+- `continuidad_semanal(persona, semanas)` (P19) → días con plática de cada una de las últimas 2 o 4 semanas.
+- `eventos(persona, dias)` (P19) → línea de tiempo calculada desde Sesion (fecha y señal), EventoAlerta y
+  AccionFamiliar (quién atendió, sin notas), Consentimiento (otorgó o retiró), Vinculo (contacto autorizado) y, con
+  el permiso `medicamentos`, TomaMedicamento. Nunca texto de pláticas ni notas libres.
 - `evolucion_sesion` → de las sesiones de los últimos 7 días que **empezaron** con una señal difícil (tristeza, soledad,
   inquietud, enojo), cuántas **terminaron** con tranquilidad, alegría o nostalgia ("la plática le ayudó en N de M").
 
@@ -136,6 +142,11 @@ ficticios.
 | Ajustes | "Estoy de viaje" hasta {fecha} | Persona.pausa_hasta | Persona mayor |
 | Ajustes | "Así me gusta platicar": rasgos que Cochi pregunta (Sí / No) | RasgoFicha `propuesto`/`editado` → `confirmado`/`rechazado` | Persona mayor |
 | Ajustes | "Borrar mi historial" | Borra `Sesion`; EventoTecnico `historial_borrado` (fecha) | Persona mayor |
+| C · Panel | Gráficas: señales por día, días con plática por semana, comparación con su semana habitual, la plática le ayudó (2 o 4 semanas) | MIS.senales_por_dia, continuidad_semanal, linea_base, evolucion_sesion | Familiar `orden` 1 |
+| Eventos de {nombre} | Línea de tiempo con filtros | MIS.eventos | Familiar `orden` 1 |
+| Ajustes → Mis medicamentos | Lista, agregar, cambiar hora, quitar, confirmar una propuesta | Medicamento (`estado`, `propuesto_por`) | Persona mayor |
+| C · Panel | "Proponer un medicamento" y tomas de hoy | Medicamento `propuesto` + TomaMedicamento | Familiar `orden` 1 con permiso `medicamentos` |
+| Teléfono de la persona | Aviso a la hora del medicamento | Medicamento `activo` (hora); se programa en el teléfono, no sale del aparato | Persona mayor |
 | Conversación | Aviso «En esta plática, {asistente} usa inteligencia artificial.» | AjusteSistema `cochi_ia` o `clasificador_ia` vigente al iniciar la plática, con clave y sin pasar del tope (`ia_cochi`, `ia_clasificador` de `POST /sesiones/iniciar`) | Persona mayor |
 | Administración | Servicios: API, voz a texto, voz de Cochi, GPU o procesador, Claude | `/health`, `/salud` del servicio de voz, clave configurada (sí/no) y última respuesta o error de Claude (memoria de la API) | Administración |
 | Administración | Interruptores e historial de cambios | AjusteSistema | Administración |

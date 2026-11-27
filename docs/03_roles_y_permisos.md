@@ -38,3 +38,8 @@ Integra las decisiones del 2026-11-18 (jerarquía) y del paquete v2 (contactos, 
 13. Administración pide la tendencia, las alertas o la ficha de una persona → 403.
 14. Tres contraseñas equivocadas seguidas → hay que esperar 5 min; si vuelve a fallar tres veces, 10 min; después,
     1 h cada vez. Una contraseña correcta reinicia la cuenta.
+15. (P19) Un familiar que no es el principal, o el principal sin el permiso `medicamentos`, propone un medicamento →
+    403. El principal con el permiso lo propone → queda `propuesto` y no suena ni cuenta hasta que la persona lo
+    confirma.
+16. (P19) Un contacto alterno, Coordinación o Administración piden los eventos o las series del panel → 403.
+

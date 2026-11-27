@@ -48,12 +48,12 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
    **aviso en crisis** (con la explicación de la excepción), **contacto para momentos difíciles**, **domicilio de
    emergencia**. Después, preguntas de la ficha de conversación ("¿Cómo le gusta que le llame?"). Si no hay familiares,
    alta del primero por voz (caso C). En Ajustes: los mismos interruptores, uno por tipo, con "Escuchar".
-4. **A · Operación** — "¡Hola, Carmen!", botón "Toque y hable", estado (Lista para escucharle / Escuchando / Pensando;
-   con voz (P15) la app escucha al tocar "Toque y hable" y deja de escuchar al tocar de nuevo o tras ⚙ 4.5 s de
-   silencio, máximo ⚙ 60 s; "Escuchando" solo aparece con el micrófono abierto; sin micrófono o sin permiso, la
-   persona escribe o toca una frase),
-   chips de permisos activos, próximo recordatorio, "Dejar de compartir", SOS. Banner discreto arriba cuando se
-   avisó a su familia (ver §4).
+4. **A · Platicar** (más simple desde P19, decisión del equipo del 27/11) — "¡Hola, Carmen!", "¿Qué desea hacer
+   hoy?", botón "Toque y hable" más alto, próximo recordatorio con "Ya me la tomé", SOS. Banner discreto arriba
+   cuando se avisó a su familia (ver §4). Los permisos activos y "Dejar de compartir" pasan a Ajustes (dejar de
+   compartir también se pide por voz). Con voz (P15), la app escucha al tocar "Toque y hable" y deja de escuchar al
+   tocar de nuevo o tras ⚙ 4.5 s de silencio, máximo ⚙ 60 s; sin micrófono o sin permiso, la persona escribe o toca
+   una frase.
 5. **Conversación con Cochi** — burbujas (la de la persona muestra lo que se entendió de su voz), frases sugeridas
    (guion), respuesta en voz alta con la voz generada en nuestro servicio de voz (P15), botón "Terminar plática".
    Con voz (P15), el botón "Toque y hable" de abajo también dice el estado: "Toque y hable", "Escuchando · Toque
@@ -70,7 +70,9 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
    por segundo, WCAG 2.3.1); si el sistema tiene "reducir movimiento" activado, sin animación (solo tamaño y color);
    vibración suave **una sola vez** al aparecer; Cochi lo menciona por voz. Al tocarlo abre el marcador con la Línea
    de la Vida (800 911 2000). "Terminar plática" se oculta mientras dure el modo crisis.
-6. **Ajustes** — permisos, mis familiares (en orden de jerarquía) y solicitudes (sin botón "Agregar" si ya tiene
+6. **Ajustes** — "Dejar de compartir" y los permisos activos (desde P19), **"Mis medicamentos"** (P19: agregar con
+   nombre y hora, sin dosis; cambiar la hora; quitar; confirmar o rechazar lo que propone su familiar principal; a la
+   hora de cada uno, un aviso en el teléfono), permisos, mis familiares (en orden de jerarquía) y solicitudes (sin botón "Agregar" si ya tiene
    familiares; en su lugar "Pedir a {principal} que agregue a alguien"), pausa/viaje, "Mis señales" con "No era así",
    "Así me gusta platicar" (rasgos confirmados, con borrar), borrar historial. Con la voz del servidor (P15),
    "La voz de Cochi": "Voz de mujer" (la de omisión) o "Voz de hombre"; al tocar una, Cochi la dice.
@@ -79,12 +81,22 @@ Perfil **Familiar**:
 7. **B · Seguimiento** — lista de alertas: fecha, motivo en lenguaje simple, nivel en lenguaje simple, estado
    (texto + ícono), responsable, "vence en 5 h"; detalle con Llamé / Visité / Descarté / No puedo atender + nota;
    aviso de contacto alterno notificado.
-8. **C · Decisión** — tendencia semanal descriptiva (una fila por día con la señal del día, ícono y palabra, **sin
+8. **C · Panel** (antes «Resumen»; P19, #39 y #40). Estilo más ligero que el resto (menos bordes y sombras,
+   tarjetas compactas), con letra de al menos 16 pt y objetivos de 56 dp. Periodo de 2 o 4 semanas. Gráficas
+   interactivas, cada una con su versión en texto para el lector de pantalla y sin puntajes, escalas ni semáforos:
+   señales por día (ícono y palabra; tocar un día muestra su detalle), días con plática por semana, comparación con
+   su semana habitual (desde 14 días) y "la plática le ayudó". Debajo: "Eventos de {nombre}", alertas pendientes,
+   "Solicitar apoyo humano" y, con el permiso `medicamentos`, las tomas de hoy y "Proponer un medicamento". Lo que
+   sigue describe lo que ya mostraba el resumen y se conserva en el panel:
+   tendencia semanal descriptiva (una fila por día con la señal del día, ícono y palabra, **sin
    confianza** y sin puntajes) y un resumen semanal con confianza ("Señales de tranquilidad en 3 de 7 días · confianza media"),
    leyenda fija, "Días con plática: 5 de 7", "Alertas pendientes: 1", "La plática le ayudó en N de M sesiones",
    comparación con su semana habitual (tras 14 días), botones "Llamar" y "Solicitar apoyo humano".
    Tras revocación o con permiso vencido, B y C muestran **solo** el aviso correspondiente (y una R4 abierta que haya
    recibido).
+8a. **Eventos de {nombre}** (P19, solo principal) — línea de tiempo por día, con filtros (pláticas, alertas,
+   permisos, medicamentos): platicó y su señal (sin texto), días sin plática, alertas y quién las atendió, cambios de
+   permisos, contactos autorizados y, con el permiso `medicamentos`, tomas confirmadas. Nunca lo que se platicó.
 8b. **Contactos** (solo principal) — lista de contactos en orden de jerarquía y su estado; formulario de alta (nombre,
    parentesco, teléfono, correo, apodos); atender R5 desde aquí.
 8c. **Ficha de conversación** (solo principal) — rasgos propuestos por la IA con Editar / Descartar; leyenda
@@ -168,6 +180,10 @@ Perfil **Administración** (P18, para el equipo técnico; escala general):
   escuché bien. ¿Me lo repite?», «La grabación fue muy larga. ¿Me lo dice en partes más cortas?», el servicio de voz
   no disponible, y «Voz de mujer» / «Voz de hombre».
 
+- Preguntas graduales cuando la plática se sensibiliza (P19, #37, aprobadas por el equipo el 27/11, provisionales
+  hasta validarlas con especialistas): «¿Se ha sentido mal estos días? ¿Más de ánimo o del cuerpo?», luego «Ya veo.
+  Cuénteme más, ¿qué ha sentido?» y, al tercer turno sensible, la pregunta directa de siempre. Viven en
+  `conversacion_guion.json → crisis`.
 - Aviso de IA en la plática (P18, aprobado por el equipo el 26/11): «En esta plática, {asistente} usa inteligencia
   artificial.» Los textos de la pantalla de administración (aprobados el 27/11) van en `es-MX.ts` →
   `administracion` y `entrada.administracion`.
