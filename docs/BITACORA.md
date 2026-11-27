@@ -1015,3 +1015,62 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   costos y la página de capturas). Escribió el contenido a partir de `docs/` y del código, armó los diagramas y el
   proceso que genera el PDF y el Word, y verificó las cifras contra `config_reglas.json` y las mediciones de P13 a
   P16.
+
+### 2026-11-27 · Fase 18 · Pantalla de administración y aviso de IA a la persona (P18)
+- **Hecho**:
+  - **A · Documentos** (`28aabd2`):
+    - Decisiones del equipo en el prompt.
+    - Rol Administración en `docs/03` (casos 12 a 14).
+    - Tablas nuevas en `docs/02`.
+    - Pantallas en `docs/04`.
+    - `docs/08` §2 y CLAUDE.md §2.
+  - **B · API** (`bc6c1e5`):
+    - **Contraseña:** solo su hash en `api/.env`, que escribe `scripts/clave_admin.py`. La sesión vive en memoria.
+      Cada 3 fallos hay que esperar 5 min, luego 10 min y después 1 h.
+    - **Rol Administración** en la matriz de permisos. No ve nada de una persona.
+    - **Dos interruptores** (Cochi con IA y clasificador con IA), para todos, en `AjusteSistema`, una fila por
+      cambio. Aplican desde la siguiente plática.
+    - **Cifras de uso** por día real en `ContadorDiario`, solo números. El tope de gasto se compara con lo guardado.
+    - **`/admin`**, con servicios, usuarios, uso, seguridad y parámetros, y «Probar Claude».
+    - **Aviso de IA** (`ia_cochi`, `ia_clasificador`) al iniciar una plática.
+    - «Reiniciar datos» no borra interruptores ni cifras.
+  - **C · App** (`5a6198f`):
+    - Botón «Administración» en la entrada y pantalla de contraseña.
+    - Pantalla con servicios, interruptores con confirmación e historial, usuarios, uso de los últimos 7 días,
+      seguridad y parámetros.
+    - Aviso «En esta plática, Cochi usa inteligencia artificial.» con ícono; al tocarlo se abre «Qué pasa con lo que
+      platica» en una ventana.
+  - **D · Pruebas en pantalla** (`5f06273`): entrar, interruptores, permisos, aviso y accesibilidad de las dos
+    pantallas nuevas. Las capturas llevaron a quitar un estado repetido y a mover la explicación a una ventana.
+  - **E · Cierre**:
+    - El equipo aprobó cuatro cambios de textos: «Encender», precisión sobre qué nombres se cambian, «posible
+      crisis» y «nivel 3».
+    - Revisión de privacidad sin hallazgos.
+- **Decisiones del equipo (26/11)**:
+  - La persona ve cuándo hay IA en su plática, con el texto aprobado.
+  - El interruptor vale para todos y se guarda en la base.
+  - Las cifras se guardan en la base, por día real. Se agrega `clock.ahora_real()` como única excepción al reloj
+    simulado.
+  - El tope de gasto se compara con lo guardado desde P18 y se cambia en `api/.env`.
+  - La contraseña es temporal en esta etapa, con el bloqueo descrito arriba.
+  - El APK nuevo se compila en P19.
+- **Errores míos que se corrigieron**:
+  - **Generador de `docs/API.md` con IA real.** Lo corrí fuera de las pruebas con la IA real de `api/.env` y llamó a
+    Claude con datos ficticios, por centavos. Ahora apaga la IA y quita la clave mientras corre.
+  - **Formato del hash.** El primero usaba `$`, y Docker Compose lo rompía al leer `api/.env`. Ahora usa `:`.
+  - **Clave real en la API de pruebas.** La API aislada de las pruebas en pantalla leía la clave real de `api/.env`,
+    porque monta `api/`; venía desde P16. No hubo gasto. `compose.yaml` ahora le deja la clave vacía y la IA apagada.
+- **Decisiones pendientes**:
+  - La contraseña definitiva y las cuentas reales, en P20.
+  - Confirmar con IA real, en la demo del equipo, que apagar desde la pantalla cambia la siguiente plática. Está
+    probado con un Claude falso y en pantalla sin clave.
+  - #37, #39 y #40, en P19.
+- **Pruebas**:
+  - `pytest`: 774 pasan (1 saltada, 7 xfail), 19 de ellas nuevas.
+  - `jest`: 285, 8 nuevas. `tsc` sin errores.
+  - Pruebas en pantalla: 15 pasan (2 de voz se saltan sin el servicio de voz).
+  - `check_lenguaje`: 0 errores. `verificar_diccionario`: 0 diferencias.
+- **Uso de IA**: Claude Code con `prompts/P18_pantalla_administracion.md`, `/revisar-lenguaje`, `/verificar-privacidad` y
+  `/cerrar-fase`. El equipo decidió el aviso a la persona, el interruptor global, las cifras en la base, la contraseña
+  temporal y el bloqueo, y aprobó los textos. Claude escribió la API, la app, las pruebas y los documentos, y encontró
+  y corrigió los tres errores de arriba.

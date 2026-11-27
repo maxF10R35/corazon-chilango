@@ -169,7 +169,7 @@ Perfil **Administración** (P18, para el equipo técnico; escala general):
   no disponible, y «Voz de mujer» / «Voz de hombre».
 
 - Aviso de IA en la plática (P18, aprobado por el equipo el 26/11): «En esta plática, {asistente} usa inteligencia
-  artificial.» Los textos de la pantalla de administración (propuestos para `/revisar-lenguaje`) van en `es-MX.ts` →
+  artificial.» Los textos de la pantalla de administración (aprobados el 27/11) van en `es-MX.ts` →
   `administracion` y `entrada.administracion`.
 - Conectar con el servidor y errores del formulario del familiar (P17, aprobados el 26/11): están
   en `es-MX.ts` → `entrada.servidor`, `configuracion.familiarErrores`, `errores.datosCampos` y `campos`. Ejemplos:

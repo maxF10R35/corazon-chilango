@@ -195,7 +195,7 @@ export const copy = {
     notaPerfil: 'Podrá cambiar de perfil o activar el alto contraste en cualquier momento.',
     panelDemo: 'Panel de demo',
     panelDemoAyuda: 'Herramientas de la demostración: reloj simulado, bitácora y cambio rápido de usuario',
-    /** P18: propuestos para /revisar-lenguaje. */
+    /** P18: aprobados el 27/11. */
     administracion: 'Administración',
     administracionAyuda: 'Para el equipo técnico: estado del sistema, interruptores y cifras de uso',
     /** P17: en la app instalada, a qué computadora se conecta. Aprobados el 26/11. */
@@ -859,7 +859,7 @@ export const copy = {
   },
 
   /** Errores de la API por tipo; la app no muestra el `detail` que manda el servidor. */
-  /** Administración (P18, docs/04 §3): para el equipo técnico. Solo cifras. Propuestos para /revisar-lenguaje. */
+  /** Administración (P18, docs/04 §3): para el equipo técnico. Solo cifras. Aprobados el 27/11. */
   administracion: {
     entrar: {
       titulo: 'Entrar a Administración',
@@ -921,10 +921,10 @@ export const copy = {
       prendido: 'Encendido', // las mismas palabras que el interruptor (permisos.activo / apagado)
       apagado: 'Apagado',
       prender: {
-        titulo: '¿Prender «{nombre}»?',
+        titulo: '¿Encender «{nombre}»?',
         mensaje:
-          'Valdrá para todas las personas desde su siguiente plática. Lo que digan se enviará como texto, sin sus nombres, a Anthropic (Claude), y verán un aviso en la plática.',
-        confirmar: 'Sí, prender',
+          'Valdrá para todas las personas desde su siguiente plática. Lo que digan se enviará como texto a Anthropic (Claude), con sus nombres y los de su familia cambiados, y verán un aviso en la plática.',
+        confirmar: 'Sí, encender',
         cancelar: 'Cancelar',
       },
       apagar: {
@@ -978,8 +978,8 @@ export const copy = {
       titulo: 'Señales de seguridad, últimos 7 días',
       nota: 'Solo conteos: no se guarda qué se dijo.',
       posible_crisis: 'La IA marcó «posible crisis»',
-      marca_crisis: '{asistente} con IA marcó crisis',
-      crisis_por_ia: 'El nivel subió a alta por la IA (decisión C)',
+      marca_crisis: '{asistente} con IA marcó una posible crisis',
+      crisis_por_ia: 'Veces que la IA subió la plática a nivel 3 (decisión C)',
       filtro: 'Respuestas que detuvo el filtro de salida',
     },
     parametros: {
