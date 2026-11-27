@@ -136,7 +136,7 @@ ficticios.
 | Ajustes | "Estoy de viaje" hasta {fecha} | Persona.pausa_hasta | Persona mayor |
 | Ajustes | "Así me gusta platicar": rasgos que Cochi pregunta (Sí / No) | RasgoFicha `propuesto`/`editado` → `confirmado`/`rechazado` | Persona mayor |
 | Ajustes | "Borrar mi historial" | Borra `Sesion`; EventoTecnico `historial_borrado` (fecha) | Persona mayor |
-| Conversación | Aviso «{asistente} le responde con ayuda de inteligencia artificial» | AjusteSistema `cochi_ia` vigente al iniciar la plática (respuesta de `POST /sesiones/iniciar`) | Persona mayor |
+| Conversación | Aviso «En esta plática, {asistente} usa inteligencia artificial.» | AjusteSistema `cochi_ia` o `clasificador_ia` vigente al iniciar la plática, con clave y sin pasar del tope (`ia_cochi`, `ia_clasificador` de `POST /sesiones/iniciar`) | Persona mayor |
 | Administración | Servicios: API, voz a texto, voz de Cochi, GPU o procesador, Claude | `/health`, `/salud` del servicio de voz, clave configurada (sí/no) y última respuesta o error de Claude (memoria de la API) | Administración |
 | Administración | Interruptores e historial de cambios | AjusteSistema | Administración |
 | Administración | Personas mayores, familiares principales y demás contactos | Persona + Vinculo (`autorizado`, `orden`) | Administración |

@@ -5,6 +5,9 @@ import type { Rol } from '../api/client';
 export type RaizParams = {
   Perfil: undefined;
   Servidor: undefined;
+  /** P18: el equipo técnico entra con contraseña; no es un usuario de la demo. */
+  EntrarAdministracion: undefined;
+  Administracion: undefined;
   InicioSesion: { perfil: Exclude<Rol, 'demo'> };
   PersonaMayor: undefined;
   Familiar: undefined;

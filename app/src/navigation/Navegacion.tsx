@@ -4,6 +4,8 @@ import { useMemo } from 'react';
 
 import { Encabezado } from '../components/Encabezado';
 import { APP_NAME, copy } from '../copy/es-MX';
+import { Administracion } from '../screens/administracion/Administracion';
+import { EntrarAdministracion } from '../screens/administracion/EntrarAdministracion';
 import { PanelDemo } from '../screens/demo/PanelDemo';
 import { InicioSesion } from '../screens/entrada/InicioSesion';
 import { Servidor } from '../screens/entrada/Servidor';
@@ -53,6 +55,16 @@ export function Navegacion() {
             {SE_ELIGE_SERVIDOR && (
               <Raiz.Screen name="Servidor" component={Servidor} options={{ title: copy.entrada.servidor.titulo }} />
             )}
+            <Raiz.Screen
+              name="EntrarAdministracion"
+              component={EntrarAdministracion}
+              options={{ title: copy.administracion.entrar.titulo, header: () => <Encabezado conSOS={false} /> }}
+            />
+            <Raiz.Screen
+              name="Administracion"
+              component={Administracion}
+              options={{ title: copy.administracion.titulo, header: () => <Encabezado conSOS={false} /> }}
+            />
           </>
         ) : usuario.rol === 'persona_mayor' ? (
           <Raiz.Screen name="PersonaMayor" component={AreaPersonaMayor} options={{ headerShown: false }} />

@@ -59,9 +59,9 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
    Con voz (P15), el botón "Toque y hable" de abajo también dice el estado: "Toque y hable", "Escuchando · Toque
    para terminar" (ícono de detener) o "Pensando". Mientras escucha no se pueden mandar frases ni terminar la plática.
    Sin micrófono queda el estado de antes (Lista para escucharle / Escribiendo / Pensando).
-   Cuando Cochi usa IA (P18), arriba de las burbujas aparece un aviso con ícono y texto («{asistente} le responde con
-   ayuda de inteligencia artificial»); al tocarlo se abre «Qué pasa con lo que platica». Lo decide el interruptor que
-   había al empezar la plática.
+   Cuando en la plática hay IA (P18: Cochi conversa con IA, o la IA da la señal), arriba de las burbujas aparece un
+   aviso fijo con ícono y texto («En esta plática, {asistente} usa inteligencia artificial.»); al tocarlo se despliega
+   ahí mismo «Qué pasa con lo que platica». Lo deciden los interruptores que había al empezar la plática.
    Fuera de crisis, Cochi nunca ofrece avisar ni anuncia avisos automáticos en las burbujas (banner); solo confirma
    lo que la persona pidió (R1). Al terminar: "Guardé solo cómo se sintió hoy, no lo que me contó."
    **Modo crisis** (R4): Cochi dice con transparencia que avisó (textos del protocolo) y aparece el **botón de
@@ -168,8 +168,9 @@ Perfil **Administración** (P18, para el equipo técnico; escala general):
   escuché bien. ¿Me lo repite?», «La grabación fue muy larga. ¿Me lo dice en partes más cortas?», el servicio de voz
   no disponible, y «Voz de mujer» / «Voz de hombre».
 
-- Aviso de IA en la plática (P18, propuesto para `/revisar-lenguaje`): «{asistente} le responde con ayuda de
-  inteligencia artificial.» Los textos de la pantalla de administración van en `es-MX.ts` → `administracion`.
+- Aviso de IA en la plática (P18, aprobado por el equipo el 26/11): «En esta plática, {asistente} usa inteligencia
+  artificial.» Los textos de la pantalla de administración (propuestos para `/revisar-lenguaje`) van en `es-MX.ts` →
+  `administracion` y `entrada.administracion`.
 - Conectar con el servidor y errores del formulario del familiar (P17, aprobados el 26/11): están
   en `es-MX.ts` → `entrada.servidor`, `configuracion.familiarErrores`, `errores.datosCampos` y `campos`. Ejemplos:
   «Escriba la dirección de la computadora donde corre {app}…», «En la demostración el teléfono debe tener este

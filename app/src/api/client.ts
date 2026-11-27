@@ -14,6 +14,10 @@ import type {
   AdelantoDemo,
   AudioDeCochi,
   EstadoVozServidor,
+  Interruptor,
+  InterruptoresAdmin,
+  PruebaIA,
+  ResumenAdmin,
   AlertaVista,
   Bitacora,
   EnlaceActivacion,
@@ -102,6 +106,18 @@ export function fijarUsuario(id: string | null): void {
   usuarioActual = id;
 }
 
+/** Sesión de Administración (P18): vive solo en la memoria de la app; al cerrarla o reiniciar la app hay que entrar
+ * de nuevo. Nunca se guarda en el teléfono. */
+let sesionAdmin: string | null = null;
+
+export function haySesionAdmin(): boolean {
+  return sesionAdmin !== null;
+}
+
+export function olvidarSesionAdmin(): void {
+  sesionAdmin = null;
+}
+
 /** Si ya se eligió un usuario (la voz del servidor lo necesita; antes se usa la del aparato). */
 export function hayUsuario(): boolean {
   return usuarioActual !== null;
@@ -119,6 +135,8 @@ export class ErrorApi extends Error {
     readonly motivo?: string,
     /** En un 422: qué campos no pasaron (p. ej. ["telefono"]). El texto lo pone la app. */
     readonly campos: string[] = [],
+    /** Cifras que manda el servidor con el error (P18: `intentos_restantes`, `espera_s` al entrar a Administración). */
+    readonly numeros: Record<string, number> = {},
   ) {
     super(copy.errores[tipo]);
     this.name = 'ErrorApi';
@@ -131,6 +149,7 @@ export function tipoDeError(estado: number): TipoError {
   if (estado === 404) return 'noExiste';
   if (estado === 409) return 'conflicto';
   if (estado === 422) return 'datos';
+  if (estado === 429) return 'espera';
   return 'desconocido';
 }
 
@@ -139,6 +158,7 @@ async function errorDe(respuesta: Response): Promise<ErrorApi> {
   let requiere: string | undefined;
   let motivo: string | undefined;
   const campos: string[] = [];
+  const numeros: Record<string, number> = {};
   try {
     const cuerpo = (await respuesta.json()) as { detail?: unknown };
     const detalle = cuerpo.detail;
@@ -153,11 +173,12 @@ async function errorDe(respuesta: Response): Promise<ErrorApi> {
       const { requiere: r, motivo: m } = detalle as { requiere?: unknown; motivo?: unknown };
       if (r !== undefined) requiere = String(r);
       if (m !== undefined) motivo = String(m);
+      for (const [clave, valor] of Object.entries(detalle)) if (typeof valor === 'number') numeros[clave] = valor;
     }
   } catch {
     // sin cuerpo JSON: no hay nada que pedir
   }
-  return new ErrorApi(tipoDeError(respuesta.status), respuesta.status, requiere, motivo, campos);
+  return new ErrorApi(tipoDeError(respuesta.status), respuesta.status, requiere, motivo, campos, numeros);
 }
 
 async function pedir<T>(
@@ -166,9 +187,12 @@ async function pedir<T>(
   cuerpo?: unknown,
   como: string | null = usuarioActual,
   limiteMs = TIEMPO_LIMITE_MS,
+  admin = false,
 ): Promise<T> {
   const encabezados: Record<string, string> = { Accept: 'application/json' };
-  if (como) encabezados['X-Demo-User'] = como;
+  if (admin) {
+    if (sesionAdmin) encabezados['X-Admin-Token'] = sesionAdmin;
+  } else if (como) encabezados['X-Demo-User'] = como;
   if (cuerpo !== undefined) encabezados['Content-Type'] = 'application/json';
 
   const control = new AbortController();
@@ -302,4 +326,24 @@ export const api = {
     pedirConAudio<RespuestaTurnoVoz>(`/sesiones/${encodeURIComponent(sesionId)}/turno-voz`, grabacion),
   terminarPlatica: (sesionId: string) =>
     pedir<RespuestaCierre>('POST', `/sesiones/${encodeURIComponent(sesionId)}/terminar`),
+
+  /** Administración (P18): con la sesión que da la contraseña, nunca con X-Demo-User. */
+  admin: {
+    entrar: async (clave: string) => {
+      const r = await pedir<{ sesion: string; vence_en_s: number }>('POST', '/admin/entrar', { clave }, null);
+      sesionAdmin = r.sesion;
+      return r;
+    },
+    salir: async () => {
+      try {
+        await pedir<{ ok: boolean }>('POST', '/admin/salir', undefined, null, TIEMPO_LIMITE_MS, true);
+      } finally {
+        sesionAdmin = null;
+      }
+    },
+    resumen: () => pedir<ResumenAdmin>('GET', '/admin', undefined, null, TIEMPO_LIMITE_MS, true),
+    cambiarInterruptor: (clave: Interruptor, valor: boolean) =>
+      pedir<InterruptoresAdmin>('PUT', `/admin/interruptores/${clave}`, { valor }, null, TIEMPO_LIMITE_MS, true),
+    probarIa: () => pedir<PruebaIA>('POST', '/admin/probar-ia', undefined, null, 15_000, true),
+  },
 };

@@ -16,7 +16,7 @@ import { Icono } from '../../components/Icono';
 import { InterruptorGrande } from '../../components/InterruptorGrande';
 import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
-import { ASSISTANT_NAME, copy, formatear } from '../../copy/es-MX';
+import { APP_NAME, ASSISTANT_NAME, copy, formatear } from '../../copy/es-MX';
 import { useSesion } from '../../state/sesion';
 import { useTema } from '../../theme/TemaContext';
 import { pedirMicrofono, permisoDelMicrofono, type Grabacion } from '../../voz/grabacion';
@@ -59,6 +59,8 @@ export function ConversacionPersona() {
   const [frases, setFrases] = useState<string[]>([]);
   const [verFrases, setVerFrases] = useState(true);
   const [sinConsentimiento, setSinConsentimiento] = useState(false);
+  const [conIA, setConIA] = useState(false); // P18: en esta plática hay IA (Cochi o la señal)
+  const [verPorQue, setVerPorQue] = useState(false);
   const [esperando, setEsperando] = useState(false);
   const [enCrisis, setEnCrisis] = useState(false);
   const [aviso, setAviso] = useState<Aviso | null>(null);
@@ -91,6 +93,8 @@ export function ConversacionPersona() {
       sesionId.current = inicio.sesion_id;
       setFrases(inicio.frases_sugeridas);
       setSinConsentimiento(!inicio.consentimiento);
+      setConIA(Boolean(inicio.ia_cochi || inicio.ia_clasificador));
+      setVerPorQue(false);
       setEsperando(inicio.esperando_confirmacion);
       deCochi(inicio.saludo);
     } catch (e) {
@@ -227,7 +231,7 @@ export function ConversacionPersona() {
 
   return (
     <View style={{ flex: 1, backgroundColor: tema.colores.fondo }}>
-      {(sinConsentimiento || aviso) && (
+      {(sinConsentimiento || aviso || conIA) && (
         // Fijos arriba (docs/04 §3, punto 5): la plática se desplaza sola hasta el final y se perderían de vista.
         <View style={{ padding: tema.espacios.s, gap: tema.espacios.s, backgroundColor: tema.colores.superficie }}>
           {sinConsentimiento && (
@@ -239,6 +243,9 @@ export function ConversacionPersona() {
             </View>
           )}
           {aviso && <BannerAviso aviso={aviso} />}
+          {conIA && (
+            <AvisoIA abierto={verPorQue} onAlternar={() => setVerPorQue(v => !v)} />
+          )}
         </View>
       )}
       <ScrollView
@@ -469,3 +476,45 @@ function FraseSugerida({ frase, deshabilitada, onPress }: { frase: string; desha
     </Pressable>
   );
 }
+
+/**
+ * P18: en esta plática hay inteligencia artificial (decisión del equipo, 26/11). Ícono y texto, fijo arriba; al
+ * tocarlo se despliega «Qué pasa con lo que platica» sin salir de la plática.
+ */
+function AvisoIA({ abierto, onAlternar }: { abierto: boolean; onAlternar: () => void }) {
+  const tema = useTema();
+  const explicacion = formatear(copy.permisos.voz.texto, { app: APP_NAME });
+  return (
+    <View style={{ gap: tema.espacios.s }}>
+      <Pressable
+        onPress={onAlternar}
+        accessibilityRole="button"
+        accessibilityLabel={abierto ? t.avisoIACerrar : formatear(t.avisoIAEtiqueta, { asistente: ASSISTANT_NAME })}
+        accessibilityState={{ expanded: abierto }}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: tema.espacios.s,
+          paddingHorizontal: tema.espacios.s,
+          minHeight: tema.tactil,
+        }}
+      >
+        <Icono nombre="robot-outline" tamano={tema.tamanos.subtitulo} color={tema.colores.primario} />
+        <Texto peso="negrita" style={{ flexShrink: 1 }}>
+          {formatear(t.avisoIA, { asistente: ASSISTANT_NAME })}
+        </Texto>
+        <Icono nombre={abierto ? 'chevron-up' : 'chevron-down'} tamano={tema.tamanos.subtitulo} color={tema.colores.texto} />
+      </Pressable>
+      {abierto && (
+        <Tarjeta acento="borde">
+          <Texto tamano="subtitulo" peso="extra" accessibilityRole="header">
+            {copy.permisos.voz.titulo}
+          </Texto>
+          <Texto>{explicacion}</Texto>
+          <BotonEscuchar texto={explicacion} tema={copy.permisos.voz.titulo} />
+        </Tarjeta>
+      )}
+    </View>
+  );
+}
+

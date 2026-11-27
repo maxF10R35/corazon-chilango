@@ -64,6 +64,13 @@ export function SeleccionPerfil({ navigation }: NativeStackScreenProps<RaizParam
       {modoDemo && (
         <BotonGrande texto={t.panelDemo} ayuda={t.panelDemoAyuda} variante="secundario" icono="tune-variant" onPress={abrirPanel} />
       )}
+      <BotonGrande
+        texto={t.administracion}
+        ayuda={t.administracionAyuda}
+        variante="secundario"
+        icono="shield-account-outline"
+        onPress={() => navigation.navigate('EntrarAdministracion')}
+      />
       {SE_ELIGE_SERVIDOR && (
         <BotonGrande
           texto={t.servidor.boton}

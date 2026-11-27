@@ -186,6 +186,9 @@ export type RespuestaInicio = {
   consentimiento: boolean;
   esperando_confirmacion: boolean;
   frases_sugeridas: string[];
+  /** P18: si en esta plática Cochi responde con IA o la IA da la señal; la app se lo dice a la persona. */
+  ia_cochi?: boolean;
+  ia_clasificador?: boolean;
 };
 export type RespuestaTurno = {
   respuesta: string;
@@ -245,3 +248,83 @@ export type MedicamentosDeHoy = {
   medicamentos: { id: number; nombre: string; hora: string; activo: boolean }[];
   hoy: { confirmadas: number; programadas: number };
 };
+
+/** Administración (P18): solo números y valores cerrados, nunca texto de pláticas ni datos de una persona. */
+export type Interruptor = 'cochi_ia' | 'clasificador_ia';
+export type InterruptoresAdmin = {
+  vigentes: Record<Interruptor, boolean>;
+  historial: { clave: Interruptor; valor: boolean; fecha: string; actor_id: string }[];
+  aplica: 'siguiente_platica';
+};
+export type DiaDeUso = {
+  dia: string;
+  turnos_ia: number;
+  turnos_guion: number;
+  llamadas: number;
+  tokens_entrada: number;
+  tokens_salida: number;
+  usd: number;
+  respaldos: number;
+  segundos_promedio: number | null;
+  segundos_maximo: number;
+};
+export type ResumenAdmin = {
+  servicios: {
+    api: { ok: boolean; modo: string };
+    voz: {
+      responde: boolean;
+      voz_a_texto: boolean;
+      voz_de_cochi: boolean;
+      voces: string[];
+      dispositivo: string | null;
+      modelo_voz_a_texto: string | null;
+      motor_cochi: string | null;
+    };
+    ia: {
+      clave_configurada: boolean;
+      modelo_cochi: string;
+      modelo_clasificador: string;
+      ultima_respuesta: string | null;
+      ultimo_error: { motivo: string; fecha: string } | null;
+      tope_alcanzado: boolean;
+    };
+  };
+  interruptores: InterruptoresAdmin;
+  usuarios: {
+    personas_mayores: number;
+    familiares_principales: number;
+    demas_contactos: number;
+    contactos_sin_autorizar: number;
+    coordinacion: number;
+  };
+  uso: {
+    dias: DiaDeUso[];
+    modelos: Record<string, { llamadas: number; usd: number; segundos_promedio: number | null; segundos_maximo: number }>;
+    respaldos: Record<string, number>;
+    seguridad: { posible_crisis: number; marca_crisis: number; crisis_por_ia: number; filtro: number };
+    gasto_total_usd: number;
+    tope_usd: number;
+  };
+  parametros: {
+    r2_minimo: number;
+    r2_ventana_dias: number;
+    r3_dias_sin_platica: number;
+    pausa_maxima_dias: number;
+    tolerancia_horas: Record<string, number>;
+    r5_tolerancia_horas: number;
+    coordinacion_llama_911_tras_min: number;
+    max_menciones_linea_vida: number;
+    platica_inactiva_min: number;
+    consentimiento_vigencia_dias: number;
+    linea_base_dias: number;
+    version_clasificador: string;
+    ia_modelo_cochi: string;
+    ia_modelo_clasificador: string;
+    ia_espera_cochi_s: number;
+    ia_espera_clasificador_s: number;
+    ia_historial_turnos: number;
+    ia_tope_usd: number;
+  };
+};
+export type PruebaIA = { ok: boolean; motivo: string | null; modelo: string; segundos?: number };
+
