@@ -23,8 +23,8 @@ import { mensajeDeError } from './permisos';
 const t = copy.medicamentos;
 const HORA_INICIAL = '08:00';
 
-/** El error del nombre con su motivo («dosis», «vacio», «largo»), o el mensaje general. */
-function mensajeDeMedicamento(e: unknown): string {
+/** El error del nombre con su motivo («dosis», «vacio», «largo»), o el mensaje general. También para el familiar. */
+export function mensajeDeMedicamento(e: unknown): string {
   if (e instanceof ErrorApi && e.motivo && t.errores[e.motivo]) return t.errores[e.motivo];
   return mensajeDeError(e);
 }

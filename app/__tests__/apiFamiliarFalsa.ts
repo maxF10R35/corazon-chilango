@@ -2,11 +2,14 @@
 import type {
   Continuidad,
   DetalleAlerta,
+  DiaConSenal,
+  EventosDePersona,
   Evolucion,
   LineaBase,
   MedicamentosDeHoy,
   PersonaDeFamiliar,
   RasgoFicha,
+  SemanaDePlatica,
   Tendencia,
   VinculoPersona,
   VistaAlerta,
@@ -18,6 +21,10 @@ export type MisDePersona = {
   lineaBase: LineaBase;
   evolucion: Evolucion;
   medicamentos: MedicamentosDeHoy | null; // null = sin el permiso `medicamentos` (403)
+  /** P19: 28 días (del más antiguo a hoy) y 4 semanas; la API falsa recorta a 14 días o 2 semanas. */
+  senales: DiaConSenal[];
+  semanas: SemanaDePlatica[];
+  eventos: EventosDePersona;
 };
 
 export type DatosFamiliar = {
@@ -44,23 +51,56 @@ export const CARMEN_DE_LUCIA: PersonaDeFamiliar = {
   telefono: '+52 55 0000 0012',
 };
 
+/** 21 días antes de la semana de la tendencia (27 oct–16 nov): tranquilidad casi diario, un día sin plática por semana. */
+function diasPrevios(): DiaConSenal[] {
+  const lista: DiaConSenal[] = [];
+  for (let i = 0; i < 21; i++) {
+    const fecha = new Date(Date.UTC(2026, 9, 27 + i)).toISOString().slice(0, 10);
+    lista.push(i % 7 === 3 ? { fecha, senal: null, mostrar_como: 'sin_platica' } : { fecha, senal: i % 7 === 5 ? 'soledad' : 'tranquilidad', mostrar_como: 'senal' });
+  }
+  return lista;
+}
+
 export function misDeCarmen(): MisDePersona {
   const dia = (fecha: string, senal: string | null, mostrar_como: 'senal' | 'inconcluso' | 'sin_platica' = 'senal') => ({
     fecha,
     senal,
     mostrar_como,
   });
+  const semana = [
+    dia('2026-11-17', 'tranquilidad'),
+    dia('2026-11-18', 'alegría'),
+    dia('2026-11-19', 'nostalgia'),
+    dia('2026-11-20', null, 'sin_platica'),
+    dia('2026-11-21', 'inconcluso', 'inconcluso'),
+    dia('2026-11-22', 'tranquilidad'),
+    dia('2026-11-23', 'tranquilidad'),
+  ];
   return {
-    tendencia: {
-      dias: [
-        dia('2026-11-17', 'tranquilidad'),
-        dia('2026-11-18', 'alegría'),
-        dia('2026-11-19', 'nostalgia'),
-        dia('2026-11-20', null, 'sin_platica'),
-        dia('2026-11-21', 'inconcluso', 'inconcluso'),
-        dia('2026-11-22', 'tranquilidad'),
-        dia('2026-11-23', 'tranquilidad'),
+    senales: [...diasPrevios(), ...semana],
+    semanas: [
+      { desde: '2026-10-27', hasta: '2026-11-02', dias_con_platica: 6, de: 7 },
+      { desde: '2026-11-03', hasta: '2026-11-09', dias_con_platica: 6, de: 7 },
+      { desde: '2026-11-10', hasta: '2026-11-16', dias_con_platica: 4, de: 7 },
+      { desde: '2026-11-17', hasta: '2026-11-23', dias_con_platica: 6, de: 7 },
+    ],
+    eventos: {
+      con_medicamentos: true,
+      eventos: [
+        { tipo: 'medicamento', fecha: '2026-11-23T19:31:00-06:00', medicamento: 'Calcio' },
+        { tipo: 'platica', fecha: '2026-11-23T09:12:00-06:00', senal: 'tranquilidad', mostrar_como: 'senal' },
+        { tipo: 'accion', fecha: '2026-11-22T18:40:00-06:00', alerta_id: 3, regla: 'R2', accion: 'llame', quien: { tipo: 'familiar', nombre: 'Lucía' } },
+        { tipo: 'alerta', fecha: '2026-11-22T18:40:00-06:00', alerta_id: 3, regla: 'R2', nivel: 2, de_estado: 'Notificada', a_estado: 'Atendida', quien: { tipo: 'familiar', nombre: 'Lucía' } },
+        { tipo: 'alerta', fecha: '2026-11-22T18:00:00-06:00', alerta_id: 3, regla: 'R2', nivel: 2, de_estado: 'Nueva', a_estado: 'Notificada', quien: { tipo: 'sistema', nombre: null } },
+        { tipo: 'platica', fecha: '2026-11-21T10:00:00-06:00', senal: 'tristeza', mostrar_como: 'inconcluso' },
+        { tipo: 'permiso', fecha: '2026-11-21T09:00:00-06:00', permiso: 'medicamentos', otorgado: true },
+        { tipo: 'sin_platica', fecha: '2026-11-20T00:00:00-06:00', dia: '2026-11-20' },
+        { tipo: 'contacto', fecha: '2026-11-19T12:00:00-06:00', quien: { tipo: 'familiar', nombre: 'Jorge' }, parentesco: 'sobrino', estado: 'autorizado' },
+        { tipo: 'platica', fecha: '2026-11-19T08:30:00-06:00', senal: null, mostrar_como: 'corregida' },
       ],
+    },
+    tendencia: {
+      dias: semana,
       resumen: { senal: 'tranquilidad', dias: 3, de: 7, confianza: 'media' },
     },
     continuidad: { dias_con_platica: 6, de: 7 },
@@ -116,6 +156,17 @@ export function crearApiFamiliarFalsa(parcial: Partial<DatosFamiliar> = {}) {
       }
       return responder(200, { ...alerta, ...detalle });
     }
+    const serie = ruta.match(/^\/mis\/(senales|continuidad-semanal|eventos)\/([^?]+)\?(dias|semanas)=(\d+)$/);
+    if (serie) {
+      const de = datos.mis[serie[2]];
+      if (!de) return responder(403, { detail: 'x' });
+      const n = Number(serie[4]);
+      if (serie[1] === 'senales') return responder(200, { dias: de.senales.slice(-n) });
+      if (serie[1] === 'continuidad-semanal') return responder(200, { semanas: de.semanas.slice(-n) });
+      // Eventos de los últimos `n` días hasta el 23/11 (hoy en la demo falsa).
+      const desde = new Date(Date.UTC(2026, 10, 23 - n + 1)).toISOString().slice(0, 10);
+      return responder(200, { ...de.eventos, eventos: de.eventos.eventos.filter(e => e.fecha.slice(0, 10) >= desde) });
+    }
     const mis = ruta.match(/^\/mis\/(tendencia|continuidad|linea-base|evolucion)\/(.+)$/);
     if (mis) {
       const de = datos.mis[mis[2]];
@@ -139,7 +190,17 @@ export function crearApiFamiliarFalsa(parcial: Partial<DatosFamiliar> = {}) {
     if (meds) {
       if (datos.fallaMedicamentos) return responder(500, { detail: 'x' });
       const m = datos.mis[meds[1]]?.medicamentos;
-      return m ? responder(200, m) : responder(403, { detail: 'x' });
+      if (!m) return responder(403, { detail: 'x' });
+      if (metodo === 'POST') {
+        // Como la API real: el principal propone (queda «propuesto» hasta que la persona lo confirma); sin dosis.
+        if (/\d\s*(mg|ml|g|gotas?|tabletas?|pastillas?)\b/i.test(cuerpo.nombre)) {
+          return responder(422, { detail: { motivo: 'dosis', campos: ['nombre'], mensaje: 'texto del servidor que la app no muestra' } });
+        }
+        const nuevo = { id: 90 + m.medicamentos.length, nombre: cuerpo.nombre.trim(), hora: cuerpo.hora, activo: false, estado: 'propuesto' as const, propuesto_por: 'Lucía' };
+        m.medicamentos.push(nuevo);
+        return responder(201, nuevo);
+      }
+      return responder(200, m);
     }
     const apoyo = ruta.match(/^\/personas\/([^/]+)\/apoyo-humano$/);
     if (apoyo && metodo === 'POST') return responder(datos.apoyo, datos.apoyo === 200 ? datos.alertas[0] : { detail: 'x' });

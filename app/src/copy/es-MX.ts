@@ -242,7 +242,7 @@ export const copy = {
     ajustes: 'Ajustes',
     seguimiento: 'Seguimiento',
     alertas: 'Alertas',
-    resumen: 'Resumen',
+    panelFamiliar: 'Panel', // P19: antes «Resumen»
     contactos: 'Contactos',
     pendientes: 'Pendientes',
     cuenta: 'Cuenta',
@@ -813,6 +813,96 @@ export const copy = {
       texto:
         'Cuando usted habla, su voz viaja a nuestro servidor solo para convertirla en texto; ahí se borra al terminar el turno y no se guarda. Mi voz también la produce nuestro servidor, sin servicios de otras empresas; si no está disponible, uso la voz de su teléfono o computadora. Lo que usted dice o escribe se usa solo durante la plática y luego se borra: {app} guarda solo la fecha, cuánto duró, una señal experimental de cómo se sintió y si mencionó algún malestar (sí o no); nunca sus palabras ni su voz. Cuando la conversación con inteligencia artificial está activa, el texto de cada turno se envía a Anthropic (Claude) solo para que yo pueda responderle, con los nombres cambiados y sin datos que le identifiquen. Si no está activa, le respondo con frases preparadas.',
     },
+  },
+
+  /** Panel del familiar (P19, docs/04 §3 punto 8; #39, #40). Solo conteos de días: sin puntajes, porcentajes ni
+   * escalas (docs/04 §1). Propuestos para /revisar-lenguaje. */
+  panelFamiliar: {
+    periodo: '¿Qué periodo quiere ver?',
+    dosSemanas: '2 semanas',
+    cuatroSemanas: '4 semanas',
+    verTexto: 'Ver en texto',
+    ocultarTexto: 'Ocultar el texto',
+    verTextoDe: 'Ver en texto: {titulo}',
+    ocultarTextoDe: 'Ocultar el texto: {titulo}',
+    rango: 'Del {desde} al {hasta}',
+    senales: {
+      titulo: 'Señales por día',
+      ayuda: 'Toque una semana para ver cada día.',
+      semanaEtiqueta: 'Semana del {desde} al {hasta}. Toque para ver cada día.',
+    },
+    continuidad: {
+      titulo: 'Días con plática por semana',
+      valor: '{dias} de {de} días',
+      etiqueta: 'Del {desde} al {hasta}: platicó {dias} de {de} días',
+      detalle: 'Del {desde} al {hasta} platicó {dias} de {de} días.',
+    },
+    habitual: {
+      leyendaEsta: 'Esta semana',
+      leyendaHabitual: 'De costumbre',
+      valor: '{n} días',
+      valorUno: '1 día',
+      serieValor: '{serie}: {valor}',
+    },
+    ayudo: {
+      titulo: 'La plática le ayudó',
+      sinDatos: 'Esta semana ninguna plática empezó con señales de tristeza, soledad, inquietud o enojo.',
+      casillaAyudo: 'Terminó con señales de tranquilidad, alegría o nostalgia',
+      casillaNo: 'Terminó con otras señales',
+    },
+    eventos: 'Ver los eventos de {nombre}',
+    eventosAyuda: 'Lo que ha pasado, día por día',
+    medicamentos: {
+      titulo: 'Medicamentos',
+      enEspera: 'Espera que {nombre} lo confirme: {medicamento} a las {hora}',
+      proponer: 'Proponer un medicamento',
+      proponerAyuda: '{nombre} decide si lo agrega a sus recordatorios',
+    },
+  },
+
+  /** «Eventos de {nombre}» (P19, docs/04 §3 punto 8a). Nunca lo que se platicó. Propuestos para /revisar-lenguaje. */
+  eventos: {
+    titulo: 'Eventos de {nombre}',
+    tituloCorto: 'Eventos',
+    intro: 'Lo que ha pasado, día por día. Nunca se guarda lo que platicó.',
+    filtros: { todo: 'Todo', platica: 'Pláticas', alerta: 'Alertas', permiso: 'Permisos', medicamento: 'Medicamentos' } as Record<string, string>,
+    filtroEtiqueta: 'Mostrar: {filtro}',
+    vacio: 'No hay eventos en este periodo.',
+    conHora: '{hora} · {texto}',
+    platica: 'Platicó · señales de {senal}',
+    platicaInconclusa: 'Platicó · señal inconclusa',
+    platicaCorregida: 'Platicó · {nombre} dijo que no era así',
+    sinPlatica: 'Sin plática',
+    alerta: '{motivo} · {estado}',
+    alertaQuien: '{motivo} · {estado} · {quien}',
+    accion: '{quien} {accion} · {motivo}',
+    acciones: {
+      llame: 'llamó',
+      visite: 'visitó',
+      descarte: 'descartó el aviso',
+      no_puedo_atender: 'no pudo atender el aviso',
+      intento_contacto: 'intentó comunicarse',
+      solicito_apoyo: 'pidió apoyo humano',
+      agregue_contacto: 'agregó un contacto',
+      llamo_911: 'registró una llamada al 911',
+    } as Record<string, string>,
+    permisoOtorgado: 'Activó «{permiso}»',
+    permisoRetirado: 'Desactivó «{permiso}»',
+    contactoAutorizado: '{nombre} quedó en su lista de contactos',
+    contactoRevocado: '{nombre} salió de su lista de contactos',
+    conParentesco: '{nombre} ({parentesco})',
+    medicamento: 'Confirmó su {medicamento}',
+    coordinacion: 'Coordinación',
+    sistema: 'El sistema',
+    alguien: 'Alguien',
+  },
+
+  /** El familiar principal propone un medicamento (P19); la persona decide. Propuestos para /revisar-lenguaje. */
+  proponerMedicamento: {
+    titulo: 'Proponer un medicamento',
+    intro: '{nombre} decide si lo agrega a sus recordatorios. Solo el nombre y la hora, nunca la dosis.',
+    enviar: 'Enviar la propuesta',
+    listo: 'Listo: {medicamento} a las {hora} quedó como propuesta. {nombre} decide si lo agrega.',
   },
 
   /** «Mis medicamentos» (P19, docs/04 §3 punto 6). Sin dosis: solo nombre y hora. Propuestos para /revisar-lenguaje. */

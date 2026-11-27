@@ -13,7 +13,9 @@ import { copy } from '../copy/es-MX';
 import { AvisoFamiliar } from '../screens/familiar/AvisoFamiliar';
 import { AltaContactoFamiliar } from '../screens/familiar/AltaContactoFamiliar';
 import { DetalleAlertaFamiliar } from '../screens/familiar/DetalleAlertaFamiliar';
+import { EventosFamiliar } from '../screens/familiar/EventosFamiliar';
 import { FichaFamiliar } from '../screens/familiar/FichaFamiliar';
+import { ProponerMedicamentoFamiliar } from '../screens/familiar/ProponerMedicamentoFamiliar';
 import { SeleccionPersona } from '../screens/familiar/SeleccionPersona';
 import { PersonaSeguidaContext } from '../state/personaSeguida';
 import { useCarga } from '../state/useCarga';
@@ -35,7 +37,7 @@ function ConEncabezado({ children }: { children: ReactNode }) {
 
 /**
  * Área del familiar (P08). Sin acceso (solicitud pendiente, contacto sin autorizar, revocación o permiso vencido):
- * solo el aviso. Con acceso: Alertas y, si es el principal, Resumen y Contactos.
+ * solo el aviso. Con acceso: Alertas y, si es el principal, Panel (con Eventos y Proponer un medicamento) y Contactos.
  */
 export function AreaFamiliar() {
   const tema = useTema();
@@ -95,6 +97,8 @@ export function AreaFamiliar() {
         <Area.Screen name="DetalleAlerta" component={DetalleAlertaFamiliar} options={{ title: copy.alertas.titulo }} />
         <Area.Screen name="Ficha" component={FichaFamiliar} options={{ title: copy.ficha.titulo }} />
         <Area.Screen name="AltaContacto" component={AltaContactoFamiliar} options={{ title: copy.contactos.altaTitulo }} />
+        <Area.Screen name="Eventos" component={EventosFamiliar} options={{ title: copy.eventos.tituloCorto }} />
+        <Area.Screen name="ProponerMedicamento" component={ProponerMedicamentoFamiliar} options={{ title: copy.proponerMedicamento.titulo }} />
       </Area.Navigator>
     </PersonaSeguidaContext.Provider>
   );

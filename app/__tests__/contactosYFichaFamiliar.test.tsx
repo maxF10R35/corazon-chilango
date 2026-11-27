@@ -110,7 +110,7 @@ describe('Ficha de conversación (D11, 8c)', () => {
   async function abrirFicha(extra: Parameters<typeof crearApiFamiliarFalsa>[0] = {}) {
     const api = apiDeSalvador({ ficha: ficha(), ...extra });
     const u = await abrir();
-    await u.press(await screen.findByLabelText(copy.navegacion.resumen));
+    await u.press(await screen.findByLabelText(copy.navegacion.panelFamiliar));
     await u.press(await screen.findByLabelText(formatear(t.abrir, { nombre: 'Francisco' })));
     await screen.findByText(formatear(t.leyenda, { nombre: 'Francisco', asistente: ASSISTANT_NAME }));
     return { u, ...api };

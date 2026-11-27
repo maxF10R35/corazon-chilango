@@ -61,7 +61,7 @@ test('Escenario 1 · Carmen', async ({ page }) => {
   await expect(textoVisible(page, new RegExp(copy.fijos.cierreSesion))).toBeVisible();
   await captura(page, 'e1-cierre', new RegExp(copy.fijos.cierreSesion));
   await entrarComo(page, 'Lucía (hija de Carmen)');
-  await tocar(page, `[aria-label="${copy.navegacion.resumen}"]`);
+  await tocar(page, `[aria-label="${copy.navegacion.panelFamiliar}"]`);
   await expect(textoVisible(page, copy.familiar.semana)).toBeVisible();
   await captura(page, 'e1-lucia-resumen');
   await abrirPanel(page);
@@ -204,7 +204,7 @@ test('Escenario 7 · el Chava, Fer y su enlace', async ({ page }) => {
 
 test('Escenario 8 · la ficha de Frank', async ({ page, request }) => {
   await entrarComo(page, 'Salvador "Chava" (hijo de Frank)');
-  await tocar(page, `[aria-label="${copy.navegacion.resumen}"]`);
+  await tocar(page, `[aria-label="${copy.navegacion.panelFamiliar}"]`);
   await visible(page, `[aria-label="${formatear(copy.fichaFamiliar.abrir, { nombre: 'Francisco' })}"]`).click();
   const campo = copy.fichaFamiliar.campos.estilo;
   await page.getByLabel(formatear(copy.fichaFamiliar.editarEtiqueta, { campo })).click();

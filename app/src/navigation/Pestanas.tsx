@@ -11,7 +11,7 @@ import { PendientesCoordinacion } from '../screens/coordinacion/PendientesCoordi
 import { AlertasFamiliar } from '../screens/familiar/AlertasFamiliar';
 import { ContactosFamiliar } from '../screens/familiar/ContactosFamiliar';
 import { CuentaFamiliar } from '../screens/familiar/CuentaFamiliar';
-import { ResumenFamiliar } from '../screens/familiar/ResumenFamiliar';
+import { PanelFamiliar } from '../screens/familiar/PanelFamiliar';
 import { usePersonaSeguida } from '../state/personaSeguida';
 import { AjustesPersona } from '../screens/persona/AjustesPersona';
 import { MiFamiliaPersona } from '../screens/persona/MiFamiliaPersona';
@@ -91,7 +91,7 @@ export function PestanasPersonaMayor() {
 
 const Familiar = createBottomTabNavigator<FamiliarParams>();
 
-/** Familiar (P08): Alertas para todos; Resumen y Contactos solo para el principal (docs/03). */
+/** Familiar (P08): Alertas para todos; Panel (antes Resumen, P19) y Contactos solo para el principal (docs/03). */
 export function PestanasFamiliar() {
   const opciones = useOpcionesPestanas(false);
   const { persona } = usePersonaSeguida();
@@ -105,9 +105,9 @@ export function PestanasFamiliar() {
       {persona.principal && (
         <>
           <Familiar.Screen
-            name="Resumen"
-            component={ResumenFamiliar}
-            options={{ title: copy.navegacion.resumen, tabBarAccessibilityLabel: copy.navegacion.resumen, tabBarIcon: icono('calendar-week') }}
+            name="PanelFamiliar"
+            component={PanelFamiliar}
+            options={{ title: copy.navegacion.panelFamiliar, tabBarAccessibilityLabel: copy.navegacion.panelFamiliar, tabBarIcon: icono('chart-box-outline') }}
           />
           <Familiar.Screen
             name="Contactos"

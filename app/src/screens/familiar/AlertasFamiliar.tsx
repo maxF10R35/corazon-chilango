@@ -11,7 +11,7 @@ import { copy, formatear } from '../../copy/es-MX';
 import type { FamiliarAreaParams } from '../../navigation/tipos';
 import { usePersonaSeguida } from '../../state/personaSeguida';
 import { useCarga } from '../../state/useCarga';
-import { REFRESCO_MS } from './ResumenFamiliar';
+import { REFRESCO_MS } from './PanelFamiliar';
 
 /**
  * B · Alertas (docs/04 §3, punto 7): las que le llegaron de la persona que está viendo. La API ya las ordena

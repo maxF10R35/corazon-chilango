@@ -36,7 +36,7 @@ test('Plática de Carmen y resumen de Lucía', async ({ page }) => {
   await captura(page, 'entrega-platica');
   await tocar(page, `[aria-label="${copy.conversacion.terminar}"]`);
   await entrarComo(page, 'Lucía (hija de Carmen)');
-  await tocar(page, `[aria-label="${copy.navegacion.resumen}"]`);
+  await tocar(page, `[aria-label="${copy.navegacion.panelFamiliar}"]`);
   await expect(textoVisible(page, copy.familiar.semana)).toBeVisible();
   await captura(page, 'entrega-resumen');
 });

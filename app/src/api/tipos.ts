@@ -233,8 +233,9 @@ export type PersonaDeFamiliar = {
 };
 
 /** MIS: la API calcula y entrega datos; la app arma las frases (docs/02 §1). */
+export type DiaConSenal = { fecha: string; senal: string | null; mostrar_como: 'senal' | 'inconcluso' | 'sin_platica' };
 export type Tendencia = {
-  dias: { fecha: string; senal: string | null; mostrar_como: 'senal' | 'inconcluso' | 'sin_platica' }[];
+  dias: DiaConSenal[];
   resumen: { senal: string; dias: number; de: number; confianza: 'baja' | 'media' | 'alta' } | null;
 };
 export type Continuidad = { dias_con_platica: number; de: number };
@@ -243,6 +244,21 @@ export type LineaBase = {
   cambios: { senal: string; esta_semana: number; habitual: number; cambio: 'mas' | 'menos' }[];
 };
 export type Evolucion = { ayudo: number; de: number };
+/** P19, panel del familiar: la señal de cada día de 14 o 28 días, y los días con plática por semana. */
+export type SenalesPeriodo = { dias: DiaConSenal[] };
+export type SemanaDePlatica = { desde: string; hasta: string; dias_con_platica: number; de: number };
+export type ContinuidadSemanal = { semanas: SemanaDePlatica[] };
+/** P19, «Eventos de {nombre}»: solo valores cerrados, nunca texto de pláticas ni notas. */
+export type QuienEvento = { tipo: 'persona' | 'familiar' | 'coordinacion' | 'sistema'; nombre: string | null };
+export type EventoPersona =
+  | { tipo: 'platica'; fecha: string; senal: string | null; mostrar_como: 'senal' | 'inconcluso' | 'corregida' }
+  | { tipo: 'sin_platica'; fecha: string; dia: string }
+  | { tipo: 'alerta'; fecha: string; alerta_id: number; regla: string; nivel: number | null; de_estado: string | null; a_estado: string; quien: QuienEvento }
+  | { tipo: 'accion'; fecha: string; alerta_id: number; regla: string; accion: string; quien: QuienEvento }
+  | { tipo: 'permiso'; fecha: string; permiso: string; otorgado: boolean }
+  | { tipo: 'contacto'; fecha: string; quien: QuienEvento; parentesco: string; estado: 'autorizado' | 'revocado' }
+  | { tipo: 'medicamento'; fecha: string; medicamento: string };
+export type EventosDePersona = { eventos: EventoPersona[]; con_medicamentos: boolean };
 export type Pendientes = { pendientes: number; alertas: number[] };
 /** P19: los activos y los propuestos por el familiar principal (que la persona confirma). Sin dosis. */
 export type MedicamentoVista = {

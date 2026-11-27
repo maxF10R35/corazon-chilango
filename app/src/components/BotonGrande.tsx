@@ -24,10 +24,12 @@ type Props = {
   ayuda?: string;
   deshabilitado?: boolean;
   testID?: string;
+  /** P19, vistas del familiar: borde delgado y sin sombra; el mismo objetivo táctil. */
+  ligero?: boolean;
 };
 
 /** Botón con objetivo táctil ≥ 56 dp (64 en la escala de la persona mayor), borde grueso y sombra sólida. */
-export function BotonGrande({ texto, onPress, variante = 'principal', icono, etiqueta, ayuda, deshabilitado, testID }: Props) {
+export function BotonGrande({ texto, onPress, variante = 'principal', icono, etiqueta, ayuda, deshabilitado, testID, ligero = false }: Props) {
   const tema = useTema();
   const c = COLORES[variante];
   return (
@@ -46,11 +48,11 @@ export function BotonGrande({ texto, onPress, variante = 'principal', icono, eti
           paddingHorizontal: tema.espacios.m,
           paddingVertical: tema.espacios.s,
           borderRadius: tema.bordes.radio,
-          borderWidth: tema.bordes.grueso,
-          borderColor: tema.colores[c.borde],
-          backgroundColor: tema.colores[c.fondo],
-          boxShadow: pressed || deshabilitado ? undefined : tema.sombra,
-          transform: pressed ? [{ translateX: 2 }, { translateY: 2 }] : undefined,
+          borderWidth: ligero ? tema.bordes.delgado : tema.bordes.grueso,
+          borderColor: tema.colores[ligero && variante === 'principal' ? c.fondo : c.borde],
+          backgroundColor: pressed && ligero && variante === 'secundario' ? tema.colores.primarioSuave : tema.colores[c.fondo],
+          boxShadow: pressed || deshabilitado || ligero ? undefined : tema.sombra,
+          transform: pressed && !ligero ? [{ translateX: 2 }, { translateY: 2 }] : undefined,
           opacity: deshabilitado ? 0.55 : 1,
         },
       ]}

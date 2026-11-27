@@ -35,8 +35,11 @@ export type FamiliarAreaParams = {
   DetalleAlerta: { alertaId: number };
   Ficha: undefined;
   AltaContacto: { alertaR5Id?: number; nombre?: string };
+  Eventos: undefined; // P19
+  ProponerMedicamento: undefined; // P19
 };
-export type FamiliarParams = { Alertas: undefined; Resumen: undefined; Contactos: undefined; Cuenta: undefined };
+/** `PanelFamiliar`, no `Panel`: ese nombre es del Panel de demo en la pila raíz y la navegación iría a la pestaña. */
+export type FamiliarParams = { Alertas: undefined; PanelFamiliar: undefined; Contactos: undefined; Cuenta: undefined };
 export type CoordinacionParams = { Pendientes: undefined; Cuenta: undefined };
 /** Área de Coordinación (P09): sus pestañas y, encima, el detalle de una alerta pendiente. */
 export type CoordinacionAreaParams = { Pestanas: undefined; DetalleAlerta: { alertaId: number } };

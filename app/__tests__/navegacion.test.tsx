@@ -116,7 +116,7 @@ test('el familiar entra a sus alertas, sin SOS en el encabezado', async () => {
   const usuario = await abrir();
   await usuario.press(elegirPerfil(t.perfiles.familiar.titulo));
   await usuario.press(await entrarComo('Lucía (hija de Carmen)'));
-  expect(await screen.findByLabelText(copy.navegacion.resumen)).toBeOnTheScreen(); // es la principal de Carmen
+  expect(await screen.findByLabelText(copy.navegacion.panelFamiliar)).toBeOnTheScreen(); // es la principal de Carmen
   expect(screen.queryByLabelText(copy.sos.etiqueta)).toBeNull();
 });
 
@@ -124,11 +124,11 @@ test('la pestaña activa no se distingue solo por el color: lleva una barra y le
   const usuario = await abrir();
   await usuario.press(elegirPerfil(t.perfiles.familiar.titulo));
   await usuario.press(await entrarComo('Lucía (hija de Carmen)'));
-  await screen.findByLabelText(copy.navegacion.resumen);
+  await screen.findByLabelText(copy.navegacion.panelFamiliar);
   expect(screen.getAllByTestId('pestana-activa')).toHaveLength(1);
   expect(screen.getByTestId('pestana-activa-Alertas')).toBeOnTheScreen();
-  await usuario.press(screen.getByLabelText(copy.navegacion.resumen));
-  expect(await screen.findByTestId('pestana-activa-Resumen')).toBeOnTheScreen();
+  await usuario.press(screen.getByLabelText(copy.navegacion.panelFamiliar));
+  expect(await screen.findByTestId('pestana-activa-Panel')).toBeOnTheScreen();
   expect(screen.queryByTestId('pestana-activa-Alertas')).toBeNull();
 });
 

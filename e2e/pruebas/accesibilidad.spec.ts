@@ -101,7 +101,7 @@ test('persona mayor: entrada, Platicar, plática, Mi familia, Ajustes y Permisos
   expect(hallazgos).toEqual([]);
 });
 
-test('familiar: Alertas, detalle, Resumen, Contactos y Cuenta', async ({ page, request }) => {
+test('familiar: Alertas, detalle, Panel, Eventos, Contactos y Cuenta', async ({ page, request }) => {
   await platicarPorApi(request, 'P-0007', 'Me siento solo, nadie me visita.');
   await entrarComo(page, 'Ana (hija de Luis)');
   const hallazgos = [...(await medir(page, 'Alertas', GENERAL))];
@@ -109,12 +109,26 @@ test('familiar: Alertas, detalle, Resumen, Contactos y Cuenta', async ({ page, r
   await expect(visible(page, `text=${copy.alertas.historial}`)).toBeVisible();
   hallazgos.push(...(await medir(page, 'Detalle de alerta', GENERAL)));
   await irA(page, copy.ajustes.volver);
-  await irA(page, copy.navegacion.resumen);
-  hallazgos.push(...(await medir(page, 'Resumen', GENERAL)));
+  await irA(page, copy.navegacion.panelFamiliar);
+  hallazgos.push(...(await medir(page, 'Panel', GENERAL)));
+  await irA(page, formatear(copy.panelFamiliar.verTextoDe, { titulo: copy.panelFamiliar.senales.titulo }));
+  hallazgos.push(...(await medir(page, 'Panel con el texto abierto', GENERAL)));
+  await irA(page, formatear(copy.panelFamiliar.eventos, { nombre: 'Luis' }));
+  hallazgos.push(...(await medir(page, 'Eventos', GENERAL)));
+  await irA(page, copy.ajustes.volver);
   await irA(page, copy.navegacion.contactos);
   hallazgos.push(...(await medir(page, 'Contactos', GENERAL)));
   await irA(page, copy.navegacion.cuenta);
   hallazgos.push(...(await medir(page, 'Cuenta', GENERAL)));
+  test.info().attach('hallazgos', { body: JSON.stringify(hallazgos, null, 2), contentType: 'application/json' });
+  expect(hallazgos).toEqual([]);
+});
+
+test('familiar: Proponer un medicamento (P19)', async ({ page }) => {
+  await entrarComo(page, 'Lucía (hija de Carmen)');
+  await irA(page, copy.navegacion.panelFamiliar);
+  await irA(page, copy.panelFamiliar.medicamentos.proponer);
+  const hallazgos = await medir(page, 'Proponer un medicamento', GENERAL);
   test.info().attach('hallazgos', { body: JSON.stringify(hallazgos, null, 2), contentType: 'application/json' });
   expect(hallazgos).toEqual([]);
 });

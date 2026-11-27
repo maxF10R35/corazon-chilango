@@ -23,6 +23,8 @@ import type {
   EnlaceActivacion,
   ContactoDificil,
   Continuidad,
+  ContinuidadSemanal,
+  EventosDePersona,
   DetalleAlerta,
   ContactoNuevo,
   CampoFormulario,
@@ -46,6 +48,7 @@ import type {
   ResumenPersona,
   Salud,
   SenalPlatica,
+  SenalesPeriodo,
   Tendencia,
   TipoConsentimiento,
   UsuarioDemo,
@@ -311,6 +314,11 @@ export const api = {
   continuidad: (id: string) => pedir<Continuidad>('GET', `/mis/continuidad/${encodeURIComponent(id)}`),
   lineaBase: (id: string) => pedir<LineaBase>('GET', `/mis/linea-base/${encodeURIComponent(id)}`),
   evolucion: (id: string) => pedir<Evolucion>('GET', `/mis/evolucion/${encodeURIComponent(id)}`),
+  /** P19, panel del familiar: 2 semanas (14 días) o 4 (28). */
+  senalesPeriodo: (id: string, dias: 14 | 28) => pedir<SenalesPeriodo>('GET', `/mis/senales/${encodeURIComponent(id)}?dias=${dias}`),
+  continuidadSemanal: (id: string, semanas: 2 | 4) =>
+    pedir<ContinuidadSemanal>('GET', `/mis/continuidad-semanal/${encodeURIComponent(id)}?semanas=${semanas}`),
+  eventos: (id: string, dias: 14 | 28) => pedir<EventosDePersona>('GET', `/mis/eventos/${encodeURIComponent(id)}?dias=${dias}`),
   pendientes: () => pedir<Pendientes>('GET', '/mis/pendientes'),
   medicamentos: (id: string) => pedir<MedicamentosDeHoy>('GET', `${persona(id)}/medicamentos`),
   /** P19: la persona lo agrega (activo) o su familiar principal lo propone (ella confirma). */

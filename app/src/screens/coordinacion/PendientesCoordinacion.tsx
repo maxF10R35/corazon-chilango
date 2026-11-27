@@ -16,7 +16,7 @@ import { fechaHora } from '../../copy/fechas';
 import type { CoordinacionAreaParams } from '../../navigation/tipos';
 import { useCarga } from '../../state/useCarga';
 import { useTema } from '../../theme/TemaContext';
-import { REFRESCO_MS } from '../familiar/ResumenFamiliar';
+import { REFRESCO_MS } from '../familiar/PanelFamiliar';
 import { AvisoServicio, HorarioCobertura, usePerfilCoordinacion } from './AvisoHorario';
 import { esInminente, intentosDe, tiempoParaCoordinacion } from './coordinacion';
 

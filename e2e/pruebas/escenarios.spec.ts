@@ -42,14 +42,16 @@ test('Escenario 1 · Carmen platica sin alerta y solo se guarda cómo se sintió
   await visible(page, `[aria-label="${copy.conversacion.terminar}"]`).click();
   await expect(textoVisible(page, new RegExp(copy.fijos.cierreSesion))).toBeVisible();
 
-  // 5. Lucía → Resumen: días sin confianza (uno inconcluso), resumen con confianza, 6 de 7, leyenda; sin alertas.
+  // 5. Lucía → Panel (P19, antes Resumen): resumen con confianza, 6 de 7 días en la semana más reciente, leyenda; al
+  // tocar la semana, cada día sin confianza (uno inconcluso); sin alertas.
   await entrarComo(page, 'Lucía (hija de Carmen)');
   await expect(textoVisible(page, formatear(a.vacio, { nombre: 'Carmen' }))).toBeVisible();
-  await visible(page, `[aria-label="${copy.navegacion.resumen}"]`).click();
+  await visible(page, `[aria-label="${copy.navegacion.panelFamiliar}"]`).click();
   await expect(textoVisible(page, formatear(f.resumen, { senal: 'tranquilidad', dias: 3, de: 7, confianza: 'media' }))).toBeVisible();
-  await expect(textoVisible(page, formatear(f.diasConPlatica, { dias: 6, de: 7 }))).toBeVisible();
-  await expect(textoVisible(page, copy.fijos.inconcluso)).toBeVisible();
+  await expect(textoVisible(page, formatear(copy.panelFamiliar.continuidad.valor, { dias: 6, de: 7 }))).toBeVisible();
   await expect(textoVisible(page, copy.comun.leyenda)).toBeVisible();
+  await page.getByLabel(/^Semana del .+\. Toque para ver cada día\.$/).first().click();
+  await expect(page.getByLabel(new RegExp(`: ${copy.fijos.inconcluso}$`))).toBeVisible();
 
   // 6. Panel → bitácora → Pláticas: la de Carmen arriba, con regla de alerta 0 y sin texto.
   await abrirPanel(page);
@@ -130,7 +132,7 @@ test('Escenario 3 · Rosa sin consentimiento: solo platica y Elena solo ve el av
   // 4. Elena ve solo el aviso de permiso vencido con instrucciones.
   await page.getByLabel(formatear(p.cambiarA, { etiqueta: 'Elena (hija de Rosa, permiso vencido)' })).click();
   await expect(textoVisible(page, /Solo Rosa puede renovarlo/)).toBeVisible();
-  await expect(page.getByLabel(copy.navegacion.resumen)).toHaveCount(0);
+  await expect(page.getByLabel(copy.navegacion.panelFamiliar, { exact: true })).toHaveCount(0);
 });
 
 test('Escenario 4 · Carmen deja de compartir y Lucía solo ve el aviso', async ({ page }) => {
@@ -150,7 +152,7 @@ test('Escenario 4 · Carmen deja de compartir y Lucía solo ve el aviso', async 
   // 3. Lucía ve solo «Carmen dejó de compartir el…»; la alerta quedó «Cerrada por revocación» en la bitácora.
   await entrarComo(page, 'Lucía (hija de Carmen)');
   await expect(textoVisible(page, formatear(copy.fijos.revocacion, { nombre: 'Carmen', fecha: '23 de noviembre de 2026' }))).toBeVisible();
-  await expect(page.getByLabel(copy.navegacion.resumen)).toHaveCount(0);
+  await expect(page.getByLabel(copy.navegacion.panelFamiliar, { exact: true })).toHaveCount(0);
   await abrirPanel(page);
   await expect(textoVisible(page, formatear(p.bitacora.cambio, { de: 'Notificada', a: 'Cerrada por revocación' }))).toBeVisible();
 });
@@ -170,7 +172,7 @@ test('Escenario 5 · Roberto espera; Luis lo aprueba y queda tercero, sin Resume
   //    Roberto ya ve sus Alertas, sin Resumen ni Contactos.
   await entrarComo(page, 'Roberto (sobrino de Luis, solicitud pendiente)');
   await expect(visible(page, `[aria-label="${copy.navegacion.alertas}"]`)).toBeVisible();
-  await expect(page.getByLabel(copy.navegacion.resumen)).toHaveCount(0);
+  await expect(page.getByLabel(copy.navegacion.panelFamiliar, { exact: true })).toHaveCount(0);
   await expect(page.getByLabel(copy.navegacion.contactos)).toHaveCount(0);
 });
 

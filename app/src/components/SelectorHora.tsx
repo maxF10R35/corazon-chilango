@@ -18,7 +18,7 @@ export function moverHora(hora: string, minutos: number): string {
  * Elegir una hora sin teclado (P19): la hora en grande y cuatro botones grandes (≥ 56 dp) para moverla una hora o
  * quince minutos. Más fácil para una persona mayor que un reloj de rueda.
  */
-export function SelectorHora({ hora, onCambio }: { hora: string; onCambio: (hora: string) => void }) {
+export function SelectorHora({ hora, onCambio, ligero = false }: { hora: string; onCambio: (hora: string) => void; ligero?: boolean }) {
   const tema = useTema();
   const fila = { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: tema.espacios.s };
   return (
@@ -27,12 +27,12 @@ export function SelectorHora({ hora, onCambio }: { hora: string; onCambio: (hora
         {formatear(t.hora, { hora })}
       </Texto>
       <View style={fila}>
-        <BotonGrande texto={t.menosHora} etiqueta={t.menosHoraEtiqueta} variante="secundario" onPress={() => onCambio(moverHora(hora, -60))} />
-        <BotonGrande texto={t.masHora} etiqueta={t.masHoraEtiqueta} variante="secundario" onPress={() => onCambio(moverHora(hora, 60))} />
+        <BotonGrande texto={t.menosHora} etiqueta={t.menosHoraEtiqueta} variante="secundario" ligero={ligero} onPress={() => onCambio(moverHora(hora, -60))} />
+        <BotonGrande texto={t.masHora} etiqueta={t.masHoraEtiqueta} variante="secundario" ligero={ligero} onPress={() => onCambio(moverHora(hora, 60))} />
       </View>
       <View style={fila}>
-        <BotonGrande texto={t.menosMinutos} etiqueta={t.menosMinutosEtiqueta} variante="secundario" onPress={() => onCambio(moverHora(hora, -15))} />
-        <BotonGrande texto={t.masMinutos} etiqueta={t.masMinutosEtiqueta} variante="secundario" onPress={() => onCambio(moverHora(hora, 15))} />
+        <BotonGrande texto={t.menosMinutos} etiqueta={t.menosMinutosEtiqueta} variante="secundario" ligero={ligero} onPress={() => onCambio(moverHora(hora, -15))} />
+        <BotonGrande texto={t.masMinutos} etiqueta={t.masMinutosEtiqueta} variante="secundario" ligero={ligero} onPress={() => onCambio(moverHora(hora, 15))} />
       </View>
     </View>
   );
