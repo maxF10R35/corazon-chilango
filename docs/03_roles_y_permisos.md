@@ -14,7 +14,8 @@ Integra las decisiones del 2026-11-18 (jerarquía) y del paquete v2 (contactos, 
 | **Coordinación del piloto** ("seguimiento humano") | Intentos de contacto, derivación, **llamada al 911** (`llamo_911`) | **Solo** alertas en `Pendiente de seguimiento humano` con consentimiento de escalamiento: ID seudónimo, nombre de pila, teléfono ficticio, nivel, regla, fechas e intentos previos. El teléfono **solo** después de que ningún familiar respondió (o desde el inicio en R4 inminente). **Domicilio de emergencia solo en R4 inminente abierta** y con su consentimiento. **No** ve tendencia, señales, ficha ni historial. Ve su horario de cobertura | Asignación y notas | Esas alertas, con motivo |
 | **Familiar tras revocación o con permiso vencido** | — | **Nada**: solo el aviso de revocación, o el de permiso vencido con instrucciones. Excepción: una R4 abierta que haya recibido (solo esa alerta) | — | — |
 | **Familiar con solicitud pendiente** | Solicitud de acceso | Nada de la persona (solo "Su solicitud está pendiente") | — | — |
-| **Demo/Admin** (solo local) | Adelantar reloj, reiniciar semilla, ver enlaces de activación simulados | Bitácora: eventos de alerta (con quién hizo cada cambio), eventos técnicos y pláticas (solo los campos que se guardan; nunca texto) | — | — |
+| **Administración** (P18, equipo técnico; entra con contraseña) | Cambios de los interruptores de IA (Cochi y clasificador), con quién y cuándo | Estado de los servicios, número de personas mayores, familiares principales y demás contactos, cifras de uso de la IA y conteos de seguridad (solo números), parámetros ⚙ | Los interruptores, para todos desde la siguiente plática | — · **No ve nada de una persona**: ni nombres, señales, alertas ni fichas |
+| **Panel de demo** (solo local; antes «Demo/Admin») | Adelantar reloj, reiniciar semilla, ver enlaces de activación simulados | Bitácora: eventos de alerta (con quién hizo cada cambio), eventos técnicos y pláticas (solo los campos que se guardan; nunca texto) | — | — |
 
 ## Casos que la demo debe probar
 1. Dos familiares piden acceso y la persona solo autorizó a uno → el autorizado ve tendencia y alertas; el otro ve
@@ -32,3 +33,8 @@ Integra las decisiones del 2026-11-18 (jerarquía) y del paquete v2 (contactos, 
 9. Un contacto recién activado consulta la tendencia → 403 hasta que la persona lo autoriza por voz.
 10. El familiar edita un rasgo de la ficha → queda `editado`; Cochi no lo usa hasta que la persona lo confirma.
 11. Coordinación intenta ver el domicilio de emergencia fuera de una R4 inminente → 403.
+12. Un rol que no es Administración, o alguien sin sesión de administración, pide el estado, las cifras o cambia un
+    interruptor → 403 (o 401 sin sesión).
+13. Administración pide la tendencia, las alertas o la ficha de una persona → 403.
+14. Tres contraseñas equivocadas seguidas → hay que esperar 5 min; si vuelve a fallar tres veces, 10 min; después,
+    1 h cada vez. Una contraseña correcta reinicia la cuenta.

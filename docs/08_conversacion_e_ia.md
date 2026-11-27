@@ -42,8 +42,10 @@ Con voz (P15) se agrega una capa 0 antes (voz a texto en nuestro servicio de voz
 salida después (la respuesta se convierte en voz en el mismo servicio). Ver §8.
 
 **Con IA (P16, decisiones del equipo del 26/11).**
-- **Interruptor:** `COCHI_IA` está apagado por omisión, y la defensa usa el guion (§6). Prendido, la capa 2 usa
-  Claude Haiku 5.5 y la capa 3 Claude Sonnet 5.5.
+- **Interruptores:** prendida, la capa 2 usa Claude Haiku 5.5 y la capa 3 Claude Sonnet 5.5. Desde P18 son dos
+  interruptores (Cochi y clasificador) que se cambian en la pantalla de administración, se guardan en la base y valen
+  para todos desde la siguiente plática; sin cambios, vale `COCHI_IA` de `api/.env`, apagado por omisión. La defensa
+  usa el guion (§6). Cuando Cochi usa IA, la persona ve un aviso en la plática.
 - **Memoria de la plática:** para conversar, Cochi recibe los últimos ⚙ 6 turnos de la misma plática (de la persona
   y suyos). Viven solo en la memoria de la API, con nombres y apodos cambiados por fichas, y se borran al terminar o
   al purgar la plática. Nunca recibe pláticas anteriores.

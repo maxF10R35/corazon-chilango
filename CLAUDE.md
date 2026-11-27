@@ -48,9 +48,11 @@ corazon-chilango/
   **CRM** = personas, familiares, vínculos, consentimientos. **MIS** = cálculos de tendencia y
   pendientes (no guarda, calcula desde TPS y CRM).
 - **Reloj simulado**: toda la lógica de tiempo usa `domain/clock.py` (nunca `datetime.now()` directo)
-  para poder adelantar horas en la demo y mostrar vencimientos y escalamientos.
+  para poder adelantar horas en la demo y mostrar vencimientos y escalamientos. Única excepción (P18): las cifras de
+  uso de la IA se fechan con la hora real (`clock.ahora_real()`), porque el gasto ocurre en tiempo real.
 - **Autenticación simulada**: el usuario se elige de una lista sembrada; la API recibe
-  `X-Demo-User: <id>`. Está declarado como simulado en la UI.
+  `X-Demo-User: <id>`. Está declarado como simulado en la UI. El rol **Administración** (P18) entra con contraseña
+  (temporal en esta etapa): en `api/.env` va solo su hash (`ADMIN_CLAVE_HASH`); la contraseña no se escribe en docs.
 - **Voz (P15)**: la persona toca «Toque y hable» y habla; la grabación termina al tocar de nuevo o tras ⚙ 4.5 s
   de silencio. La app manda el audio a nuestro **servicio de voz** (Whisper large-v3-turbo, código abierto, con
   GPU), que lo convierte en texto en memoria y lo descarta; ese texto entra al mismo turno. Cochi responde con voz
@@ -59,9 +61,12 @@ corazon-chilango/
   sigue disponible.
 - **Clasificador experimental simulado**: determinista por palabras clave, devuelve etiqueta +
   confianza (baja/media/alta) + versión. Detrás de una interfaz para cambiarlo por un LLM después.
-- **IA (P16)**: con el interruptor `COCHI_IA` (apagado por omisión), Cochi conversa con Claude Sonnet 5.5 y el
-  clasificador usa Claude Haiku 5.5. Cochi recibe los últimos ⚙ 6 turnos seudonimizados de la plática en curso, solo
-  en memoria. Si la IA falla, contesta el guion (`docs/08` §2). La clave vive solo en `api/.env`.
+- **IA (P16)**: con la IA prendida, Cochi conversa con Claude Sonnet 5.5 y el clasificador usa Claude Haiku 5.5.
+  Cochi recibe los últimos ⚙ 6 turnos seudonimizados de la plática en curso, solo en memoria. Si la IA falla, contesta
+  el guion (`docs/08` §2). La clave vive solo en `api/.env`. Desde P18 los dos interruptores se cambian en la pantalla
+  de administración, se guardan en la base y valen para todos desde la siguiente plática (sin cambios, vale
+  `COCHI_IA`, apagado por omisión); la persona ve un aviso en la plática cuando Cochi usa IA, y las cifras de uso
+  (solo números) quedan en la base.
 
 ## 3. Reglas no negociables
 

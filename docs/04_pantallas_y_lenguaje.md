@@ -59,6 +59,9 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
    Con voz (P15), el botón "Toque y hable" de abajo también dice el estado: "Toque y hable", "Escuchando · Toque
    para terminar" (ícono de detener) o "Pensando". Mientras escucha no se pueden mandar frases ni terminar la plática.
    Sin micrófono queda el estado de antes (Lista para escucharle / Escribiendo / Pensando).
+   Cuando Cochi usa IA (P18), arriba de las burbujas aparece un aviso con ícono y texto («{asistente} le responde con
+   ayuda de inteligencia artificial»); al tocarlo se abre «Qué pasa con lo que platica». Lo decide el interruptor que
+   había al empezar la plática.
    Fuera de crisis, Cochi nunca ofrece avisar ni anuncia avisos automáticos en las burbujas (banner); solo confirma
    lo que la persona pidió (R1). Al terminar: "Guardé solo cómo se sintió hoy, no lo que me contó."
    **Modo crisis** (R4): Cochi dice con transparencia que avisó (textos del protocolo) y aparece el **botón de
@@ -100,6 +103,21 @@ Perfil **Coordinación**:
    cierra), "Atendida" y "Descartada" con nota obligatoria (cierran; la alerta sale de la lista). Solo en R4
    inminente: guía, domicilio de emergencia y "Registré llamada al 911" con confirmación (no cierra; la app no marca
    sola). Sin tendencia, señales ni ficha (la API responde 403).
+
+Perfil **Administración** (P18, para el equipo técnico; escala general):
+10. **Entrar** — desde la entrada, el botón discreto "Administración" (como "Servidor") pide la contraseña. Tras 3
+    intentos fallidos dice cuánto falta para volver a intentar (5 min, luego 10 min y después 1 h).
+11. **Administración** — secciones:
+    - Servicios: API, voz a texto, voz de Cochi, GPU o procesador, Claude (clave sí o no, modelos, última respuesta
+      o último error) y el botón "Probar Claude".
+    - Interruptores: "Cochi con IA" y "Clasificador con IA", con confirmación; aplican desde la siguiente plática para
+      todos. Debajo, el historial de cambios (quién y cuándo).
+    - Usuarios: personas mayores, familiares principales y demás contactos.
+    - Uso de la IA por día: turnos con IA y con guion, llamadas, tokens, gasto contra el tope, respuestas del guion
+      por motivo y tiempos de respuesta (promedio y máximo).
+    - Seguridad: «posible crisis», marcas de crisis de Cochi y respuestas que bloqueó el filtro. Solo conteos.
+    - Parámetros ⚙, solo para ver.
+    Nunca muestra texto de pláticas ni datos de una persona.
 
 **Panel de demo** (solo con la API en `MODO=demo`, siempre en la escala general porque lo usa quien presenta):
 - **Hora de demo** en una franja de una línea bajo el encabezado de todas las pantallas ("Hora de demo: lun 23 nov,
@@ -150,7 +168,9 @@ Perfil **Coordinación**:
   escuché bien. ¿Me lo repite?», «La grabación fue muy larga. ¿Me lo dice en partes más cortas?», el servicio de voz
   no disponible, y «Voz de mujer» / «Voz de hombre».
 
-- Conectar con el servidor y errores del formulario del familiar (P17, propuestos para `/revisar-lenguaje`): están
+- Aviso de IA en la plática (P18, propuesto para `/revisar-lenguaje`): «{asistente} le responde con ayuda de
+  inteligencia artificial.» Los textos de la pantalla de administración van en `es-MX.ts` → `administracion`.
+- Conectar con el servidor y errores del formulario del familiar (P17, aprobados el 26/11): están
   en `es-MX.ts` → `entrada.servidor`, `configuracion.familiarErrores`, `errores.datosCampos` y `campos`. Ejemplos:
   «Escriba la dirección de la computadora donde corre {app}…», «En la demostración el teléfono debe tener este
   formato: +52 55 0000 0441.» y «Revise estos datos: teléfono, correo.»

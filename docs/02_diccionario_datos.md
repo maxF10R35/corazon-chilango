@@ -27,6 +27,15 @@ Si un elemento de pantalla no tiene fila aquí, **no se muestra**.
 | `Medicamento` | id, persona_id, nombre, hora, activo | Sin dosis. Solo recordatorio |
 | `TomaMedicamento` | id, medicamento_id, fecha, confirmada (bool) | La persona confirma |
 
+### Administración (P18)
+| Entidad | Campos | Notas |
+|---------|--------|-------|
+| `AjusteSistema` | id, clave (`cochi_ia`/`clasificador_ia`), valor (bool), fecha (hora real), actor_id | Interruptores para todos. Solo se agregan filas: el valor vigente es la última de cada clave; sin ninguna, vale `COCHI_IA` de `api/.env`. Cada fila es también el registro del cambio (quién y cuándo). Una plática usa el valor que había al empezar |
+| `ContadorDiario` | id, dia (fecha real, CDMX), categoria (`turno`/`llamada`/`tokens`/`usd`/`respaldo`/`marca`/`segundos`), clave (p. ej. `ia`/`guion`, el modelo, el motivo), cantidad (entero), suma (real), maximo (real) | **Solo números, nunca texto.** Una fila por día, categoría y clave. El tope de gasto (⚙ `IA_TOPE_USD`, `api/.env`) se compara con la suma de `usd` de toda la tabla |
+
+La contraseña de Administración no se guarda en la base: en `api/.env` va solo su hash (`ADMIN_CLAVE_HASH`). La
+sesión de administración y la cuenta de intentos fallidos viven en la memoria de la API.
+
 ### MIS (calculado, no se guarda)
 - `tendencia_semanal(persona, desde)` → por día: señal del día + confianza del día (moda, `01` §2); resumen
   "señales de X en N de 7 días" con la confianza por moda de esos días (empate → la menor). Las filas por día que ve
@@ -127,6 +136,12 @@ ficticios.
 | Ajustes | "Estoy de viaje" hasta {fecha} | Persona.pausa_hasta | Persona mayor |
 | Ajustes | "Así me gusta platicar": rasgos que Cochi pregunta (Sí / No) | RasgoFicha `propuesto`/`editado` → `confirmado`/`rechazado` | Persona mayor |
 | Ajustes | "Borrar mi historial" | Borra `Sesion`; EventoTecnico `historial_borrado` (fecha) | Persona mayor |
+| Conversación | Aviso «{asistente} le responde con ayuda de inteligencia artificial» | AjusteSistema `cochi_ia` vigente al iniciar la plática (respuesta de `POST /sesiones/iniciar`) | Persona mayor |
+| Administración | Servicios: API, voz a texto, voz de Cochi, GPU o procesador, Claude | `/health`, `/salud` del servicio de voz, clave configurada (sí/no) y última respuesta o error de Claude (memoria de la API) | Administración |
+| Administración | Interruptores e historial de cambios | AjusteSistema | Administración |
+| Administración | Personas mayores, familiares principales y demás contactos | Persona + Vinculo (`autorizado`, `orden`) | Administración |
+| Administración | Uso de la IA por día, gasto contra el tope, respuestas del guion por motivo, tiempos; conteos de seguridad | ContadorDiario + ⚙ `IA_TOPE_USD` | Administración |
+| Administración | Parámetros ⚙ (solo lectura) | `config_reglas.json`, ajustes de la API (sin la clave ni el hash) y los de grabación de la app | Administración |
 
 ## 3. Conservación (propuesta del equipo, a validar)
 | Dato | Plazo |
