@@ -19,8 +19,10 @@
 | v3 | P14 | IA conversacional: Cochi y clasificador con modelo comercial | Paso 0 hecho el 24/11 (evaluación A, B y C; elegida B, provisional); la integración pasó a P16 |
 | v3 | P15 | Plática por voz: voz a texto (Whisper) y voz de Cochi en un servicio propio | Un turno por voz de punta a punta en el celular; léxico de crisis evaluado después de transcribir; ningún audio guardado |
 | v3 | P16 | Cochi con IA (Claude), voz de Cochi por oraciones y guion con 8 variantes por señal | Plática con IA y voz de punta a punta en el celular; sin IA, el guion no repite frases; léxico 33/33; gasto dentro del tope; ningún texto guardado |
-| v3 | P17 | Pantalla de administración: estado, interruptores, usuarios, uso y conteos | Solo el rol Administración entra; apagar la IA desde ahí cambia la siguiente plática; ninguna cifra lleva texto de pláticas |
-| v3 | P18 | Notas de la prueba del 26/11: preguntas de crisis más humanas y graduales, error al agregar un familiar en la configuración inicial, app con aspecto final (persona mayor más simple, familiar más moderno, panel del familiar con al menos 3 gráficas interactivas y la descripción de eventos) | Por definir en su plan (las preguntas de crisis, con especialistas: `DECISIONES_PENDIENTES.md` §H) |
+| v4 | P17 | APK instalable en la red local (y el error #38 al agregar un familiar) | El APK instalado platica por voz con Cochi contra la computadora por Wi-Fi; escenarios 1–5 desde el teléfono; la dirección del servidor se cambia sin recompilar |
+| v4 | P18 | Pantalla de administración: estado, interruptores, usuarios, uso y conteos | Solo el rol Administración entra; apagar la IA desde ahí cambia la siguiente plática; ninguna cifra lleva texto de pláticas |
+| v4 | P19 | Rediseño y preguntas de crisis graduales: persona mayor más simple, familiar más moderno, panel del familiar con al menos 3 gráficas interactivas y la descripción de eventos (#37, #39, #40) | Por definir en su plan (las preguntas de crisis, con especialistas) |
+| v4 | P20 | Cuentas reales y modo real: registro de la persona y sus familiares, contraseña o PIN, sesión guardada, hora real con revisión periódica de plazos, sin Panel de demo, respaldos y avisos a la familia | Por definir en su plan; antes de cualquier persona real: aviso de privacidad y la IA apagada o con contrato de cero retención |
 
 **Fuera de alcance** (anotar en "Futuro"): notificaciones push, despliegue en nube, integración SIPC-AM, DSS,
 ubicación/actividades cercanas. (El modelo de lenguaje y el reconocimiento de voz entraron con P14 y P15.)

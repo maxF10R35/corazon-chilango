@@ -73,7 +73,7 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | 33 | Rediseño de la pantalla de la persona mayor: hoy está saturada y tapa las respuestas de Cochi y el botón «Toque y hable» | Prueba en el celular, 24/11 | Después de P15 |
 | 35 | La transcripción en el celular «no es muy precisa» con voces reales: revisar con las grabaciones del equipo (`data/grabaciones/whisper/comparacion.md`) y decidir si se ajusta (palabras de la región en el prompt inicial de Whisper, otro tamaño de modelo) | Prueba en el celular, 26/11 | Las frases sintéticas del evaluador salen 33/33; con voces reales falta medir |
 
-### H. Para P18 (notas de la prueba en el celular del 26/11)
+### H. Notas de la prueba en el celular del 26/11 (#38 en P17; #37, #39 y #40 en P19)
 
 | # | Qué se pidió | Qué hay que cuidar |
 |---|--------------|--------------------|
@@ -112,5 +112,7 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | Tope de gasto en pruebas con la API real | P16 | Equipo (26/11): US$3.50 en total hasta conseguir más créditos | `docs/08` §2 |
 | La voz de Cochi tarda en empezar con respuestas largas (#34) | Prueba en el celular, 26/11 | Propuesta del equipo, hecha en P16: por oraciones; la primera suena en 1.0 a 1.2 s en lugar de 3.2 a 5.0 s | `docs/08` §8, `app/src/voz/oraciones.ts` |
 | Variedad del guion | P16 | Equipo (26/11): 8 variantes por señal | `prompts/P16_cochi_con_ia.md` |
-| Pantalla de control | P17 | Equipo (26/11): rol nuevo «Administración» con contraseña (solo su hash en la API); muestra el número de usuarios (personas mayores y familiares) y los interruptores se cambian desde ahí | `prompts/P17_pantalla_administracion.md` |
+| Orden de las fases siguientes | 26/11 | Equipo: P17 APK en la red local (con #38), P18 administración, P19 rediseño y preguntas de crisis graduales, P20 cuentas reales y modo real | `docs/07` |
+| APK de P17 | 26/11 | Equipo: se compila en la computadora del equipo (Java y SDK de Android de Windows); paquete `mx.corazonchilango.app`; la dirección del servidor se escribe en la app | `prompts/P17_apk_red_local.md`, `docs/INSTALAR_APK.md` |
+| Pantalla de control | P18 (antes P17) | Equipo (26/11): rol nuevo «Administración» con contraseña (solo su hash en la API); muestra el número de usuarios (personas mayores y familiares) y los interruptores se cambian desde ahí | `prompts/P17_pantalla_administracion.md` |
 | Modelo de la voz de Cochi (#31) | P15 | Equipo (25/11), tras escuchar 9 candidatos: Kokoro-82M, por calidad y rendimiento, con las dos voces («dora», mujer, por omisión; «alex», hombre) a elegir en Ajustes | `docs/08` §8, `voz/app/kokoro.py` |

@@ -1,7 +1,7 @@
-# P17 · Pantalla de administración: estado, interruptores, uso y conteos
+# P18 · Pantalla de administración: estado, interruptores, uso y conteos
 
 ```
-Fase 17. Lee CLAUDE.md, docs/02, docs/03, docs/04 y docs/08 §6–8. Antes de codificar presenta un plan corto y
+Fase 18 (antes P17; el equipo la movió después del APK el 26/11). Lee CLAUDE.md, docs/02, docs/03, docs/04 y docs/08 §6–8. Antes de codificar presenta un plan corto y
 espera aprobación.
 
 Rol nuevo «Administración» (técnico, para el equipo), con contraseña acordada por el equipo. En la API se guarda

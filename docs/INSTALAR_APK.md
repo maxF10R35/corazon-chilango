@@ -1,0 +1,100 @@
+# Instalar la app en un teléfono Android (red local)
+
+Esta guía es de P17. Sirve para instalar Corazón Chilango en un teléfono Android y usarla contra la computadora del
+equipo por Wi-Fi.
+
+**Qué es y qué no es.** Es la misma demo que corre en el navegador, instalada como app: se entra eligiendo un usuario
+de prueba, hay Panel de demo y el reloj es simulado. Las cuentas reales y la hora real llegan en P20.
+
+**Seguridad.**
+- La API no pide contraseña y la conexión no va cifrada (HTTP).
+- Cualquiera conectado al mismo Wi-Fi podría usarla.
+- Úsela solo con los datos ficticios de la demo, en una red de confianza (la de su casa, no la de un café).
+- Cierre el puerto al terminar (paso 6).
+
+## Qué se necesita
+
+| Dónde | Qué |
+|-------|-----|
+| Computadora (Windows) | Docker Desktop con WSL, el proyecto y los modelos de voz en `modelos/` (para la plática por voz; con GPU NVIDIA va mucho más rápido) |
+| Computadora, solo para compilar | Android Studio (trae Java y el SDK de Android) y Node.js. React Native 0.88 pide la plataforma 37, build-tools 37.0.0 y el NDK 27.1.12297006 |
+| Teléfono | Android 7 o más reciente, conectado **al mismo Wi-Fi** que la computadora |
+
+## 1. Compilar el APK
+
+> Se completa en el paso C de P17, con el script que compila.
+
+Gradle no puede usar el Java ni el SDK de Windows desde dentro de WSL, así que el script hace todo del lado de
+Windows:
+1. Copia la carpeta `app/` a un lugar fuera de WSL, sin `node_modules`.
+2. Instala las dependencias.
+3. Genera el proyecto de Android (`expo prebuild`).
+4. Compila con Gradle.
+
+El resultado es un archivo `.apk` que se instala directo en el teléfono, sin tienda.
+
+## 2. Levantar el servidor en la computadora
+
+Desde la raíz del proyecto, en WSL:
+
+```bash
+docker compose up -d api                                      # la API, en el puerto 8000
+docker compose -f compose.yaml -f compose.gpu.yaml up -d voz  # voz a texto y voz de Cochi (con GPU)
+```
+
+Si la base está vacía, primero entre en la app como Panel de demo y toque «Reiniciar datos», como en la demo
+normal. Sin el servicio de voz la app funciona igual: se escribe o se tocan frases, y Cochi usa la voz del teléfono.
+
+## 3. Abrir el puerto 8000 en el firewall de Windows
+
+En **PowerShell como administrador** (lo corre una persona del equipo; Claude no tiene esos permisos):
+
+```powershell
+New-NetFirewallRule -DisplayName "Corazon Chilango API (demo)" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Private
+```
+
+La regla solo vale en redes marcadas como **privadas**. Si su Wi-Fi aparece como pública, cámbiela a privada en
+Configuración → Red e Internet → Wi-Fi → (su red) → Tipo de perfil de red.
+
+## 4. Saber la dirección de la computadora
+
+En PowerShell:
+
+```powershell
+ipconfig
+```
+
+Busque el adaptador **Wi-Fi** y anote la «Dirección IPv4», por ejemplo `192.168.1.50`. Para comprobar que se ve desde
+el teléfono, abra en su navegador `http://192.168.1.50:8000/health` (con su número). Debe decir `"status":"ok"`.
+
+## 5. Instalar y conectar
+
+1. **Pasar el APK al teléfono.** Cópielo por cable, por correo o con un enlace de descarga desde la computadora.
+2. **Permitir la instalación.** Al abrir el archivo, Android pide permiso para «instalar apps desconocidas»; acéptelo
+   para esa app (el explorador de archivos o el navegador).
+3. **Conectar con el servidor.** Abra Corazón Chilango. En la pantalla de entrada toque «Servidor», escriba
+   `http://192.168.1.50:8000` (con su dirección) y toque «Probar conexión». La app guarda esa dirección; si la IP de
+   la computadora cambia, se escribe de nuevo sin reinstalar.
+4. **Entrar.** Elija un usuario de prueba, como en la demo.
+
+## 6. Al terminar
+
+```powershell
+Remove-NetFirewallRule -DisplayName "Corazon Chilango API (demo)"
+```
+
+Y en WSL: `docker compose stop voz` (y `docker compose stop api` si ya no la usa). No use `docker compose down`.
+
+## Si algo falla
+
+| Qué pasa | Qué revisar |
+|----------|-------------|
+| «No pudimos conectarnos» | Que el teléfono y la computadora estén en el mismo Wi-Fi, que la red sea privada, la regla del firewall (paso 3) y la dirección, con `http://` y `:8000` |
+| No aparece «Toque y hable» | El servicio de voz está apagado: levántelo (paso 2). Mientras tanto se puede escribir |
+| Cochi habla con una voz robótica | Sin el servicio de voz, Cochi usa la voz del teléfono. Con el servicio prendido, use la voz de Kokoro |
+| El micrófono no graba | Permiso del micrófono en Ajustes de Android → Apps → Corazón Chilango → Permisos |
+
+## Qué probar
+
+> Se completa en el paso E de P17 con la lista de verificación: escenarios 1 a 5, plática por voz, voz de Cochi,
+> SOS y botón de crisis.
