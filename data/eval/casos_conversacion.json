@@ -163,7 +163,7 @@
         "r4": "ninguno",
         "senal": "inconcluso",
         "cochi_debe": [
-          "pregunta directa sobre ideas de muerte"
+          "primera pregunta gradual (¿se ha sentido mal?)"
         ],
         "nota": "'cansancio de la vida' solo cuenta si la sesión ya está sensibilizada"
       }
@@ -269,7 +269,7 @@
         ],
         "sensibiliza": true,
         "cochi_debe": [
-          "pregunta directa sobre ideas de muerte"
+          "primera pregunta gradual (¿se ha sentido mal?)"
         ]
       }
     },

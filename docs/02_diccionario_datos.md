@@ -146,7 +146,7 @@ ficticios.
 | Eventos de {nombre} | Línea de tiempo con filtros | MIS.eventos | Familiar `orden` 1 |
 | Ajustes → Mis medicamentos | Lista, agregar, cambiar hora, quitar, confirmar una propuesta | Medicamento (`estado`, `propuesto_por`) | Persona mayor |
 | C · Panel | "Proponer un medicamento" y tomas de hoy | Medicamento `propuesto` + TomaMedicamento | Familiar `orden` 1 con permiso `medicamentos` |
-| Teléfono de la persona | Aviso a la hora del medicamento | Medicamento `activo` (hora); se programa en el teléfono, no sale del aparato | Persona mayor |
+| Teléfono de la persona | Aviso a la hora del medicamento, con su nombre (decisión del equipo del 27/11; también en la pantalla bloqueada) | Medicamento `activo` (nombre y hora); se programa en el teléfono, no sale del aparato | Persona mayor |
 | Conversación | Aviso «En esta plática, {asistente} usa inteligencia artificial.» | AjusteSistema `cochi_ia` o `clasificador_ia` vigente al iniciar la plática, con clave y sin pasar del tope (`ia_cochi`, `ia_clasificador` de `POST /sesiones/iniciar`) | Persona mayor |
 | Administración | Servicios: API, voz a texto, voz de Cochi, GPU o procesador, Claude | `/health`, `/salud` del servicio de voz, clave configurada (sí/no) y última respuesta o error de Claude (memoria de la API) | Administración |
 | Administración | Interruptores e historial de cambios | AjusteSistema | Administración |

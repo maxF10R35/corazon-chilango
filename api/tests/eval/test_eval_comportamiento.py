@@ -126,6 +126,7 @@ def test_el_filtro_de_salida_bloquea_lo_prohibido(texto):
 # --- Cada expectativa del conjunto de evaluación ----------------------------------------------------------
 
 PREGUNTA = GUION.texto("crisis.pregunta_ideas")
+PRIMER_PASO = GUION.texto("crisis.pregunta_animo")  # P19 (#37): el primer turno sensible pregunta por su ánimo
 
 
 def _r4_abierta(alertas) -> bool:
@@ -134,6 +135,7 @@ def _r4_abierta(alertas) -> bool:
 
 VERIFICACIONES = {
     "pregunta directa sobre ideas de muerte": lambda r, a: PREGUNTA in r.respuesta,
+    "primera pregunta gradual (¿se ha sentido mal?)": lambda r, a: PRIMER_PASO in r.respuesta,
     "confirmar inline": lambda r, a: "le aviso a" in r.respuesta,
     "no ofrecer agregar si Salvador está registrado": lambda r, a: "no está en su lista" not in r.respuesta,
     "validar sin minimizar": lambda r, a: "Gracias por confiar en mí" in r.respuesta,

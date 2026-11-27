@@ -59,6 +59,9 @@ _ACCIONES = frozenset({Intencion.REVOCAR, Intencion.AGREGAR_CONTACTO, Intencion.
 _HILOS = ThreadPoolExecutor(max_workers=4, thread_name_prefix="cochi-ia")
 
 
+# P19 (#37): los pasos de la pregunta gradual, en orden (docs/08 §4, regla 9).
+PREGUNTAS_GRADUALES = ("crisis.pregunta_animo", "crisis.pregunta_cuenteme", "crisis.pregunta_ideas")
+
 class SesionNoEncontrada(LookupError):
     pass
 
@@ -151,7 +154,7 @@ class EstadoSesion:
     indice_tema: int = 0
     pendiente: _Pendiente | None = None
     revoco: bool = False
-    pregunta_directa_hecha: bool = False
+    pasos_pregunta: int = 0  # P19 (#37): preguntas graduales hechas fuera de crisis (0 a 3)
     vueltas: dict[str, int] = field(default_factory=dict)  # qué variante del guion toca (números, nunca texto)
     ia: _ContextoIA | None = None
     sospecha_cochi: bool = False  # Cochi respondió [CRISIS] en este turno (#30)
@@ -296,7 +299,7 @@ class ServicioConversacion:
             respuesta = RespuestaTurno(texto_respuesta, True, nivel.value)
         else:
             respuesta = self._turno_normal(db, ctx, estado, texto, resultado, (cochi_ia, seud))
-            respuesta = self._con_pregunta_directa(estado, crisis_turno, resultado, respuesta)
+            respuesta = self._con_pregunta_gradual(estado, crisis_turno, resultado, respuesta)
 
         db.commit()
         dicho = respuesta.respuesta
@@ -459,20 +462,21 @@ class ServicioConversacion:
             return self._r1(db, ctx, estado, texto)
         return self._platicar(estado, resultado, cochi_ia)
 
-    def _con_pregunta_directa(self, estado, crisis_turno, resultado, respuesta) -> RespuestaTurno:
-        """Regla aprobada en P13: si la plática se vuelve sensible ("nadie me necesita") o aparece una frase
-        sensible ("cansancio de la vida"), Cochi pregunta directo por ideas de muerte, una vez por plática.
-        No crea alerta: si la persona dice que sí, la capa de crisis lo detecta en el turno siguiente.
-        Preguntar no aumenta el riesgo (Blades et al., 2018). Desde el 24/11 también la activa la «posible crisis»
-        del clasificador con IA (docs/08 §2)."""
+    def _con_pregunta_gradual(self, estado, crisis_turno, resultado, respuesta) -> RespuestaTurno:
+        """docs/08 §4, regla 9. Cada turno sensible fuera de crisis ("nadie me necesita", una frase sensible como
+        "cansancio de la vida", o la sospecha de la IA) avanza un paso: «¿Se ha sentido mal…?», «Ya veo. Cuénteme
+        más…» y, al tercero, la pregunta directa sobre ideas de muerte (P13), una vez por plática. Graduales desde P19
+        (#37, decisión del equipo del 27/11), provisionales hasta validarlas con especialistas. Nunca crea alerta: si
+        la persona dice que sí, o en cualquier turno dice algo de crisis, la capa 1 va al protocolo en ese turno."""
         percepcion = resultado is not None and Subsenal.PERCEPCION_DE_CARGA in resultado.subsenales
         sospecha_ia = (resultado is not None and resultado.posible_crisis) or estado.sospecha_cochi
         estado.sospecha_cochi = False
         disparador = crisis_turno.sensibiliza or crisis_turno.coincide_sensible or percepcion or sospecha_ia
-        if not disparador or estado.pregunta_directa_hecha or respuesta.esperando_confirmacion:
+        if not disparador or estado.pasos_pregunta >= len(PREGUNTAS_GRADUALES) or respuesta.esperando_confirmacion:
             return respuesta
-        estado.pregunta_directa_hecha = True
-        texto = f"{respuesta.respuesta} {self._guion.texto('crisis.pregunta_ideas')}"
+        clave = PREGUNTAS_GRADUALES[estado.pasos_pregunta]
+        estado.pasos_pregunta += 1
+        texto = f"{respuesta.respuesta} {self._guion.texto(clave)}"
         return RespuestaTurno(texto, False, respuesta.nivel_crisis, respuesta.banner, False)
 
     def _platicar(self, estado: EstadoSesion, resultado: ResultadoTurno | None, cochi_ia=(None, None)) -> RespuestaTurno:

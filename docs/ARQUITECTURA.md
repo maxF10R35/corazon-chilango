@@ -105,7 +105,7 @@ sequenceDiagram
 
 - **La IA conversa, las reglas deciden** (`docs/08`): el léxico de crisis es determinista y no depende del
   clasificador; la «posible crisis» del clasificador con IA (y el `[CRISIS]` de Cochi) sensibiliza el léxico y
-  activa la pregunta directa (decisión del equipo, 24/11). Solo si la plática ya estaba sensibilizada, una nueva
+  empieza las preguntas graduales (decisión del equipo, 24/11; graduales desde P19: «¿Se ha sentido mal…?», «Ya veo. Cuénteme más…» y, al tercer turno sensible, la pregunta directa). Solo si la plática ya estaba sensibilizada, una nueva
   sospecha de la IA sube a `alta` (decisión C, 26/11). La IA nunca dispara avisos, revocaciones ni contactos: la
   intención la decide el clasificador de palabras clave. Una retractación no cancela el aviso.
 - **Sin consentimiento** vigente no se clasifica ni se guarda la sesión: queda un `EventoTecnico` con fecha y motivo.

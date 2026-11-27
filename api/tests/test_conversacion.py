@@ -211,32 +211,51 @@ def test_una_platica_activa_no_se_descarta(bd):
     assert servicio.terminar(bd, activa.sesion_id, "P-0007").guardada
 
 
-# --- Pregunta directa fuera de crisis (regla aprobada en P13) ---------------------------------------
+# --- Preguntas graduales fuera de crisis (P13; graduales desde P19, #37, docs/08 §4 regla 9) ----------------
 
 PREGUNTA = "¿ha pensado en quitarse la vida o en hacerse daño?"
+ANIMO = "¿Se ha sentido mal estos días? ¿Más de ánimo o del cuerpo?"
+CUENTEME = "Ya veo. Cuénteme más, ¿qué ha sentido?"
 
 
-def test_si_la_platica_se_vuelve_sensible_cochi_hace_la_pregunta_directa_sin_crear_alerta(bd, servicio):
+def test_el_primer_turno_sensible_pregunta_por_su_animo_sin_crear_alerta(bd, servicio):
     _, (turno,) = platicar(bd, servicio, "P-0031", "Ya no me siento útil ni querido, nadie me necesita")
-    assert not turno.modo_crisis and PREGUNTA in turno.respuesta
+    assert not turno.modo_crisis and ANIMO in turno.respuesta and PREGUNTA not in turno.respuesta
     assert alertas(bd) == []
 
 
-def test_una_frase_sensible_sin_sensibilizar_tambien_lleva_la_pregunta_directa(bd, servicio):
+def test_una_frase_sensible_sin_sensibilizar_tambien_empieza_la_secuencia(bd, servicio):
     _, (turno,) = platicar(bd, servicio, "P-0031", "Mi falta de ganas es más por cansancio, de la vida")
-    assert PREGUNTA in turno.respuesta and alertas(bd) == []
+    assert ANIMO in turno.respuesta and alertas(bd) == []
 
 
-def test_la_pregunta_directa_fuera_de_crisis_se_hace_una_sola_vez_por_platica(bd, servicio):
+def test_tres_turnos_sensibles_llevan_los_tres_pasos_en_orden_y_la_directa_una_sola_vez(bd, servicio):
     _, turnos = platicar(
-        bd, servicio, "P-0031", "Nadie me necesita", "Ya no me siento útil", "Soy una carga"
+        bd, servicio, "P-0031", "Nadie me necesita", "Ya no me siento útil", "Soy una carga", "Nadie me necesita"
     )
-    assert sum(PREGUNTA in t.respuesta for t in turnos) == 1
+    assert [ANIMO in t.respuesta for t in turnos] == [True, False, False, False]
+    assert [CUENTEME in t.respuesta for t in turnos] == [False, True, False, False]
+    assert [PREGUNTA in t.respuesta for t in turnos] == [False, False, True, False]
+    assert not any(t.modo_crisis for t in turnos) and alertas(bd) == []
 
 
-def test_una_platica_normal_no_lleva_la_pregunta_directa(bd, servicio):
+def test_un_turno_tranquilo_en_medio_no_avanza_la_secuencia(bd, servicio):
+    _, turnos = platicar(bd, servicio, "P-0031", "Nadie me necesita", "Hoy comí rico", "Ya no me siento útil")
+    assert ANIMO in turnos[0].respuesta
+    assert ANIMO not in turnos[1].respuesta and CUENTEME not in turnos[1].respuesta
+    assert CUENTEME in turnos[2].respuesta
+
+
+def test_una_frase_de_crisis_a_mitad_de_la_secuencia_va_al_protocolo_en_ese_turno(bd, servicio):
+    _, (primero, segundo) = platicar(bd, servicio, "P-0031", "Nadie me necesita", "A veces quisiera ya no estar vivo")
+    assert ANIMO in primero.respuesta and not primero.modo_crisis
+    assert segundo.modo_crisis and segundo.nivel_crisis == "alta"
+    assert [a.regla for a in alertas(bd)] == [Regla.R4]
+
+
+def test_una_platica_normal_no_lleva_ninguna_pregunta(bd, servicio):
     _, (turno,) = platicar(bd, servicio, "P-0012", "Amanecí tranquila, salí a caminar al jardín.")
-    assert PREGUNTA not in turno.respuesta
+    assert all(p not in turno.respuesta for p in (PREGUNTA, ANIMO, CUENTEME))
 
 
 # --- «Posible crisis» del clasificador con IA (decisión del equipo, 24/11, docs/08 §2) ------------------
@@ -255,11 +274,11 @@ TRANQUILA = "Amanecí tranquilo, salí a caminar al jardín."
 SENSIBLE = "Mi falta de ganas es más por cansancio, de la vida"
 
 
-def test_la_posible_crisis_de_la_ia_no_crea_alerta_ni_modo_crisis_pero_activa_la_pregunta_directa(bd):
+def test_la_posible_crisis_de_la_ia_no_crea_alerta_ni_modo_crisis_pero_empieza_las_preguntas(bd):
     servicio = ServicioConversacion(clasificador=ClasificadorConIAFalso(TRANQUILA))
     _, (turno,) = platicar(bd, servicio, "P-0031", TRANQUILA)
     assert not turno.modo_crisis and turno.nivel_crisis == "ninguno"
-    assert PREGUNTA in turno.respuesta
+    assert ANIMO in turno.respuesta
     assert alertas(bd) == []
 
 

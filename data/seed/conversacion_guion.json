@@ -134,6 +134,9 @@
   "crisis": {
     "alta": "Gracias por confiar en mí y decírmelo, {nombre}. Lo que me cuenta es importante y le escucho. Como quedamos al configurar la app, voy a avisar a {contacto} para que le llame hoy; no le cuento lo que platicamos, solo que es importante que hablen.",
     "alta_sin_aviso": "Gracias por confiar en mí y decírmelo, {nombre}. Lo que me cuenta es importante y le escucho. No tiene que pasar por esto sin compañía.",
+    "_nota_graduales": "P19 (#37, decisión del equipo del 27/11, provisional hasta validarla con especialistas): fuera de crisis, cada turno sensible avanza un paso: pregunta_animo, pregunta_cuenteme y, al tercero, pregunta_ideas. En crisis va el protocolo.",
+    "pregunta_animo": "¿Se ha sentido mal estos días? ¿Más de ánimo o del cuerpo?",
+    "pregunta_cuenteme": "Ya veo. Cuénteme más, ¿qué ha sentido?",
     "pregunta_ideas": "Le hago una pregunta directa, porque me importa cómo está: ¿ha pensado en quitarse la vida o en hacerse daño?",
     "pregunta_seguridad": "¿Hay alguien con usted en este momento? ¿Está a salvo?",
     "linea_vida": "Si quiere hablar ahora mismo con alguien preparado para escucharle, la Línea de la Vida atiende gratis las 24 horas: 800 911 2000. Abajo tiene un botón grande para llamar.",

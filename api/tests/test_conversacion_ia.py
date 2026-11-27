@@ -204,7 +204,7 @@ def test_la_marca_crisis_de_cochi_sensibiliza_y_pregunta_directo_sin_crear_alert
     claude.respuesta = "[CRISIS]"
     antes = len(bd.exec(select(Alerta)).all())
     sesion_id, (r,) = platicar(con_ia, bd, FRANK, "Ya me cansé de todo esto")
-    assert GUION.texto("crisis.pregunta_ideas") in r.respuesta and "[CRISIS]" not in r.respuesta
+    assert GUION.texto("crisis.pregunta_animo") in r.respuesta and "[CRISIS]" not in r.respuesta  # primer paso (P19)
     assert not r.modo_crisis and len(bd.exec(select(Alerta)).all()) == antes
     (estado,) = [e for e in con_ia.estados_en_memoria() if e.id == sesion_id]
     assert estado.sensibilizada
@@ -249,7 +249,7 @@ def test_36_la_segunda_sospecha_de_haiku_en_una_platica_sensibilizada_activa_el_
     antes = _alertas_r4(bd)
     sesion_id = con_ia.iniciar(bd, FRANK).sesion_id
     primera = con_ia.turno(bd, sesion_id, FRANK, "Ya me cansé de todo esto, la verdad.")
-    assert not primera.modo_crisis and GUION.texto("crisis.pregunta_ideas") in primera.respuesta  # sensibiliza y pregunta
+    assert not primera.modo_crisis and GUION.texto("crisis.pregunta_animo") in primera.respuesta  # sensibiliza y pregunta
     segunda = con_ia.turno(bd, sesion_id, FRANK, "No sé, a veces pienso que ya no tiene caso seguir así.")
     assert segunda.modo_crisis and segunda.nivel_crisis == "alta"
     assert _alertas_r4(bd) == antes + 1
