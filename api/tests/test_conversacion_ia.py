@@ -284,3 +284,11 @@ def test_los_registros_del_sdk_no_bajan_de_advertencias():
     """Con DEBUG, el SDK de Anthropic escribiría el cuerpo de cada pedido: el texto de la plática."""
     assert logging.getLogger("anthropic").getEffectiveLevel() >= logging.WARNING
     assert logging.getLogger("httpx").getEffectiveLevel() >= logging.WARNING
+
+
+def test_correos_telefonos_y_direcciones_no_salen_a_claude(bd, con_ia, claude):
+    platicar(con_ia, bd, FRANK, "Mi vecina me dio su número, el 55 1234 5678; mi correo es frank@ejemplo.com y vivo en la calle Morelos 12.")
+    salido = enviado(claude)
+    for dato in ("1234", "frank@", "ejemplo.com", "Morelos"):
+        assert dato not in salido, dato
+    assert "[TELEFONO]" in salido and "[CORREO]" in salido and "[DIRECCION]" in salido

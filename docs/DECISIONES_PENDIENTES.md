@@ -73,6 +73,15 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | 33 | Rediseño de la pantalla de la persona mayor: hoy está saturada y tapa las respuestas de Cochi y el botón «Toque y hable» | Prueba en el celular, 24/11 | Después de P15 |
 | 35 | La transcripción en el celular «no es muy precisa» con voces reales: revisar con las grabaciones del equipo (`data/grabaciones/whisper/comparacion.md`) y decidir si se ajusta (palabras de la región en el prompt inicial de Whisper, otro tamaño de modelo) | Prueba en el celular, 26/11 | Las frases sintéticas del evaluador salen 33/33; con voces reales falta medir |
 
+### H. Para P18 (notas de la prueba en el celular del 26/11)
+
+| # | Qué se pidió | Qué hay que cuidar |
+|---|--------------|--------------------|
+| 37 | Cuando la plática se sensibiliza, las preguntas se oyen repetitivas. Propuesta del equipo: no preguntar directo por suicidio o hacerse daño de entrada; tras unos 3 turnos con señales claras, preguntar de forma gradual («¿Se ha sentido mal estos días? ¿De ánimo o del cuerpo?», luego «Ya veo… cuénteme más, ¿qué ha sentido?») | La pregunta directa es una regla aprobada en P13 (preguntar no aumenta el riesgo, Blades et al., 2018); cambiarla, con especialistas (#1, #2). Las frases van de usted. «¿Aviso a un familiar?» choca con la regla 5c (Cochi no ofrece avisar); en crisis el aviso ya sale por el permiso `aviso_en_crisis` |
+| 38 | Error: al configurar un usuario nuevo y agregar un familiar, la app se queda en «falta un dato» sin decir cuál | Reproducirlo, que diga qué campo y por qué, y una prueba en pantalla |
+| 39 | La app se siente de prueba: la vista de la persona mayor, más simple; la del familiar, más moderna (sin exagerar), con un menú hacia un panel del familiar con la descripción de los eventos de la persona | Accesibilidad (regla 9) y leyenda fija (regla 8) en las vistas con señales; los eventos, sin texto de pláticas |
+| 40 | Panel del familiar: al menos 3 gráficas, más moderno, elementos menos grandes, muy interactivo | Lenguaje (regla 7): nada de puntajes, escalas ni semáforos; señales descriptivas con su confianza y la leyenda «Resultado experimental» |
+
 ## 2. Ya resueltas
 
 | Decisión | Origen | Cómo se resolvió | Dónde |

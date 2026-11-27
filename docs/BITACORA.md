@@ -866,3 +866,63 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   `/cerrar-fase`. El equipo aprobó el plan, escuchó las muestras y eligió la voz, aprobó los textos y probó en su
   celular. Claude investigó modelos y precios, escribió el servicio de voz, la API, la app y las pruebas, generó y
   midió las muestras y actualizó los documentos.
+
+### 2026-11-26 · Fase 16 · Cochi con IA, voz por oraciones y guion con más variedad (P16)
+- **Hecho**:
+  - **A · Documentos** (`7c4a59b`): prompts de P16 y P17, backlog, docs/08 §2 y §6, docs/02 y CLAUDE.md §2.
+  - **B · Guion** (`c76f13f`): 8 variantes por señal, para el respaldo y para la reacción sin consentimiento. Se
+    rotan sin repetirse en la misma plática; la sesión solo guarda números. Las frases se aprobaron por filas.
+  - **C · Cochi con Claude** (`1018869`): Sonnet 5.5 contesta en la plática libre y Haiku 5.5 da la señal.
+    - Cómo se activa: interruptor `COCHI_IA`, apagado por omisión, con tope de gasto.
+    - Qué sale a Claude: solo texto con fichas y una memoria de 6 turnos de la plática en curso.
+    - Si falla: respaldo al guion por tiempo, error, respuesta larga, regla 5c o filtro.
+    - La IA no decide acciones: avisos, revocación y contactos siguen con el clasificador de palabras clave.
+    - Haiku y Sonnet se piden en paralelo; mediana de 2.3 s por turno.
+  - **#36** (`93fff0f`, `67e3186`): se midió la paráfrasis que propuso el equipo y se adoptó la decisión C (abajo).
+  - **D · Voz por oraciones** (`6489ab5`): la primera oración suena en 1.0 a 1.2 s, contra 3.2 a 5.0 s antes.
+  - **E · Cierre**:
+    - Texto «Qué pasa con lo que platica» aprobado.
+    - Auditoría de privacidad: correos, teléfonos y direcciones sencillas se ocultan antes de enviar
+      (`ocultar_datos`), y los registros del SDK quedan en advertencias.
+    - Prueba en el celular por el túnel.
+- **Medición del #36** (16 casos provisionales, 2 vueltas):
+  - El léxico no reconoce frases indirectas nuevas (0/16).
+  - La paráfrasis de Haiku casi no ayuda (1/16).
+  - La «posible crisis» de Haiku las detecta (16/16), pero da 6/44 falsas alarmas en los 33 casos.
+  - La variante C arregla el #36 sin avisos nuevos falsos en las pláticas simuladas.
+- **Decisiones del equipo (26/11)**:
+  - Memoria de 6 turnos.
+  - IA apagada por omisión.
+  - Tope de US$3.50.
+  - 8 variantes por señal.
+  - Rol «Administración» con contraseña para P17.
+  - Decisión C: si la plática ya estaba sensibilizada, una nueva sospecha de la IA sube a `alta`, nunca a
+    `inminente`.
+  - Aplicar la corrección de privacidad.
+- **Prueba en el celular (26/11)**: Cochi responde con voz mucho más rápido y las respuestas se sienten mucho más
+  humanas; la detección de crisis parece ir bien. Lo que pidió el equipo quedó para P18 (`DECISIONES_PENDIENTES.md`
+  §H, #37 a #40):
+  - Las preguntas de una plática sensibilizada se oyen repetitivas: piden preguntar de forma gradual (#37).
+  - Error al agregar un familiar en la configuración inicial (#38).
+  - Aspecto de app terminada (#39).
+  - Panel del familiar con gráficas (#40).
+- **Gasto en la API**:
+  - Mediciones: US$0.082.
+  - Prueba en el celular: no se midió, pero tenía un tope de US$1.00 en su API.
+  - El total exacto se ve en la consola de Anthropic. Desde P17 lo mostrará la pantalla de administración.
+- **Decisiones pendientes**:
+  - #37 a #40, para P18.
+  - #29: revisión humana de las respuestas de Cochi.
+  - #1: ampliar el léxico con frases indirectas, con especialistas y un conjunto reservado.
+  - Que la persona sepa si la IA está prendida (P17).
+- **Errores míos**: ninguno nuevo en esta fase. Con la caché de Docker se aplicó lo aprendido el 25/11: una
+  construcción a la vez.
+- **Pruebas**:
+  - `pytest`: 755 pasan (1 saltada, 7 xfail).
+  - `jest`: 269.
+  - `check_lenguaje`: 0 errores y 0 advertencias.
+  - `/verificar-privacidad`: con el hallazgo corregido.
+- **Uso de IA**: Claude Code con `prompts/P16_cochi_con_ia.md`, `/revisar-lenguaje`, `/verificar-privacidad` y
+  `/cerrar-fase`. El equipo aprobó el plan y las frases, propuso la paráfrasis y eligió la decisión C, probó en su
+  celular y aprobó los textos. Claude escribió la integración con Claude, las pruebas y las mediciones (gasto dentro
+  del tope) y actualizó los documentos.

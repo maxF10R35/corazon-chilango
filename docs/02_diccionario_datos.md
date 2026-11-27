@@ -56,8 +56,9 @@ del protocolo de crisis más allá de nivel, hora y avisos enviados.
 
 Con la IA prendida (P16), los últimos ⚙ 6 turnos de la plática en curso viven solo en la memoria de la API, con
 nombres y apodos cambiados por fichas, para que Cochi tenga contexto; se borran al terminar o al purgar la plática.
-A Anthropic (Claude) sale solo ese texto seudonimizado y un ID aleatorio de la sesión: nunca el ID real, el nombre,
-el teléfono ni pláticas anteriores (`08` §2). Sin un contrato de cero retención con Anthropic, solo se usan datos
+A Anthropic (Claude) sale solo ese texto seudonimizado: nunca el ID real, el nombre, el teléfono ni pláticas
+anteriores (`08` §2). Antes de enviarlo, también se cambian por fichas los correos, los teléfonos y las direcciones
+sencillas que la persona diga (`[CORREO]`, `[TELEFONO]`, `[DIRECCION]`; `ocultar_datos`, auditoría de P16). Sin un contrato de cero retención con Anthropic, solo se usan datos
 ficticios.
 
 ## 2. Trazabilidad pantalla → dato

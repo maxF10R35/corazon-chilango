@@ -3,8 +3,8 @@
 Prototipo demostrable con datos ficticios (piloto Coyoacán). Un monorepo con una **app** (Expo: React Native con
 soporte web), una **API** (FastAPI + SQLModel) organizada como **TPS, CRM y MIS**, y una base **SQLite**. Las reglas
 viven en un **dominio puro** (sin FastAPI) que se prueba aparte. Lo que en un piloto real sería un servicio externo
-(IA, correo, notificaciones) aquí está simulado o es trabajo futuro, y así se declara en la app. La voz corre en un
-servicio propio (P15), sin servicios de otras empresas.
+(correo, notificaciones) aquí está simulado o es trabajo futuro, y así se declara en la app. La voz corre en un
+servicio propio (P15), sin servicios de otras empresas; la IA (Claude, P16) está apagada por omisión.
 
 ## 1. Componentes
 
@@ -27,7 +27,7 @@ flowchart TB
   end
 
   VOZ["Servicio de voz propio (P15, Docker)<br/>Whisper large-v3-turbo en GPU: voz → texto<br/>Kokoro-82M en procesador: voz de Cochi (dora · alex)<br/>todo en memoria, sin conexión"]
-  IA["Proveedor de IA<br/>(futuro, con seudonimización)"]
+  IA["Claude (Anthropic), P16<br/>Sonnet 5.5 conversa · Haiku 5.5 da la señal<br/>apagada por omisión · solo texto seudonimizado"]
   CORREO["Correo de activación<br/>(simulado: buzón en el Panel)"]
 
   APP -- "HTTPS · JSON" --> HTTP
@@ -44,11 +44,11 @@ flowchart TB
   CRM --> DB
   MIS -. "solo lee" .-> DB
   HTTP -- "audio del turno · texto de Cochi" --> VOZ
-  DOM -.-> IA
+  DOM -- "texto seudonimizado (si COCHI_IA)" --> IA
   CRM -.-> CORREO
 
   classDef externo stroke-dasharray: 6 4
-  class IA,CORREO externo
+  class CORREO externo
 ```
 
 Las líneas y los bordes punteados son componentes externos que hoy están simulados o son trabajo futuro (tabla de la
@@ -104,9 +104,10 @@ sequenceDiagram
 ```
 
 - **La IA conversa, las reglas deciden** (`docs/08`): el léxico de crisis es determinista y no depende del
-  clasificador; la «posible crisis» del clasificador con IA sensibiliza el léxico y activa la pregunta directa, sin
-  subir el nivel (decisión del equipo, 24/11). Una retractación no cancela
-  el aviso.
+  clasificador; la «posible crisis» del clasificador con IA (y el `[CRISIS]` de Cochi) sensibiliza el léxico y
+  activa la pregunta directa (decisión del equipo, 24/11). Solo si la plática ya estaba sensibilizada, una nueva
+  sospecha de la IA sube a `alta` (decisión C, 26/11). La IA nunca dispara avisos, revocaciones ni contactos: la
+  intención la decide el clasificador de palabras clave. Una retractación no cancela el aviso.
 - **Sin consentimiento** vigente no se clasifica ni se guarda la sesión: queda un `EventoTecnico` con fecha y motivo.
   La única excepción es la R4, con el consentimiento `aviso_en_crisis`.
 - **La R3** (días sin platicar) no sale de un turno: la revisa el reloj antes de responder sobre alertas y al
@@ -144,7 +145,7 @@ sequenceDiagram
 | Avisos al familiar | **Simulado** | Aparecen en su app al consultar; no hay notificaciones push | `AlertasFamiliar.tsx` |
 | Llamadas (SOS, Llamar, Línea de la Vida) | **Simulado** | Abren el marcador del teléfono; la app no hace la llamada ni sabe qué pasa en ella | `BotonSOS.tsx`, `BotonCrisis.tsx` |
 | Datos | **Simulado** | 100 % ficticios (teléfonos `+52 55 0000 0xxx`, correos `@ejemplo.com`) | `data/seed/seed.json` |
-| IA para conversar y clasificar | **Futuro** | Prompts y seudonimización listos; el clasificador con IA no está habilitado | `prompts/conversacion/`, `domain/seudonimos.py`, `ClasificadorLLM` |
+| IA para conversar y clasificar (P16) | **Implementado, apagado por omisión** | Con `COCHI_IA`, Cochi conversa con Claude Sonnet 5.5 en la plática libre y Claude Haiku 5.5 da la señal; las acciones y la crisis siguen con reglas y guion. Memoria de 6 turnos seudonimizados, respaldo al guion, tope de gasto, decisión C (#36) | `conversation/ia.py`, `conversation/sesiones.py`, `tests/test_conversacion_ia.py`, `tests/eval/eval_cochi_ia.py` |
 | «Generar propuesta de ficha» | **Futuro** | Botón deshabilitado hasta resolver el hallazgo 4 | Panel de demo |
 | Despliegue en la nube, PostgreSQL, cifrado en reposo | **Futuro** | Propuesta en `docs/06` §C.2 | — |
 | Notificaciones push | **Futuro** | Fuera del alcance del prototipo | `docs/07` (fuera de alcance) |

@@ -59,6 +59,24 @@ def seudonimizar(
     return Seudonimizado(texto, mapa)
 
 
+# Datos que la persona puede decir en voz alta y que no deben salir a un proveedor (auditoría de privacidad de P16).
+_CORREO = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_TELEFONO = re.compile(r"\+?\d[\d \t().-]{5,}\d")
+_DIRECCION = re.compile(
+    r"\b(?:calle|avenida|av\.?|calzada|privada|cerrada|andador|callej[oó]n|boulevard|blvd\.?|carretera)\s+"
+    r"[^\d,.;:]{1,40}?\s*(?:n[uú]m(?:ero)?\.?\s*|#\s*)?\d+[a-zA-Z]?\b",
+    re.IGNORECASE,
+)
+
+
+def ocultar_datos(texto: str) -> str:
+    """Cambia correos, teléfonos (7 o más dígitos) y direcciones sencillas por fichas antes de enviar el texto.
+    Los nombres de otras personas no se detectan con reglas sencillas: es un riesgo declarado (docs/08 §7)."""
+    texto = _CORREO.sub("[CORREO]", texto)
+    texto = _TELEFONO.sub(lambda m: "[TELEFONO]" if sum(c.isdigit() for c in m.group()) >= 7 else m.group(), texto)
+    return _DIRECCION.sub("[DIRECCION]", texto)
+
+
 def reidentificar(texto: str, mapa: dict[str, str]) -> str:
     for ficha, nombre in mapa.items():
         texto = texto.replace(ficha, nombre)

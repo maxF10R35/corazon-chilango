@@ -20,6 +20,7 @@
 | v3 | P15 | Plática por voz: voz a texto (Whisper) y voz de Cochi en un servicio propio | Un turno por voz de punta a punta en el celular; léxico de crisis evaluado después de transcribir; ningún audio guardado |
 | v3 | P16 | Cochi con IA (Claude), voz de Cochi por oraciones y guion con 8 variantes por señal | Plática con IA y voz de punta a punta en el celular; sin IA, el guion no repite frases; léxico 33/33; gasto dentro del tope; ningún texto guardado |
 | v3 | P17 | Pantalla de administración: estado, interruptores, usuarios, uso y conteos | Solo el rol Administración entra; apagar la IA desde ahí cambia la siguiente plática; ninguna cifra lleva texto de pláticas |
+| v3 | P18 | Notas de la prueba del 26/11: preguntas de crisis más humanas y graduales, error al agregar un familiar en la configuración inicial, app con aspecto final (persona mayor más simple, familiar más moderno, panel del familiar con al menos 3 gráficas interactivas y la descripción de eventos) | Por definir en su plan (las preguntas de crisis, con especialistas: `DECISIONES_PENDIENTES.md` §H) |
 
 **Fuera de alcance** (anotar en "Futuro"): notificaciones push, despliegue en nube, integración SIPC-AM, DSS,
 ubicación/actividades cercanas. (El modelo de lenguaje y el reconocimiento de voz entraron con P14 y P15.)

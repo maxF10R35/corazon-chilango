@@ -134,17 +134,15 @@ Perfil **Coordinación**:
 - Botón de Coordinación en R4 inminente: "Registré llamada al 911".
 - Antes de pedir el micrófono (P15, aprobado el 26/11): "Para escucharle necesito usar el micrófono. Solo escucho
   mientras el botón dice «Escuchando»; tóquelo para terminar."
-- «Qué pasa con lo que platica» (P15, aprobado el 26/11): "Cuando usted habla, su voz viaja a nuestro servidor solo
-  para convertirla en texto; ahí se borra al terminar el turno y no se guarda. Mi voz también la produce nuestro
+- «Qué pasa con lo que platica» (P15 y P16, aprobado el 26/11): "Cuando usted habla, su voz viaja a nuestro servidor
+  solo para convertirla en texto; ahí se borra al terminar el turno y no se guarda. Mi voz también la produce nuestro
   servidor, sin servicios de otras empresas; si no está disponible, uso la voz de su teléfono o computadora. Lo que
   usted dice o escribe se usa solo durante la plática y luego se borra: {app} guarda solo la fecha, cuánto duró, una
-  señal experimental de cómo se sintió y si mencionó algún malestar (sí o no); nunca sus palabras ni su voz. Si más
-  adelante se usa un servicio externo de conversación, recibiría un número de identificación sin su nombre y el texto
-  de cada turno con los nombres cambiados, y tendría que borrarlo en un máximo de 24 horas." Dice «no se guarda» (y no
-  «no se graba») porque la app sí graba mientras el botón dice «Escuchando».
-- «Qué pasa con lo que platica», párrafo de la IA (P16, propuesta para `/revisar-lenguaje`): el texto actual dice que
-  un servicio externo «tendría que borrarlo en un máximo de 24 horas». Eso solo se cumple con un contrato de cero
-  retención, que hoy no existe. Se cambia en P16 por una frase que diga qué sale y a quién, sin prometer plazos.
+  señal experimental de cómo se sintió y si mencionó algún malestar (sí o no); nunca sus palabras ni su voz. Cuando la
+  conversación con inteligencia artificial está activa, el texto de cada turno se envía a Anthropic (Claude) solo
+  para que yo pueda responderle, con los nombres cambiados y sin datos que le identifiquen. Si no está activa, le
+  respondo con frases preparadas." Dice «no se guarda» (y no «no se graba») porque la app sí graba mientras el
+  botón dice «Escuchando».
 - Avisos de la plática por voz y la tarjeta «La voz de {asistente}» (P15, aprobados el 26/11): están en `es-MX.ts` →
   `conversacion.microfono` y `ajustes.vozCochi`. Cubren el micrófono sin permiso, el micrófono que no abre, «No le
   escuché bien. ¿Me lo repite?», «La grabación fue muy larga. ¿Me lo dice en partes más cortas?», el servicio de voz

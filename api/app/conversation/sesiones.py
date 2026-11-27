@@ -35,7 +35,7 @@ from ..domain.intenciones import Intencion, es_confirmacion
 from ..domain.lexico_crisis import NivelCrisis, evaluar_turno
 from ..domain.reglas import Disparo, aplicar_disparo, evaluar_reglas
 from ..domain.revocacion import revocar_compartir
-from ..domain.seudonimos import Seudonimizado, contexto_familiares, reidentificar, seudonimizar
+from ..domain.seudonimos import Seudonimizado, contexto_familiares, ocultar_datos, reidentificar, seudonimizar
 from ..domain.vinculos import Decision, decidir
 from ..models import EventoTecnico, Sesion
 from ..models.enums import (
@@ -121,7 +121,8 @@ class _ContextoIA:
     historial: deque = field(default_factory=deque)
 
     def seudonimizar(self, texto: str) -> Seudonimizado:
-        return seudonimizar(texto, self.nombres, self.familiares)
+        """Lo que puede salir a Claude: sin correos, teléfonos ni direcciones, y con fichas en lugar de nombres."""
+        return seudonimizar(ocultar_datos(texto), self.nombres, self.familiares)
 
 
 @dataclass
@@ -224,7 +225,7 @@ class ServicioConversacion:
         familiares = repo.familiares_conocidos(db, ctx, ahora)
         ficha = repo.ficha_confirmada(db, estado.persona_id)
         try:
-            sistema = sistema_cochi(ficha, lambda t: seudonimizar(t, nombres, familiares).texto)
+            sistema = sistema_cochi(ficha, lambda t: seudonimizar(ocultar_datos(t), nombres, familiares).texto)
         except (OSError, ValueError):  # sin los prompts no hay IA en esta plática
             self.ia.contabilidad.respaldo("sin_prompts")
             return None

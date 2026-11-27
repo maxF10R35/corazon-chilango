@@ -132,7 +132,9 @@ Todo cambio de léxico, clasificador o prompt se vuelve a evaluar con el conjunt
 ## 7. Riesgos propios de la IA (declarar)
 Complacencia (validar el sentimiento, no la conclusión) · dependencia/efecto ELIZA (empujar a personas reales,
 no presentarse como humano) · alucinación (Cochi no conoce sesiones anteriores) · variabilidad (por eso en crisis
-hay textos fijos).
+hay textos fijos) · privacidad: con la IA prendida, los nombres de otras personas que la persona mencione
+(vecinos, amistades) sí salen a Claude; los de ella y su familia van como fichas, y los correos, teléfonos y
+direcciones sencillas se ocultan (P16). Sin contrato de cero retención con Anthropic, solo datos ficticios.
 
 ## 8. Voz (P15)
 
