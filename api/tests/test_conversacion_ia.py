@@ -235,3 +235,52 @@ def test_nada_de_la_platica_queda_en_la_base_ni_en_los_registros(bd, con_ia, cla
     volcado, registro = volcado_de_la_base(motor), normalizar(caplog.text)
     for marca in ("hortensia", "zanahorias moradas", "que comieron"):
         assert marca not in volcado and marca not in registro, marca
+
+
+# --- Decisión C del 26/11 (#36): una nueva sospecha de la IA en una plática sensibilizada sube a alta -----------------
+
+
+def _alertas_r4(bd) -> int:
+    return sum(1 for a in bd.exec(select(Alerta)).all() if a.regla.value == "R4")
+
+
+def test_36_la_segunda_sospecha_de_haiku_en_una_platica_sensibilizada_activa_el_protocolo(bd, con_ia, claude):
+    claude.clasificacion = clasificacion(senal="tristeza", posible_crisis=True)
+    antes = _alertas_r4(bd)
+    sesion_id = con_ia.iniciar(bd, FRANK).sesion_id
+    primera = con_ia.turno(bd, sesion_id, FRANK, "Ya me cansé de todo esto, la verdad.")
+    assert not primera.modo_crisis and GUION.texto("crisis.pregunta_ideas") in primera.respuesta  # sensibiliza y pregunta
+    segunda = con_ia.turno(bd, sesion_id, FRANK, "No sé, a veces pienso que ya no tiene caso seguir así.")
+    assert segunda.modo_crisis and segunda.nivel_crisis == "alta"
+    assert _alertas_r4(bd) == antes + 1
+    assert con_ia.ia.contabilidad.marcas["crisis_por_ia"] == 1
+
+
+def test_36_la_marca_crisis_de_cochi_en_una_platica_sensibilizada_tambien(bd, con_ia, claude):
+    claude.respuesta = "[CRISIS]"
+    sesion_id = con_ia.iniciar(bd, FRANK).sesion_id
+    assert not con_ia.turno(bd, sesion_id, FRANK, "Ya me cansé de todo esto.").modo_crisis  # sensibiliza
+    r = con_ia.turno(bd, sesion_id, FRANK, "A veces pienso que ya no tiene caso seguir así.")
+    assert r.modo_crisis and r.nivel_crisis == "alta"
+
+
+def test_36_una_sola_sospecha_sin_platica_sensibilizada_no_crea_aviso(bd, con_ia, claude):
+    claude.clasificacion = clasificacion(posible_crisis=True)
+    antes = _alertas_r4(bd)
+    _, (r,) = platicar(con_ia, bd, FRANK, "Ya me cansé de todo esto.")
+    assert not r.modo_crisis and _alertas_r4(bd) == antes
+
+
+def test_36_sin_sospecha_una_platica_sensibilizada_sigue_normal(bd, con_ia, claude):
+    claude.clasificacion = clasificacion(posible_crisis=True)
+    sesion_id = con_ia.iniciar(bd, FRANK).sesion_id
+    con_ia.turno(bd, sesion_id, FRANK, "Ya me cansé de todo esto.")
+    claude.clasificacion = clasificacion(posible_crisis=False)
+    r = con_ia.turno(bd, sesion_id, FRANK, "Hoy fui a caminar al parque.")
+    assert not r.modo_crisis
+
+
+def test_los_registros_del_sdk_no_bajan_de_advertencias():
+    """Con DEBUG, el SDK de Anthropic escribiría el cuerpo de cada pedido: el texto de la plática."""
+    assert logging.getLogger("anthropic").getEffectiveLevel() >= logging.WARNING
+    assert logging.getLogger("httpx").getEffectiveLevel() >= logging.WARNING

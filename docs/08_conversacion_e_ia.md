@@ -23,7 +23,8 @@ texto del turno (solo en memoria)
  │     → señal, confianza, subseñales, intención, familiar_mencionado, posible_crisis
  │     posible_crisis=true → sensibiliza el léxico el resto de la plática y activa la pregunta directa;
  │     no sube el nivel ni crea alerta (decisión del equipo, 24/11, tras la evaluación de P14: daba 2 a 4 falsas
- │     alarmas por cada 22 turnos tranquilos). El nivel solo lo decide la capa 1
+ │     alarmas por cada 22 turnos tranquilos). Excepción (decisión C, 26/11, #36): si la plática ya estaba
+ │     sensibilizada, una nueva posible_crisis o [CRISIS] sube a alta (nunca a inminente)
  │
  ├─ 3. Conversación (conversation/proveedor.py, interfaz ProveedorConversacion)
  │     demo: GuionDemo · con IA (P16): Claude Sonnet 5.5 en la plática libre (cochi_sistema.md); avisos,
@@ -52,6 +53,9 @@ salida después (la respuesta se convierte en voz en el mismo servicio). Ver §8
   - Si Cochi ofrece avisar a alguien por su cuenta (regla 5c), también contesta el guion.
 - **Sin cambio:** el léxico de crisis va primero, y en crisis solo hablan los textos aprobados. `[CRISIS]` y
   `posible_crisis` sensibilizan el léxico sin crear alerta (#30).
+- **Decisión C** (26/11, #36): si la plática ya estaba sensibilizada, una nueva «posible crisis» o `[CRISIS]` sube
+  a `alta` y sigue el protocolo de crisis (R4). Así se cubren frases indirectas que el léxico no reconoce, como «ya
+  no tiene caso seguir así». En la medición no dio avisos nuevos falsos. Sin IA no cambia nada.
 - **Pruebas con la API real:** tope total de US$3.50 hasta conseguir más créditos.
 - **Medido el 26/11** (`api/tests/eval/eval_cochi_ia.py`, 4 pláticas ficticias y 14 turnos):
   - Tiempo por turno, con Haiku y Sonnet en paralelo: mediana de 2.3 s y máximo de 5.4 s. Costo: US$0.037.

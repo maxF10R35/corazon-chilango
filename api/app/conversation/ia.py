@@ -8,6 +8,7 @@ La IA conversa; las reglas deciden. Este módulo solo habla con Claude y cuenta 
   tokens, costo, motivos de respaldo, tiempos) y vive en memoria; la mostrará la pantalla de administración (P17).
 """
 
+import logging
 import re
 import threading
 import time
@@ -28,6 +29,10 @@ PRECIOS = {
     "claude-haiku-5-5": (0.10, 0.125, 0.01, 0.50),
     "claude-opus-5-5": (4.00, 5.00, 0.20, 20.00),
 }
+# PRIVACIDAD: con DEBUG, el SDK escribe el cuerpo de cada pedido (con el texto de la plática). Se deja en advertencias.
+for _registro in ("anthropic", "httpx"):
+    logging.getLogger(_registro).setLevel(logging.WARNING)
+
 ESFUERZO = "low"  # conversación y clasificación: la espera importa más que razonar a fondo
 MAX_TOKENS = 4000
 MAX_CARACTERES = 500  # ⚙ una respuesta más larga no se lee bien en voz alta: contesta el guion

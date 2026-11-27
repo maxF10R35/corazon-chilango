@@ -237,6 +237,7 @@ class ServicioConversacion:
         ahora, config = clock.ahora(), cargar_config()
         ctx = repo.cargar_contexto(db, estado.persona_id)
         seud = estado.ia.seudonimizar(texto) if estado.ia is not None else None
+        sensibilizada_antes = estado.sensibilizada
 
         # Capa 1: crisis, siempre y antes de clasificar (regla 5).
         crisis_turno = evaluar_turno(texto, estado.nivel_crisis, estado.sensibilizada)
@@ -257,11 +258,18 @@ class ServicioConversacion:
             resultado = self._clasificar_con_ia(estado, seud, resultado)
         self._registrar_turno(estado, crisis_turno.sensibiliza, resultado)
 
-        # El nivel lo decide solo la capa 1. La «posible crisis» del clasificador con IA no lo sube: sensibiliza el
-        # léxico el resto de la plática y activa la pregunta directa (decisión del equipo, 24/11, docs/08 §2).
+        # El nivel lo decide la capa 1. La «posible crisis» del clasificador con IA (y la marca [CRISIS] de Cochi)
+        # sensibiliza el léxico el resto de la plática y activa la pregunta directa (decisión del equipo, 24/11). Si la
+        # plática ya estaba sensibilizada, una nueva sospecha de la IA sube a alta (decisión C del 26/11, #36);
+        # nunca a inminente y nunca baja el nivel.
         nivel = crisis_turno.nivel
         if nivel.orden < estado.nivel_crisis.orden:
             nivel = estado.nivel_crisis  # nunca baja dentro de la sesión
+        if nivel == NivelCrisis.NINGUNO and sensibilizada_antes:
+            sospecha, cochi_ia = self._sospecha_ia(resultado, cochi_ia)
+            if sospecha:
+                nivel = NivelCrisis.ALTA
+                self.ia.contabilidad.marca("crisis_por_ia")
 
         if nivel != NivelCrisis.NINGUNO:
             texto_respuesta = self._turno_en_crisis(db, ctx, estado, nivel, crisis_turno, resultado)
@@ -452,6 +460,23 @@ class ServicioConversacion:
         if uso_tema:
             estado.indice_tema += 1
         return RespuestaTurno(texto, False, NivelCrisis.NINGUNO.value)
+
+    def _sospecha_ia(self, resultado: ResultadoTurno | None, futuro: Future | None) -> tuple[bool, Future | None]:
+        """¿La IA ve una posible crisis en este turno? Haiku lo dice en la clasificación; Cochi, con [CRISIS]. La
+        respuesta de Cochi ya venía en camino: se espera aquí. Si se agota el tiempo, contesta el guion."""
+        if resultado is not None and resultado.posible_crisis:
+            return True, futuro
+        if futuro is None:
+            return False, None
+        try:
+            crudo = futuro.result(timeout=get_settings().ia_espera_cochi_s + 1)
+        except EsperaAgotada:
+            self.ia.contabilidad.respaldo("cochi_tiempo")
+            return False, None
+        if crudo is not None and MARCA_CRISIS in crudo:
+            self.ia.contabilidad.marca("marca_crisis")
+            return True, futuro
+        return False, futuro
 
     def _respuesta_ia(self, estado: EstadoSesion, futuro: Future, seud: Seudonimizado) -> str | None:
         """La respuesta de Cochi con IA ya con nombres, o None para que conteste el guion."""

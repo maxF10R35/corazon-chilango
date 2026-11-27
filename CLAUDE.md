@@ -77,9 +77,11 @@ corazon-chilango/
    con motivo, y queda registrado quién y cuándo.
 5. **La regla "dice algo que preocupa" (R4) NO depende del clasificador**: usa el léxico determinista
    con patrones de `data/seed/lexico_crisis.json`, en cada turno, antes de clasificar. Dos niveles: `alta`
-   (nivel 3) e `inminente` (nivel 4). El clasificador (o un LLM) nunca anula ni sube el nivel: su «posible crisis»
+   (nivel 3) e `inminente` (nivel 4). El clasificador (o un LLM) nunca anula el nivel: su «posible crisis»
    sensibiliza el léxico el resto de la plática y activa la pregunta directa (decisión del equipo, 24/11). La
-   marca `[CRISIS]` de Cochi con IA recibe el mismo trato (25/11).
+   marca `[CRISIS]` de Cochi con IA recibe el mismo trato (25/11). Única forma en que la IA sube el nivel (decisión
+   C, 26/11, #36): si la plática ya estaba sensibilizada, una nueva «posible crisis» o `[CRISIS]` sube a `alta`
+   (nunca a `inminente`).
    Una retractación no cancela el aviso.
 5b. **La IA conversa, las reglas deciden** (`docs/08`). En modo crisis Cochi usa solo textos de
    `conversacion_guion.json → crisis`; nunca pregunta por métodos, nunca da información sobre métodos,
