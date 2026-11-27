@@ -195,7 +195,7 @@ export const copy = {
     notaPerfil: 'Podrá cambiar de perfil o activar el alto contraste en cualquier momento.',
     panelDemo: 'Panel de demo',
     panelDemoAyuda: 'Herramientas de la demostración: reloj simulado, bitácora y cambio rápido de usuario',
-    /** P17: en la app instalada, a qué computadora se conecta. Propuestos para /revisar-lenguaje. */
+    /** P17: en la app instalada, a qué computadora se conecta. Aprobados el 26/11. */
     servidor: {
       boton: 'Servidor',
       botonEtiqueta: 'Servidor: {url}',
@@ -831,7 +831,7 @@ export const copy = {
     familiarCorreoEjemplo: 'nombre@ejemplo.com',
     familiarAyuda:
       'En la demostración use un teléfono como +52 55 0000 0441 y un correo que termine en @ejemplo.com.',
-    /** #38 (P17): qué le falta a cada dato del familiar. Propuestos para /revisar-lenguaje. */
+    /** #38 (P17): qué le falta a cada dato del familiar. Aprobados el 26/11. */
     familiarErrores: {
       nombre_pila: 'Escriba el nombre.',
       parentesco: 'Escriba el parentesco, por ejemplo: hija.',

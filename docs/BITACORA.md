@@ -926,3 +926,51 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   `/cerrar-fase`. El equipo aprobó el plan y las frases, propuso la paráfrasis y eligió la decisión C, probó en su
   celular y aprobó los textos. Claude escribió la integración con Claude, las pruebas y las mediciones (gasto dentro
   del tope) y actualizó los documentos.
+
+### 2026-11-26 · Fase 17 · APK instalable en la red local y error #38 (P17)
+- **Hecho**:
+  - **A · Documentos** (`c3808ed`): prompt de P17, numeración nueva de las fases (P17 APK, P18 administración, P19
+    rediseño y preguntas de crisis graduales, P20 cuentas reales y modo real) y `docs/INSTALAR_APK.md`.
+  - **B · App para Android** (`98f6ec5`):
+    - Paquete `mx.corazonchilango.app`, versión 0.1.0, HTTP en la red local y permisos contenidos: sin
+      almacenamiento, ventanas flotantes ni reproducción en segundo plano.
+    - Pantalla «Servidor» en la entrada: se escribe la dirección de la computadora, se prueba y se guarda en el
+      teléfono. Es lo único que la app guarda.
+    - #38: el formulario del familiar dice debajo de cada campo qué revisar, y un 422 dice qué datos fallaron.
+  - **C · Compilar** (`a640904`): `tools/compilar_apk.sh` corre del lado de Windows. Copia la app a `C:\cca`, genera
+    el proyecto de Android y compila con Gradle (2 GB, solo arm64). El APK pesa 28 MB.
+  - **D · Servidor** (`b8dcfe9`): API y voz con compose. La regla «Docker Desktop Backend» ya dejaba pasar el puerto
+    8000, también en redes públicas; el riesgo quedó documentado. El APK se descarga por la red.
+  - **E · Prueba en el teléfono** (Android 16, 26/11):
+    - Se corrigió que la voz de Cochi dejara de oírse después de grabar.
+    - Después, el equipo probó la plática por voz, las dos voces, Cochi con IA, el botón de crisis, el SOS y un
+      recorrido general de las funciones principales, sin fallas.
+    - La lista de verificación quedó en `docs/INSTALAR_APK.md` («Qué probar»).
+- **Decisiones**:
+  - **CMake 3.31.6 en el SDK de Android.** El 3.22.1 de fábrica trae un ninja que falla con rutas de más de 260
+    caracteres.
+  - **Solo arm64**, para que la compilación sea más corta y el APK más chico.
+  - **En Android la grabadora ya no cambia el modo de audio** (`setAudioModeAsync`). Ese cambio solo se necesita en
+    iPhone, y en Android dejaba sin sonido la voz de Cochi.
+- **Revisión de la API después de la prueba con IA**:
+  - 450 peticiones, sin errores del servidor ni fallas de Claude.
+  - Solo un turno por voz rechazado: una grabación sin voz.
+  - El registro no contiene texto de la plática.
+  - Las respuestas que caen al guion y el gasto solo viven en la memoria de la API; los mostrará la pantalla de
+    administración (P18).
+- **Errores míos**: el modo de audio en Android, que no se vio en las pruebas con jest ni en el navegador. Solo salió
+  en el teléfono. Desde ahora, cada cambio de audio nativo se prueba en el APK.
+- **Decisiones pendientes**:
+  - Que la persona sepa si la IA está prendida (pasa a P18, con los interruptores de administración).
+  - #37, #39 y #40, para P19.
+  - #29 y #1, sin cambios.
+- **Pruebas**:
+  - `pytest`: 755 pasan (1 saltada, 7 xfail). Servicio de voz: 24 pasan (5 saltadas, con el modelo real).
+  - `jest`: 277. `tsc` y `expo-doctor` (20/20) sin problemas.
+  - `check_lenguaje`: 0 errores y 0 advertencias. `/revisar-lenguaje`: textos nuevos sin hallazgos, aprobados por el equipo.
+  - `/verificar-privacidad`: sin hallazgos. AsyncStorage solo guarda la dirección del servidor; la grabación nativa
+    es en memoria (no usa `startFileRecording`) y la reproducción no guarda caché en disco.
+- **Uso de IA**: Claude Code con `prompts/P17_apk_red_local.md`, `/revisar-lenguaje`, `/verificar-privacidad` y
+  `/cerrar-fase`. El equipo aprobó el plan, liberó espacio, instaló el APK, probó en su teléfono y reportó la falla
+  de la voz. Claude escribió la configuración de Android, la pantalla «Servidor», el arreglo del #38, el script de
+  compilación y los documentos, encontró la causa de la falla de la voz en el código de expo-audio y la corrigió.

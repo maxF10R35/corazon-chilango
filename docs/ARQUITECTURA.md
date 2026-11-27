@@ -119,6 +119,10 @@ sequenceDiagram
 
 - **Prototipo** (hoy): la API corre en un contenedor (`compose.yaml`) con SQLite; la app, en el navegador
   (`npx expo start --web`) o en Expo Go. Para compartir la demo se usó un túnel temporal hacia una copia aislada.
+- **APK en la red local** (P17): la app instalada en un teléfono Android se conecta por Wi-Fi a la API y al servicio
+  de voz de la computadora del equipo. La dirección se escribe en «Servidor» y se guarda en el teléfono (es lo único
+  que guarda). Se compila en Windows con `tools/compilar_apk.sh`; guía en `docs/INSTALAR_APK.md`. Sigue siendo la
+  demo: usuarios de prueba, HTTP sin cifrar y solo en una red de confianza.
 - **Pruebas en pantalla**: perfil `e2e` de `compose.yaml` con una API aislada y Playwright en su imagen oficial
   (`./e2e/correr.sh`).
 - **Producción propuesta**: ver `docs/06` §C.2 (API como PaaS, PostgreSQL gestionado con cifrado en reposo,
@@ -150,7 +154,8 @@ sequenceDiagram
 | Despliegue en la nube, PostgreSQL, cifrado en reposo | **Futuro** | Propuesta en `docs/06` §C.2 | — |
 | Notificaciones push | **Futuro** | Fuera del alcance del prototipo | `docs/07` (fuera de alcance) |
 | Autenticación y correo reales | **Futuro** | En el prototipo son simulados (ver arriba); no hay diseño detallado todavía | — |
-| App instalable desde las tiendas | **Futuro** | Hoy corre en el navegador o en Expo Go | `docs/06` §C.2 (producción propuesta) |
+| App instalable en Android, red local (P17) | **Implementado** | APK de la demo (arm64) contra la computadora del equipo por Wi-Fi; dirección del servidor configurable sin recompilar. Probado en Android 16 el 26/11 | `tools/compilar_apk.sh`, `app/app.config.ts`, `screens/entrada/Servidor.tsx`, `docs/INSTALAR_APK.md` |
+| App en las tiendas, firmada para producción | **Futuro** | Hoy el APK es de prueba y se instala a mano | `docs/06` §C.2 (producción propuesta) |
 | Ubicación, SIPC-AM, DSS | **Futuro** | Fuera del alcance (`docs/07`) | — |
 
 ## 5. Decisiones de arquitectura

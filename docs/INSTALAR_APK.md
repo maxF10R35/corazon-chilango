@@ -115,7 +115,7 @@ el teléfono, abra en su navegador `http://192.168.1.50:8000/health` (con su nú
 2. **Permitir la instalación.** Al abrir el archivo, Android pide permiso para «instalar apps desconocidas»; acéptelo
    para esa app (el explorador de archivos o el navegador).
 3. **Conectar con el servidor.** Abra Corazón Chilango. En la pantalla de entrada toque «Servidor», escriba
-   `http://192.168.1.50:8000` (con su dirección) y toque «Probar conexión». La app guarda esa dirección; si la IP de
+   `http://192.168.1.50:8000` (con su dirección) y toque «Probar y guardar». La app guarda esa dirección; si la IP de
    la computadora cambia, se escribe de nuevo sin reinstalar.
 4. **Entrar.** Elija un usuario de prueba, como en la demo.
 
@@ -135,8 +135,27 @@ Y en WSL: `docker compose stop voz` (y `docker compose stop api` si ya no la usa
 | No aparece «Toque y hable» | El servicio de voz está apagado: levántelo (paso 2). Mientras tanto se puede escribir |
 | Cochi habla con una voz robótica | Sin el servicio de voz, Cochi usa la voz del teléfono. Con el servicio prendido, use la voz de Kokoro |
 | El micrófono no graba | Permiso del micrófono en Ajustes de Android → Apps → Corazón Chilango → Permisos |
+| Cochi no se oye | Suba el volumen de **multimedia** (no el del timbre). Si dejó de oírse después de grabar, revise que el APK sea del 26/11 o más reciente (vea «Arreglo del 26/11») |
+| Cochi contesta con el guion aunque la IA esté prendida | La API lee `api/.env` solo al arrancar: después de cambiar `COCHI_IA`, `docker compose restart api` (no borra los datos) |
 
 ## Qué probar
 
-> Se completa en el paso E de P17 con la lista de verificación: escenarios 1 a 5, plática por voz, voz de Cochi,
-> SOS y botón de crisis.
+Lista para revisar el APK después de instalarlo o de compilar uno nuevo. La última columna es la prueba del equipo
+del 26/11, en un teléfono con Android 16 y la computadora del equipo por Wi-Fi.
+
+| # | Qué hacer | Qué debe pasar | 26/11 |
+|---|-----------|----------------|-------|
+| 1 | Entrada → «Servidor» → escribir la dirección → «Probar y guardar» | Dice que se conectó. Al cerrar y abrir la app, la dirección sigue ahí | Funcionó |
+| 2 | Entrar como persona mayor e iniciar una plática | Cochi saluda por voz | Funcionó |
+| 3 | «Toque y hable», decir una frase y callarse | La grabación termina sola a los 4.5 s de silencio y aparece lo que dijo | Funcionó |
+| 4 | Repetir el paso 3 varias veces | Cochi se sigue oyendo después de cada grabación | Funcionó (después del arreglo, ver abajo) |
+| 5 | Ajustes → voz de Cochi → cambiar entre dora y alex | La siguiente respuesta suena con la voz elegida | Funcionó |
+| 6 | Con `COCHI_IA=true` en `api/.env` (y la API reiniciada), platicar | Respuestas más naturales; si la IA tarda, contesta el guion | Funcionó |
+| 7 | Decir una frase de crisis | Cochi pasa a los textos de crisis y el botón de la Línea de la Vida queda fijo | Funcionó |
+| 8 | Tocar SOS | Se abre el marcador del teléfono con 911, sin llamar solo | Funcionó |
+| 9 | Escenarios 1 a 5 de `docs/05_guion_demo.md`, entrando como familiar, persona mayor y Coordinación | Lo mismo que en la demo del navegador | Funcionó, en un recorrido general |
+| 10 | Configuración inicial de un usuario nuevo → agregar un familiar con un dato mal | Debajo del campo dice qué revisar (#38) | Funcionó |
+
+**Arreglo del 26/11.** En la primera prueba, la voz de Cochi se oyó al principio y después dejó de oírse, aunque la
+computadora sí mandaba cada audio. La causa: la grabadora cambiaba el modo de audio del teléfono antes y después de
+grabar, y en Android eso le quitaba el sonido a la app. Ahora solo lo hace en iPhone, donde sí hace falta.

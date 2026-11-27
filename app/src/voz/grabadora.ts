@@ -5,12 +5,17 @@
  */
 import { setAudioModeAsync, useAudioStream } from 'expo-audio';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 
 import type { AlTerminar, Grabadora } from './grabacion';
 import { AJUSTES_GRABACION, crearDetectorDeSilencio, type DetectorDeSilencio } from './silencio';
 import { armarWav, nivelDb } from './wav';
 
 const TASA = 16_000; // la que usa Whisper: menos datos que mandar
+// Solo iOS necesita cambiar la sesión de audio para grabar. En Android, setAudioModeAsync cambia el modo de audio
+// del teléfono y fuerza el altavoz con una función obsoleta; en la prueba del APK (P17, Android 16) la voz de Cochi
+// dejó de oírse después de usar el micrófono. AudioRecord no lo necesita.
+const CAMBIA_SESION_DE_AUDIO = Platform.OS === 'ios';
 
 export function useGrabadora(alTerminar: AlTerminar): Grabadora {
   const [grabando, setGrabando] = useState(false);
@@ -46,7 +51,7 @@ export function useGrabadora(alTerminar: AlTerminar): Grabadora {
       } catch {
         // ya estaba cerrado
       }
-      void setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
+      if (CAMBIA_SESION_DE_AUDIO) void setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
       const capturado = pedazos.current;
       pedazos.current = [];
       if (!entregar) return;
@@ -61,7 +66,7 @@ export function useGrabadora(alTerminar: AlTerminar): Grabadora {
     if (grabandoRef.current) return;
     pedazos.current = [];
     detector.current = crearDetectorDeSilencio();
-    await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+    if (CAMBIA_SESION_DE_AUDIO) await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     grabandoRef.current = true; // antes de start(): los primeros pedazos llegan enseguida
     try {
       await stream.start();
