@@ -974,3 +974,44 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   `/cerrar-fase`. El equipo aprobó el plan, liberó espacio, instaló el APK, probó en su teléfono y reportó la falla
   de la voz. Claude escribió la configuración de Android, la pantalla «Servidor», el arreglo del #38, el script de
   compilación y los documentos, encontró la causa de la falla de la voz en el código de expo-audio y la corrigió.
+
+### 2026-11-26 · Fuera de fase · Documentos de entrega: funcionamiento lógico y respuestas a la retroalimentación
+- **Hecho**:
+  - **«Funcionamiento lógico de Corazón Chilango»** (PDF de 14 páginas y Word): la plática de punta a punta, las
+    cuatro capas, los momentos difíciles, las señales, el sistema de alertas (reglas, niveles, 8 estados, plazos y
+    escalamiento), consentimientos, contactos, privacidad y permisos. Lleva 11 diagramas y una página con tres
+    capturas de la app.
+  - **«Respuestas y decisiones de la etapa final»** (PDF de 7 páginas y Word): las tres preguntas escritas de la
+    retroalimentación y las cuatro decisiones (metodología, infraestructura con costos, implementación y modelo).
+  - **Formato**: sin numeración, porque se integran con otro documento. Los dos tienen índice con enlaces, marcadores
+    y enlaces entre secciones. El Word tiene el texto y las tablas editables.
+  - Quedaron en `entregas/` (fuera de git), con su armado en `entregas/construir/` (ver su `LEEME.md`).
+  - Las capturas salen de `e2e/capturas/entrega.spec.ts`, contra la API aislada de pruebas.
+  - `docs/06` §B y §C quedaron actualizados como fuente de las respuestas, junto con `docs/01` §7, `docs/02` §3,
+    ARQUITECTURA §3, el backlog (P20) y DECISIONES_PENDIENTES (#14, #15, #32 y dos filas resueltas).
+- **Decisiones del equipo (26/11)**:
+  - **Fallecimiento**: la persona elige en la configuración inicial borrar su historial (por omisión) o dejar un
+    resumen a un familiar. El familiar tiene «Resumen por fallecimiento», habilitado solo después de una semana sin
+    platicar. Se construye en P20.
+  - **Voz en producción**: local con la GPU del equipo al inicio y después una máquina con GPU en la nube (IaaS), por
+    privacidad. Claude, como SaaS, solo con un contrato de cero retención.
+  - El documento lleva tres capturas y no se pone numeración.
+- **Decisiones pendientes** (propuestas que completan la del equipo, a confirmar):
+  - Que Coordinación verifique el acta sin guardar copia.
+  - Que la opción no se habilite con «Pausa / estoy de viaje» activa.
+  - Qué lleva el resumen: señal por semana y continuidad.
+  - Los plazos de 30 días y 12 meses, con asesoría legal (#14).
+- **Fuentes verificadas el 26/11**:
+  - La LFPDPPP vigente se publicó en el DOF el 20/03/2025 y pide consentimiento expreso y por escrito para datos
+    sensibles.
+  - AWS, Google Cloud y Azure operan regiones en Querétaro.
+  - La cuenta de Google Play cuesta US$25, una sola vez.
+- **Pruebas**:
+  - `check_lenguaje` sobre el texto de los dos documentos: 0 errores. Quedan dos avisos que son falsos positivos:
+    «estable» habla de requisitos y «riesgo» va dentro de la pregunta del docente, citada.
+  - Páginas, enlaces y marcadores revisados en los PDF.
+  - El Word se revisó convirtiéndolo con LibreOffice (14 y 7 páginas).
+- **Uso de IA**: Claude Code propuso el plan, que el equipo aprobó con cambios (la opción del familiar, la tabla de
+  costos y la página de capturas). Escribió el contenido a partir de `docs/` y del código, armó los diagramas y el
+  proceso que genera el PDF y el Word, y verificó las cifras contra `config_reglas.json` y las mediciones de P13 a
+  P16.

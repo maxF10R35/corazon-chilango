@@ -135,6 +135,7 @@ ficticios.
 | Sesión, alerta, acciones | 12 meses desde el cierre |
 | Historial de consentimientos | 12 meses |
 | Medicamentos | Hasta que la persona los elimine |
+| Si la persona fallece (equipo, 26/11) | Señales, ficha, medicamentos y contactos: 30 días después de verificar el acta (antes, el resumen si ella lo eligió). Bitácora mínima sin contenido emocional: 12 meses. No se guarda copia del acta (`docs/06` §B.2) 🔎 |
 
 ## 4. Cambios respecto al diseño inicial
 

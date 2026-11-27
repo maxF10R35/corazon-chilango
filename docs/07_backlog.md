@@ -22,7 +22,7 @@
 | v4 | P17 | APK instalable en la red local (y el error #38 al agregar un familiar) | El APK instalado platica por voz con Cochi contra la computadora por Wi-Fi; escenarios 1–5 desde el teléfono; la dirección del servidor se cambia sin recompilar |
 | v4 | P18 | Pantalla de administración: estado, interruptores, usuarios, uso y conteos | Solo el rol Administración entra; apagar la IA desde ahí cambia la siguiente plática; ninguna cifra lleva texto de pláticas |
 | v4 | P19 | Rediseño y preguntas de crisis graduales: persona mayor más simple, familiar más moderno, panel del familiar con al menos 3 gráficas interactivas y la descripción de eventos (#37, #39, #40) | Por definir en su plan (las preguntas de crisis, con especialistas) |
-| v4 | P20 | Cuentas reales y modo real: registro de la persona y sus familiares, contraseña o PIN, sesión guardada, hora real con revisión periódica de plazos, sin Panel de demo, respaldos y avisos a la familia | Por definir en su plan; antes de cualquier persona real: aviso de privacidad y la IA apagada o con contrato de cero retención |
+| v4 | P20 | Cuentas reales y modo real: registro de la persona y sus familiares, contraseña o PIN, sesión guardada, hora real con revisión periódica de plazos, sin Panel de demo, respaldos, avisos a la familia y baja por fallecimiento (`docs/06` §B.2) | Por definir en su plan; antes de cualquier persona real: aviso de privacidad y la IA apagada o con contrato de cero retención |
 
 **Fuera de alcance** (anotar en "Futuro"): notificaciones push, despliegue en nube, integración SIPC-AM, DSS,
 ubicación/actividades cercanas. (El modelo de lenguaje y el reconocimiento de voz entraron con P14 y P15.)

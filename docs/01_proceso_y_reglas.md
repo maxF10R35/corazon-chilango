@@ -238,8 +238,11 @@ alerta abierta R1, R2, R3 o R5 ──(la persona revoca compartir_familiar)─�
   exige que Cochi explique la consecuencia ("si un día me dice que no quiere vivir, no podré avisar a nadie") y una
   segunda confirmación.
 - Vigencia: un consentimiento está vigente si fue otorgado, no fue revocado y `vence_en` es posterior al reloj.
-- Fallecimiento (propuesta, ver `06_decisiones_etapa_final.md`): se trata como baja de cuenta;
-  alertas abiertas → `Cerrada por revocación` con motivo "baja de la cuenta".
+- Fallecimiento (decisión del equipo del 26/11, sin construir; detalle en `06_decisiones_etapa_final.md` §B.2): en la
+  configuración inicial la persona elige borrar su historial (por omisión) o dejar un resumen a un familiar. El
+  familiar autorizado puede pedir «Resumen por fallecimiento» solo después de 7 días sin platicar; con el acta
+  verificada por Coordinación se trata como baja de cuenta: alertas abiertas → `Cerrada por revocación` con motivo
+  "baja de la cuenta".
 
 ## 8. Taxonomía emocional del MVP (a validar con especialistas)
 

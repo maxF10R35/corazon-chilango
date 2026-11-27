@@ -125,8 +125,9 @@ sequenceDiagram
   demo: usuarios de prueba, HTTP sin cifrar y solo en una red de confianza.
 - **Pruebas en pantalla**: perfil `e2e` de `compose.yaml` con una API aislada y Playwright en su imagen oficial
   (`./e2e/correr.sh`).
-- **Producción propuesta**: ver `docs/06` §C.2 (API como PaaS, PostgreSQL gestionado con cifrado en reposo,
-  proveedores externos con retención cero). No se ha implementado.
+- **Producción propuesta**: ver `docs/06` §C.2 (API como PaaS en una región de México, PostgreSQL gestionado con
+  cifrado en reposo, servicio de voz en una máquina con GPU propia (IaaS), Claude solo con contrato de cero
+  retención). No se ha implementado.
 
 ## 4. Implementado / Simulado / Futuro
 
