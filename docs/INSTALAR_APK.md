@@ -22,16 +22,39 @@ de prueba, hay Panel de demo y el reloj es simulado. Las cuentas reales y la hor
 
 ## 1. Compilar el APK
 
-> Se completa en el paso C de P17, con el script que compila.
+Desde la raíz del proyecto, en WSL:
 
-Gradle no puede usar el Java ni el SDK de Windows desde dentro de WSL, así que el script hace todo del lado de
-Windows:
-1. Copia la carpeta `app/` a un lugar fuera de WSL, sin `node_modules`.
-2. Instala las dependencias.
-3. Genera el proyecto de Android (`expo prebuild`).
-4. Compila con Gradle.
+```bash
+./tools/compilar_apk.sh                  # el servidor por omisión es la IP Wi-Fi de esta computadora
+./tools/compilar_apk.sh http://IP:8000   # u otra dirección (igual se cambia después en la app)
+```
 
-El resultado es un archivo `.apk` que se instala directo en el teléfono, sin tienda.
+El APK queda en `entregas/corazon-chilango-<fecha>.apk` (unos 28 MB, fuera de git). La primera vez tarda unos
+7 minutos, porque Gradle descarga lo que necesita; las siguientes, unos 4 minutos.
+
+**Qué hace.** Gradle no puede usar el Java ni el SDK de Windows desde dentro de WSL, así que el script corre del lado
+de Windows (`tools/compilar_apk.ps1`, solo para esa ejecución, con `-ExecutionPolicy Bypass`):
+1. Revisa que haya al menos 15 GB libres en C:.
+2. Copia `app/` a `C:\cca`, sin `node_modules`. La carpeta es corta a propósito: las rutas de C++ de React Native
+   pasan de 260 caracteres.
+3. Instala las dependencias, solo si cambiaron.
+4. Genera el proyecto de Android (`expo prebuild`).
+5. Compila con Gradle, con la memoria contenida (2 GB) porque Windows comparte la RAM con WSL y Docker. Compila
+   solo para arm64, la arquitectura de los teléfonos actuales.
+
+**Requisito que no trae Android Studio de fábrica: CMake 3.31.6.** El CMake 3.22.1 que viene con el SDK usa una
+versión de ninja que falla con rutas de más de 260 caracteres, aunque Windows las tenga activadas. Se instala una
+vez, desde Android Studio (SDK Manager → SDK Tools → CMake 3.31.6) o en PowerShell:
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat" --install "cmake/3.31.6"
+```
+
+**Java.** Compiló con el Java 25 que trae Android Studio (26/11). Si una versión futura de React Native pide otro,
+Gradle lo dice al empezar.
+
+**Permisos del APK.** Internet, micrófono, ajustes de audio, vibración, estado de la red y mantener la pantalla
+activa. No pide almacenamiento, ventanas flotantes ni servicios en segundo plano.
 
 ## 2. Levantar el servidor en la computadora
 

@@ -40,7 +40,9 @@ const config: ExpoConfig = {
     'expo-asset',
     'expo-font',
     // P15: micrófono para la plática por voz (Android: RECORD_AUDIO; iOS: el texto de la pregunta del sistema).
-    ['expo-audio', { microphonePermission: copy.conversacion.microfono.permisoSistema }],
+    // Sin reproducción en segundo plano: Cochi solo habla con la app abierta (evita los permisos de servicio en
+    // primer plano que expo-audio agrega por omisión).
+    ['expo-audio', { microphonePermission: copy.conversacion.microfono.permisoSistema, enableBackgroundPlayback: false }],
     // P17: en la red local la API va por HTTP sin cifrar; Android lo bloquea si no se permite (solo datos ficticios).
     ['expo-build-properties', { android: { usesCleartextTraffic: true } }],
   ],
