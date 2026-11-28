@@ -17,7 +17,8 @@ Disparador: el clasificador devuelve `familiar_mencionado` (nombre, apodo y/o pa
 | E | Mención sin intención de contacto ("Salvador vino ayer") | Solo conversa | — |
 
 ## 2. Alta de un familiar (formulario en la interfaz del familiar principal, o caso C por voz)
-Campos: nombre, parentesco, teléfono, **correo**, **apodos** (lista). El contacto nuevo entra **al final de la
+Campos: nombre, parentesco, teléfono (**10 dígitos, sin espacios**; se guarda como `+52 55 0000 0441`, P20),
+**correo**, **apodos** (lista). El contacto nuevo entra **al final de la
 jerarquía** (`orden` siguiente; `01` §4).
 1. Se crea el `Familiar` y el `Vinculo` en el grafo de la persona con estado `invitado`.
 2. Se genera un **enlace de activación de un solo uso con caducidad** ⚙ (72 h) enviado al correo; el familiar crea
@@ -44,6 +45,14 @@ Ciclo de cada rasgo (`RasgoFicha.estado`): `propuesto` (por IA en la primera ses
 por el formulario inicial) → `editado` (familiar principal en su pantalla, opcional) → `confirmado` (la persona por
 voz: "Su hijo comenta que a usted le gusta que le hablen derecho, ¿es así?") | `rechazado`.
 Solo los `confirmados` llegan al prompt de Cochi. La persona puede ver y borrar cualquier rasgo.
+
+Agregar rasgos (P20, #44):
+- **La persona** escribe uno en "Así me gusta platicar" → `confirmado` con origen `formulario` (lo escribió ella).
+- **El familiar principal** propone uno nuevo en su pantalla de la ficha → `propuesto` con origen `familiar`; solo
+  llega a Cochi cuando la persona lo confirma (regla 5c).
+- "Cómo le llamo" y "Cómo le hablo" tienen un solo valor: el nuevo reemplaza al anterior. Los demás campos se acumulan.
+- Hasta 200 caracteres. Antes de llegar a Claude pasan por el mismo seudonimizador que los demás rasgos (nombres por
+  fichas; teléfonos y correos fuera).
 
 Límites: la ficha ajusta tono, temas, interpretación de mexicanismos/apodos y puede bajar un nivel la confianza de
 `tristeza` cuando habla de dolor si es "habitual". **Nunca** modifica R1, R4 ni un aviso ya disparado. La IA no

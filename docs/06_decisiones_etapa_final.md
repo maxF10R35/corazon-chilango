@@ -64,7 +64,7 @@ Salvaguardas **propuestas** para el piloto 🔎:
 
 **2. ¿Qué pasa con el historial si la persona mayor fallece? ¿Quién lo conserva y por cuánto tiempo?**
 
-Decisión del equipo (26/11), todavía no construida (P20):
+Decisión del equipo (26/11), todavía no construida (P21):
 - **Lo decide la persona en vida**: en la configuración inicial elige si su historial se **borra** (opción por
   omisión) o si se entrega un **resumen** de su tendencia a un familiar que ella designa; puede cambiarlo en Ajustes.
 - **«Resumen por fallecimiento»** en la interfaz del familiar autorizado: se habilita solo **después de 7 días sin

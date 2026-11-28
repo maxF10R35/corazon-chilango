@@ -71,10 +71,13 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
    vibración suave **una sola vez** al aparecer; Cochi lo menciona por voz. Al tocarlo abre el marcador con la Línea
    de la Vida (800 911 2000). "Terminar plática" se oculta mientras dure el modo crisis.
 6. **Ajustes** — "Dejar de compartir" y los permisos activos (desde P19), **"Mis medicamentos"** (P19: agregar con
-   nombre y hora, sin dosis; cambiar la hora; quitar; confirmar o rechazar lo que propone su familiar principal; a la
+   nombre y hora, sin dosis; desde P20 la hora se escribe a mano, con «− 1 hora», «+ 1 hora», «− 15 min» y
+   «+ 15 min» debajo, las dos opciones a la vista (#41); cambiar la hora; quitar; confirmar o rechazar lo que propone su familiar principal; a la
    hora de cada uno, un aviso en el teléfono), permisos, mis familiares (en orden de jerarquía) y solicitudes (sin botón "Agregar" si ya tiene
    familiares; en su lugar "Pedir a {principal} que agregue a alguien"), pausa/viaje, "Mis señales" con "No era así",
-   "Así me gusta platicar" (rasgos confirmados, con borrar), borrar historial. Con la voz del servidor (P15),
+   "Así me gusta platicar" (rasgos confirmados, con borrar; desde P20, "Agregar algo": elige qué quiere contar, un
+   botón grande por campo, y lo escribe; «Cómo le hablo» con dos botones, "De usted" y "De tú"; queda confirmado
+   porque lo escribió ella, #44), borrar historial. Con la voz del servidor (P15),
    "La voz de Cochi": "Voz de mujer" (la de omisión) o "Voz de hombre"; al tocar una, Cochi la dice.
 
 Perfil **Familiar**:
@@ -98,9 +101,12 @@ Perfil **Familiar**:
    permisos, medicamentos): platicó y su señal (sin texto), días sin plática, alertas y quién las atendió, cambios de
    permisos, contactos autorizados y, con el permiso `medicamentos`, tomas confirmadas. Nunca lo que se platicó.
 8b. **Contactos** (solo principal) — lista de contactos en orden de jerarquía y su estado; formulario de alta (nombre,
-   parentesco, teléfono, correo, apodos); atender R5 desde aquí.
+   parentesco, teléfono, correo, apodos); atender R5 desde aquí. El teléfono se escribe con **10 dígitos, sin
+   espacios** (teclado numérico); la app agrega el +52 al guardar (P20, #42). El mismo formulario está en "Mi familia"
+   y en la configuración inicial.
 8c. **Ficha de conversación** (solo principal) — rasgos propuestos por la IA con Editar / Descartar; leyenda
-   "{persona} confirmará cada rasgo con Cochi".
+   "{persona} confirmará cada rasgo con Cochi". Desde P20, "Proponer algo": elige el campo y lo escribe; queda
+   pendiente hasta que {persona} lo confirme en "Así me gusta platicar" o con Cochi (regla 5c, #44).
 8d. **Alerta R4** — encabezado "Conviene que hoy le llame", nivel en lenguaje simple, guía breve: "Pregúntele cómo
    está y escúchele sin juzgar. Si está con {nombre} y hay algo con lo que pudiera hacerse daño, póngalo fuera de su
    alcance. Si hay peligro, llame al 911". Al familiar se le habla **de usted**, igual que en el resto de la app
@@ -206,3 +212,5 @@ Advertencias (revisar): estable, monitoreo, riesgo, porcentajes junto a emocione
 - Estados con texto + ícono; nunca solo color (daltonismo).
 - Modo alto contraste y botón "Escuchar" en pantallas con texto largo.
 - `accessibilityLabel` en todos los botones.
+- Al escribir, la caja enfocada queda **arriba del teclado**, también en el teléfono; en Platicar la caja de texto
+  sube pegada al teclado (P20, #43).

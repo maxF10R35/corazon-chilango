@@ -4,7 +4,7 @@ Esta guía es de P17. Sirve para instalar Corazón Chilango en un teléfono Andr
 equipo por Wi-Fi.
 
 **Qué es y qué no es.** Es la misma demo que corre en el navegador, instalada como app: se entra eligiendo un usuario
-de prueba, hay Panel de demo y el reloj es simulado. Las cuentas reales y la hora real llegan en P20.
+de prueba, hay Panel de demo y el reloj es simulado. Las cuentas reales y la hora real llegan en P21.
 
 **Seguridad.**
 - La API no pide contraseña y la conexión no va cifrada (HTTP).
