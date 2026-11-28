@@ -1131,3 +1131,57 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   `/verificar-privacidad` y `/cerrar-fase`. El equipo decidió las preguntas graduales, el rediseño y el contenido del
   aviso; el usuario probó el APK y aprobó los textos. Claude escribió los documentos, la API, la app, las gráficas,
   las pruebas y el APK, y encontró y corrigió los tres errores de arriba.
+
+### 2026-11-28 · Fase 20 · Ajustes del celular (P20)
+- **Hecho**:
+  - **A · Documentos** (`51af762`): este prompt, backlog (P20 ajustes; las cuentas reales y el modo real pasan a
+    P21), `docs/02`, `03` (casos 17 y 18), `04` (puntos 6, 8b, 8c y §6), `09` (§2 y §3) y decisiones #41–#45.
+  - **B · API** (`c0af0a2`):
+    - Teléfono de un contacto nuevo con 10 dígitos («5500000441»), guardado como `+52 55 0000 0441`; sigue
+      exigiendo un número ficticio. El mensaje de error pasó de «Usa…» a trato de usted.
+    - La persona agrega cualquiera de los 8 campos de su ficha (queda confirmado); el familiar principal lo propone
+      (queda propuesto hasta el «Sí» de ella); 403 para los demás. Nombre y trato reemplazan al anterior.
+    - Cochi recibe todos los rasgos confirmados de un campo, no solo el último.
+  - **C · App** (`53e70ed`):
+    - Hora del medicamento escrita a mano (los «:» se ponen solos) con los cuatro botones debajo; no se guarda una
+      hora que no existe.
+    - Teléfono: solo dígitos, hasta 10; dice cuántos faltan; la app agrega el +52.
+    - Teclado: `react-native-keyboard-controller` (con `react-native-reanimated` y `react-native-worklets`) en
+      `Pantalla` y en la plática; la caja enfocada queda arriba del teclado.
+    - «Agregar algo» en «Así me gusta platicar» y «Proponer algo» en la ficha del familiar.
+  - **D · Pruebas en pantalla** (`70fcc4c`): cuatro recorridos nuevos, accesibilidad de las pantallas nuevas y nueve
+    capturas revisadas.
+  - **E · APK 0.3.0** (`4611258`): mismos permisos que el de P19.
+  - **F · Cierre**: revisión de privacidad con un hallazgo, corregido (abajo); textos aprobados en dos tandas.
+- **Prueba en el celular (28/11)**: filas 17 a 21 de `docs/INSTALAR_APK.md` funcionaron. El teclado ya no tapa lo
+  que se escribe; la hora escrita, el contacto con 10 dígitos y los rasgos funcionan; el aviso del medicamento sonó
+  a la hora exacta, sin retraso.
+- **Decisiones del usuario (28/11)**:
+  - P20 son estos ajustes; las cuentas reales y el modo real pasan a P21.
+  - La hora se escribe y también se mueve con botones: las dos opciones a la vista (#41).
+  - Agregan rasgos la persona (confirmados) y el familiar principal (propuestos) (#44).
+  - No se pide el permiso de alarmas exactas (#45): en la prueba no hizo falta.
+  - Textos aprobados: la ayuda de la hora aclara mañana y noche («0730 son las 7:30 de la mañana y 1930, las 7:30 de
+    la noche») y el error pide «los cuatro números de la hora».
+- **Errores que se corrigieron**:
+  - **Privacidad (encontrado en la revisión de cierre, venía de P16).** «Palabras suyas» llegaba al clasificador con
+    IA sin quitar teléfonos ni correos (a Cochi sí se le quitaban). Con P20 la persona puede escribir ese campo a
+    mano, así que se corrigió en `conversation/sesiones.py` con su prueba. No salió ningún dato real: solo hay datos
+    ficticios y la IA no se llamó fuera de las pruebas.
+  - **Rasgos repetidos (venía de antes).** Si había dos rasgos confirmados del mismo campo, Cochi solo recibía el
+    último.
+  - **Míos en P20:** la ayuda del formulario de contacto seguía diciendo «+52 55 0000 0441» (lo mostró una captura);
+    la caja de texto y la opción elegida tenían el mismo nombre para el lector de pantalla (ahora «Escriba aquí:
+    {campo}»).
+- **Decisiones pendientes**:
+  - #45: volver a medir el aviso con el teléfono ahorrando batería (P21).
+  - P21: cuentas reales y modo real.
+- **Pruebas**:
+  - `pytest`: 838 pasan (1 saltada, 7 xfail), 35 nuevas. Evaluación de crisis 33/33.
+  - `jest`: 314 pasan, 7 nuevas. `tsc` y `expo-doctor` (20/20) sin errores.
+  - Pruebas en pantalla: P20, accesibilidad y escenarios 15/15.
+  - `check_lenguaje`: 0 errores. `verificar_diccionario`: 0 diferencias.
+- **Uso de IA**: Claude Code con `prompts/P20_ajustes_del_celular.md`, `/revisar-lenguaje`, `/verificar-privacidad` y
+  `/cerrar-fase`. El usuario pidió los cuatro ajustes tras probar el APK 0.2.0, decidió cómo resolver cada uno, aprobó
+  los textos y probó el APK 0.3.0. Claude escribió los documentos, la API, la app, las pruebas y el APK, y encontró y
+  corrigió los errores de arriba.

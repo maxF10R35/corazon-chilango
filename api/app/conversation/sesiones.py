@@ -251,7 +251,8 @@ class ServicioConversacion:
         except (OSError, ValueError):  # sin los prompts no hay IA en esta plática
             self.ia.contabilidad.respaldo("sin_prompts")
             return None
-        diccionario = seudonimizar(ficha.get("diccionario_personal", "(vacío)"), nombres, familiares).texto
+        # P20: la persona escribe su ficha a mano; sin teléfonos, correos ni direcciones, como los turnos y el sistema.
+        diccionario = seudonimizar(ocultar_datos(ficha.get("diccionario_personal", "(vacío)")), nombres, familiares).texto
         maximo = 2 * get_settings().ia_historial_turnos
         return _ContextoIA(nombres, familiares, sistema, diccionario, deque(maxlen=maximo))
 

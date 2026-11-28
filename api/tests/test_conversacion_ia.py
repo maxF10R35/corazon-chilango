@@ -292,3 +292,25 @@ def test_correos_telefonos_y_direcciones_no_salen_a_claude(bd, con_ia, claude):
     for dato in ("1234", "frank@", "ejemplo.com", "Morelos"):
         assert dato not in salido, dato
     assert "[TELEFONO]" in salido and "[CORREO]" in salido and "[DIRECCION]" in salido
+
+
+def test_la_ficha_que_escribe_la_persona_sale_sin_telefonos_ni_correos_tambien_al_clasificador(bd, con_ia, claude):
+    """P20 (#44): la persona escribe su ficha a mano; «Palabras suyas» llega al clasificador con IA (y la ficha entera a
+    Cochi) sin teléfonos ni correos, igual que los turnos."""
+    from app.domain import clock
+    from app.models import RasgoFicha
+    from app.models.enums import CampoFicha, EstadoRasgo, OrigenRasgo
+
+    for campo, valor in (
+        (CampoFicha.DICCIONARIO_PERSONAL, "mi compadre = el del 55 1234 5678"),
+        (CampoFicha.PREFERENCIAS, "que me escriban a frank@ejemplo.com"),
+    ):
+        bd.add(RasgoFicha(persona_id=FRANK, campo=campo, valor=valor, origen=OrigenRasgo.FORMULARIO,
+                          estado=EstadoRasgo.CONFIRMADO, confirmado_en=clock.ahora()))
+    bd.commit()
+    platicar(con_ia, bd, FRANK, "Hoy fui al mercado y me encontré a mi compadre.")
+    salido = enviado(claude)
+    assert claude.parseadas, "el clasificador con IA debía recibir la plática"
+    for dato in ("1234", "frank@", "ejemplo.com"):
+        assert dato not in salido, dato
+    assert "[TELEFONO]" in salido and "[CORREO]" in salido
