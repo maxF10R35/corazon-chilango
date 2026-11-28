@@ -353,7 +353,7 @@ export const copy = {
     agregar: 'Agregar a alguien de su familia',
     agregado:
       'Listo. Le mandamos a {nombre} un enlace para activar su cuenta. Cuando lo haga, le preguntaré si quiere que vea cómo ha estado.',
-    /** P21 (modo real): no se manda enlace; se comparte el código. Propuesto para /revisar-lenguaje. */
+    /** P21 (modo real): no se manda enlace; se comparte el código. Aprobado en /revisar-lenguaje (28/11). */
     agregadoCodigo:
       'Listo, {nombre} quedó en su lista. Compártale el código de abajo para que entre. Cuando lo haga, le preguntaré si quiere que vea cómo ha estado.',
     pedir: 'Pedir a {principal} que agregue a alguien',
@@ -639,7 +639,7 @@ export const copy = {
     apodos: 'Apodos (separados por comas)',
     apodosAyuda: 'Para que {asistente} sepa a quién se refiere {nombre}. Por ejemplo: Fer, Ferchis.',
     listo: 'Listo. Le mandamos a {contacto} un enlace para activar su cuenta. {nombre} decidirá si puede ver cómo ha estado.',
-    /** P21 (modo real). Propuestos para /revisar-lenguaje. */
+    /** P21 (modo real). Aprobados en /revisar-lenguaje (28/11). */
     listoCodigo: 'Listo, {contacto} quedó en la lista. Compártale el código de abajo para que entre. {nombre} decidirá si puede ver cómo ha estado.',
     altaIntroCodigo: 'Al agregarlo verá un código para compartirle. Entra sin acceso: {nombre} decide si puede ver cómo ha estado.',
   },
@@ -1023,7 +1023,7 @@ export const copy = {
     familiarGuardar: 'Agregar',
     familiarListo:
       'Listo. Le mandamos a {nombre} un enlace para activar su cuenta. Cuando lo haga, le preguntaré si quiere que vea cómo ha estado.',
-    /** P21 (modo real). Propuestos para /revisar-lenguaje. */
+    /** P21 (modo real). Aprobados en /revisar-lenguaje (28/11). */
     familiarListoCodigo:
       'Listo, {nombre} quedó en su lista. Compártale el código de abajo para que entre. Cuando lo haga, le preguntaré si quiere que vea cómo ha estado.',
     otroFamiliar: 'Agregar a otro familiar',
@@ -1037,7 +1037,7 @@ export const copy = {
     cambiarUsuarioAyuda: 'Regresa a la pantalla de entrada',
   },
 
-  /** Cuentas del modo real (P21, docs/01 §9, docs/04 §3 puntos 1a–1f, 7a y 8e). Propuestos para /revisar-lenguaje. */
+  /** Cuentas del modo real (P21, docs/01 §9, docs/04 §3 puntos 1a–1f, 7a y 8e). Aprobados en /revisar-lenguaje (28/11). */
   cuentas: {
     abriendo: 'Abriendo su sesión…',
     bienvenida: {
@@ -1071,7 +1071,7 @@ export const copy = {
       crearPara: 'Cree el PIN de {nombre} (8 dígitos)',
       repetir: 'Escriba el PIN otra vez',
       ayuda: 'Solo números. Evite los fáciles de adivinar, como 12345678.',
-      ayudaPara: 'Con su teléfono y este PIN, {nombre} entrará en su propio teléfono. Dígaselo en persona.',
+      ayudaPara: '{nombre} entrará en su propio teléfono con su número y este PIN. Dígaselo en persona.',
       noCoinciden: 'Los dos PIN no son iguales.',
       clavesNoCoinciden: 'Las dos contraseñas no son iguales.',
       corto: 'El PIN lleva 8 números.',
@@ -1087,7 +1087,7 @@ export const copy = {
       pasoUsted: 'Paso 1 de 3: sus datos',
       pasoPersona: 'Paso 2 de 3: la persona mayor',
       pasoAviso: 'Paso 3 de 3: aviso de privacidad',
-      intro: 'Usted la registra, pero ella decide qué compartir y con quién cuando entre en su teléfono.',
+      intro: 'Usted registra a la persona mayor, pero ella decide qué compartir y con quién cuando entre en su teléfono.',
       continuar: 'Continuar',
       crear: 'Acepto el aviso y registrar',
     },
@@ -1105,7 +1105,7 @@ export const copy = {
     },
     invitacion: {
       titulo: 'Entrar con un código de invitación',
-      intro: 'Escriba el código que le compartieron y cree su contraseña. Entrará con su correo.',
+      intro: 'Escriba el código que le compartieron y cree su contraseña. Después entrará con el correo con el que le agregaron y esta contraseña.',
       entrar: 'Acepto el aviso y entrar',
     },
     aviso: {
@@ -1188,7 +1188,7 @@ export const copy = {
       titulo: 'Esperando que {nombre} confirme',
       detalle: 'Cuando entre en su teléfono, {asistente} le preguntará qué quiere compartir y con quién.',
       familiares: 'Familiares que agregó',
-      ninguno: 'Todavía no agrega a nadie más.',
+      ninguno: 'Todavía no ha agregado a nadie más.',
       agregar: 'Agregar a otro familiar',
     },
     cerrar: {

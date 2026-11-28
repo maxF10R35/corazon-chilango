@@ -4,7 +4,9 @@ Esta guía es de P17. Sirve para instalar Corazón Chilango en un teléfono Andr
 equipo por Wi-Fi.
 
 **Qué es y qué no es.** Es la misma demo que corre en el navegador, instalada como app: se entra eligiendo un usuario
-de prueba, hay Panel de demo y el reloj es simulado. Las cuentas reales y la hora real llegan en P21.
+de prueba, hay Panel de demo y el reloj es simulado. Desde P21 la misma app también funciona en **modo real** (cuentas
+propias, PIN, hora real, sin Panel): la app elige sola según el servidor al que se conecte (paso 2b). En los dos modos,
+solo datos ficticios.
 
 **Seguridad.**
 - La API no pide contraseña y la conexión no va cifrada (HTTP).
@@ -58,8 +60,9 @@ activa. Desde P19 también mostrar avisos (el aviso de cada medicamento) y rehac
 No pide almacenamiento, notificaciones push, contadores sobre el ícono, ventanas flotantes, servicios en segundo plano ni alarmas exactas: Android puede retrasar el
 aviso del medicamento unos minutos si el teléfono está ahorrando batería.
 
-**Versión.** El APK de P20 es la versión 0.3.0 (código 3). Se instala encima del de P19 (0.2.0) o del de P17 sin
-desinstalarlo y conserva la dirección del servidor y los avisos de medicamentos. P20 no agrega permisos.
+**Versión.** El APK de P21 es la versión 0.4.0 (código 4). Se instala encima de los anteriores sin desinstalarlos y
+conserva la dirección del servidor y los avisos de medicamentos. P21 no agrega permisos: la sesión del modo real (solo
+el token) va en el almacenamiento cifrado del teléfono y queda fuera de los respaldos automáticos de Android.
 
 ## 2. Levantar el servidor en la computadora
 
@@ -72,6 +75,24 @@ docker compose -f compose.yaml -f compose.gpu.yaml up -d voz  # voz a texto y vo
 
 Si la base está vacía, primero entre en la app como Panel de demo y toque «Reiniciar datos», como en la demo
 normal. Sin el servicio de voz la app funciona igual: se escribe o se tocan frases, y Cochi usa la voz del teléfono.
+
+## 2b. Modo real (P21), en lugar de la demo
+
+Usa **otra base** (`real.db`): la demo (`demo.db`) no se toca. Las dos usan el puerto 8000, así que se levanta una u
+otra.
+
+```bash
+docker compose stop api                                            # detiene la demo (no borra demo.db)
+# Una vez: la cuenta de Coordinación (pide la contraseña; no se muestra ni se guarda en claro)
+docker compose run --rm -e DATABASE_URL=sqlite:////code/real.db api \
+    python -m scripts.crear_coordinacion --correo coordinacion@ejemplo.com
+# La API en modo real (Ctrl+C para detenerla)
+docker compose run --rm --service-ports -e MODO=real -e DATABASE_URL=sqlite:////code/real.db \
+    -e RESPALDOS_DIR=/code/respaldos api
+```
+
+Para volver a la demo: detener la de modo real (Ctrl+C) y `docker compose up -d api`. La app se da cuenta sola al
+abrirla (o al tocar «Probar y guardar» en Servidor). Los respaldos diarios quedan en `api/respaldos/` (fuera de git).
 
 ## 3. Abrir el puerto 8000 en el firewall de Windows
 
@@ -147,8 +168,8 @@ Y en WSL: `docker compose stop voz` (y `docker compose stop api` si ya no la usa
 ## Qué probar
 
 Lista para revisar el APK después de instalarlo o de compilar uno nuevo. La última columna es la prueba del equipo
-del 26/11 (filas 1 a 10), del 28/11 con el APK 0.2.0 (filas 11 a 16) y del 28/11 con el APK 0.3.0 (filas 17 a 21), en un teléfono
-con Android 16 y la computadora del equipo por Wi-Fi.
+del 26/11 (filas 1 a 10), del 28/11 con el APK 0.2.0 (filas 11 a 16), del 28/11 con el APK 0.3.0 (filas 17 a 21) y la
+del APK 0.4.0 en modo real (filas 22 a 28), en un teléfono con Android 16 y la computadora del equipo por Wi-Fi.
 
 | # | Qué hacer | Qué debe pasar | Resultado |
 |---|-----------|----------------|-------|
@@ -173,6 +194,13 @@ con Android 16 y la computadora del equipo por Wi-Fi.
 | 19 | P20 · Lucía → Contactos → «Agregar contacto», teléfono «5500000403» | Solo acepta números, hasta 10; si faltan dice cuántos; el contacto se agrega (#42) | Funcionó (28/11) |
 | 20 | P20 · Carmen → «Así me gusta platicar» → «Agregar algo» → «Cómo le llamo»; y Lucía → Panel → «Cómo le gusta platicar a Carmen» → «Proponer algo» | Cochi la saluda con el nombre nuevo en la siguiente plática; lo que propone Lucía le aparece a Carmen para decir «Sí» o «No» (#44) | Funcionó (28/11) |
 | 21 | P20 · Repetir la fila 12 (un medicamento a 2 o 3 minutos de la hora real) y anotar cuánto tarda el aviso | Suena; si llega tarde, anotar cuántos minutos para decidir en P21 (#45) | Funcionó (28/11): sonó a la hora exacta, sin retraso |
+| 22 | P21 · Con la API en modo real (paso 2b): abrir la app → «Soy la persona mayor» → nombre, teléfono (p. ej. 5500000012) y PIN de 8 dígitos dos veces → aviso → «Acepto el aviso y crear mi cuenta» | Sin usuarios de prueba ni Panel; sigue la configuración con Cochi | Pendiente |
+| 23 | P21 · Cerrar la app por completo y abrirla de nuevo; luego Ajustes → «Cerrar sesión» → «Sí, cerrar sesión» | Al reabrir entra directo, sin pedir el PIN; después de cerrar sesión vuelve «¿Quién va a registrarse?» | Pendiente |
+| 24 | P21 · «Soy familiar o cuidador»: sus datos (correo `…@ejemplo.com`), los de otra persona mayor con su PIN, el aviso | Ve «Esperando que {nombre} confirme», nada de sus señales | Pendiente |
+| 25 | P21 · En «Esperando…» → «Agregar a otro familiar» → «Compartir el código» | Se abre WhatsApp o mensajes con el código; vence en 72 h | Pendiente |
+| 26 | P21 · Cerrar sesión → «Tengo un código de invitación» → el código (en minúsculas también sirve) y una contraseña | Entra; ve «Ya está en la lista de…», sin datos | Pendiente |
+| 27 | P21 · Cerrar sesión → «Ya tengo cuenta» → la persona del paso 24 con su teléfono y PIN | Primero el aviso; luego la configuración; en la plática Cochi dice «{cuidador} le ayudó a registrarse… ¿Quiere que vea cómo ha estado?»; con «Sí», el cuidador ve el Panel | Pendiente |
+| 28 | P21 · Como el cuidador (ya principal): Cuenta → «Cambiar el PIN de {nombre}»; luego la persona platica | Con el PIN nuevo entra; Cochi le dice «Le cuento que {cuidador} cambió su PIN el…» una sola vez | Pendiente |
 
 El aviso del medicamento usa la hora **real** del teléfono, no la hora de demo del Panel: es el teléfono el que avisa.
 
