@@ -121,9 +121,16 @@ def guardar_eventos(db: Session, alerta: Alerta, eventos: Iterable[EventoAlerta]
 def ficha_confirmada(db: Session, persona_id: str) -> dict[str, str]:
     """Lo que la persona confirmó de sí misma (docs/09 §3): lo único de la ficha que recibe Cochi con IA."""
     rasgos = db.exec(
-        select(RasgoFicha).where(RasgoFicha.persona_id == persona_id, RasgoFicha.estado == EstadoRasgo.CONFIRMADO)
+        select(RasgoFicha)
+        .where(RasgoFicha.persona_id == persona_id, RasgoFicha.estado == EstadoRasgo.CONFIRMADO)
+        .order_by(RasgoFicha.id)
     ).all()
-    return {r.campo.value: r.valor for r in rasgos}
+    # P20: todos los confirmados de un campo, en el orden en que se agregaron (antes solo quedaba el último).
+    por_campo: dict[str, list[str]] = {}
+    for r in rasgos:
+        por_campo.setdefault(r.campo.value, []).append(r.valor)
+    # Nombre y trato tienen un solo valor (se reemplazan al agregarse); si quedara más de uno, vale el último.
+    return {c: v[-1] if c in ("nombre_preferido", "trato") else "; ".join(v) for c, v in por_campo.items()}
 
 
 # --- Interruptores de la IA (P18) ----------------------------------------------------------------------------------

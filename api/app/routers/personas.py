@@ -24,9 +24,10 @@ from ..domain.medicamentos import (
     tomas_de_hoy,
     validar_nombre,
 )
-from ..domain.permisos import Accion
+from ..domain.permisos import Accion, puede
 from ..domain.reglas import Disparo, aplicar_disparo
 from ..domain.revocacion import revocar_compartir
+from ..domain.telefono import normalizar_telefono
 from ..domain.vinculos import CambioInvalido, Decision, decidir
 from ..models import (
     Alerta,
@@ -58,7 +59,6 @@ from .formato import iso
 
 router = APIRouter(prefix="/personas", tags=["persona y CRM"])
 
-TELEFONO_FICTICIO = re.compile(r"^\+52 55 0000 \d{4}$")
 
 
 # --- Resumen y pausa ---------------------------------------------------------------------------------
@@ -339,9 +339,11 @@ class ContactoNuevo(BaseModel):
     @field_validator("telefono")
     @classmethod
     def telefono_ficticio(cls, valor: str) -> str:
-        if not TELEFONO_FICTICIO.match(valor):
-            raise ValueError("Usa un teléfono ficticio con formato +52 55 0000 0xxx.")
-        return valor
+        """P20 (#42): 10 dígitos ficticios, con o sin +52 y espacios; se guarda como «+52 55 0000 0441»."""
+        try:
+            return normalizar_telefono(valor)
+        except ValueError:
+            raise ValueError("Escriba los 10 dígitos de un teléfono ficticio, sin espacios: 55 0000 y cuatro más.") from None
 
     @field_validator("correo")
     @classmethod
@@ -650,36 +652,54 @@ def ficha(persona_id: str, actor: ActorActual, db: BD) -> list[dict[str, Any]]:
     return [_vista_rasgo(r) for r in rasgos]
 
 
-# Formulario inicial (docs/09 §3): lo que la persona dice de sí misma queda confirmado.
-CAMPOS_DEL_FORMULARIO = {CampoFicha.NOMBRE_PREFERIDO, CampoFicha.TRATO, CampoFicha.TEMAS_QUE_ALEGRAN}
+# Agregar a la ficha (docs/09 §3): lo que la persona escribe de sí misma queda confirmado (configuración inicial y,
+# desde P20, «Agregar algo»); lo que propone su familiar principal espera su confirmación (#44, docs/03 casos 17 y 18).
 CAMPOS_DE_UN_VALOR = {CampoFicha.NOMBRE_PREFERIDO, CampoFicha.TRATO}
 TRATOS = {"usted", "tú"}
 
 
-class RespuestaFormulario(BaseModel):
+class NuevoRasgo(BaseModel):
     campo: CampoFicha
     valor: str = Field(min_length=1, max_length=200)
 
 
+def _quitar_anteriores(db, persona_id: str, campo: CampoFicha, *, solo_confirmados: bool, excepto: int | None = None) -> None:
+    """Nombre y trato tienen un solo valor: el nuevo reemplaza al anterior. Los demás campos se acumulan."""
+    if campo not in CAMPOS_DE_UN_VALOR:
+        return
+    consulta = select(RasgoFicha).where(RasgoFicha.persona_id == persona_id, RasgoFicha.campo == campo)
+    if solo_confirmados:
+        consulta = consulta.where(RasgoFicha.estado == EstadoRasgo.CONFIRMADO)
+    for anterior in db.exec(consulta).all():
+        if anterior.id != excepto:
+            db.delete(anterior)
+
+
 @router.post("/{persona_id}/ficha", status_code=201)
-def responder_formulario(persona_id: str, cuerpo: RespuestaFormulario, actor: ActorActual, db: BD) -> dict[str, Any]:
-    """Respuesta de la persona en la configuración inicial: `confirmado` con origen `formulario`. Nombre y trato
-    reemplazan al rasgo anterior del mismo campo; los temas se acumulan."""
+def agregar_rasgo(persona_id: str, cuerpo: NuevoRasgo, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """La persona agrega un rasgo → `confirmado` con origen `formulario`, y reemplaza a cualquier otro de nombre o
+    trato. El familiar principal lo propone → `propuesto` con origen `familiar`: Cochi no lo usa ni reemplaza nada
+    hasta que la persona lo confirma (regla 5c). Los demás roles → 403."""
     ctx = contexto(db, persona_id)
-    exigir(actor, Accion.CONFIRMAR_RASGO, recurso(ctx), "Solo la persona llena su formulario.")
-    valor = cuerpo.valor.strip()
-    if cuerpo.campo not in CAMPOS_DEL_FORMULARIO or not valor:
-        raise HTTPException(422, "Ese dato no se pregunta en el formulario inicial.")
+    de_la_persona = puede(actor, Accion.CONFIRMAR_RASGO, recurso(ctx))
+    if not de_la_persona:
+        exigir(actor, Accion.EDITAR_FICHA, recurso(ctx), "Solo la persona o su familiar principal agregan algo a la ficha.")
+    valor = " ".join(cuerpo.valor.split())
+    if not valor:
+        raise HTTPException(422, "Escriba qué quiere agregar.")
     if cuerpo.campo == CampoFicha.TRATO and valor not in TRATOS:
         raise HTTPException(422, "El trato es «usted» o «tú».")
-    rasgo = RasgoFicha(persona_id=persona_id, campo=cuerpo.campo, valor=valor, origen=OrigenRasgo.FORMULARIO, estado=EstadoRasgo.CONFIRMADO)
-    if cuerpo.campo in CAMPOS_DE_UN_VALOR:
-        anteriores = db.exec(
-            select(RasgoFicha).where(RasgoFicha.persona_id == persona_id, RasgoFicha.campo == cuerpo.campo)
-        ).all()
-        for anterior in anteriores:
-            db.delete(anterior)
-    rasgo.confirmado_en = clock.ahora()
+    if de_la_persona:
+        _quitar_anteriores(db, persona_id, cuerpo.campo, solo_confirmados=False)
+        rasgo = RasgoFicha(
+            persona_id=persona_id, campo=cuerpo.campo, valor=valor, origen=OrigenRasgo.FORMULARIO,
+            estado=EstadoRasgo.CONFIRMADO, confirmado_en=clock.ahora(),
+        )
+    else:
+        rasgo = RasgoFicha(
+            persona_id=persona_id, campo=cuerpo.campo, valor=valor, origen=OrigenRasgo.FAMILIAR,
+            estado=EstadoRasgo.PROPUESTO, editado_por=actor.id,
+        )
     db.add(rasgo)
     db.commit()
     db.refresh(rasgo)
@@ -722,6 +742,7 @@ def decidir_rasgo(persona_id: str, rasgo_id: int, decision: str, actor: ActorAct
     rasgo = _rasgo(db, persona_id, rasgo_id)
     if decision == "confirmar":
         rasgo.estado, rasgo.confirmado_en = EstadoRasgo.CONFIRMADO, clock.ahora()
+        _quitar_anteriores(db, persona_id, rasgo.campo, solo_confirmados=True, excepto=rasgo.id)  # P20: un solo nombre
     else:
         rasgo.estado, rasgo.confirmado_en = EstadoRasgo.RECHAZADO, None
     db.add(rasgo)

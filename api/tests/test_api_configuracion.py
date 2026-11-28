@@ -161,15 +161,16 @@ def test_el_nombre_que_dice_la_persona_reemplaza_uno_propuesto_o_editado(cliente
     assert [(r["valor"], r["estado"]) for r in nombres] == [("Don Frank", "confirmado")]
 
 
-def test_el_formulario_solo_acepta_sus_campos_y_trato_usted_o_tu(cliente):
+def test_el_formulario_acepta_trato_usted_o_tu_y_no_acepta_vacios(cliente):
+    # Desde P20 (#44) la persona puede escribir cualquiera de los 8 campos (tests/test_p20_telefono_y_ficha.py).
     for cuerpo in (
-        {"campo": "habitual", "valor": "habla de sus dolores"},  # lo propone la IA, no el formulario
         {"campo": "trato", "valor": "vos"},
         {"campo": "nombre_preferido", "valor": ""},
     ):
         assert cliente.post("/personas/P-0044/ficha", json=cuerpo, headers=CHELO).status_code == 422
 
 
-def test_solo_la_persona_llena_su_formulario(cliente):
+def test_lo_que_escribe_el_principal_no_queda_confirmado(cliente):
+    # Desde P20 (#44, docs/03 caso 18) el principal propone; solo la persona confirma.
     cuerpo = {"campo": "nombre_preferido", "valor": "Paco"}
-    assert cliente.post("/personas/P-0031/ficha", json=cuerpo, headers=SALVADOR).status_code == 403
+    assert cliente.post("/personas/P-0031/ficha", json=cuerpo, headers=SALVADOR).json()["estado"] == "propuesto"

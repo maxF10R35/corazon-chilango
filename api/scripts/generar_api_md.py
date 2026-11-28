@@ -61,7 +61,7 @@ ROLES: dict[tuple[str, str], str] = {
     ("DELETE", "/personas/{persona_id}/historial"): "Persona mayor (borra las señales de sus pláticas)",
     ("PUT", "/personas/{persona_id}/contacto-dificil"): "Persona mayor (familiar autorizado, o Coordinación con su aviso vigente)",
     ("PUT", "/personas/{persona_id}/domicilio-emergencia"): "Persona mayor (con el permiso `domicilio_emergencia` vigente)",
-    ("POST", "/personas/{persona_id}/ficha"): "Persona mayor (formulario inicial: nombre, trato y temas que le alegran)",
+    ("POST", "/personas/{persona_id}/ficha"): "Persona mayor (queda `confirmado`; cualquiera de los 8 campos) · Familiar principal (queda `propuesto`, P20)",
     ("GET", "/personas/{persona_id}/vinculos"): "Persona mayor · Familiar principal (Contactos, sin teléfonos)",
     ("PUT", "/personas/{persona_id}/vinculos/{familiar_id}"): "Persona mayor",
     ("POST", "/personas/{persona_id}/solicitudes"): "Familiar sin vínculo (o con vínculo revocado)",
@@ -264,7 +264,7 @@ def recorrer(r: Recorrido) -> None:
     r("POST", "/sesiones/{sesion_id}/terminar", "P-0031", sesion_id=sesion)
     r("POST", "/personas/{persona_id}/apoyo-humano", "F-SALVADOR", persona_id="P-0031")
     r("POST", "/personas/{persona_id}/solicitudes-contacto", "P-0031", {"nombre": "Fer"}, persona_id="P-0031")
-    fer = {"nombre_pila": "Fer", "parentesco": "nieta", "telefono": "+52 55 0000 0403", "correo": "fer@ejemplo.com", "apodos": ["Fer"]}
+    fer = {"nombre_pila": "Fer", "parentesco": "nieta", "telefono": "5500000403", "correo": "fer@ejemplo.com", "apodos": ["Fer"]}  # P20: 10 dígitos
     r("POST", "/personas/{persona_id}/contactos", "F-SALVADOR", fer, persona_id="P-0031")
     token = r("GET", "/demo/enlaces", "DEMO")[0]["token"]
     r("POST", "/contactos/activar", None, {"token": token})

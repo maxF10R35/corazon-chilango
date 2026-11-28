@@ -57,7 +57,7 @@
 | `GET` | `/personas/{persona_id}/senales` | Persona mayor |
 | `PUT` | `/personas/{persona_id}/senales/{sesion_id}/no-era-asi` | Persona mayor |
 | `GET` | `/personas/{persona_id}/ficha` | Persona mayor · Familiar principal |
-| `POST` | `/personas/{persona_id}/ficha` | Persona mayor (formulario inicial: nombre, trato y temas que le alegran) |
+| `POST` | `/personas/{persona_id}/ficha` | Persona mayor (queda `confirmado`; cualquiera de los 8 campos) · Familiar principal (queda `propuesto`, P20) |
 | `PUT` | `/personas/{persona_id}/ficha/{rasgo_id}` | Familiar principal (queda `editado`) |
 | `DELETE` | `/personas/{persona_id}/ficha/{rasgo_id}` | Persona mayor |
 | `POST` | `/personas/{persona_id}/ficha/{rasgo_id}/{decision}` | Persona mayor (`confirmar` o `rechazar`) · Familiar principal (`descartar` lo propuesto) |
@@ -557,7 +557,7 @@ Cuerpo:
 {
   "nombre_pila": "Fer",
   "parentesco": "nieta",
-  "telefono": "+52 55 0000 0403",
+  "telefono": "5500000403",
   "correo": "fer@ejemplo.com",
   "apodos": [
     "Fer"
@@ -916,7 +916,7 @@ Respuesta `200`:
 
 ### `POST /personas/{persona_id}/ficha`
 
-**Quién la usa:** Persona mayor (formulario inicial: nombre, trato y temas que le alegran)
+**Quién la usa:** Persona mayor (queda `confirmado`; cualquiera de los 8 campos) · Familiar principal (queda `propuesto`, P20)
 
 Ejemplo: `POST /personas/P-0044/ficha` · `X-Demo-User: P-0044`
 
@@ -1974,7 +1974,7 @@ Respuesta `200`:
     {
       "clave": "cochi_ia",
       "valor": false,
-      "fecha": "2026-11-28T13:29:52.708606-06:00",
+      "fecha": "2026-11-28T13:56:51.959608-06:00",
       "actor_id": "ADMIN"
     }
   ],
