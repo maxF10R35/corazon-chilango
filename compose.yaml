@@ -71,6 +71,27 @@ services:
       ADMIN_CLAVE_HASH: "scrypt:16384:8:1:1fHpnO/gAfon8hUj+BYZSQ==:yatCjVfKVXhkaXbSmKU/OGDS4pOPtOb/xB9v2vCOeJs="
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
 
+  # P21: la misma API en modo real (cuentas propias, hora real, sin demo), con su propia base temporal. Solo para las
+  # pruebas en pantalla del modo real: MODO_E2E=real ./e2e/correr.sh pruebas/modo_real.spec.ts
+  api-e2e-real:
+    profiles: ["e2e"]
+    build: ./api
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - ./api:/code:ro
+      - ./data:/data:ro
+      - ./tools:/tools:ro
+    environment:
+      DATABASE_URL: sqlite:////tmp/e2e-real.db
+      SEED_DIR: /data/seed
+      LENGUAJE_PROHIBIDO: /tools/lenguaje_prohibido.json
+      MODO: real
+      RESPALDOS_DIR: /tmp/respaldos # api/ está montada de solo lectura
+      HOME: /tmp
+      ANTHROPIC_API_KEY: ""
+      COCHI_IA: "false"
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+
   e2e:
     profiles: ["e2e"]
     image: mcr.microsoft.com/playwright:v1.52.0-noble

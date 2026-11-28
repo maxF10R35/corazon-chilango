@@ -77,3 +77,48 @@ export async function platicar(page: Page, frases: string[], terminar = true): P
   }
   if (terminar) await visible(page, `[aria-label="${copy.conversacion.terminar}"]`).click();
 }
+
+export type Hallazgo = { pantalla: string; tipo: string; detalle: string };
+const OBJETIVO_MINIMO = 56;
+
+/** Accesibilidad medida en pantalla (P10, docs/04 §6): nombre, objetivos de 56 dp y tamaño de letra. */
+export async function medir(page: Page, pantalla: string, letraMinima: number): Promise<Hallazgo[]> {
+  await page.waitForTimeout(400);
+  return page.evaluate(
+    ({ pantalla, letraMinima, objetivo }) => {
+      const hallazgos: { pantalla: string; tipo: string; detalle: string }[] = [];
+      const seVe = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !el.closest('[aria-hidden="true"]');
+      };
+      const tocables = document.querySelectorAll(
+        '[role="button"],[role="switch"],[role="radio"],[role="tab"],[role="link"],[role="checkbox"],button,a[href],input,textarea',
+      );
+      for (const el of tocables) {
+        if (!seVe(el)) continue;
+        const nombre = (el.getAttribute('aria-label') ?? (el as HTMLElement).innerText ?? el.getAttribute('placeholder') ?? '').trim();
+        const r = el.getBoundingClientRect();
+        if (!nombre) hallazgos.push({ pantalla, tipo: 'sin nombre', detalle: el.outerHTML.slice(0, 100) });
+        if (r.height < objetivo - 0.5 || r.width < objetivo - 0.5) {
+          hallazgos.push({ pantalla, tipo: 'objetivo chico', detalle: `${nombre.slice(0, 50)} (${Math.round(r.width)}×${Math.round(r.height)})` });
+        }
+      }
+      const vistos = new Set<string>();
+      const recorrido = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let nodo = recorrido.nextNode(); nodo; nodo = recorrido.nextNode()) {
+        const texto = nodo.textContent?.trim();
+        const el = nodo.parentElement;
+        if (!texto || !el || !seVe(el) || /^[-\u{F0000}-\u{FFFFD}]+$/u.test(texto)) continue; // íconos
+        const tamano = parseFloat(getComputedStyle(el).fontSize);
+        const clave = `${tamano}:${texto.slice(0, 40)}`;
+        if (tamano < letraMinima && !vistos.has(clave)) {
+          vistos.add(clave);
+          hallazgos.push({ pantalla, tipo: 'letra chica', detalle: `${tamano}px · ${texto.slice(0, 60)}` });
+        }
+      }
+      return hallazgos;
+    },
+    { pantalla, letraMinima, objetivo: OBJETIVO_MINIMO },
+  );
+}

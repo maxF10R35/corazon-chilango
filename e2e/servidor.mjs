@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = fileURLToPath(new URL('./.web/', import.meta.url));
 const API = (process.env.API_E2E ?? 'http://localhost:8000').replace(/\/+$/, '');
 const PUERTO = Number(process.env.PUERTO_E2E ?? 4173);
-const PASAN = ['content-type', 'x-demo-user', 'accept', 'x-admin-token'];
+// P21: `authorization` lleva la sesión del modo real (el token no se registra en ningún lado).
+const PASAN = ['content-type', 'x-demo-user', 'accept', 'x-admin-token', 'authorization'];
 const TIPOS = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
