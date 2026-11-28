@@ -7,6 +7,7 @@ import {
 } from '@expo-google-fonts/nunito';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Navegacion } from './src/navigation/Navegacion';
@@ -30,12 +31,15 @@ export default function App() {
   if (!fuentesListas || !servidorListo) return null;
   return (
     <SafeAreaProvider>
-      <ProveedorSesion>
-        <ProveedorDemo>
-          <Navegacion />
-          <StatusBar style="dark" />
-        </ProveedorDemo>
-      </ProveedorSesion>
+      {/* P20 (#43): con Android de orilla a orilla la pantalla ya no se encoge sola cuando sube el teclado. */}
+      <KeyboardProvider>
+        <ProveedorSesion>
+          <ProveedorDemo>
+            <Navegacion />
+            <StatusBar style="dark" />
+          </ProveedorDemo>
+        </ProveedorSesion>
+      </KeyboardProvider>
     </SafeAreaProvider>
   );
 }

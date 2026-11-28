@@ -6,6 +6,8 @@ jest.mock('@react-native-async-storage/async-storage', () => require('@react-nat
 jest.mock('expo-audio', () => require('./__tests__/expoAudioFalso'));
 // Avisos de medicamentos (P19): se registran los programados, sin sistema de avisos real.
 jest.mock('expo-notifications', () => require('./__tests__/notificacionesFalsas'));
+// Teclado (P20): componentes de react-native-keyboard-controller sin el módulo nativo.
+jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'));
 jest.mock('expo-speech', () => ({
   speak: jest.fn(),
   stop: jest.fn(() => Promise.resolve()),

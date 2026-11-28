@@ -1,14 +1,16 @@
 import { useState } from 'react';
 
 import type { ContactoNuevo } from '../api/client';
-import { copy } from '../copy/es-MX';
+import { copy, formatear } from '../copy/es-MX';
 import { BotonGrande } from './BotonGrande';
 import { CampoTexto } from './CampoTexto';
 
 const t = copy.configuracion;
 const VACIO: ContactoNuevo = { nombre_pila: '', parentesco: '', telefono: '', correo: '' };
-// Las mismas reglas que la API (datos ficticios, CLAUDE.md regla 10): así se avisa antes de enviar (#38).
-const TELEFONO_FICTICIO = /^\+52 55 0000 \d{4}$/;
+// Las mismas reglas que la API (datos ficticios, CLAUDE.md regla 10): así se avisa antes de enviar (#38). Desde P20
+// (#42) el teléfono se escribe con 10 dígitos, sin espacios, y la app agrega el +52 al guardar.
+const DIGITOS = 10;
+const TELEFONO_FICTICIO = /^550000\d{4}$/;
 const CORREO_FICTICIO = /^[^\s@]+@ejemplo\.com$/i;
 
 type Campo = 'nombre_pila' | 'parentesco' | 'telefono' | 'correo';
@@ -18,9 +20,29 @@ export function revisarFamiliar(datos: ContactoNuevo): Partial<Record<Campo, str
   const errores: Partial<Record<Campo, string>> = {};
   if (!datos.nombre_pila.trim()) errores.nombre_pila = t.familiarErrores.nombre_pila;
   if (!datos.parentesco.trim()) errores.parentesco = t.familiarErrores.parentesco;
-  if (!TELEFONO_FICTICIO.test(datos.telefono.trim())) errores.telefono = t.familiarErrores.telefono;
+  const telefono = errorDeTelefono(datos.telefono);
+  if (telefono) errores.telefono = telefono;
   if (!CORREO_FICTICIO.test(datos.correo.trim())) errores.correo = t.familiarErrores.correo;
   return errores;
+}
+
+/** Solo dígitos, hasta 10: lo que se ve en el campo mientras se escribe (P20, #42). */
+export function soloDigitos(escrito: string): string {
+  return escrito.replace(/\D/g, '').slice(0, DIGITOS);
+}
+
+function errorDeTelefono(digitos: string): string | undefined {
+  const e = t.familiarErrores;
+  if (digitos.length === 0) return e.telefonoVacio;
+  const faltan = DIGITOS - digitos.length;
+  if (faltan === 1) return e.telefonoFalta;
+  if (faltan > 1) return formatear(e.telefonoFaltan, { n: faltan });
+  return TELEFONO_FICTICIO.test(digitos) ? undefined : e.telefono;
+}
+
+/** «5500000441» → «+52 55 0000 0441», el formato de la semilla y de la API. */
+export function telefonoParaGuardar(digitos: string): string {
+  return `+52 ${digitos.slice(0, 2)} ${digitos.slice(2, 6)} ${digitos.slice(6)}`;
 }
 
 /**
@@ -65,8 +87,9 @@ export function FormularioFamiliar({
         error={errores.telefono}
         placeholder={t.familiarTelefonoEjemplo}
         valor={datos.telefono}
-        keyboardType="phone-pad"
-        onCambio={v => setDatos({ ...datos, telefono: v })}
+        keyboardType="number-pad"
+        maxLength={DIGITOS}
+        onCambio={v => setDatos({ ...datos, telefono: soloDigitos(v) })}
       />
       <CampoTexto
         etiqueta={t.familiarCorreo}
@@ -88,7 +111,7 @@ export function FormularioFamiliar({
           onGuardar({
             nombre_pila: datos.nombre_pila.trim(),
             parentesco: datos.parentesco.trim(),
-            telefono: datos.telefono.trim(),
+            telefono: telefonoParaGuardar(datos.telefono),
             correo: datos.correo.trim(),
             ...(apodos
               ? {

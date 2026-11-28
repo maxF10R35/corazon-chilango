@@ -109,6 +109,14 @@ export type VinculoPersona = {
 };
 
 export type CampoFormulario = 'nombre_preferido' | 'trato' | 'temas_que_alegran';
+/** Los 8 campos de la ficha (docs/09 §3); desde P20 se puede agregar cualquiera (#44). */
+export type CampoFicha =
+  | CampoFormulario
+  | 'estilo'
+  | 'diccionario_personal'
+  | 'temas_sensibles'
+  | 'habitual'
+  | 'preferencias';
 
 export type RasgoFicha = {
   id: number;

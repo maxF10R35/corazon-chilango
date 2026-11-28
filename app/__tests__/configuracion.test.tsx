@@ -66,7 +66,7 @@ test('primer uso de Doña Chelo: Cochi lee cada paso, guarda cada respuesta y te
   await tocar(u, copy.comun.si);
   await u.type(screen.getByLabelText(t.familiarNombre), 'Paty');
   await u.type(screen.getByLabelText(t.familiarParentesco), 'hija');
-  await u.type(screen.getByLabelText(t.familiarTelefono), '+52 55 0000 0441');
+  await u.type(screen.getByLabelText(t.familiarTelefono), '5500000441');
   await u.type(screen.getByLabelText(t.familiarCorreo), 'paty@ejemplo.com');
   await tocar(u, t.familiarGuardar);
   await pregunta(formatear(t.familiarListo, { nombre: 'Paty' }));

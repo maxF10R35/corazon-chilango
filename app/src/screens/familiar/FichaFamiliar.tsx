@@ -7,6 +7,7 @@ import { CampoTexto } from '../../components/CampoTexto';
 import { Chip } from '../../components/Chip';
 import { useConfirmacion } from '../../components/Dialogo';
 import { Cargando, ErrorCarga } from '../../components/EstadoCarga';
+import { FormularioRasgo } from '../../components/FormularioRasgo';
 import { Pantalla } from '../../components/Pantalla';
 import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
@@ -23,7 +24,8 @@ const valor = (r: RasgoFicha) => (r.campo === 'trato' ? (copy.ficha.tratos[r.val
 
 /**
  * Ficha de conversación para el familiar principal (D11, 8c): editar cualquier rasgo (queda esperando que la persona
- * lo confirme) y descartar lo propuesto. Lo confirmado solo la persona lo borra. Cochi solo usa lo confirmado.
+ * lo confirme) y descartar lo propuesto. Lo confirmado solo la persona lo borra. Cochi solo usa lo confirmado. Desde
+ * P20 (#44), «Proponer algo»: queda pendiente hasta que la persona lo confirme (regla 5c, docs/03 caso 18).
  */
 export function FichaFamiliar() {
   const tema = useTema();
@@ -35,15 +37,20 @@ export function FichaFamiliar() {
   const [editando, setEditando] = useState<{ id: number; valor: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [proponiendo, setProponiendo] = useState(false);
+  const [listo, setListo] = useState(false);
 
   const ejecutar = async (accion: () => Promise<unknown>) => {
     setOcupado(true);
     setError(null);
+    setListo(false);
     try {
       await accion();
       await actualizar();
+      return true;
     } catch (e) {
       setError(mensajeDeError(e));
+      return false;
     } finally {
       setOcupado(false);
     }
@@ -102,7 +109,8 @@ export function FichaFamiliar() {
                   {valor(r)}
                 </Texto>
                 <Chip
-                  texto={formatear(t.estados[r.estado] ?? r.estado, { nombre, asistente: ASSISTANT_NAME })}
+                  // Lo que propuso el familiar (P20) espera a la persona, igual que lo editado.
+                  texto={formatear(t.estados[r.origen === 'familiar' && pendiente ? 'editado' : r.estado] ?? r.estado, { nombre, asistente: ASSISTANT_NAME })}
                   icono={pendiente ? 'help-circle-outline' : 'check-circle-outline'}
                   tono={pendiente ? 'accion' : 'terciario'}
                 />
@@ -141,6 +149,35 @@ export function FichaFamiliar() {
           </Tarjeta>
         );
       })}
+
+      {listo && (
+        <Tarjeta acento="terciario">
+          <Texto peso="negrita" accessibilityLiveRegion="polite">
+            {formatear(t.propuesto, { nombre })}
+          </Texto>
+        </Tarjeta>
+      )}
+      {carga.estado === 'ok' &&
+        (proponiendo ? (
+          <Tarjeta acento="primario">
+            <FormularioRasgo
+              campos={t.campos}
+              pregunta={t.proponerPregunta}
+              ayuda={formatear(t.proponerAyuda, { nombre, asistente: ASSISTANT_NAME })}
+              guardar={t.guardar}
+              ocupado={ocupado}
+              onGuardar={(campoElegido, texto) =>
+                void ejecutar(async () => {
+                  await api.agregarRasgo(id, campoElegido, texto);
+                  setProponiendo(false);
+                }).then(ok => setListo(ok))
+              }
+              onCancelar={() => setProponiendo(false)}
+            />
+          </Tarjeta>
+        ) : (
+          <BotonGrande texto={t.proponer} icono="plus" variante="secundario" deshabilitado={ocupado} onPress={() => (setListo(false), setProponiendo(true))} />
+        ))}
       {dialogo}
     </Pantalla>
   );

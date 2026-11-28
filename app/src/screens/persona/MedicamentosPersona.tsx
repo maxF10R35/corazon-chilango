@@ -47,6 +47,7 @@ export function MedicamentosPersona() {
   const [aviso, setAviso] = useState<{ texto: string; error: boolean } | null>(null);
   const [nuevo, setNuevo] = useState<{ nombre: string; hora: string } | null>(null);
   const [editando, setEditando] = useState<{ id: number; hora: string } | null>(null);
+  const [horaValida, setHoraValida] = useState(true); // P20: no se guarda mientras lo escrito no sea una hora
   const [permiso, setPermiso] = useState<PermisoDeAvisos>('no_aplica');
 
   // Cada vez que cambia la lista o el permiso, los avisos del teléfono quedan iguales a la lista.
@@ -158,11 +159,11 @@ export function MedicamentosPersona() {
             </Texto>
             {editando?.id === m.id ? (
               <>
-                <SelectorHora hora={editando.hora} onCambio={hora => setEditando({ id: m.id, hora })} />
+                <SelectorHora hora={editando.hora} onCambio={hora => setEditando({ id: m.id, hora })} onValidez={setHoraValida} />
                 <BotonGrande
                   texto={t.guardar}
                   icono="content-save-outline"
-                  deshabilitado={ocupado}
+                  deshabilitado={ocupado || !horaValida}
                   onPress={() => ejecutar(async () => (await api.cambiarHoraMedicamento(id, m.id, editando.hora), setEditando(null), null))}
                 />
                 <BotonGrande texto={t.cancelar} variante="secundario" onPress={() => setEditando(null)} />
@@ -175,7 +176,7 @@ export function MedicamentosPersona() {
                   variante="secundario"
                   icono="clock-edit-outline"
                   deshabilitado={ocupado}
-                  onPress={() => setEditando({ id: m.id, hora: m.hora })}
+                  onPress={() => (setHoraValida(true), setEditando({ id: m.id, hora: m.hora }))}
                 />
                 <BotonGrande
                   texto={t.quitar}
@@ -200,12 +201,12 @@ export function MedicamentosPersona() {
             onCambio={nombre => setNuevo({ ...nuevo, nombre })}
             autoCapitalize="sentences"
           />
-          <SelectorHora hora={nuevo.hora} onCambio={hora => setNuevo({ ...nuevo, hora })} />
-          <BotonGrande texto={t.guardar} icono="content-save-outline" deshabilitado={ocupado} onPress={guardarNuevo} />
+          <SelectorHora hora={nuevo.hora} onCambio={hora => setNuevo({ ...nuevo, hora })} onValidez={setHoraValida} />
+          <BotonGrande texto={t.guardar} icono="content-save-outline" deshabilitado={ocupado || !horaValida} onPress={guardarNuevo} />
           <BotonGrande texto={t.cancelar} variante="secundario" onPress={() => setNuevo(null)} />
         </Tarjeta>
       ) : (
-        <BotonGrande texto={t.agregar} icono="plus" deshabilitado={ocupado} onPress={() => setNuevo({ nombre: '', hora: HORA_INICIAL })} />
+        <BotonGrande texto={t.agregar} icono="plus" deshabilitado={ocupado} onPress={() => (setHoraValida(true), setNuevo({ nombre: '', hora: HORA_INICIAL }))} />
       )}
 
       {aviso && (

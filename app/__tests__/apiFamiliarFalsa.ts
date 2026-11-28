@@ -178,6 +178,12 @@ export function crearApiFamiliarFalsa(parcial: Partial<DatosFamiliar> = {}) {
       datos.vinculos.push({ familiar_id: 'F-NUEVO', nombre_pila: cuerpo.nombre_pila, parentesco: cuerpo.parentesco, estado: 'invitado', orden: null, alta_por: 'familiar_principal' });
       return responder(201, { familiar_id: 'F-NUEVO', estado: 'invitado' });
     }
+    if (/^\/personas\/[^/]+\/ficha$/.test(ruta) && metodo === 'POST') {
+      // Como la API real (P20): lo que propone el principal espera la confirmación de la persona.
+      const nuevo: RasgoFicha = { id: 100 + datos.ficha.length, campo: cuerpo.campo, valor: cuerpo.valor, origen: 'familiar', estado: 'propuesto', editado_por: usuario, confirmado_en: null };
+      datos.ficha.push(nuevo);
+      return responder(201, nuevo);
+    }
     if (/^\/personas\/[^/]+\/ficha$/.test(ruta)) return responder(200, datos.ficha);
     const rasgo = ruta.match(/^\/personas\/[^/]+\/ficha\/(\d+)(\/descartar)?$/);
     if (rasgo) {

@@ -112,6 +112,58 @@ describe('Así me gusta platicar', () => {
   });
 });
 
+describe('Así me gusta platicar · Agregar algo (P20, #44)', () => {
+  async function abrirFicha() {
+    const api = crearApiFalsa(persona('P-0031', 'Frank', ['compartir_familiar']));
+    await render(
+      <ProveedorSesion usuarioInicial={{ id: 'P-0031', rol: 'persona_mayor', etiqueta: 'Don Frank' }}>
+        <Navegacion />
+      </ProveedorSesion>,
+    );
+    const u = userEvent.setup();
+    await u.press(await screen.findByLabelText(copy.navegacion.ajustes));
+    await u.press(screen.getByLabelText(a.ficha));
+    await u.press(await screen.findByLabelText(copy.ficha.agregar));
+    return { u, api };
+  }
+
+  test('elige qué quiere contar, lo escribe y queda en su ficha', async () => {
+    const { u, api } = await abrirFicha();
+    expect(screen.getByText(copy.ficha.agregarPregunta)).toBeOnTheScreen();
+    expect(screen.getAllByRole('radio')).toHaveLength(8); // los 8 campos de docs/09
+    expect(screen.getByLabelText(copy.ficha.guardar)).toBeDisabled();
+    await u.press(screen.getByRole('radio', { name: copy.ficha.campos.temas_que_alegran }));
+    await u.type(screen.getByLabelText(formatear(copy.ficha.escribir, { campo: copy.ficha.campos.temas_que_alegran })), '  su viaje a Acapulco ');
+    await u.press(screen.getByLabelText(copy.ficha.guardar));
+    expect(api.cambios()).toEqual([
+      { metodo: 'POST', ruta: '/personas/P-0031/ficha', cuerpo: { campo: 'temas_que_alegran', valor: 'su viaje a Acapulco' } },
+    ]);
+    expect(await screen.findByText(copy.ficha.agregado)).toBeOnTheScreen();
+    expect(screen.getByText('su viaje a Acapulco')).toBeOnTheScreen();
+    expect(screen.queryByText(copy.ficha.agregarPregunta)).toBeNull();
+  });
+
+  test('«Cómo le hablo» se elige con dos botones, sin escribir', async () => {
+    const { u, api } = await abrirFicha();
+    await u.press(screen.getByRole('radio', { name: copy.ficha.campos.trato }));
+    expect(screen.getByRole('radio', { name: copy.ficha.tratos.usted })).toBeOnTheScreen();
+    expect(screen.queryByLabelText(copy.ficha.agregarAyuda)).toBeNull(); // sin caja de texto
+    await u.press(screen.getByRole('radio', { name: copy.ficha.tratos['tú'] }));
+    await u.press(screen.getByLabelText(copy.ficha.guardar));
+    expect(api.cambios()).toEqual([{ metodo: 'POST', ruta: '/personas/P-0031/ficha', cuerpo: { campo: 'trato', valor: 'tú' } }]);
+    expect(await screen.findByText(copy.ficha.tratos['tú'])).toBeOnTheScreen();
+  });
+
+  test('«Cancelar» no guarda nada', async () => {
+    const { u, api } = await abrirFicha();
+    await u.press(screen.getByRole('radio', { name: copy.ficha.campos.estilo }));
+    await u.type(screen.getByLabelText(formatear(copy.ficha.escribir, { campo: copy.ficha.campos.estilo })), 'le gusta bromear');
+    await u.press(screen.getByLabelText(copy.comun.cancelar));
+    expect(api.cambios()).toEqual([]);
+    expect(screen.getByLabelText(copy.ficha.agregar)).toBeOnTheScreen();
+  });
+});
+
 test('«Borrar mi historial» desde Ajustes pide dos confirmaciones', async () => {
   const api = crearApiFalsa(carmen());
   const u = await abrirAjustes();

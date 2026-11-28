@@ -101,7 +101,7 @@ test('sin familiares (caso C): «Agregar a alguien de su familia» con el formul
   await u.press(screen.getByLabelText(t.agregar));
   await u.type(screen.getByLabelText(f.familiarNombre), 'Paty');
   await u.type(screen.getByLabelText(f.familiarParentesco), 'hija');
-  await u.type(screen.getByLabelText(f.familiarTelefono), '+52 55 0000 0441');
+  await u.type(screen.getByLabelText(f.familiarTelefono), '5500000441');
   await u.type(screen.getByLabelText(f.familiarCorreo), 'paty@ejemplo.com');
   await u.press(screen.getByLabelText(f.familiarGuardar));
   expect(api.cambios()).toEqual([

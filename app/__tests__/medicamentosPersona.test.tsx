@@ -66,18 +66,54 @@ test('rechazar la propuesta la quita sin preguntar más', async () => {
   expect(api.cambios()).toContainEqual({ metodo: 'POST', ruta: '/personas/P-0012/medicamentos/3/rechazar', cuerpo: undefined });
 });
 
-test('agrega uno con nombre y hora elegida con botones grandes, sin teclado para la hora', async () => {
+test('agrega uno con nombre y hora elegida con los botones grandes', async () => {
   const api = crearApiFalsa(carmen());
+  const anuncio = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
   const u = await abrirMedicamentos();
   await u.press(screen.getByLabelText(t.agregar));
   await u.type(screen.getByLabelText(t.nombre), 'Vitamina D');
   await u.press(screen.getByLabelText(t.masHoraEtiqueta));
   await u.press(screen.getByLabelText(t.masHoraEtiqueta));
   await u.press(screen.getByLabelText(t.masMinutosEtiqueta));
-  expect(screen.getByText(formatear(t.hora, { hora: '10:15' }))).toBeOnTheScreen();
+  expect(screen.getByLabelText(t.horaCampo)).toHaveDisplayValue('10:15'); // el campo sigue a los botones (P20)
+  expect(anuncio).toHaveBeenLastCalledWith(formatear(t.hora, { hora: '10:15' }));
   await u.press(screen.getByLabelText(t.guardar));
   expect(await screen.findByText(formatear(t.agregado, { nombre: 'Vitamina D', hora: '10:15' }))).toBeOnTheScreen();
   expect(api.cambios()).toContainEqual({ metodo: 'POST', ruta: '/personas/P-0012/medicamentos', cuerpo: { nombre: 'Vitamina D', hora: '10:15' } });
+});
+
+test('P20: escribe la hora a mano con números y los dos puntos se ponen solos', async () => {
+  const api = crearApiFalsa(carmen());
+  const u = await abrirMedicamentos();
+  await u.press(screen.getByLabelText(t.agregar));
+  await u.type(screen.getByLabelText(t.nombre), 'Vitamina D');
+  await u.clear(screen.getByLabelText(t.horaCampo));
+  await u.type(screen.getByLabelText(t.horaCampo), '1930');
+  expect(screen.getByLabelText(t.horaCampo)).toHaveDisplayValue('19:30');
+  await u.press(screen.getByLabelText(t.masMinutosEtiqueta)); // y los botones siguen desde lo escrito
+  expect(screen.getByLabelText(t.horaCampo)).toHaveDisplayValue('19:45');
+  await u.press(screen.getByLabelText(t.guardar));
+  expect(await screen.findByText(formatear(t.agregado, { nombre: 'Vitamina D', hora: '19:45' }))).toBeOnTheScreen();
+  expect(api.cambios()).toContainEqual({ metodo: 'POST', ruta: '/personas/P-0012/medicamentos', cuerpo: { nombre: 'Vitamina D', hora: '19:45' } });
+});
+
+test('P20: una hora que no existe dice qué corregir y no se guarda', async () => {
+  const api = crearApiFalsa(carmen());
+  const u = await abrirMedicamentos();
+  await u.press(screen.getByLabelText(t.agregar));
+  await u.type(screen.getByLabelText(t.nombre), 'Vitamina D');
+  await u.clear(screen.getByLabelText(t.horaCampo));
+  await u.type(screen.getByLabelText(t.horaCampo), '2575');
+  expect(screen.getByText(t.errores.horaNoExiste)).toBeOnTheScreen();
+  await u.press(screen.getByLabelText(t.guardar));
+  expect(api.cambios().filter(c => c.metodo === 'POST')).toEqual([]);
+  await u.clear(screen.getByLabelText(t.horaCampo));
+  await u.type(screen.getByLabelText(t.horaCampo), '7');
+  expect(screen.getByLabelText(t.horaCampo)).toHaveDisplayValue('07'); // una hora de un dígito
+  await u.type(screen.getByLabelText(t.horaCampo), '05');
+  expect(screen.queryByText(t.errores.horaNoExiste)).toBeNull();
+  await u.press(screen.getByLabelText(t.guardar));
+  expect(await screen.findByText(formatear(t.agregado, { nombre: 'Vitamina D', hora: '07:05' }))).toBeOnTheScreen();
 });
 
 test('si escribe la dosis, le pide solo el nombre', async () => {

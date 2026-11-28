@@ -197,8 +197,12 @@ export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: Usu
       return responder(200, { domicilio_emergencia: cuerpo.domicilio });
     }
     if (metodo === 'POST' && ruta === `${base}/ficha`) {
+      // Como la API real: lo que escribe la persona queda confirmado; nombre y trato reemplazan al anterior (P20).
       if (cuerpo.campo === 'nombre_preferido') estado.resumen.nombre = cuerpo.valor;
-      return responder(201, { id: 1, ...cuerpo, origen: 'formulario', estado: 'confirmado', editado_por: null, confirmado_en: HOY });
+      if (cuerpo.campo === 'nombre_preferido' || cuerpo.campo === 'trato') estado.ficha = estado.ficha.filter(x => x.campo !== cuerpo.campo);
+      const nuevo: RasgoFicha = { id: 100 + estado.ficha.length, ...cuerpo, origen: 'formulario', estado: 'confirmado', editado_por: null, confirmado_en: HOY };
+      estado.ficha.push(nuevo);
+      return responder(201, nuevo);
     }
     if (metodo === 'POST' && ruta === `${base}/contactos`) return responder(201, { familiar_id: 'F-NUEVO', estado: 'invitado' });
     const vinculo = ruta.match(/^\/personas\/[^/]+\/vinculos\/([^/]+)$/);

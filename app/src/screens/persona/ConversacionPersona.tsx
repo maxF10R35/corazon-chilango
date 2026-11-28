@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Modal, Pressable, ScrollView, Vibration, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { ErrorApi, api, type BannerAviso as Aviso, type MotivoVoz, type RespuestaTurno } from '../../api/client';
 import { AvisoSinVoz } from '../../components/AvisoSinVoz';
@@ -230,7 +231,8 @@ export function ConversacionPersona() {
   const puedeEscribir = !terminada && !iniciando && !(error?.sesionPerdida ?? false);
 
   return (
-    <View style={{ flex: 1, backgroundColor: tema.colores.fondo }}>
+    // P20 (#43): como en WhatsApp, la caja de texto sube pegada al teclado y la plática se encoge sobre ella.
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: tema.colores.fondo }}>
       {(sinConsentimiento || aviso || conIA) && (
         // Fijos arriba (docs/04 §3, punto 5): la plática se desplaza sola hasta el final y se perderían de vista.
         <View style={{ padding: tema.espacios.s, gap: tema.espacios.s, backgroundColor: tema.colores.superficie }}>
@@ -251,6 +253,7 @@ export function ConversacionPersona() {
       <ScrollView
         ref={lista}
         onContentSizeChange={() => lista.current?.scrollToEnd({ animated: false })}
+        onLayout={() => lista.current?.scrollToEnd({ animated: false })} // la última burbuja, a la vista con el teclado
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: tema.espacios.m, gap: tema.espacios.m }}
       >
@@ -419,7 +422,7 @@ export function ConversacionPersona() {
         {enCrisis && <BotonCrisis />}
       </View>
       {dialogo}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

@@ -7,6 +7,7 @@ import { BotonGrande } from '../../components/BotonGrande';
 import { Chip } from '../../components/Chip';
 import { useConfirmacion } from '../../components/Dialogo';
 import { Cargando, ErrorCarga } from '../../components/EstadoCarga';
+import { FormularioRasgo } from '../../components/FormularioRasgo';
 import { Pantalla } from '../../components/Pantalla';
 import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
@@ -23,7 +24,8 @@ const valor = (r: RasgoFicha) => (r.campo === 'trato' ? (t.tratos[r.valor] ?? r.
 
 /**
  * «Así me gusta platicar» (D11, docs/09 §3): lo confirmado, con «Borrar»; lo propuesto o editado por su familia,
- * que Cochi le pregunta en voz alta para que diga Sí o No. Cochi solo usa lo confirmado.
+ * que Cochi le pregunta en voz alta para que diga Sí o No. Cochi solo usa lo confirmado. Desde P20 (#44), «Agregar
+ * algo»: lo que ella escribe queda confirmado (docs/03 caso 17).
  */
 export function FichaPersona() {
   const tema = useTema();
@@ -32,15 +34,20 @@ export function FichaPersona() {
   const { confirmar, dialogo } = useConfirmacion();
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [agregando, setAgregando] = useState(false);
+  const [listo, setListo] = useState(false);
 
   const ejecutar = async (accion: () => Promise<unknown>) => {
     setOcupado(true);
     setError(null);
+    setListo(false);
     try {
       await accion();
       await actualizar();
+      return true;
     } catch (e) {
       setError(mensajeDeError(e));
+      return false;
     } finally {
       setOcupado(false);
     }
@@ -119,6 +126,35 @@ export function FichaPersona() {
           />
         </Tarjeta>
       ))}
+
+      {listo && (
+        <Tarjeta acento="terciario">
+          <Texto peso="negrita" accessibilityLiveRegion="polite">
+            {t.agregado}
+          </Texto>
+        </Tarjeta>
+      )}
+      {carga.estado === 'ok' &&
+        (agregando ? (
+          <Tarjeta acento="primario">
+            <FormularioRasgo
+              campos={t.campos}
+              pregunta={t.agregarPregunta}
+              ayuda={t.agregarAyuda}
+              guardar={t.guardar}
+              ocupado={ocupado}
+              onGuardar={(campo, texto) =>
+                void ejecutar(async () => {
+                  await api.agregarRasgo(id, campo, texto);
+                  setAgregando(false);
+                }).then(ok => setListo(ok))
+              }
+              onCancelar={() => setAgregando(false)}
+            />
+          </Tarjeta>
+        ) : (
+          <BotonGrande texto={t.agregar} icono="plus" deshabilitado={ocupado} onPress={() => (setListo(false), setAgregando(true))} />
+        ))}
       {dialogo}
     </Pantalla>
   );

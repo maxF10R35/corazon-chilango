@@ -41,7 +41,7 @@ async function abrir() {
 async function llenar(u: ReturnType<typeof userEvent.setup>, conNombre = true) {
   if (conNombre) await u.type(screen.getByLabelText(f.familiarNombre), 'Fer');
   await u.type(screen.getByLabelText(f.familiarParentesco), 'nieta');
-  await u.type(screen.getByLabelText(f.familiarTelefono), '+52 55 0000 0403');
+  await u.type(screen.getByLabelText(f.familiarTelefono), '5500000403');
   await u.type(screen.getByLabelText(f.familiarCorreo), 'fer@ejemplo.com');
 }
 
@@ -153,5 +153,21 @@ describe('Ficha de conversación (D11, 8c)', () => {
     await u.press(screen.getByLabelText(t.confirmarDescartar.confirmar));
     expect(llamadas.filter(l => l.metodo === 'POST')).toEqual([{ metodo: 'POST', ruta: '/personas/P-0031/ficha/7/descartar', cuerpo: undefined }]);
     expect(screen.queryByText('habla de sus dolores casi todos los días')).toBeNull();
+  });
+
+  test('P20: «Proponer algo» queda esperando que la persona lo confirme', async () => {
+    const { u, llamadas } = await abrirFicha();
+    await u.press(screen.getByLabelText(t.proponer));
+    expect(screen.getByText(t.proponerPregunta)).toBeOnTheScreen();
+    await u.press(screen.getByRole('radio', { name: t.campos.temas_sensibles }));
+    expect(screen.getByText(formatear(t.proponerAyuda, { nombre: 'Francisco', asistente: ASSISTANT_NAME }))).toBeOnTheScreen();
+    await u.type(screen.getByLabelText(formatear(copy.ficha.escribir, { campo: t.campos.temas_sensibles })), 'la venta de su casa');
+    await u.press(screen.getByLabelText(t.guardar));
+    expect(llamadas.filter(l => l.metodo === 'POST')).toEqual([
+      { metodo: 'POST', ruta: '/personas/P-0031/ficha', cuerpo: { campo: 'temas_sensibles', valor: 'la venta de su casa' } },
+    ]);
+    expect(await screen.findByText(formatear(t.propuesto, { nombre: 'Francisco' }))).toBeOnTheScreen();
+    expect(screen.getByText('la venta de su casa')).toBeOnTheScreen();
+    expect(screen.getAllByText(formatear(t.estados.editado, { nombre: 'Francisco' }))).toHaveLength(1); // no «Propuesto por Cochi»
   });
 });

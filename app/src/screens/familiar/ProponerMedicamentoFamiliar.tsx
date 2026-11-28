@@ -24,6 +24,7 @@ export function ProponerMedicamentoFamiliar() {
   const { persona } = usePersonaSeguida();
   const [nombre, setNombre] = useState('');
   const [hora, setHora] = useState(HORA_INICIAL);
+  const [horaValida, setHoraValida] = useState(true); // P20: no se envía mientras lo escrito no sea una hora
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<{ texto: string; error: boolean } | null>(null);
 
@@ -50,8 +51,8 @@ export function ProponerMedicamentoFamiliar() {
       <Texto>{formatear(t.intro, { nombre: persona.nombre_pila })}</Texto>
       <Tarjeta ligera>
         <CampoTexto etiqueta={m.nombre} ayuda={m.nombreAyuda} valor={nombre} onCambio={setNombre} autoCapitalize="sentences" />
-        <SelectorHora hora={hora} onCambio={setHora} ligero />
-        <BotonGrande ligero texto={t.enviar} icono="send-outline" deshabilitado={ocupado} onPress={() => void enviar()} />
+        <SelectorHora hora={hora} onCambio={setHora} onValidez={setHoraValida} ligero />
+        <BotonGrande ligero texto={t.enviar} icono="send-outline" deshabilitado={ocupado || !horaValida} onPress={() => void enviar()} />
       </Tarjeta>
       {aviso && (
         <Tarjeta ligera acento={aviso.error ? 'accionBorde' : 'terciario'}>

@@ -27,6 +27,7 @@ import type {
   EventosDePersona,
   DetalleAlerta,
   ContactoNuevo,
+  CampoFicha,
   CampoFormulario,
   EleccionContactoDificil,
   EstadoConsentimiento,
@@ -302,6 +303,8 @@ export const api = {
   noEraAsi: (id: string, sesionId: number) =>
     pedir<{ sesion_id: number; corregida_por_persona: boolean }>('PUT', `${persona(id)}/senales/${sesionId}/no-era-asi`),
   ficha: (id: string) => pedir<RasgoFicha[]>('GET', `${persona(id)}/ficha`),
+  /** P20 (#44): la persona → `confirmado`; su familiar principal → `propuesto` (lo decide la API por quién lo pide). */
+  agregarRasgo: (id: string, campo: CampoFicha, valor: string) => pedir<RasgoFicha>('POST', `${persona(id)}/ficha`, { campo, valor }),
   decidirRasgo: (id: string, rasgoId: number, decision: 'confirmar' | 'rechazar') =>
     pedir<RasgoFicha>('POST', `${persona(id)}/ficha/${rasgoId}/${decision}`),
   borrarRasgo: (id: string, rasgoId: number) => pedir<void>('DELETE', `${persona(id)}/ficha/${rasgoId}`),
