@@ -147,9 +147,10 @@ Y en WSL: `docker compose stop voz` (y `docker compose stop api` si ya no la usa
 ## Qué probar
 
 Lista para revisar el APK después de instalarlo o de compilar uno nuevo. La última columna es la prueba del equipo
-del 26/11, en un teléfono con Android 16 y la computadora del equipo por Wi-Fi.
+del 26/11 (filas 1 a 10) y del 28/11 con el APK 0.2.0 (filas 11 a 16), en un teléfono con Android 16 y la computadora del
+equipo por Wi-Fi.
 
-| # | Qué hacer | Qué debe pasar | 26/11 |
+| # | Qué hacer | Qué debe pasar | Resultado |
 |---|-----------|----------------|-------|
 | 1 | Entrada → «Servidor» → escribir la dirección → «Probar y guardar» | Dice que se conectó. Al cerrar y abrir la app, la dirección sigue ahí | Funcionó |
 | 2 | Entrar como persona mayor e iniciar una plática | Cochi saluda por voz | Funcionó |
@@ -161,12 +162,12 @@ del 26/11, en un teléfono con Android 16 y la computadora del equipo por Wi-Fi.
 | 8 | Tocar SOS | Se abre el marcador del teléfono con 911, sin llamar solo | Funcionó |
 | 9 | Escenarios 1 a 5 de `docs/05_guion_demo.md`, entrando como familiar, persona mayor y Coordinación | Lo mismo que en la demo del navegador | Funcionó, en un recorrido general |
 | 10 | Configuración inicial de un usuario nuevo → agregar un familiar con un dato mal | Debajo del campo dice qué revisar (#38) | Funcionó |
-| 11 | P19 · Persona mayor → Ajustes → «Mis medicamentos» → «Permitir avisos» | Android pregunta si la app puede mostrar notificaciones; al aceptar, desaparece la tarjeta | Pendiente |
-| 12 | P19 · Agregar un medicamento a 2 o 3 minutos de la hora **real** del teléfono y cerrar la app | A esa hora suena un aviso «Hora de su medicamento» con el nombre y la hora, también con la pantalla bloqueada | Pendiente |
-| 13 | P19 · Lucía → Panel → «Proponer un medicamento»; luego Carmen → «Mis medicamentos» → «Sí, agregarlo» | La propuesta aparece para Carmen y solo avisa después de que ella la confirma | Pendiente |
-| 14 | P19 · Lucía → Panel: tocar una semana, cambiar a 4 semanas, «Ver en texto» | Cada día con su palabra, 4 filas por gráfica y la versión en texto; la leyenda fija siempre arriba | Pendiente |
-| 15 | P19 · Lucía → Panel → «Ver los eventos de Carmen» → filtros | Día por día con hora; sin lo que se platicó | Pendiente |
-| 16 | P19 · Platicar más simple: saludo, «Toque y hable» grande, próximo recordatorio y SOS | Los permisos y «Dejar de compartir» están en Ajustes | Pendiente |
+| 11 | P19 · Persona mayor → Ajustes → «Mis medicamentos» → «Permitir avisos» | Android pregunta si la app puede mostrar notificaciones; al aceptar, desaparece la tarjeta | Funcionó (28/11) |
+| 12 | P19 · Agregar un medicamento a 2 o 3 minutos de la hora **real** del teléfono y cerrar la app | A esa hora suena un aviso «Hora de su medicamento» con el nombre y la hora, también con la pantalla bloqueada | Funcionó (28/11) |
+| 13 | P19 · Lucía → Panel → «Proponer un medicamento»; luego Carmen → «Mis medicamentos» → «Sí, agregarlo» | La propuesta aparece para Carmen y solo avisa después de que ella la confirma | Funcionó (28/11) |
+| 14 | P19 · Lucía → Panel: tocar una semana, cambiar a 4 semanas, «Ver en texto» | Cada día con su palabra, 4 filas por gráfica y la versión en texto; la leyenda fija siempre arriba | Funcionó (28/11) |
+| 15 | P19 · Lucía → Panel → «Ver los eventos de Carmen» → filtros | Día por día con hora; sin lo que se platicó | Funcionó (28/11) |
+| 16 | P19 · Platicar más simple: saludo, «Toque y hable» grande, próximo recordatorio y SOS | Los permisos y «Dejar de compartir» están en Ajustes | Funcionó (28/11) |
 
 El aviso del medicamento usa la hora **real** del teléfono, no la hora de demo del Panel: es el teléfono el que avisa.
 

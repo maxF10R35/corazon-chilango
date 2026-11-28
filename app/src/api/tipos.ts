@@ -251,7 +251,7 @@ export type ContinuidadSemanal = { semanas: SemanaDePlatica[] };
 /** P19, «Eventos de {nombre}»: solo valores cerrados, nunca texto de pláticas ni notas. */
 export type QuienEvento = { tipo: 'persona' | 'familiar' | 'coordinacion' | 'sistema'; nombre: string | null };
 export type EventoPersona =
-  | { tipo: 'platica'; fecha: string; senal: string | null; mostrar_como: 'senal' | 'inconcluso' | 'corregida' }
+  | { tipo: 'platica'; fecha: string; senal: string | null; mostrar_como: 'senal' | 'inconcluso' | 'corregida'; confianza?: 'media' | 'alta' }
   | { tipo: 'sin_platica'; fecha: string; dia: string }
   | { tipo: 'alerta'; fecha: string; alerta_id: number; regla: string; nivel: number | null; de_estado: string | null; a_estado: string; quien: QuienEvento }
   | { tipo: 'accion'; fecha: string; alerta_id: number; regla: string; accion: string; quien: QuienEvento }

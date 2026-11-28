@@ -88,7 +88,7 @@ export function misDeCarmen(): MisDePersona {
       con_medicamentos: true,
       eventos: [
         { tipo: 'medicamento', fecha: '2026-11-23T19:31:00-06:00', medicamento: 'Calcio' },
-        { tipo: 'platica', fecha: '2026-11-23T09:12:00-06:00', senal: 'tranquilidad', mostrar_como: 'senal' },
+        { tipo: 'platica', fecha: '2026-11-23T09:12:00-06:00', senal: 'tranquilidad', mostrar_como: 'senal', confianza: 'alta' },
         { tipo: 'accion', fecha: '2026-11-22T18:40:00-06:00', alerta_id: 3, regla: 'R2', accion: 'llame', quien: { tipo: 'familiar', nombre: 'Lucía' } },
         { tipo: 'alerta', fecha: '2026-11-22T18:40:00-06:00', alerta_id: 3, regla: 'R2', nivel: 2, de_estado: 'Notificada', a_estado: 'Atendida', quien: { tipo: 'familiar', nombre: 'Lucía' } },
         { tipo: 'alerta', fecha: '2026-11-22T18:00:00-06:00', alerta_id: 3, regla: 'R2', nivel: 2, de_estado: 'Nueva', a_estado: 'Notificada', quien: { tipo: 'sistema', nombre: null } },

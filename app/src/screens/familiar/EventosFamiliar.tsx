@@ -46,8 +46,12 @@ export function textoDeEvento(ev: EventoPersona, persona: string): string {
   switch (ev.tipo) {
     case 'platica':
       if (ev.mostrar_como === 'corregida') return formatear(e.platicaCorregida, { nombre: persona });
-      if (ev.mostrar_como === 'inconcluso') return e.platicaInconclusa;
-      return formatear(e.platica, { senal: nombreDeSenal(ev.senal ?? '').toLocaleLowerCase('es-MX') });
+      // Sin confianza no se afirma la señal: se muestra como inconclusa (regla 3).
+      if (ev.mostrar_como === 'inconcluso' || !ev.confianza) return e.platicaInconclusa;
+      return formatear(e.platica, {
+        senal: nombreDeSenal(ev.senal ?? '').toLocaleLowerCase('es-MX'),
+        confianza: copy.senales.confianzas[ev.confianza],
+      });
     case 'sin_platica':
       return e.sinPlatica;
     case 'alerta': {

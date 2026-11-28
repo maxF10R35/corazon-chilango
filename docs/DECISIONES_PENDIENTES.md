@@ -81,6 +81,16 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | 39 | La app se siente de prueba: la vista de la persona mayor, más simple; la del familiar, más moderna (sin exagerar), con un menú hacia un panel del familiar con la descripción de los eventos de la persona | Accesibilidad (regla 9) y leyenda fija (regla 8) en las vistas con señales; los eventos, sin texto de pláticas; **decidido el 27/11 (§2), se construye en P19** |
 | 40 | Panel del familiar: al menos 3 gráficas, más moderno, elementos menos grandes, muy interactivo | Lenguaje (regla 7): nada de puntajes, escalas ni semáforos; señales descriptivas con su confianza y la leyenda «Resultado experimental»; **decidido el 27/11 (§2), se construye en P19** |
 
+### I. Notas de la prueba en el celular del 28/11 (APK 0.2.0, para la siguiente fase)
+
+| # | Qué se pidió | Qué hay que cuidar |
+|---|--------------|--------------------|
+| 41 | La hora de los medicamentos debe poder escribirse a mano, sin depender de los botones «+ 1 hora», «+ 15 min» | Que la hora escrita se revise (00:00 a 23:59) y diga qué corregir debajo del campo, como en #38; el campo con su etiqueta y ≥ 56 dp (regla 9). **Se ven las dos opciones** (decisión del usuario, 28/11): escribir la hora y los botones «− 1 hora», «+ 15 min»; mientras tanto, «− 15 min» se queda como está (lectura de lenguaje de P19, fila 4) |
+| 42 | Sigue sin poder agregarse un contacto nuevo a los familiares: el formato del teléfono no responde. Que sean solo 10 dígitos, sin espacios | Hoy el formato es `+52 55 0000 00xx` (regla 10): pedir los 10 dígitos y que la app agregue el +52 al guardar; teclado numérico; datos ficticios en la demo |
+| 43 | Al tocar una caja de texto, el teclado sube pero tapa lo que se escribe. La caja debe subir con el teclado, como en WhatsApp | Todas las pantallas con campos (plática, alta, contactos, ficha, medicamentos, servidor); revisar en el teléfono, no solo en el navegador |
+| 44 | Aún no se pueden agregar rasgos a «Así me gusta platicar» | Los rasgos entran solo con la confirmación de la persona (regla 5c, `docs/09` §3); relación con #13 (rasgos propuestos) |
+| 45 | El aviso del medicamento puede llegar unos minutos tarde porque no se pide el permiso de alarmas exactas (`SCHEDULE_EXACT_ALARM`) | Pedirlo agrega un paso en Ajustes del teléfono para la persona mayor; decidir si vale la pena con el equipo |
+
 ## 2. Ya resueltas
 
 | Decisión | Origen | Cómo se resolvió | Dónde |

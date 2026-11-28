@@ -28,7 +28,8 @@ def _senal(s: Sesion) -> dict[str, Any]:
         return {"senal": None, "mostrar_como": "corregida"}  # ella dijo «No era así»: no se muestra la señal
     if s.confianza == Confianza.BAJA:
         return {"senal": s.etiqueta.value, "mostrar_como": "inconcluso"}
-    return {"senal": s.etiqueta.value, "mostrar_como": "senal"}
+    # P19: con su confianza, como en el resto del panel (docs/04 §1); la baja se muestra como inconclusa.
+    return {"senal": s.etiqueta.value, "mostrar_como": "senal", "confianza": s.confianza.value}
 
 
 def eventos(

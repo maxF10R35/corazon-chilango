@@ -1074,3 +1074,60 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   `/cerrar-fase`. El equipo decidió el aviso a la persona, el interruptor global, las cifras en la base, la contraseña
   temporal y el bloqueo, y aprobó los textos. Claude escribió la API, la app, las pruebas y los documentos, y encontró
   y corrigió los tres errores de arriba.
+
+### 2026-11-28 · Fase 19 · Rediseño, panel del familiar, preguntas graduales y medicamentos (P19)
+- **Hecho**:
+  - **A · Documentos** (`c28290c`): decisiones del equipo del 27/11 sobre #37, #39 y #40 en `docs/01`, `02`, `03`,
+    `04` y `08`, bocetos y el prompt de la fase.
+  - **B · Preguntas graduales** (`27ed305`): fuera de crisis, cada turno sensible avanza un paso: «¿Se ha sentido
+    mal estos días?…», «Ya veo. Cuénteme más…» y, al tercero, la pregunta directa (una vez por plática). Una frase
+    de crisis en cualquier paso va al protocolo en ese mismo turno. El léxico sigue en 33/33.
+  - **C · API** (`e62b0a4`):
+    - Medicamentos con propuesta del familiar principal y confirmación de la persona (regla 5c). Solo nombre y hora;
+      la API rechaza la dosis.
+    - Series del panel: señales por día, días con plática por semana (2 o 4 semanas), semana habitual y «le ayudó».
+    - «Eventos de {nombre}», solo para el principal: fechas, señales, estados y acciones de alertas, permisos,
+      contactos y tomas. Sin texto de pláticas, notas ni motivos.
+    - Columnas nuevas de medicamentos que se agregan al arrancar, sin borrar datos.
+  - **D · Persona mayor** (`e80eb95`): Platicar más simple (saludo, «Toque y hable», próximo recordatorio y SOS);
+    los permisos y «Dejar de compartir» pasan a Ajustes; «Mis medicamentos» con avisos en el teléfono.
+  - **E · Familiar** (`6a7fbf8`): el Resumen pasa a ser el Panel, con cuatro gráficas propias (sin librerías): solo
+    conteos de días, ícono y palabra en cada día, «Ver en texto», filas de 56 dp y la leyenda fija. Pantallas
+    «Eventos de {nombre}» y «Proponer un medicamento». Pruebas en pantalla y capturas.
+  - **F · APK 0.2.0** (`a5b5c13`): avisos de medicamentos con su canal y sonido; solo los permisos necesarios
+    (se bloquearon los de notificaciones push y contadores del ícono que traía la librería).
+  - **G · Cierre**:
+    - El usuario aprobó tres cambios de textos: «Confirmó la toma de {medicamento}», la confianza en las señales
+      de los eventos (la API ahora la manda; sin confianza se muestra inconclusa) y «Su semana habitual».
+    - Revisión de privacidad sin hallazgos.
+    - `docs/API.md` regenerado (con la IA apagada).
+- **Prueba en el celular (28/11)**: filas 11 a 16 de `docs/INSTALAR_APK.md` funcionaron, incluido el aviso del
+  medicamento con la pantalla bloqueada.
+- **Decisiones del equipo y del usuario**:
+  - Preguntas graduales en tres pasos, provisionales hasta validarlas con especialistas (#1, #2).
+  - El aviso del medicamento lleva el nombre, también con la pantalla bloqueada (27/11).
+  - La hora del medicamento se podrá escribir a mano y con botones; se ven las dos opciones (28/11, #41).
+- **Errores míos que se corrigieron**:
+  - **Nombres de ruta repetidos.** La pestaña «Panel» del familiar se llamaba igual que el Panel de demo, y el botón
+    «Hora de demo» abría la pestaña. La ruta de la pestaña ahora es `PanelFamiliar`.
+  - **Cambiar el periodo recargaba todo el panel.** El refresco cada 30 s ahora usa una referencia y solo recarga lo
+    del periodo.
+  - **Permisos de más en el APK.** La librería de avisos agregaba los de notificaciones push y contadores del ícono;
+    se bloquearon y se recompiló.
+- **Decisiones pendientes** (`docs/DECISIONES_PENDIENTES.md`, sección I, para la siguiente fase):
+  - #41 Hora del medicamento escrita a mano, junto a los botones.
+  - #42 Contactos nuevos del familiar: el teléfono no responde; 10 dígitos sin espacios y la app agrega el +52.
+  - #43 El teclado tapa la caja de texto; que suba con el teclado, como en WhatsApp.
+  - #44 Agregar rasgos en «Así me gusta platicar», con la confirmación de la persona.
+  - #45 Alarmas exactas (`SCHEDULE_EXACT_ALARM`): sin ese permiso el aviso puede llegar unos minutos tarde.
+  - Validar con especialistas las preguntas graduales (#37).
+- **Pruebas**:
+  - `pytest`: 803 pasan (1 saltada, 7 xfail), 29 nuevas. Evaluación de crisis 33/33.
+  - `jest`: 307 pasan, 22 nuevas. `tsc` sin errores.
+  - Pruebas en pantalla: escenarios y accesibilidad 11/11 en el paso E (no se repitieron tras los tres cambios de
+    texto del cierre, que cubren `jest` y `pytest`).
+  - `check_lenguaje`: 0 errores. `verificar_diccionario`: 0 diferencias.
+- **Uso de IA**: Claude Code con `prompts/P19_rediseno_panel_y_medicamentos.md`, `/revisar-lenguaje`,
+  `/verificar-privacidad` y `/cerrar-fase`. El equipo decidió las preguntas graduales, el rediseño y el contenido del
+  aviso; el usuario probó el APK y aprobó los textos. Claude escribió los documentos, la API, la app, las gráficas,
+  las pruebas y el APK, y encontró y corrigió los tres errores de arriba.

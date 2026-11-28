@@ -1496,7 +1496,8 @@ Respuesta `200`:
       "tipo": "platica",
       "fecha": "2026-11-22T10:05:00-06:00",
       "senal": "tranquilidad",
-      "mostrar_como": "senal"
+      "mostrar_como": "senal",
+      "confianza": "media"
     },
     {
       "tipo": "sin_platica",
@@ -1871,18 +1872,6 @@ Respuesta `200`:
   "uso": {
     "dias": [
       {
-        "dia": "2026-11-21",
-        "turnos_ia": 0,
-        "turnos_guion": 0,
-        "llamadas": 0,
-        "tokens_entrada": 0,
-        "tokens_salida": 0,
-        "usd": 0.0,
-        "respaldos": 0,
-        "segundos_maximo": 0.0,
-        "segundos_promedio": null
-      },
-      {
         "dia": "2026-11-22",
         "turnos_ia": 0,
         "turnos_guion": 0,
@@ -1896,6 +1885,18 @@ Respuesta `200`:
       },
       {
         "dia": "2026-11-23",
+        "turnos_ia": 0,
+        "turnos_guion": 0,
+        "llamadas": 0,
+        "tokens_entrada": 0,
+        "tokens_salida": 0,
+        "usd": 0.0,
+        "respaldos": 0,
+        "segundos_maximo": 0.0,
+        "segundos_promedio": null
+      },
+      {
+        "dia": "2026-11-24",
         "turnos_ia": 0,
         "turnos_guion": 0,
         "llamadas": 0,
@@ -1973,7 +1974,7 @@ Respuesta `200`:
     {
       "clave": "cochi_ia",
       "valor": false,
-      "fecha": "2026-11-27T13:18:55.504309-06:00",
+      "fecha": "2026-11-28T13:29:52.708606-06:00",
       "actor_id": "ADMIN"
     }
   ],

@@ -96,7 +96,7 @@ describe('C · Panel del principal (P19, antes «Resumen»)', () => {
     const u = await abrirPanel();
     const frase = 'Menos días con señales de tranquilidad: 3 esta semana; de costumbre, 4.5.';
     expect(screen.getByText('Esta semana: 3 días')).toBeOnTheScreen();
-    expect(screen.getByText('De costumbre: 4.5 días')).toBeOnTheScreen();
+    expect(screen.getByText('Su semana habitual: 4.5 días')).toBeOnTheScreen();
     expect(screen.queryByText(frase)).toBeNull();
     await u.press(screen.getByLabelText(frase));
     expect(screen.getByText(frase)).toBeOnTheScreen();
@@ -266,8 +266,8 @@ describe('«Eventos de Carmen» (P19)', () => {
     expect(screen.getByText('lun 23 nov')).toBeOnTheScreen();
     expect(screen.getByText('vie 20 nov')).toBeOnTheScreen();
     for (const etiqueta of [
-      '19:31 · Confirmó su Calcio',
-      '09:12 · Platicó · señales de tranquilidad',
+      '19:31 · Confirmó la toma de Calcio',
+      '09:12 · Platicó · señales de tranquilidad, confianza alta',
       '18:40 · Lucía llamó · Varias pláticas con señales de soledad o tristeza',
       '18:40 · Varias pláticas con señales de soledad o tristeza · Atendida · Lucía',
       '18:00 · Varias pláticas con señales de soledad o tristeza · Notificada',
@@ -287,11 +287,11 @@ describe('«Eventos de Carmen» (P19)', () => {
     const u = await abrirEventos();
     await u.press(screen.getByLabelText(formatear(ev.filtroEtiqueta, { filtro: ev.filtros.alerta })));
     expect(screen.getByLabelText('18:00 · Varias pláticas con señales de soledad o tristeza · Notificada')).toBeOnTheScreen();
-    expect(screen.queryByLabelText('19:31 · Confirmó su Calcio')).toBeNull();
+    expect(screen.queryByLabelText('19:31 · Confirmó la toma de Calcio')).toBeNull();
     expect(screen.queryByLabelText('Sin plática')).toBeNull();
     await u.press(screen.getByLabelText(formatear(ev.filtroEtiqueta, { filtro: ev.filtros.medicamento })));
-    expect(screen.getByLabelText('19:31 · Confirmó su Calcio')).toBeOnTheScreen();
-    expect(screen.queryByLabelText('09:12 · Platicó · señales de tranquilidad')).toBeNull();
+    expect(screen.getByLabelText('19:31 · Confirmó la toma de Calcio')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('09:12 · Platicó · señales de tranquilidad, confianza alta')).toBeNull();
   });
 
   test('sin el permiso de medicamentos no aparece ese filtro', async () => {

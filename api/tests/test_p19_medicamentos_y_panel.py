@@ -162,6 +162,10 @@ def test_eventos_del_principal_sin_texto_de_platicas(cliente):
     for palabra in ("eulalia", "pozole", "comadre"):
         assert palabra not in r.text.lower()
     assert all("nota" not in e and "motivo" not in e for e in eventos)
+    # La señal va con su confianza (docs/04 §1); la inconclusa y la corregida no la llevan.
+    con_senal = [e for e in eventos if e["tipo"] == "platica" and e["mostrar_como"] == "senal"]
+    assert con_senal and all(e["confianza"] in ("media", "alta") for e in con_senal)
+    assert all("confianza" not in e for e in eventos if e["tipo"] == "platica" and e["mostrar_como"] != "senal")
 
 
 def test_eventos_de_una_alerta_con_quien_la_atendio(cliente):

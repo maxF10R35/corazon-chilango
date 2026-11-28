@@ -816,7 +816,7 @@ export const copy = {
   },
 
   /** Panel del familiar (P19, docs/04 §3 punto 8; #39, #40). Solo conteos de días: sin puntajes, porcentajes ni
-   * escalas (docs/04 §1). Propuestos para /revisar-lenguaje. */
+   * escalas (docs/04 §1). Aprobados en /revisar-lenguaje (28/11). */
   panelFamiliar: {
     periodo: '¿Qué periodo quiere ver?',
     dosSemanas: '2 semanas',
@@ -839,7 +839,7 @@ export const copy = {
     },
     habitual: {
       leyendaEsta: 'Esta semana',
-      leyendaHabitual: 'De costumbre',
+      leyendaHabitual: 'Su semana habitual',
       valor: '{n} días',
       valorUno: '1 día',
       serieValor: '{serie}: {valor}',
@@ -860,7 +860,7 @@ export const copy = {
     },
   },
 
-  /** «Eventos de {nombre}» (P19, docs/04 §3 punto 8a). Nunca lo que se platicó. Propuestos para /revisar-lenguaje. */
+  /** «Eventos de {nombre}» (P19, docs/04 §3 punto 8a). Nunca lo que se platicó. Aprobados en /revisar-lenguaje (28/11). */
   eventos: {
     titulo: 'Eventos de {nombre}',
     tituloCorto: 'Eventos',
@@ -869,7 +869,7 @@ export const copy = {
     filtroEtiqueta: 'Mostrar: {filtro}',
     vacio: 'No hay eventos en este periodo.',
     conHora: '{hora} · {texto}',
-    platica: 'Platicó · señales de {senal}',
+    platica: 'Platicó · señales de {senal}, confianza {confianza}',
     platicaInconclusa: 'Platicó · señal inconclusa',
     platicaCorregida: 'Platicó · {nombre} dijo que no era así',
     sinPlatica: 'Sin plática',
@@ -891,13 +891,13 @@ export const copy = {
     contactoAutorizado: '{nombre} quedó en su lista de contactos',
     contactoRevocado: '{nombre} salió de su lista de contactos',
     conParentesco: '{nombre} ({parentesco})',
-    medicamento: 'Confirmó su {medicamento}',
+    medicamento: 'Confirmó la toma de {medicamento}',
     coordinacion: 'Coordinación',
     sistema: 'El sistema',
     alguien: 'Alguien',
   },
 
-  /** El familiar principal propone un medicamento (P19); la persona decide. Propuestos para /revisar-lenguaje. */
+  /** El familiar principal propone un medicamento (P19); la persona decide. Aprobados en /revisar-lenguaje (28/11). */
   proponerMedicamento: {
     titulo: 'Proponer un medicamento',
     intro: '{nombre} decide si lo agrega a sus recordatorios. Solo el nombre y la hora, nunca la dosis.',
@@ -905,7 +905,7 @@ export const copy = {
     listo: 'Listo: {medicamento} a las {hora} quedó como propuesta. {nombre} decide si lo agrega.',
   },
 
-  /** «Mis medicamentos» (P19, docs/04 §3 punto 6). Sin dosis: solo nombre y hora. Propuestos para /revisar-lenguaje. */
+  /** «Mis medicamentos» (P19, docs/04 §3 punto 6). Sin dosis: solo nombre y hora. Aprobados en /revisar-lenguaje (28/11). */
   medicamentos: {
     titulo: 'Mis medicamentos',
     intro: 'Le recuerdo cada medicamento a su hora. Solo guardo el nombre y la hora, nunca la dosis.',
