@@ -58,8 +58,8 @@ activa. Desde P19 también mostrar avisos (el aviso de cada medicamento) y rehac
 No pide almacenamiento, notificaciones push, contadores sobre el ícono, ventanas flotantes, servicios en segundo plano ni alarmas exactas: Android puede retrasar el
 aviso del medicamento unos minutos si el teléfono está ahorrando batería.
 
-**Versión.** El APK de P19 es la versión 0.2.0 (código 2). Se instala encima del de P17 sin desinstalarlo y conserva
-la dirección del servidor.
+**Versión.** El APK de P20 es la versión 0.3.0 (código 3). Se instala encima del de P19 (0.2.0) o del de P17 sin
+desinstalarlo y conserva la dirección del servidor y los avisos de medicamentos. P20 no agrega permisos.
 
 ## 2. Levantar el servidor en la computadora
 
@@ -147,8 +147,8 @@ Y en WSL: `docker compose stop voz` (y `docker compose stop api` si ya no la usa
 ## Qué probar
 
 Lista para revisar el APK después de instalarlo o de compilar uno nuevo. La última columna es la prueba del equipo
-del 26/11 (filas 1 a 10) y del 28/11 con el APK 0.2.0 (filas 11 a 16), en un teléfono con Android 16 y la computadora del
-equipo por Wi-Fi.
+del 26/11 (filas 1 a 10), del 28/11 con el APK 0.2.0 (filas 11 a 16) y la del APK 0.3.0 (filas 17 a 21), en un teléfono
+con Android 16 y la computadora del equipo por Wi-Fi.
 
 | # | Qué hacer | Qué debe pasar | Resultado |
 |---|-----------|----------------|-------|
@@ -168,6 +168,11 @@ equipo por Wi-Fi.
 | 14 | P19 · Lucía → Panel: tocar una semana, cambiar a 4 semanas, «Ver en texto» | Cada día con su palabra, 4 filas por gráfica y la versión en texto; la leyenda fija siempre arriba | Funcionó (28/11) |
 | 15 | P19 · Lucía → Panel → «Ver los eventos de Carmen» → filtros | Día por día con hora; sin lo que se platicó | Funcionó (28/11) |
 | 16 | P19 · Platicar más simple: saludo, «Toque y hable» grande, próximo recordatorio y SOS | Los permisos y «Dejar de compartir» están en Ajustes | Funcionó (28/11) |
+| 17 | P20 · Tocar una caja de texto en la plática con Cochi, en «Agregar contacto» (los últimos campos) y en «Así me gusta platicar» → «Agregar algo» | El teclado no tapa lo que se escribe: la caja sube con el teclado; en la plática, pegada a él y con la última burbuja a la vista (#43) | Pendiente |
+| 18 | P20 · Carmen → Ajustes → «Mis medicamentos» → «Agregar»: escribir la hora «1930», luego «+ 15 min» y «Guardar» | Aparece «19:30» con los dos puntos solos, luego «19:45»; con «2575» dice que esa hora no existe y no deja guardar (#41) | Pendiente |
+| 19 | P20 · Lucía → Contactos → «Agregar contacto», teléfono «5500000403» | Solo acepta números, hasta 10; si faltan dice cuántos; el contacto se agrega (#42) | Pendiente |
+| 20 | P20 · Carmen → «Así me gusta platicar» → «Agregar algo» → «Cómo le llamo»; y Lucía → Panel → «Cómo le gusta platicar a Carmen» → «Proponer algo» | Cochi la saluda con el nombre nuevo en la siguiente plática; lo que propone Lucía le aparece a Carmen para decir «Sí» o «No» (#44) | Pendiente |
+| 21 | P20 · Repetir la fila 12 (un medicamento a 2 o 3 minutos de la hora real) y anotar cuánto tarda el aviso | Suena; si llega tarde, anotar cuántos minutos para decidir en P21 (#45) | Pendiente |
 
 El aviso del medicamento usa la hora **real** del teléfono, no la hora de demo del Panel: es el teléfono el que avisa.
 

@@ -426,7 +426,7 @@ export const copy = {
     pregunta: '¿Es así? {campo}: «{valor}».',
     borrar: 'Borrar',
     borrarEtiqueta: 'Borrar: {campo}',
-    /** P20 (#44): la persona agrega algo y queda confirmado. Propuestos para /revisar-lenguaje. */
+    /** P20 (#44): la persona agrega algo y queda confirmado. Aprobados en /revisar-lenguaje (28/11). */
     agregar: 'Agregar algo',
     agregarPregunta: '¿Qué quiere contarme?',
     escribir: 'Escriba aquí: {campo}', // también en «Proponer algo» del familiar
@@ -663,7 +663,7 @@ export const copy = {
     editarEtiqueta: 'Editar: {campo}',
     guardar: 'Guardar',
     avisoConfirmado: 'Si lo cambia, {nombre} tendrá que confirmarlo de nuevo.',
-    /** P20 (#44): el principal propone; {nombre} decide. Propuestos para /revisar-lenguaje. */
+    /** P20 (#44): el principal propone; {nombre} decide. Aprobados en /revisar-lenguaje (28/11). */
     proponer: 'Proponer algo',
     proponerPregunta: '¿Qué quiere proponer?',
     proponerAyuda: '{nombre} decide si es así. Hasta entonces, {asistente} no lo usa.',
@@ -943,9 +943,9 @@ export const copy = {
     nombre: 'Nombre del medicamento',
     nombreAyuda: 'Solo el nombre, sin la dosis. Por ejemplo: Calcio.',
     hora: 'Hora: {hora}',
-    /** P20 (#41): la hora también se escribe. Propuestos para /revisar-lenguaje. */
+    /** P20 (#41): la hora también se escribe. Aprobados en /revisar-lenguaje (28/11). */
     horaCampo: 'Hora',
-    horaCampoAyuda: 'Escríbala con números, por ejemplo 0730 o 1930. Los dos puntos se ponen solos.',
+    horaCampoAyuda: 'Escríbala con números: 0730 son las 7:30 de la mañana y 1930, las 7:30 de la noche. Los dos puntos se ponen solos.',
     horaEjemplo: '07:30',
     horaBotones: 'O muévala con los botones:',
     menosHora: '− 1 hora',
@@ -963,7 +963,7 @@ export const copy = {
       vacio: 'Escriba el nombre del medicamento.',
       largo: 'El nombre es demasiado largo.',
       dosis: 'Escriba solo el nombre, sin la dosis.',
-      horaIncompleta: 'Escriba la hora completa, por ejemplo 07:30.',
+      horaIncompleta: 'Escriba los cuatro números de la hora, por ejemplo 0730.',
       horaNoExiste: 'Esa hora no existe. Escriba una entre 00:00 y 23:59.',
     } as Record<string, string>,
     sinPermiso: 'Para que le avise a la hora, active «Recordatorios» en sus permisos.',
@@ -997,17 +997,17 @@ export const copy = {
     familiarPregunta: 'Todavía no tiene a nadie de su familia en la app. ¿Quiere agregar a alguien?',
     familiarNombre: 'Nombre',
     familiarParentesco: 'Parentesco, por ejemplo: hija',
-    familiarTelefono: 'Teléfono (10 dígitos, sin espacios)', // P20 (#42). Propuesto para /revisar-lenguaje
+    familiarTelefono: 'Teléfono (10 dígitos, sin espacios)', // P20 (#42). Aprobado en /revisar-lenguaje (28/11)
     familiarTelefonoEjemplo: '5500000441',
     familiarCorreo: 'Correo',
     familiarCorreoEjemplo: 'nombre@ejemplo.com',
-    familiarAyuda: // P20 (#42): el teléfono va sin +52 ni espacios. Propuesto para /revisar-lenguaje
+    familiarAyuda: // P20 (#42): el teléfono va sin +52 ni espacios. Aprobado en /revisar-lenguaje (28/11)
       'En la demostración use un teléfono como 5500000441 y un correo que termine en @ejemplo.com.',
     /** #38 (P17): qué le falta a cada dato del familiar. Aprobados el 26/11. */
     familiarErrores: {
       nombre_pila: 'Escriba el nombre.',
       parentesco: 'Escriba el parentesco, por ejemplo: hija.',
-      // P20 (#42): solo dígitos; la app agrega el +52. Propuestos para /revisar-lenguaje.
+      // P20 (#42): solo dígitos; la app agrega el +52. Aprobados en /revisar-lenguaje (28/11).
       telefono: 'En la demostración el teléfono empieza con 55 0000, por ejemplo 5500000441.',
       telefonoVacio: 'Escriba el teléfono: 10 dígitos, sin espacios.',
       telefonoFalta: 'Falta 1 dígito: el teléfono lleva 10.',
