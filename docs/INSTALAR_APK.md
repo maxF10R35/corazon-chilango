@@ -54,7 +54,12 @@ vez, desde Android Studio (SDK Manager → SDK Tools → CMake 3.31.6) o en Powe
 Gradle lo dice al empezar.
 
 **Permisos del APK.** Internet, micrófono, ajustes de audio, vibración, estado de la red y mantener la pantalla
-activa. No pide almacenamiento, ventanas flotantes ni servicios en segundo plano.
+activa. Desde P19 también mostrar avisos (el aviso de cada medicamento) y rehacer esos avisos al reiniciar el teléfono.
+No pide almacenamiento, notificaciones push, contadores sobre el ícono, ventanas flotantes, servicios en segundo plano ni alarmas exactas: Android puede retrasar el
+aviso del medicamento unos minutos si el teléfono está ahorrando batería.
+
+**Versión.** El APK de P19 es la versión 0.2.0 (código 2). Se instala encima del de P17 sin desinstalarlo y conserva
+la dirección del servidor.
 
 ## 2. Levantar el servidor en la computadora
 
@@ -136,6 +141,7 @@ Y en WSL: `docker compose stop voz` (y `docker compose stop api` si ya no la usa
 | Cochi habla con una voz robótica | Sin el servicio de voz, Cochi usa la voz del teléfono. Con el servicio prendido, use la voz de Kokoro |
 | El micrófono no graba | Permiso del micrófono en Ajustes de Android → Apps → Corazón Chilango → Permisos |
 | Cochi no se oye | Suba el volumen de **multimedia** (no el del timbre). Si dejó de oírse después de grabar, revise que el APK sea del 26/11 o más reciente (vea «Arreglo del 26/11») |
+| No suena el aviso del medicamento | Que la persona tenga activo «Recordatorios de medicamentos» y haya tocado «Permitir avisos» en «Mis medicamentos»; en Ajustes de Android → Apps → Corazón Chilango → Notificaciones, que estén permitidas y el canal «Recordatorios de medicamentos» tenga sonido; que el teléfono no esté en «No molestar». Puede llegar unos minutos tarde con ahorro de batería |
 | Cochi contesta con el guion aunque la IA esté prendida | La API lee `api/.env` solo al arrancar: después de cambiar `COCHI_IA`, `docker compose restart api` (no borra los datos) |
 
 ## Qué probar
@@ -155,6 +161,14 @@ del 26/11, en un teléfono con Android 16 y la computadora del equipo por Wi-Fi.
 | 8 | Tocar SOS | Se abre el marcador del teléfono con 911, sin llamar solo | Funcionó |
 | 9 | Escenarios 1 a 5 de `docs/05_guion_demo.md`, entrando como familiar, persona mayor y Coordinación | Lo mismo que en la demo del navegador | Funcionó, en un recorrido general |
 | 10 | Configuración inicial de un usuario nuevo → agregar un familiar con un dato mal | Debajo del campo dice qué revisar (#38) | Funcionó |
+| 11 | P19 · Persona mayor → Ajustes → «Mis medicamentos» → «Permitir avisos» | Android pregunta si la app puede mostrar notificaciones; al aceptar, desaparece la tarjeta | Pendiente |
+| 12 | P19 · Agregar un medicamento a 2 o 3 minutos de la hora **real** del teléfono y cerrar la app | A esa hora suena un aviso «Hora de su medicamento» con el nombre y la hora, también con la pantalla bloqueada | Pendiente |
+| 13 | P19 · Lucía → Panel → «Proponer un medicamento»; luego Carmen → «Mis medicamentos» → «Sí, agregarlo» | La propuesta aparece para Carmen y solo avisa después de que ella la confirma | Pendiente |
+| 14 | P19 · Lucía → Panel: tocar una semana, cambiar a 4 semanas, «Ver en texto» | Cada día con su palabra, 4 filas por gráfica y la versión en texto; la leyenda fija siempre arriba | Pendiente |
+| 15 | P19 · Lucía → Panel → «Ver los eventos de Carmen» → filtros | Día por día con hora; sin lo que se platicó | Pendiente |
+| 16 | P19 · Platicar más simple: saludo, «Toque y hable» grande, próximo recordatorio y SOS | Los permisos y «Dejar de compartir» están en Ajustes | Pendiente |
+
+El aviso del medicamento usa la hora **real** del teléfono, no la hora de demo del Panel: es el teléfono el que avisa.
 
 **Arreglo del 26/11.** En la primera prueba, la voz de Cochi se oyó al principio y después dejó de oírse, aunque la
 computadora sí mandaba cada audio. La causa: la grabadora cambiaba el modo de audio del teléfono antes y después de
