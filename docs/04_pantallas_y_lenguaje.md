@@ -40,6 +40,24 @@ Elementos que **muestran datos que el sistema no recolecta** o contradicen el di
 
 Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
 1. **Inicio de sesión** — teléfono +52, "Entrar", "Escuchar ayuda por voz". (Autenticación simulada: lista de usuarios ficticios.)
+   En **modo real** (P21, `01` §9) no hay lista de usuarios ni Panel de demo; en su lugar:
+   - **1a. Bienvenida** (primera vez en el teléfono): "¿Quién va a registrarse?" con dos botones grandes, "Soy la
+     persona mayor" y "Soy familiar o cuidador", y abajo "Ya tengo cuenta" y "Tengo un código de invitación".
+   - **1b. Registro de la persona mayor**: nombre, teléfono (10 dígitos, sin espacios) y su PIN de 8 dígitos dos
+     veces (teclado numérico, puntos en lugar de números, botón "Ver el PIN"); luego el aviso de privacidad y la
+     configuración inicial con Cochi (punto 3), donde agrega a uno o varios familiares.
+   - **1c. Registro del familiar o cuidador**: su nombre, correo y contraseña; el aviso; los datos de la persona
+     (nombre, teléfono) y el PIN de 8 dígitos para ella; los demás familiares. Al final: "Cuando {nombre} entre en su
+     teléfono con este PIN, Cochi le preguntará qué quiere compartir y con quién."
+   - **1d. Código de invitación**: al agregar a un familiar, la pantalla muestra su código de un solo uso (vence en
+     72 h) con "Compartir" (abre las apps del teléfono para mandarlo). Quien lo recibe toca "Tengo un código de
+     invitación", lo escribe y crea su contraseña.
+   - **1e. Entrar**: la persona mayor con su teléfono y su PIN; familiares y Coordinación con correo y contraseña.
+     Tras 3 intentos fallidos: "Espere {minutos} minutos e intente de nuevo." Sin decir si la cuenta existe.
+   - **1f. Aviso de privacidad** (borrador 🔎): el texto completo con "Escuchar", y "Acepto" / "No acepto". Sin
+     aceptar no se entra. Se vuelve a mostrar si cambia la versión.
+   - **"Cerrar sesión"** en Ajustes (persona mayor) y en Cuenta (familiar y Coordinación), con confirmación: "Para
+     volver a entrar le pediremos su PIN." / "...su correo y contraseña".
 2. **Selección de perfil** — Soy persona mayor / Soy familiar o persona cuidadora / Coordinación del piloto.
    En la app instalada (P17), al final, el botón "Servidor" lleva a "Conectar con el servidor". Ahí se escribe la
    dirección de la computadora, se prueba y se guarda en el teléfono. En la web no aparece.
@@ -100,6 +118,9 @@ Perfil **Familiar**:
 8a. **Eventos de {nombre}** (P19, solo principal) — línea de tiempo por día, con filtros (pláticas, alertas,
    permisos, medicamentos): platicó y su señal (sin texto), días sin plática, alertas y quién las atendió, cambios de
    permisos, contactos autorizados y, con el permiso `medicamentos`, tomas confirmadas. Nunca lo que se platicó.
+7a. **Esperando** (P21, el cuidador que registró a la persona, mientras ella no confirma): "Esperando que {nombre}
+   confirme. Cuando entre en su teléfono, Cochi le preguntará qué quiere compartir y con quién." Con la lista de los
+   familiares que agregó y sus códigos de invitación vigentes. Ninguna señal ni alerta.
 8b. **Contactos** (solo principal) — lista de contactos en orden de jerarquía y su estado; formulario de alta (nombre,
    parentesco, teléfono, correo, apodos); atender R5 desde aquí. El teléfono se escribe con **10 dígitos, sin
    espacios** (teclado numérico); la app agrega el +52 al guardar (P20, #42). El mismo formulario está en "Mi familia"
@@ -111,6 +132,8 @@ Perfil **Familiar**:
    está y escúchele sin juzgar. Si está con {nombre} y hay algo con lo que pudiera hacerse daño, póngalo fuera de su
    alcance. Si hay peligro, llame al 911". Al familiar se le habla **de usted**, igual que en el resto de la app
    (decisión del equipo en P08).
+8e. **Cuenta → "Cambiar el PIN de {nombre}"** (P21, modo real, solo principal): el PIN nuevo dos veces y el aviso
+   "{nombre} sabrá que usted lo cambió: {asistente} se lo dirá en su siguiente plática." Con "Cerrar sesión" debajo.
 
 Perfil **Coordinación**:
 9. **Pendientes de seguimiento humano** — lista con ID seudónimo, nombre de pila, teléfono ficticio (solo en este

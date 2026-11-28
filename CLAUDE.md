@@ -53,6 +53,11 @@ corazon-chilango/
 - **Autenticación simulada**: el usuario se elige de una lista sembrada; la API recibe
   `X-Demo-User: <id>`. Está declarado como simulado en la UI. El rol **Administración** (P18) entra con contraseña
   (temporal en esta etapa): en `api/.env` va solo su hash (`ADMIN_CLAVE_HASH`); la contraseña no se escribe en docs.
+- **Modo real (P21)**: con `MODO=real` no hay usuarios de prueba, Panel de demo ni semilla, y el reloj es la hora real
+  con revisión de plazos cada minuto. Un usuario por persona: la persona mayor entra con su teléfono y un PIN de 8
+  dígitos; familiares y Coordinación con correo y contraseña; en la base solo hashes. Registro por la persona o por un
+  cuidador, que no ve nada hasta que ella confirma (`docs/01` §9). Se prueba solo con datos ficticios; la IA no se
+  prende sin contrato de cero retención. `MODO=demo` (por omisión) sigue igual.
 - **Voz (P15)**: la persona toca «Toque y hable» y habla; la grabación termina al tocar de nuevo o tras ⚙ 4.5 s
   de silencio. La app manda el audio a nuestro **servicio de voz** (Whisper large-v3-turbo, código abierto, con
   GPU), que lo convierte en texto en memoria y lo descarta; ese texto entra al mismo turno. Cochi responde con voz

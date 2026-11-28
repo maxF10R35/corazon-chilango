@@ -10,7 +10,7 @@ Si un elemento de pantalla no tiene fila aquí, **no se muestra**.
 |---------|--------|-------|
 | `Persona` | id (`P-0012`), alias, nombre_pila, edad, alcaldia, telefono (ficticio), pausa_hasta (nullable), activa, contacto_dificil_tipo (`familiar`/`coordinacion`, nullable), contacto_dificil_id (nullable), domicilio_emergencia (texto ficticio, nullable) | ID seudónimo; nunca se envía nombre al proveedor de voz ni a un proveedor de IA (nombres y apodos se cambian por fichas, `08` §2). La voz de Cochi se genera en nuestro servicio de voz con un modelo abierto (P15), nunca con servicios de voz de otras empresas; si el servicio no responde, se usa una voz del propio aparato (ni las «de red» del navegador ni las `network` de Android), y si tampoco hay una en español, Cochi solo escribe (P10). `domicilio_emergencia` solo con consentimiento `domicilio_emergencia` y solo lo ve Coordinación en R4 inminente |
 | `Familiar` | id (`F-ANA`), nombre_pila, telefono (ficticio), **correo** (ficticio `@ejemplo.com`), **apodos** (lista) | Apodos los captura el familiar en el formulario de alta. El teléfono se escribe con 10 dígitos y se guarda como `+52 55 0000 0441` (P20) |
-| `Vinculo` | persona_id, familiar_id, parentesco, orden (1, 2, 3…; nulo mientras no esté autorizado), estado (`solicitud_pendiente`/`invitado`/`aceptado`/`autorizado`/`revocado`), alta_por (`persona`/`familiar_principal`), confirmacion_verbal_en (nullable), fecha_estado | Jerarquía: `orden` único por persona; 1 = principal. Flujo v2: `invitado` (se le envió el enlace) → `aceptado` (activó su cuenta, **sin acceso**) → `autorizado` (la persona lo confirmó por voz; **solo `autorizado` recibe datos** y entra a la jerarquía, al final). Si el familiar pidió acceso (`solicitud_pendiente`) y la persona lo aprueba, pasa a `autorizado`. `parentesco` y `apodos` sirven para resolver "dile al Chava" (`09` §1) |
+| `Vinculo` | persona_id, familiar_id, parentesco, orden (1, 2, 3…; nulo mientras no esté autorizado), estado (`solicitud_pendiente`/`invitado`/`aceptado`/`autorizado`/`revocado`), alta_por (`persona`/`familiar_principal`/`cuidador`), confirmacion_verbal_en (nullable), fecha_estado | Jerarquía: `orden` único por persona; 1 = principal. Flujo v2: `invitado` (se le envió el enlace) → `aceptado` (activó su cuenta, **sin acceso**) → `autorizado` (la persona lo confirmó por voz; **solo `autorizado` recibe datos** y entra a la jerarquía, al final). Si el familiar pidió acceso (`solicitud_pendiente`) y la persona lo aprueba, pasa a `autorizado`. `parentesco` y `apodos` sirven para resolver "dile al Chava" (`09` §1) |
 | `TokenActivacion` | id, familiar_id, hash_token, expira_en, usado_en | Un solo uso, ⚙ 72 h. Nunca se guarda el token en claro |
 | `Consentimiento` | id, persona_id, tipo (`compartir_familiar`, `medicamentos`, `ubicacion`, `escalamiento_coordinacion`, `aviso_en_crisis`, `domicilio_emergencia`), vigente, otorgado_en, vence_en, revocado_en | Historial: cada cambio es una fila nueva. `vigente` se calcula con el reloj (otorgado, no revocado y `vence_en` posterior). Un "no" en la configuración inicial queda como fila sin otorgar y sin fechas (P06); mientras la persona no tenga ninguna fila, su configuración inicial está pendiente |
 | `RasgoFicha` | id, persona_id, campo (`nombre_preferido/trato/estilo/diccionario_personal/temas_que_alegran/temas_sensibles/habitual/preferencias`), valor, origen (`formulario/ia_primera_sesion/ia_semanal/familiar`), estado (`propuesto/editado/confirmado/rechazado`), editado_por, confirmado_en | Solo `confirmado` llega a Cochi. `valor` es una frase aprobada, nunca un fragmento literal de la plática. `formulario` = configuración inicial o "Agregar algo" de la persona (P20); `familiar` = editado o propuesto por el principal |
@@ -35,6 +35,13 @@ Si un elemento de pantalla no tiene fila aquí, **no se muestra**.
 
 La contraseña de Administración no se guarda en la base: en `api/.env` va solo su hash (`ADMIN_CLAVE_HASH`). La
 sesión de administración y la cuenta de intentos fallidos viven en la memoria de la API.
+
+### Cuentas (P21, solo en `MODO=real`)
+| Entidad | Campos | Notas |
+|---------|--------|-------|
+| `Cuenta` | id, usuario_id (`P-…`, `F-…` o `C-…`), tipo (`persona_mayor`/`familiar`/`coordinacion`), identificador (persona: su teléfono `+52 55 0000 0441`; los demás: su correo), hash_credencial (PIN de 8 dígitos o contraseña, con scrypt), creada_en, creada_por (usuario que hizo el registro), correo_recuperacion (persona registrada por un cuidador: el correo de él; nullable), intentos_fallidos, bloqueada_hasta (nullable), pin_cambiado_por (familiar_id, nullable), pin_cambiado_en (nullable), pin_cambio_avisado (bool) | Un usuario por persona (`01` §9). **Nunca se guarda el PIN ni la contraseña en claro**. Administración sigue con su hash en `api/.env` (P18). Si el principal cambia el PIN, Cochi lo dice en la siguiente plática y se marca `pin_cambio_avisado` |
+| `SesionApp` | id, cuenta_id, hash_token, creada_en, ultimo_uso, revocada_en (nullable) | La app guarda el token en el almacenamiento cifrado del teléfono (`expo-secure-store`); la base, solo su hash. Sin vencimiento: dura hasta «Cerrar sesión» o hasta que se revoca |
+| `AceptacionAviso` | id, usuario_id, version (p. ej. `2026-11-28-borrador`), fecha | Una fila por versión aceptada. Sin aceptar la versión vigente no se entra 🔎 |
 
 ### MIS (calculado, no se guarda)
 - `tendencia_semanal(persona, desde)` → por día: señal del día + confianza del día (moda, `01` §2); resumen
@@ -155,6 +162,13 @@ ficticios.
 | Administración | Personas mayores, familiares principales y demás contactos | Persona + Vinculo (`autorizado`, `orden`) | Administración |
 | Administración | Uso de la IA por día, gasto contra el tope, respuestas del guion por motivo, tiempos; conteos de seguridad | ContadorDiario + ⚙ `IA_TOPE_USD` | Administración |
 | Administración | Parámetros ⚙ (solo lectura) | `config_reglas.json`, ajustes de la API (sin la clave ni el hash) y los de grabación de la app | Administración |
+| Registro (P21) | «¿Quién va a registrarse?», datos de la persona, PIN de 8 dígitos | Persona + Cuenta (`hash_credencial`; el PIN nunca en claro) | Quien se registra |
+| Registro (P21) | Código de invitación de un familiar, para compartirlo | TokenActivacion (en la base solo su hash; el código se muestra una vez) | Quien agregó al familiar |
+| Aviso de privacidad (P21) | Texto del aviso (borrador 🔎) y «Acepto» | AceptacionAviso (`version`, `fecha`) | Cada usuario, al entrar por primera vez |
+| Entrar (P21) | Teléfono y PIN, o correo y contraseña; «Cerrar sesión» | Cuenta + SesionApp (en el teléfono solo el token, cifrado) | Cada usuario |
+| Familiar · Esperando (P21) | «Esperando que {nombre} confirme» | Consentimiento `compartir_familiar` sin otorgar + Vinculo no `autorizado` | El cuidador que registró a la persona |
+| Familiar · Cambiar el PIN (P21) | PIN nuevo de la persona | Cuenta (`pin_cambiado_por`, `pin_cambiado_en`) | Familiar principal |
+| A · Plática (P21) | «{familiar} cambió su PIN el {fecha}» | Cuenta (`pin_cambiado_por`, `pin_cambiado_en`, `pin_cambio_avisado`) | Persona mayor |
 
 ## 3. Conservación (propuesta del equipo, a validar)
 | Dato | Plazo |
@@ -163,6 +177,9 @@ ficticios.
 | Sesión, alerta, acciones | 12 meses desde el cierre |
 | Historial de consentimientos | 12 meses |
 | Medicamentos | Hasta que la persona los elimine |
+| Cuenta y aceptaciones del aviso (P21) | Mientras la cuenta exista; después, 12 meses (como la bitácora) 🔎 |
+| Sesiones de la app (P21) | Hasta «Cerrar sesión» o revocación; las revocadas se borran a los ⚙ 30 días |
+| Respaldos de la base (P21) | Las últimas ⚙ 7 copias diarias |
 | Si la persona fallece (equipo, 26/11) | Señales, ficha, medicamentos y contactos: 30 días después de verificar el acta (antes, el resumen si ella lo eligió). Bitácora mínima sin contenido emocional: 12 meses. No se guarda copia del acta (`docs/06` §B.2) 🔎 |
 
 ## 4. Cambios respecto al diseño inicial

@@ -6,8 +6,9 @@ Integra las decisiones del 2026-11-18 (jerarquía) y del paquete v2 (contactos, 
 
 | Rol | Registrar | Consultar | Modificar | Cerrar |
 |-----|-----------|-----------|-----------|--------|
-| **Persona mayor** | Conversaciones, medicamentos, consentimientos; **familiares solo si no tiene ninguno registrado** (caso C, por voz); **rasgos de su ficha** escritos por ella, que quedan confirmados (P20) | Su historial de señales, sus alertas y su ficha de conversación | Consentimientos, contacto para momentos difíciles, domicilio de emergencia, medicamentos, pausa; marcar "No era así"; pedir a su principal que agregue a alguien (R5); borrar su historial de señales; **confirmar o rechazar** rasgos de su ficha y permisos de contactos nuevos | Revoca accesos (no cierra alertas) |
-| **Familiar principal** (`autorizado`, `orden` 1) | Su acción ante una alerta (incluye "No puedo atender"); **alta de contactos nuevos** (formulario con correo y apodos) a partir de una R5 o por iniciativa propia | Tendencia semanal (confianza solo en el resumen), línea base y alertas; medicamentos solo con permiso; **nunca** transcripciones | Estado de la alerta y notas; **edita o descarta rasgos propuestos** de la ficha y **propone rasgos nuevos** (P20) (los editados quedan pendientes de confirmación de la persona; lo confirmado solo ella lo borra); ve la **lista de contactos** (sin teléfonos); **nunca** consentimientos ni permisos de otros contactos | Alertas que recibió y puede atender, con motivo |
+| **Persona mayor** | Conversaciones, medicamentos, consentimientos; **familiares solo si no tiene ninguno registrado** (caso C, por voz; en modo real, uno o varios durante su registro, P21); **rasgos de su ficha** escritos por ella, que quedan confirmados (P20) | Su historial de señales, sus alertas y su ficha de conversación | Consentimientos, contacto para momentos difíciles, domicilio de emergencia, medicamentos, pausa; marcar "No era así"; pedir a su principal que agregue a alguien (R5); borrar su historial de señales; **confirmar o rechazar** rasgos de su ficha y permisos de contactos nuevos | Revoca accesos (no cierra alertas) |
+| **Familiar principal** (`autorizado`, `orden` 1) | Su acción ante una alerta (incluye "No puedo atender"); **alta de contactos nuevos** (formulario con correo y apodos) a partir de una R5 o por iniciativa propia | Tendencia semanal (confianza solo en el resumen), línea base y alertas; medicamentos solo con permiso; **nunca** transcripciones | Estado de la alerta y notas; **edita o descarta rasgos propuestos** de la ficha y **propone rasgos nuevos** (P20); **cambia el PIN de la persona** si lo olvidó (P21: queda registrado y Cochi se lo dice) (los editados quedan pendientes de confirmación de la persona; lo confirmado solo ella lo borra); ve la **lista de contactos** (sin teléfonos); **nunca** consentimientos ni permisos de otros contactos | Alertas que recibió y puede atender, con motivo |
+| **Cuidador que registró a la persona** (P21, modo real; mientras ella no confirma) | La cuenta de la persona (nombre, teléfono, PIN) y los demás familiares | **Nada** de la persona: solo «Esperando que {nombre} confirme» y la lista de quienes agregó | Los datos del registro hasta que ella entra | — · Cuando ella lo autoriza pasa a familiar principal (`orden` 1) |
 | **Contacto alterno** (`autorizado`, `orden` ≥ 2) | Su acción ante la alerta que le llegó (incluye "No puedo atender") | **Solo** las alertas que le llegaron por la jerarquía o en R4 inminente; las sigue viendo aunque pasen al siguiente | Estado y notas de esas alertas | Esas alertas, con motivo, salvo si marcó "No puedo atender" (solo lectura) |
 | **Contacto para momentos difíciles** (`Persona.contacto_dificil`) | Su acción ante una R4 | Solo las alertas R4 donde fue notificado (además de lo que le toque por su `orden`) | Estado y notas de esa alerta | Esa alerta, con motivo |
 | **Contacto nuevo** (`aceptado`, sin autorizar) | — | Solo "Ya está en la lista de {persona}. Cuando le dé acceso, lo verá aquí" | — | — |
@@ -46,4 +47,19 @@ Integra las decisiones del 2026-11-18 (jerarquía) y del paquete v2 (contactos, 
     siguiente plática. Si es «nombre» o «trato», reemplaza al anterior.
 18. (P20) El familiar principal propone un rasgo nuevo → queda `propuesto` con origen `familiar` y Cochi no lo usa
     hasta que la persona lo confirma (regla 5c). Un contacto alterno, Coordinación o Administración lo intentan → 403.
+
+Modo real (P21, `01` §9; en la demo siguen los usuarios de prueba con `X-Demo-User`):
+
+19. Sin sesión → 401 en todo, salvo registrarse, entrar, activar un código de invitación y leer el aviso de
+    privacidad. En modo real `X-Demo-User` no sirve (401) y las rutas `/demo/*` no existen (404).
+20. Con sesión pero sin aceptar la versión vigente del aviso → 403 en todo, salvo leer y aceptar el aviso y cerrar
+    sesión.
+21. Un cuidador registra a la persona → antes de que ella entre, acepte el aviso y lo autorice, el cuidador pide su
+    tendencia o sus alertas → 403 («Esperando que {nombre} confirme»). Ella lo autoriza → familiar principal, `orden` 1.
+22. Un familiar que no es el principal, Coordinación o Administración intentan cambiar el PIN de la persona → 403.
+    El principal lo cambia → quedan `pin_cambiado_por` y `pin_cambiado_en`, y Cochi se lo dice en la siguiente
+    plática una sola vez.
+23. Tres PIN o contraseñas equivocados seguidos → hay que esperar 5 min; luego 10 min y después 1 h. Uno correcto
+    reinicia la cuenta. El mensaje no dice si el teléfono o el correo existen.
+24. «Cerrar sesión» revoca el token: con ese token → 401.
 

@@ -251,3 +251,46 @@ alerta abierta R1, R2, R3 o R5 ──(la persona revoca compartir_familiar)─�
 En la UI se muestran como **señales** ("señales de soledad"), nunca como estados de salud.
 Subseñales (no se muestran solas, apoyan reglas): `percepcion_de_carga` (cuenta como `soledad` media para R2).
 Temas no emocionales (no se guardan): `malestar_fisico`.
+
+## 9. Modo real: cuentas, registro y hora real (P21)
+
+Con `MODO=real` (en `api/.env`) la API deja de ser la demo; con `MODO=demo` (por omisión) todo sigue como en las
+secciones anteriores. En esta etapa el modo real también se prueba **solo con datos ficticios** (CLAUDE.md, regla 10):
+ninguna persona real lo usa hasta que el aviso de privacidad tenga revisión legal 🔎.
+
+**Un usuario por persona** (decisión del usuario, 28/11). La persona mayor, cada familiar, Coordinación y
+Administración tienen su propia cuenta; nadie entra «dentro» de la cuenta de otro. Así siguen valiendo la matriz de
+`03`, la jerarquía (§4), «Dejar de compartir» (§7) y el registro de quién cerró cada alerta.
+
+**Registro** (la primera vez que se abre la app): «¿Quién va a registrarse?»
+1. **La persona mayor**: escribe su nombre y su teléfono (10 dígitos), crea su **PIN de 8 dígitos**, acepta el aviso
+   de privacidad y hace la configuración inicial con Cochi (permisos uno por uno, ficha y su primer familiar, como en
+   `docs/04` §3 punto 3). Puede agregar a más familiares.
+2. **Un familiar o cuidador**: crea su cuenta (nombre, correo y contraseña) y acepta el aviso; luego escribe los datos
+   de la persona (nombre y teléfono), le crea su PIN de 8 dígitos (ligado al correo del cuidador para recuperarlo en
+   P22) y agrega a los demás familiares. **Los permisos y quién ve qué los decide la persona**: en su primera entrada
+   acepta el aviso y Cochi le pregunta cada permiso y si autoriza al cuidador (queda como principal, `orden` 1) y a
+   los demás (reglas 2 y 5c). Hasta entonces el cuidador ve «Esperando que {nombre} confirme» y nada de sus señales.
+
+**Familiares agregados**: cada uno recibe un **código de invitación** de un solo uso (⚙ 72 h, el mismo token de
+`09` §2). En P21 lo ve en pantalla quien lo agregó, para compartirlo; en P22 llega por correo. Con el código, el
+familiar crea su contraseña y entra sin acceso hasta que la persona lo autoriza (`09` §2 paso 4).
+
+**Entrar**: la persona mayor con su **teléfono y su PIN de 8 dígitos**; familiares y Coordinación con **correo y
+contraseña**. Tras 3 intentos fallidos hay que esperar 5 min, luego 10 min y después 1 h (como Administración, P18).
+La sesión queda guardada en el teléfono hasta que la persona toque «Cerrar sesión»; entonces se vuelve a pedir.
+Coordinación y Administración no se registran solas: sus cuentas las crea el equipo.
+
+**Olvidó su PIN** (P21, mientras no hay correo real): el familiar principal le pone uno nuevo desde su cuenta. Queda
+registrado quién y cuándo, y en la siguiente plática Cochi se lo dice a la persona («{familiar} cambió su PIN el
+{fecha}»), para que nada pase a sus espaldas. En P22, además, por enlace al correo ligado.
+
+**Hora real**: en modo real `clock.ahora()` es la hora real y la API revisa vencimientos y escalamientos ⚙ cada minuto
+(en la demo solo al adelantar el reloj). No hay Panel de demo, ni usuarios de prueba, ni semilla: la base arranca
+vacía, salvo Coordinación y Administración.
+
+**IA en modo real**: Administración no puede prender la IA mientras `api/.env` no declare un contrato de cero
+retención (`IA_CERO_RETENCION=true`) 🔎.
+
+**Respaldos**: una copia de la base al día, se conservan las últimas ⚙ 7, fuera de git. Cifrado de respaldos y
+PostgreSQL llegan con la nube (`06` §C.2).

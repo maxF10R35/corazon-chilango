@@ -131,7 +131,7 @@ Todo cambio de léxico, clasificador o prompt se vuelve a evaluar con el conjunt
 | Demo de la defensa | Guion determinista (sin IA), reproducible |
 | Piloto con personas | Modelo comercial por API con contrato sin retención de datos, ID seudónimo, evaluado con §5. **Elegido (decisión del equipo, 24/11, provisional hasta terminar la revisión humana de las respuestas): Cochi con Claude Sonnet 5.5 y clasificador con Claude Haiku 5.5** (combinación B de la evaluación de P14; ver `BITACORA.md`) |
 | Voz (P15) | Voz a texto con Whisper large-v3-turbo y voz de Cochi con un modelo abierto, en un servicio de voz propio con GPU (decisión del equipo, 24/11; §8) |
-| IA en la app (P16) | Interruptor `COCHI_IA`, apagado por omisión; prendido usa la combinación B con memoria de ⚙ 6 turnos y respaldo al guion (§2). Desde P18 se cambia en la pantalla de administración |
+| IA en la app (P16) | Interruptor `COCHI_IA`, apagado por omisión; prendido usa la combinación B con memoria de ⚙ 6 turnos y respaldo al guion (§2). Desde P18 se cambia en la pantalla de administración. En modo real (P21) no se puede prender sin `IA_CERO_RETENCION=true` en `api/.env` (contrato de cero retención 🔎) |
 | Mediano plazo | Modelo abierto alojado en México si el volumen y la regulación lo justifican |
 
 ## 7. Riesgos propios de la IA (declarar)

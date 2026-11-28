@@ -91,6 +91,15 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | 44 | Aún no se pueden agregar rasgos a «Así me gusta platicar» | Los rasgos entran solo con la confirmación de la persona (regla 5c, `docs/09` §3); relación con #13 (rasgos propuestos). **Decidido el 28/11, se construye en P20**: la persona escribe el rasgo y queda confirmado; el familiar principal lo propone y solo llega a Cochi con el «Sí» de ella (casos 17 y 18 de `docs/03`) |
 | 45 | El aviso del medicamento puede llegar unos minutos tarde porque no se pide el permiso de alarmas exactas (`SCHEDULE_EXACT_ALARM`) | Pedirlo agrega un paso en Ajustes del teléfono para la persona mayor; decidir si vale la pena con el equipo. **Decidido el 28/11: se queda como está** (en la prueba sonó); en la fila 21 de `docs/INSTALAR_APK.md` se anota cuánto tarda y se revisa en P21. **Prueba del 28/11 (APK 0.3.0): sonó a la hora exacta, sin retraso**; queda volver a medirlo con el teléfono ahorrando batería |
 
+### J. Cuentas y modo real (P21) 🔎
+
+| # | Qué falta decidir o validar | Qué hay que cuidar |
+|---|------------------------------|--------------------|
+| 46 | **Aviso de privacidad**: hoy es un borrador escrito por Claude (`docs/aviso_privacidad_borrador.md`, copia en `entregas/`), sin revisión legal | Responsable del tratamiento, domicilio y medio de contacto reales; finalidades; datos sensibles (señales emocionales); derechos ARCO; transferencias (la IA, solo con contrato de cero retención). Ninguna persona real usa el modo real antes de esta revisión |
+| 47 | Si aceptar el aviso y los permisos dentro de la app cuenta como **consentimiento expreso y por escrito** para datos sensibles (LFPDPPP, DOF 20/03/2025) | Hoy: un «Acepto» por versión, con fecha (`AceptacionAviso`) y los permisos uno por uno con Cochi. Revisar si hace falta firma electrónica u otro medio |
+| 48 | Que el **principal cambie el PIN** de la persona (mientras no hay correo real) | Queda registrado y Cochi lo dice una vez; en P22 se suma el enlace al correo ligado. Revisar si basta o si además debe confirmarlo la persona |
+| 49 | **HTTP en la red local**: el PIN y las contraseñas viajan sin cifrar hasta tener HTTPS | Aceptable solo en una red de confianza y con datos ficticios; HTTPS con el despliegue (P22 o después) |
+
 ## 2. Ya resueltas
 
 | Decisión | Origen | Cómo se resolvió | Dónde |
@@ -123,6 +132,7 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | Variedad del guion | P16 | Equipo (26/11): 8 variantes por señal | `prompts/P16_cochi_con_ia.md` |
 | Orden de las fases siguientes | 26/11 | Equipo: P17 APK en la red local (con #38), P18 administración, P19 rediseño y preguntas de crisis graduales, P20 cuentas reales y modo real | `docs/07` |
 | Fase de ajustes antes del modo real | 28/11 | Usuario: P20 ajustes del celular (#41–#45); las cuentas reales y el modo real pasan a P21 | `docs/07`, `prompts/P20_ajustes_del_celular.md` |
+| Modelo de usuarios y registro (P21) | 28/11 | Usuario: un usuario por persona (no una sesión del principal con los demás dentro). Registro por la persona mayor (agrega a sus familiares) o por un familiar/cuidador (configura la cuenta, agrega a los demás y crea el PIN, ligado a su correo); la persona confirma permisos y autorizaciones en su primera entrada. PIN de 8 dígitos, se pide solo al cerrar sesión; la persona entra con su teléfono y su PIN; si lo olvida, el principal le pone otro (registrado, Cochi se lo dice). P21 cuentas y modo real, P22 avisos y baja | `docs/01` §9, `docs/03` casos 19–24, `prompts/P21_cuentas_y_modo_real.md` |
 | Error al agregar un familiar (#38) | Prueba en el celular, 26/11 | Resuelto en P17: la API solo acepta datos ficticios (`+52 55 0000 0xxx`, `@ejemplo.com`) y la app no decía cuál fallaba. Ahora el formulario revisa antes de enviar y avisa debajo de cada campo, y un 422 dice qué datos revisar | `FormularioFamiliar.tsx`, `permisos.ts`, `client.ts` |
 | APK de P17 | 26/11 | Equipo: se compila en la computadora del equipo (Java y SDK de Android de Windows); paquete `mx.corazonchilango.app`; la dirección del servidor se escribe en la app | `prompts/P17_apk_red_local.md`, `docs/INSTALAR_APK.md` |
 | Compilar el APK en Windows | P17 paso C (26/11) | La compilación falló por rutas de más de 260 caracteres (el ninja 1.10 del CMake 3.22.1 del SDK no las acepta aunque Windows las tenga activas). Se instaló CMake 3.31.6 en el SDK del equipo (ninja 1.12.1) y se compila en `C:\cca` | `tools/compilar_apk.ps1`, `docs/INSTALAR_APK.md` |
