@@ -16,8 +16,8 @@ B. API, con pruebas primero:
    - Registro de la persona mayor y del familiar/cuidador; código de invitación (el TokenActivacion de siempre);
      el cuidador no ve nada hasta que la persona acepta el aviso y lo autoriza; el principal cambia el PIN (queda
      registrado y Cochi lo dice una vez).
-   - MODO=real: sin X-Demo-User, sin /demo/*, sin semilla; reloj real con revisión de plazos cada minuto; IA
-     bloqueada sin IA_CERO_RETENCION=true; respaldo diario de la base (7 copias); script para crear las cuentas de
+   - MODO=real: sin X-Demo-User, sin /demo/*, sin semilla; reloj real con revisión de plazos cada minuto; la IA
+     igual que en la demo (sin bloqueo, decisión del 28/11); respaldo diario de la base (7 copias); script para crear las cuentas de
      Coordinación.
    - Las pruebas de la demo siguen pasando; casos 19 a 24 de docs/03 con prueba.
    Al terminar: /security-review de los cambios de cuentas y sesiones.
@@ -47,6 +47,8 @@ sigue igual y sus pruebas pasan.
     su correo. Los permisos y quién ve qué los confirma la persona en su primera entrada (reglas 2 y 5c).
 - **PIN de 8 dígitos**; se vuelve a pedir solo si se cierra la sesión. La persona entra con su teléfono y su PIN.
 - **Olvidó el PIN** (P21): el principal le pone uno nuevo; queda registrado y Cochi se lo dice.
+- **IA en modo real** (cambio del 28/11, al arrancar B): no se bloquea. Solo hay datos ficticios y el lanzamiento usará
+  otra cuenta de Claude con contrato de cero retención.
 - **Aviso de privacidad**: Claude escribe un borrador, se usa provisionalmente en la app y queda copia en `entregas/`.
 
 ## Bocetos (paso A)

@@ -289,8 +289,9 @@ registrado quién y cuándo, y en la siguiente plática Cochi se lo dice a la pe
 (en la demo solo al adelantar el reloj). No hay Panel de demo, ni usuarios de prueba, ni semilla: la base arranca
 vacía, salvo Coordinación y Administración.
 
-**IA en modo real**: Administración no puede prender la IA mientras `api/.env` no declare un contrato de cero
-retención (`IA_CERO_RETENCION=true`) 🔎.
+**IA en modo real**: igual que en la demo, la prende o apaga Administración (P18). En P21 no se bloquea (decisión del
+usuario, 28/11): solo se prueba con datos ficticios y el lanzamiento usará otra cuenta de Claude, con contrato de cero
+retención, antes de cualquier persona real 🔎.
 
 **Respaldos**: una copia de la base al día, se conservan las últimas ⚙ 7, fuera de git. Cifrado de respaldos y
 PostgreSQL llegan con la nube (`06` §C.2).

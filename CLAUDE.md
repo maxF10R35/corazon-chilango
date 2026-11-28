@@ -56,8 +56,8 @@ corazon-chilango/
 - **Modo real (P21)**: con `MODO=real` no hay usuarios de prueba, Panel de demo ni semilla, y el reloj es la hora real
   con revisión de plazos cada minuto. Un usuario por persona: la persona mayor entra con su teléfono y un PIN de 8
   dígitos; familiares y Coordinación con correo y contraseña; en la base solo hashes. Registro por la persona o por un
-  cuidador, que no ve nada hasta que ella confirma (`docs/01` §9). Se prueba solo con datos ficticios; la IA no se
-  prende sin contrato de cero retención. `MODO=demo` (por omisión) sigue igual.
+  cuidador, que no ve nada hasta que ella confirma (`docs/01` §9). Se prueba solo con datos ficticios; la IA funciona igual
+  que en la demo (sin bloqueo en P21). `MODO=demo` (por omisión) sigue igual.
 - **Voz (P15)**: la persona toca «Toque y hable» y habla; la grabación termina al tocar de nuevo o tras ⚙ 4.5 s
   de silencio. La app manda el audio a nuestro **servicio de voz** (Whisper large-v3-turbo, código abierto, con
   GPU), que lo convierte en texto en memoria y lo descarta; ese texto entra al mismo turno. Cochi responde con voz
