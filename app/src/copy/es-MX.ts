@@ -1001,8 +1001,8 @@ export const copy = {
     familiarTelefonoEjemplo: '5500000441',
     familiarCorreo: 'Correo',
     familiarCorreoEjemplo: 'nombre@ejemplo.com',
-    familiarAyuda:
-      'En la demostración use un teléfono como +52 55 0000 0441 y un correo que termine en @ejemplo.com.',
+    familiarAyuda: // P20 (#42): el teléfono va sin +52 ni espacios. Propuesto para /revisar-lenguaje
+      'En la demostración use un teléfono como 5500000441 y un correo que termine en @ejemplo.com.',
     /** #38 (P17): qué le falta a cada dato del familiar. Aprobados el 26/11. */
     familiarErrores: {
       nombre_pila: 'Escriba el nombre.',

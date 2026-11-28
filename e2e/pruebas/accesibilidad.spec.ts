@@ -97,6 +97,13 @@ test('persona mayor: entrada, Platicar, plática, Mi familia, Ajustes y Permisos
   await irA(page, copy.ajustes.volver);
   await irA(page, copy.ajustes.permisos);
   hallazgos.push(...(await medir(page, 'Permisos', PERSONA_MAYOR)));
+  await irA(page, copy.ajustes.volver);
+  await irA(page, copy.ajustes.ficha); // P20 (#44)
+  await irA(page, copy.ficha.agregar);
+  await tocar(page, `[role="radio"][aria-label="${copy.ficha.campos.temas_que_alegran}"]`);
+  hallazgos.push(...(await medir(page, 'Así me gusta platicar · Agregar algo', PERSONA_MAYOR)));
+  await tocar(page, `[role="radio"][aria-label="${copy.ficha.campos.trato}"]`);
+  hallazgos.push(...(await medir(page, 'Agregar algo · Cómo le hablo', PERSONA_MAYOR)));
   test.info().attach('hallazgos', { body: JSON.stringify(hallazgos, null, 2), contentType: 'application/json' });
   expect(hallazgos).toEqual([]);
 });
@@ -124,11 +131,20 @@ test('familiar: Alertas, detalle, Panel, Eventos, Contactos y Cuenta', async ({ 
   expect(hallazgos).toEqual([]);
 });
 
-test('familiar: Proponer un medicamento (P19)', async ({ page }) => {
+test('familiar: Proponer un medicamento (P19), Proponer algo en la ficha y Agregar contacto (P20)', async ({ page }) => {
   await entrarComo(page, 'Lucía (hija de Carmen)');
   await irA(page, copy.navegacion.panelFamiliar);
   await irA(page, copy.panelFamiliar.medicamentos.proponer);
   const hallazgos = await medir(page, 'Proponer un medicamento', GENERAL);
+  await irA(page, copy.ajustes.volver);
+  await irA(page, formatear(copy.fichaFamiliar.abrir, { nombre: 'Carmen' }));
+  await irA(page, copy.fichaFamiliar.proponer);
+  await tocar(page, `[role="radio"][aria-label="${copy.fichaFamiliar.campos.estilo}"]`);
+  hallazgos.push(...(await medir(page, 'Ficha · Proponer algo', GENERAL)));
+  await irA(page, copy.ajustes.volver);
+  await irA(page, copy.navegacion.contactos);
+  await irA(page, copy.contactos.agregar);
+  hallazgos.push(...(await medir(page, 'Agregar contacto', GENERAL)));
   test.info().attach('hallazgos', { body: JSON.stringify(hallazgos, null, 2), contentType: 'application/json' });
   expect(hallazgos).toEqual([]);
 });
