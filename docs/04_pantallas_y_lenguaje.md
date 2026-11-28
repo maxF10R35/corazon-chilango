@@ -46,7 +46,7 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
    - **1b. Registro de la persona mayor**: nombre, teléfono (10 dígitos, sin espacios) y su PIN de 8 dígitos dos
      veces (teclado numérico, puntos en lugar de números, botón "Ver el PIN"); luego el aviso de privacidad y la
      configuración inicial con Cochi (punto 3), donde agrega a uno o varios familiares.
-   - **1c. Registro del familiar o cuidador**: su nombre, correo y contraseña; el aviso; los datos de la persona
+   - **1c. Registro del familiar o cuidador**: su nombre, teléfono, correo, contraseña y parentesco; el aviso; los datos de la persona
      (nombre, teléfono) y el PIN de 8 dígitos para ella; los demás familiares. Al final: "Cuando {nombre} entre en su
      teléfono con este PIN, Cochi le preguntará qué quiere compartir y con quién."
    - **1d. Código de invitación**: al agregar a un familiar, la pantalla muestra su código de un solo uso (vence en

@@ -1,3 +1,5 @@
+import asyncio
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -7,12 +9,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .config import APP_NAME, get_settings
-from .db import crear_tablas
+from .db import crear_tablas, engine
+from .domain import clock
 from .routers import (
     administracion,
     alertas,
     auth,
     contactos,
+    cuentas,
     coordinacion,
     demo,
     familiar,
@@ -24,10 +28,38 @@ from .routers import (
 )
 
 
+registro = logging.getLogger("corazon.modo_real")
+
+
+def tarea_del_modo_real() -> None:
+    """Una vuelta: revisa vencimientos y escalamientos con la hora real y, una vez al día, respalda la base."""
+    from sqlmodel import Session
+
+    from .servicios.reloj import revisar_y_guardar
+    from .servicios.respaldos import respaldar
+
+    settings = get_settings()
+    with Session(engine) as db:
+        revisar_y_guardar(db)
+    respaldar(settings.database_url, settings.respaldos_dir, clock.ahora(), settings.respaldos_conservar)
+
+
+async def _cada_minuto() -> None:
+    while True:
+        try:
+            await asyncio.to_thread(tarea_del_modo_real)
+        except Exception as error:  # sigue en la siguiente vuelta; solo el tipo de error, nunca datos
+            registro.error("Falló la revisión del modo real: %s", type(error).__name__)
+        await asyncio.sleep(get_settings().revision_cada_s)
+
+
 @asynccontextmanager
 async def ciclo_de_vida(_app: FastAPI) -> AsyncIterator[None]:
     crear_tablas()
+    tarea = asyncio.create_task(_cada_minuto()) if get_settings().modo == "real" else None
     yield
+    if tarea is not None:
+        tarea.cancel()
 
 
 async def errores_sin_texto(_request: Request, error: RequestValidationError) -> JSONResponse:
@@ -49,10 +81,8 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(health.router)
-    app.include_router(auth.router)
     app.include_router(personas.router)
     app.include_router(familiar.router)
-    app.include_router(contactos.router)
     app.include_router(alertas.router)
     app.include_router(coordinacion.router)
     app.include_router(mis.router)
@@ -60,8 +90,15 @@ def create_app() -> FastAPI:
     app.include_router(voz.router)
     app.include_router(administracion.router)
     app.add_exception_handler(RequestValidationError, errores_sin_texto)
-    if settings.modo == "demo":
-        app.include_router(demo.router)
+    if settings.modo == "real":
+        # P21 (docs/01 §9): cuentas propias y hora real; sin usuarios de prueba ni Panel de demo (docs/03 caso 19).
+        clock.usar_hora_real()
+        app.include_router(cuentas.router)  # el código de invitación entra por /cuentas/invitacion, con su límite
+    else:
+        app.include_router(auth.router)
+        app.include_router(contactos.router)  # el enlace de la demo (sin límite de intentos: solo datos de prueba)
+        if settings.modo == "demo":
+            app.include_router(demo.router)
     return app
 
 

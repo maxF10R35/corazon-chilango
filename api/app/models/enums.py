@@ -17,6 +17,15 @@ class EstadoVinculo(StrEnum):
 class AltaPor(StrEnum):
     PERSONA = "persona"
     FAMILIAR_PRINCIPAL = "familiar_principal"
+    CUIDADOR = "cuidador"  # P21: lo agregó el cuidador que registró a la persona (docs/01 §9)
+
+
+class TipoCuenta(StrEnum):
+    """P21 (modo real): un usuario por persona. Administración no tiene fila: su hash va en api/.env (P18)."""
+
+    PERSONA_MAYOR = "persona_mayor"
+    FAMILIAR = "familiar"
+    COORDINACION = "coordinacion"
 
 
 class TipoConsentimiento(StrEnum):

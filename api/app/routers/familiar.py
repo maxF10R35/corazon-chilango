@@ -12,6 +12,7 @@ from ..domain.permisos import Accion, Recurso, Rol, puede
 from ..models import Persona, Vinculo
 from ..models.enums import EstadoVinculo, TipoConsentimiento
 from .. import repositorio as repo
+from ..servicios import cuentas as servicio_cuentas
 from .dependencias import BD, ActorActual
 from .formato import iso
 
@@ -41,6 +42,8 @@ def mis_personas(actor: ActorActual, db: BD) -> list[dict[str, Any]]:
             continue
         persona = db.get(Persona, v.persona_id)
         aviso, telefono = None, None
+        # P21 (docs/04 §3 punto 7a): el cuidador que la registró espera a que ella lo autorice; no ve nada de ella.
+        esperando = v.estado == EstadoVinculo.ACEPTADO and servicio_cuentas.registrada_por(db, v.persona_id) == actor.id
         if v.estado == EstadoVinculo.AUTORIZADO:
             ctx = repo.cargar_contexto(db, v.persona_id)
             aviso = aviso_de_permiso(ctx, ahora)
@@ -58,6 +61,7 @@ def mis_personas(actor: ActorActual, db: BD) -> list[dict[str, Any]]:
                 "principal": v.orden == 1,
                 "aviso": aviso,
                 "telefono": telefono,
+                "esperando": esperando,
             }
         )
     return salida

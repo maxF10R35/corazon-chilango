@@ -36,6 +36,7 @@ from ..domain.lexico_crisis import NivelCrisis, evaluar_turno
 from ..domain.reglas import Disparo, aplicar_disparo, evaluar_reglas
 from ..domain.revocacion import revocar_compartir
 from ..domain.seudonimos import Seudonimizado, contexto_familiares, ocultar_datos, reidentificar, seudonimizar
+from ..domain.texto import fecha_para_decir
 from ..domain.vinculos import Decision, decidir
 from ..models import EventoTecnico, Sesion
 from ..models.enums import (
@@ -50,6 +51,7 @@ from ..models.enums import (
 )
 from . import crisis
 from .. import repositorio as repo
+from ..servicios import cuentas as servicio_cuentas
 from .filtro_salida import es_segura
 from .guion import GuionDemo
 from .ia import MARCA_CRISIS, Clasificacion, MotorIA, prompt_clasificador, revisar_respuesta, sistema_cochi
@@ -223,13 +225,25 @@ class ServicioConversacion:
         if estado.cochi_ia or estado.clasificador_ia:
             estado.ia = self._contexto_ia(db, ctx, estado, ahora)
         saludo = self._guion.saludo(estado.nombre, ahora)
-        # D10: un contacto nuevo que ya activó su cuenta espera que la persona lo autorice por voz.
-        por_autorizar = [v for v in ctx.vinculos if v.estado == EstadoVinculo.ACEPTADO]
+        # P21 (docs/03 caso 22): si su principal le cambió el PIN, se lo dice una sola vez.
+        if (cuenta := servicio_cuentas.pin_por_avisar(db, persona_id)) is not None:
+            quien = repo.nombre_de(db, cuenta.pin_cambiado_por, TipoResponsable.FAMILIAR)
+            saludo += " " + self._guion.texto("R5.pin_cambiado", familiar=quien, fecha=fecha_para_decir(cuenta.pin_cambiado_en))
+            cuenta.pin_cambio_avisado = True
+            db.add(cuenta)
+            db.commit()
+        # D10: un contacto nuevo que ya activó su cuenta espera que la persona lo autorice por voz. P21: el cuidador
+        # que la registró va primero, con su propia frase.
+        por_autorizar = sorted(
+            (v for v in ctx.vinculos if v.estado == EstadoVinculo.ACEPTADO),
+            key=lambda v: v.familiar_id != ctx.registrada_por,
+        )
         if por_autorizar:
             vinculo = por_autorizar[0]
             nombre = repo.nombre_de(db, vinculo.familiar_id, TipoResponsable.FAMILIAR)
             estado.pendiente = _Pendiente("autorizar_contacto", opciones=(vinculo.familiar_id,), nombre=nombre)
-            saludo += " " + self._guion.texto("R5.contacto_nuevo_listo", familiar=nombre)
+            clave = "R5.cuidador_registro" if vinculo.familiar_id == ctx.registrada_por else "R5.contacto_nuevo_listo"
+            saludo += " " + self._guion.texto(clave, familiar=nombre)
         self.ia.contabilidad.volcar(db)  # también lee lo ya gastado, para el tope
         con_ia = estado.ia is not None and self.ia.disponible()
         return RespuestaInicio(

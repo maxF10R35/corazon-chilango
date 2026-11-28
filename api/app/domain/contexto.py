@@ -29,6 +29,8 @@ class ContextoPersona:
     acciones: list[AccionFamiliar] = field(default_factory=list)
     coordinador_id: str | None = None
     historial_borrado_en: datetime | None = None  # P07: la persona borró sus señales
+    registrada_por: str | None = None  # P21 (modo real): quién creó su cuenta (ella misma o un cuidador)
+    persona_entro: bool = False  # P21: ya aceptó el aviso en la app (termina la espera del cuidador)
 
     @property
     def persona_id(self) -> str:

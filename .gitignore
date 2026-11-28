@@ -45,3 +45,6 @@ e2e/playwright-report/
 
 # Entregas (documentos del equipo y APK de 28 MB): se arman con entregas/construir/ y tools/compilar_apk.sh, fuera de git
 entregas/
+
+# Respaldos de la base en modo real (P21)
+api/respaldos/

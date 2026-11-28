@@ -266,7 +266,7 @@ Administración tienen su propia cuenta; nadie entra «dentro» de la cuenta de 
 1. **La persona mayor**: escribe su nombre y su teléfono (10 dígitos), crea su **PIN de 8 dígitos**, acepta el aviso
    de privacidad y hace la configuración inicial con Cochi (permisos uno por uno, ficha y su primer familiar, como en
    `docs/04` §3 punto 3). Puede agregar a más familiares.
-2. **Un familiar o cuidador**: crea su cuenta (nombre, correo y contraseña) y acepta el aviso; luego escribe los datos
+2. **Un familiar o cuidador**: crea su cuenta (nombre, teléfono, correo, contraseña y parentesco) y acepta el aviso; luego escribe los datos
    de la persona (nombre y teléfono), le crea su PIN de 8 dígitos (ligado al correo del cuidador para recuperarlo en
    P22) y agrega a los demás familiares. **Los permisos y quién ve qué los decide la persona**: en su primera entrada
    acepta el aviso y Cochi le pregunta cada permiso y si autoriza al cuidador (queda como principal, `orden` 1) y a

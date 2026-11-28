@@ -120,7 +120,8 @@ OCULTOS = {
     "audio_id": "<id temporal del audio>",
     "audio": "/voz/audio/<id temporal del audio>",
     "sesion_id": "<id temporal de la plática>", "token": "<token de un solo uso>", "enlace": "/contactos/activar?token=<token>",
-    "sesion": "<token de la sesión de administración>"}
+    "sesion": "<token de la sesión de administración>", "codigo": "<código de invitación>",
+    "pin_cambiado_en": "<fecha y hora real>", "pin": "<PIN de 8 dígitos>", "credencial": "<PIN o contraseña>"}
 ADMIN = "ADMIN"  # en el recorrido, «quien» para las llamadas con la sesión de administración
 CLAVE_DE_EJEMPLO = "clave-de-ejemplo"  # solo para este recorrido; la real vive como hash en api/.env
 MAX_LISTA = 3
@@ -151,10 +152,7 @@ class Recorrido:
         ruta = plantilla.format(**valores)
         # La ruta que se muestra no lleva el id temporal de la plática (cambia en cada corrida).
         visible = plantilla.format(**{k: OCULTOS[k] if k in OCULTOS and isinstance(v, str) else v for k, v in valores.items()})
-        if quien == ADMIN:
-            encabezados = {"X-Admin-Token": self.token_admin}
-        else:
-            encabezados = {"X-Demo-User": quien} if quien else {}
+        encabezados = self.encabezados(quien)
         if audio is not None:
             encabezados["Content-Type"] = audio[1]
             respuesta = self.cliente.request(metodo, ruta, headers=encabezados, content=audio[0])
@@ -173,6 +171,124 @@ class Recorrido:
             Ejemplo(metodo, plantilla, visible, quien, cuerpo, audio[1] if audio else None, respuesta.status_code, datos),
         )
         return datos
+
+    def encabezados(self, quien: str | None) -> dict[str, str]:
+        if quien == ADMIN:
+            return {"X-Admin-Token": self.token_admin}
+        return {"X-Demo-User": quien} if quien else {}
+
+
+class RecorridoReal(Recorrido):
+    """Modo real (P21): cada usuario con su sesión (`Authorization: Bearer`)."""
+
+    def __init__(self, cliente: TestClient) -> None:
+        super().__init__(cliente)
+        self.tokens: dict[str, str] = {}
+
+    def encabezados(self, quien: str | None) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self.tokens[quien]}"} if quien else {}
+
+
+def recorrer_modo_real(r: RecorridoReal) -> None:
+    """Lucía registra a Carmen; Carmen entra, acepta el aviso y la autoriza; Lucía agrega a Fer y le cambia el PIN a
+    Carmen; Fer entra con su código; Rosa se registra sola; Carmen cierra sesión. Todo ficticio."""
+    aviso = r("GET", "/cuentas/aviso")["version"]
+    carmen = {"nombre": "Carmen", "telefono": "5500000012", "pin": "27053194"}
+    lucia = r("POST", "/cuentas/registro/cuidador", None, {
+        "nombre": "Lucía", "telefono": "5500000101", "correo": "lucia@ejemplo.com", "contrasena": "<contraseña>",
+        "parentesco": "hija", "persona": carmen, "aviso_version": aviso})
+    r.tokens["F-LUCIA"], persona_id = lucia["token"], lucia["persona_id"]
+    entrada = r("POST", "/cuentas/entrar", None, {"identificador": "5500000012", "credencial": "27053194"})
+    r.tokens[persona_id] = entrada["token"]
+    r("GET", "/cuentas/yo", persona_id)
+    r("POST", "/cuentas/aviso", persona_id, {"version": aviso})
+    r.cliente.put(f"/personas/{persona_id}/consentimientos/compartir_familiar", json={"vigente": True}, headers=r.encabezados(persona_id))
+    sesion = r.cliente.post("/sesiones/iniciar", headers=r.encabezados(persona_id)).json()["sesion_id"]
+    r.cliente.post(f"/sesiones/{sesion}/turno", json={"texto": "Sí"}, headers=r.encabezados(persona_id))  # autoriza a Lucía
+    r.cliente.post(f"/sesiones/{sesion}/terminar", headers=r.encabezados(persona_id))
+    fer = {"nombre_pila": "Fer", "parentesco": "nieta", "telefono": "5500000403", "correo": "fer@ejemplo.com"}
+    codigo = r.cliente.post(f"/personas/{persona_id}/contactos", json=fer, headers=r.encabezados("F-LUCIA")).json()["codigo"]
+    r("POST", "/cuentas/invitacion", None, {"codigo": codigo, "contrasena": "<contraseña>", "aviso_version": aviso})
+    r("PUT", "/personas/{persona_id}/pin", "F-LUCIA", {"pin": "58203716"}, persona_id=persona_id)
+    r("POST", "/cuentas/registro/persona", None, {"nombre": "Rosa", "telefono": "5500000021", "pin": "40718263", "aviso_version": aviso})
+    r("POST", "/cuentas/salir", persona_id)
+
+
+ROLES_MODO_REAL = {
+    ("GET", "/cuentas/aviso"): "Cualquiera (sin sesión): la versión vigente del aviso de privacidad",
+    ("POST", "/cuentas/registro/persona"): "La persona mayor, al registrarse sola (acepta el aviso al registrarse)",
+    ("POST", "/cuentas/registro/cuidador"): "Un familiar o cuidador: su cuenta y la de la persona; no ve nada hasta que ella lo autoriza",
+    ("POST", "/cuentas/entrar"): "Persona mayor (teléfono y PIN) · familiares y Coordinación (correo y contraseña); 3 fallos: 5 min, 10 min, 1 h",
+    ("POST", "/cuentas/invitacion"): "Un familiar agregado, con su código de invitación (un solo uso, 72 h)",
+    ("GET", "/cuentas/yo"): "Cualquiera con sesión, aunque no haya aceptado el aviso",
+    ("POST", "/cuentas/aviso"): "Persona mayor o familiar: acepta la versión vigente del aviso",
+    ("POST", "/cuentas/salir"): "Cualquiera con sesión: «Cerrar sesión»",
+    ("PUT", "/personas/{persona_id}/pin"): "Solo el familiar principal; Cochi se lo dice a la persona en su siguiente plática",
+}
+
+
+def documento_modo_real(ejemplos: dict[tuple[str, str], Ejemplo]) -> str:
+    lineas = [
+        "",
+        "## Modo real (P21)",
+        "",
+        "> Estas rutas existen solo con `MODO=real` (`docs/01` §9). En ese modo no hay `/auth/demo`, `/demo/*` ni",
+        "> `X-Demo-User`: cada llamada lleva `Authorization: Bearer <token>` de la sesión. Sin sesión: 401; sin el aviso",
+        "> vigente aceptado: 403 con `motivo: aviso_pendiente` (salvo `/cuentas/yo`, `/cuentas/aviso` y `/cuentas/salir`).",
+        "> Los errores llevan un `motivo` cerrado (`pin_formato`, `pin_facil`, `telefono`, `correo_en_uso`, `credencial`,",
+        "> `espera`, `codigo`…) y nunca regresan el PIN ni la contraseña. Los ejemplos son de un recorrido con datos",
+        "> ficticios; los tokens y el código se ocultan.",
+        "",
+        "| Método | Ruta | Quién la usa |",
+        "|---|---|---|",
+    ]
+    lineas += [f"| `{m}` | `{p}` | {quien} |" for (m, p), quien in ROLES_MODO_REAL.items()]
+    for (metodo, plantilla), quien in ROLES_MODO_REAL.items():
+        ejemplo = ejemplos[(metodo, plantilla)]
+        encabezado = f"Authorization: Bearer <token de {ejemplo.quien}>" if ejemplo.quien else "(sin encabezado)"
+        lineas += ["", f"### `{metodo} {plantilla}`", "", f"**Quién la usa:** {quien}", "",
+                   f"Ejemplo: `{metodo} {ejemplo.ruta}` · `{encabezado}`"]
+        if ejemplo.cuerpo is not None:
+            lineas += ["", "Cuerpo:", "", bloque_json(ejemplo.cuerpo)]
+        lineas += ["", f"Respuesta `{ejemplo.estado}`:" if ejemplo.respuesta is not None else f"Respuesta `{ejemplo.estado}` sin cuerpo."]
+        if ejemplo.respuesta is not None:
+            lineas += ["", bloque_json(ejemplo.respuesta)]
+    return "\n".join(lineas) + "\n"
+
+
+def generar_modo_real() -> str:
+    """Un segundo recorrido, con MODO=real y una base vacía (solo Coordinación). Restituye el modo y el reloj."""
+    from app.servicios import cuentas as servicio_cuentas
+
+    motor = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    SQLModel.metadata.create_all(motor)
+    ajustes = get_settings()
+    modo_original = ajustes.modo
+    ajustes.modo = "real"
+    servicio_cuentas.reiniciar()
+    try:
+        with Session(motor) as bd:
+            servicio_cuentas.crear_coordinacion(
+                bd, coordinador_id="C-COY01", nombre="Coordinación Coyoacán", horario="lun-vie 09:00-18:00",
+                correo="coordinacion@ejemplo.com", contrasena="<contraseña de ejemplo>", ahora=clock.ahora_real())
+        app = create_app()
+
+        def sesion_en_memoria():
+            with Session(motor) as bd:
+                yield bd
+
+        app.dependency_overrides[get_session] = sesion_en_memoria
+        recorrido = RecorridoReal(TestClient(app))
+        recorrer_modo_real(recorrido)
+        faltan = [r for r in rutas_de(app) if r[0] and r in ROLES_MODO_REAL and r not in recorrido.ejemplos]
+        nuevas = [r for r in rutas_de(app) if r[1].startswith("/cuentas") or r[1].endswith("/pin")]
+        if faltan or any(r not in ROLES_MODO_REAL for r in nuevas):
+            sys.exit(f"Rutas del modo real sin ejemplo o sin rol: {faltan or nuevas}")
+        return documento_modo_real(recorrido.ejemplos)
+    finally:
+        ajustes.modo = modo_original
+        clock.usar_hora_simulada()
+        servicio_cuentas.reiniciar()
 
 
 def recorrer(r: Recorrido) -> None:
@@ -424,7 +540,7 @@ def generar() -> str:
     faltan = [r for r in rutas if r not in recorrido.ejemplos or r not in ROLES]
     if faltan:
         sys.exit(f"Endpoints sin ejemplo o sin rol: {faltan}")
-    return documento(rutas, recorrido.ejemplos)
+    return documento(rutas, recorrido.ejemplos) + generar_modo_real()
 
 
 if __name__ == "__main__":

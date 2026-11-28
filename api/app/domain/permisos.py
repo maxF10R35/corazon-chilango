@@ -61,6 +61,7 @@ class Accion(StrEnum):
     VER_HORARIO_COORDINACION = "ver_horario_coordinacion"  # P09: su perfil y horario de cobertura
     VER_ADMINISTRACION = "ver_administracion"  # P18: estado, conteos y cifras (solo números)
     CAMBIAR_INTERRUPTOR = "cambiar_interruptor"  # P18: IA para todos, desde la siguiente plática
+    CAMBIAR_PIN = "cambiar_pin"  # P21: el familiar principal, si la persona olvidó su PIN (docs/03 caso 22)
 
 
 @dataclass(frozen=True)
@@ -100,8 +101,11 @@ _PERSONA = frozenset(
     }
 )
 _SOLO_PRINCIPAL = frozenset(
-    {A.VER_TENDENCIA, A.SOLICITAR_APOYO, A.ALTA_FAMILIAR, A.VER_FICHA, A.EDITAR_FICHA, A.VER_CONTACTOS}
+    {A.VER_TENDENCIA, A.SOLICITAR_APOYO, A.ALTA_FAMILIAR, A.VER_FICHA, A.EDITAR_FICHA, A.VER_CONTACTOS, A.CAMBIAR_PIN}
 )
+# P21: el cuidador que registró a la persona, mientras ella no entra a la app, solo agrega familiares y ve la lista.
+# Cuando ella entra, decide: si lo autoriza es su principal; si no, no ve nada (revisión de seguridad de P21).
+_CUIDADOR_EN_ESPERA = frozenset({A.ALTA_FAMILIAR, A.VER_CONTACTOS})
 _SOBRE_UNA_ALERTA = frozenset(
     {A.VER_ALERTA, A.VER_TELEFONO, A.ABRIR_ALERTA, A.NO_PUEDO_ATENDER, A.ATENDER_ALERTA}
 )
@@ -145,6 +149,14 @@ def _familiar(actor: Actor, accion: Accion, r: Recurso) -> bool:
     vinculo = ctx.vinculo_de(actor.id)
     if accion == A.SOLICITAR_ACCESO:
         return vinculo is None or vinculo.estado == EstadoVinculo.REVOCADO
+    if (
+        vinculo is not None
+        and vinculo.estado == EstadoVinculo.ACEPTADO
+        and ctx.registrada_por == actor.id
+        and not ctx.persona_entro
+        and accion in _CUIDADOR_EN_ESPERA
+    ):
+        return True  # P21 (docs/03 caso 21): nada de la persona, solo sus contactos, hasta que ella entra
     # Solo un vínculo autorizado ve algo; un contacto que solo activó su cuenta no ve nada.
     if vinculo is None or vinculo.estado != EstadoVinculo.AUTORIZADO:
         return False

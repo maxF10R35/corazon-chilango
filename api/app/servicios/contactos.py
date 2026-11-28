@@ -1,7 +1,8 @@
 """Alta de un contacto nuevo y activación con enlace de un solo uso (docs/09 §2, D10).
 
 El token nunca se guarda en claro en la BD (solo su hash). En la demo no se envían correos: el enlace queda en
-un buzón simulado en memoria que solo ve el Panel de demo (GET /demo/enlaces) y se vacía al reiniciar.
+un buzón simulado en memoria que solo ve el Panel de demo (GET /demo/enlaces) y se vacía al reiniciar. En modo real
+(P21) es un código legible de un solo uso que se muestra una vez a quien agregó al familiar, para compartirlo.
 """
 
 import hashlib
@@ -13,6 +14,7 @@ from sqlmodel import Session, select
 
 from ..archivos_semilla import leer_json_semilla
 from ..domain.contexto import ContextoPersona
+from ..domain.cuentas import nuevo_codigo
 from ..domain.estados import EventoTransicion, transicionar
 from ..domain.texto import normalizar
 from ..models import AccionFamiliar, Alerta, Familiar, TokenActivacion, Vinculo
@@ -34,7 +36,7 @@ def _hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def _nuevo_id(db: Session, nombre: str) -> str:
+def nuevo_id(db: Session, nombre: str) -> str:
     base = "F-" + re.sub(r"[^A-Z0-9]+", "-", normalizar(nombre).upper()).strip("-")
     candidato, n = base, 2
     while db.get(Familiar, candidato) is not None:
@@ -49,9 +51,12 @@ def dar_de_alta(
     datos: dict,
     ahora: datetime,
     alerta_r5: Alerta | None = None,
-) -> Familiar:
+    *,
+    con_codigo: bool = False,
+) -> tuple[Familiar, str | None]:
+    """Devuelve el familiar y, en modo real (`con_codigo`), su código de invitación para mostrarlo una sola vez."""
     familiar = Familiar(
-        id=_nuevo_id(db, datos["nombre_pila"]),
+        id=nuevo_id(db, datos["nombre_pila"]),
         nombre_pila=datos["nombre_pila"],
         telefono=datos["telefono"],
         correo=datos["correo"],
@@ -65,15 +70,16 @@ def dar_de_alta(
             parentesco=datos["parentesco"],
             orden=None,
             estado=EstadoVinculo.INVITADO,
-            alta_por=AltaPor.PERSONA if actor_id == ctx.persona_id else AltaPor.FAMILIAR_PRINCIPAL,
+            alta_por=_alta_por(ctx, actor_id),
             fecha_estado=ahora,
         )
     )
-    token = secrets.token_urlsafe(24)
+    token = nuevo_codigo() if con_codigo else secrets.token_urlsafe(24)
     horas = leer_json_semilla("config_reglas.json")["contactos"]["token_activacion_horas"]
     db.add(TokenActivacion(familiar_id=familiar.id, hash_token=_hash(token), expira_en=ahora + timedelta(hours=horas)))
-    BUZON.append({"familiar_id": familiar.id, "correo": familiar.correo, "token": token,
-                  "enlace": f"/contactos/activar?token={token}"})
+    if not con_codigo:  # el buzón simulado es solo de la demo
+        BUZON.append({"familiar_id": familiar.id, "correo": familiar.correo, "token": token,
+                      "enlace": f"/contactos/activar?token={token}"})
     if alerta_r5 is not None:
         db.add(AccionFamiliar(alerta_id=alerta_r5.id, actor_id=actor_id, tipo=TipoAccion.AGREGUE_CONTACTO, fecha=ahora))
         eventos = transicionar(
@@ -81,7 +87,16 @@ def dar_de_alta(
         )
         repo.guardar_eventos(db, alerta_r5, eventos)
     db.commit()
-    return familiar
+    return familiar, token if con_codigo else None
+
+
+def _alta_por(ctx: ContextoPersona, actor_id: str) -> AltaPor:
+    if actor_id == ctx.persona_id:
+        return AltaPor.PERSONA
+    vinculo = ctx.vinculo_de(actor_id)
+    if ctx.registrada_por == actor_id and (vinculo is None or vinculo.estado != EstadoVinculo.AUTORIZADO):
+        return AltaPor.CUIDADOR  # P21: el cuidador que la registró, antes de que ella lo autorice
+    return AltaPor.FAMILIAR_PRINCIPAL
 
 
 def r5_valida(alerta: Alerta | None, persona_id: str) -> bool:

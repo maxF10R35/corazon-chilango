@@ -1043,7 +1043,8 @@ Respuesta `200`:
     "orden": 1,
     "principal": true,
     "aviso": null,
-    "telefono": "+52 55 0000 0012"
+    "telefono": "+52 55 0000 0012",
+    "esperando": false
   }
 ]
 ```
@@ -1974,7 +1975,7 @@ Respuesta `200`:
     {
       "clave": "cochi_ia",
       "valor": false,
-      "fecha": "2026-11-28T13:56:51.959608-06:00",
+      "fecha": "2026-11-28T15:37:59.487929-06:00",
       "actor_id": "ADMIN"
     }
   ],
@@ -1995,5 +1996,239 @@ Respuesta `200`:
   "ok": false,
   "motivo": "sin_clave",
   "modelo": "claude-haiku-5-5"
+}
+```
+
+## Modo real (P21)
+
+> Estas rutas existen solo con `MODO=real` (`docs/01` §9). En ese modo no hay `/auth/demo`, `/demo/*` ni
+> `X-Demo-User`: cada llamada lleva `Authorization: Bearer <token>` de la sesión. Sin sesión: 401; sin el aviso
+> vigente aceptado: 403 con `motivo: aviso_pendiente` (salvo `/cuentas/yo`, `/cuentas/aviso` y `/cuentas/salir`).
+> Los errores llevan un `motivo` cerrado (`pin_formato`, `pin_facil`, `telefono`, `correo_en_uso`, `credencial`,
+> `espera`, `codigo`…) y nunca regresan el PIN ni la contraseña. Los ejemplos son de un recorrido con datos
+> ficticios; los tokens y el código se ocultan.
+
+| Método | Ruta | Quién la usa |
+|---|---|---|
+| `GET` | `/cuentas/aviso` | Cualquiera (sin sesión): la versión vigente del aviso de privacidad |
+| `POST` | `/cuentas/registro/persona` | La persona mayor, al registrarse sola (acepta el aviso al registrarse) |
+| `POST` | `/cuentas/registro/cuidador` | Un familiar o cuidador: su cuenta y la de la persona; no ve nada hasta que ella lo autoriza |
+| `POST` | `/cuentas/entrar` | Persona mayor (teléfono y PIN) · familiares y Coordinación (correo y contraseña); 3 fallos: 5 min, 10 min, 1 h |
+| `POST` | `/cuentas/invitacion` | Un familiar agregado, con su código de invitación (un solo uso, 72 h) |
+| `GET` | `/cuentas/yo` | Cualquiera con sesión, aunque no haya aceptado el aviso |
+| `POST` | `/cuentas/aviso` | Persona mayor o familiar: acepta la versión vigente del aviso |
+| `POST` | `/cuentas/salir` | Cualquiera con sesión: «Cerrar sesión» |
+| `PUT` | `/personas/{persona_id}/pin` | Solo el familiar principal; Cochi se lo dice a la persona en su siguiente plática |
+
+### `GET /cuentas/aviso`
+
+**Quién la usa:** Cualquiera (sin sesión): la versión vigente del aviso de privacidad
+
+Ejemplo: `GET /cuentas/aviso` · `(sin encabezado)`
+
+Respuesta `200`:
+
+```json
+{
+  "version": "2026-11-28-borrador"
+}
+```
+
+### `POST /cuentas/registro/persona`
+
+**Quién la usa:** La persona mayor, al registrarse sola (acepta el aviso al registrarse)
+
+Ejemplo: `POST /cuentas/registro/persona` · `(sin encabezado)`
+
+Cuerpo:
+
+```json
+{
+  "nombre": "Rosa",
+  "telefono": "5500000021",
+  "pin": "<PIN de 8 dígitos>",
+  "aviso_version": "2026-11-28-borrador"
+}
+```
+
+Respuesta `201`:
+
+```json
+{
+  "token": "<token de un solo uso>",
+  "usuario": {
+    "id": "P-1002",
+    "rol": "persona_mayor",
+    "etiqueta": "Rosa"
+  }
+}
+```
+
+### `POST /cuentas/registro/cuidador`
+
+**Quién la usa:** Un familiar o cuidador: su cuenta y la de la persona; no ve nada hasta que ella lo autoriza
+
+Ejemplo: `POST /cuentas/registro/cuidador` · `(sin encabezado)`
+
+Cuerpo:
+
+```json
+{
+  "nombre": "Lucía",
+  "telefono": "5500000101",
+  "correo": "lucia@ejemplo.com",
+  "contrasena": "<contraseña>",
+  "parentesco": "hija",
+  "persona": {
+    "nombre": "Carmen",
+    "telefono": "5500000012",
+    "pin": "<PIN de 8 dígitos>"
+  },
+  "aviso_version": "2026-11-28-borrador"
+}
+```
+
+Respuesta `201`:
+
+```json
+{
+  "token": "<token de un solo uso>",
+  "usuario": {
+    "id": "F-LUCIA",
+    "rol": "familiar",
+    "etiqueta": "Lucía"
+  },
+  "persona_id": "P-1001"
+}
+```
+
+### `POST /cuentas/entrar`
+
+**Quién la usa:** Persona mayor (teléfono y PIN) · familiares y Coordinación (correo y contraseña); 3 fallos: 5 min, 10 min, 1 h
+
+Ejemplo: `POST /cuentas/entrar` · `(sin encabezado)`
+
+Cuerpo:
+
+```json
+{
+  "identificador": "5500000012",
+  "credencial": "<PIN o contraseña>"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "token": "<token de un solo uso>",
+  "usuario": {
+    "id": "P-1001",
+    "rol": "persona_mayor",
+    "etiqueta": "Carmen"
+  },
+  "aviso_aceptado": false
+}
+```
+
+### `POST /cuentas/invitacion`
+
+**Quién la usa:** Un familiar agregado, con su código de invitación (un solo uso, 72 h)
+
+Ejemplo: `POST /cuentas/invitacion` · `(sin encabezado)`
+
+Cuerpo:
+
+```json
+{
+  "codigo": "<código de invitación>",
+  "contrasena": "<contraseña>",
+  "aviso_version": "2026-11-28-borrador"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "token": "<token de un solo uso>",
+  "usuario": {
+    "id": "F-FER",
+    "rol": "familiar",
+    "etiqueta": "Fer"
+  }
+}
+```
+
+### `GET /cuentas/yo`
+
+**Quién la usa:** Cualquiera con sesión, aunque no haya aceptado el aviso
+
+Ejemplo: `GET /cuentas/yo` · `Authorization: Bearer <token de P-1001>`
+
+Respuesta `200`:
+
+```json
+{
+  "usuario": {
+    "id": "P-1001",
+    "rol": "persona_mayor",
+    "etiqueta": "Carmen"
+  },
+  "aviso_aceptado": false,
+  "aviso_version": "2026-11-28-borrador"
+}
+```
+
+### `POST /cuentas/aviso`
+
+**Quién la usa:** Persona mayor o familiar: acepta la versión vigente del aviso
+
+Ejemplo: `POST /cuentas/aviso` · `Authorization: Bearer <token de P-1001>`
+
+Cuerpo:
+
+```json
+{
+  "version": "2026-11-28-borrador"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "aviso_aceptado": true
+}
+```
+
+### `POST /cuentas/salir`
+
+**Quién la usa:** Cualquiera con sesión: «Cerrar sesión»
+
+Ejemplo: `POST /cuentas/salir` · `Authorization: Bearer <token de P-1001>`
+
+Respuesta `204` sin cuerpo.
+
+### `PUT /personas/{persona_id}/pin`
+
+**Quién la usa:** Solo el familiar principal; Cochi se lo dice a la persona en su siguiente plática
+
+Ejemplo: `PUT /personas/P-1001/pin` · `Authorization: Bearer <token de F-LUCIA>`
+
+Cuerpo:
+
+```json
+{
+  "pin": "<PIN de 8 dígitos>"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "persona_id": "P-1001",
+  "pin_cambiado_en": "<fecha y hora real>"
 }
 ```

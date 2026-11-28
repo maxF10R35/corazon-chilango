@@ -24,7 +24,7 @@ class Persona(SQLModel, table=True):
     id: str = Field(primary_key=True)  # seudónimo, p. ej. "P-0012"
     alias: str
     nombre_pila: str
-    edad: int
+    edad: int | None = None  # P21: el registro en la app no la pide
     alcaldia: str
     telefono: str  # ficticio: +52 55 0000 0xxx
     pausa_hasta: datetime | None = None

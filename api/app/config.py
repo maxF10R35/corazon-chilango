@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     # Administración (P18): solo el hash de la contraseña (scripts/clave_admin.py lo escribe aquí); nunca en claro.
     admin_clave_hash: str = ""
     admin_sesion_horas: float = 8.0
+    # Modo real (P21, docs/01 §9): revisión de plazos con la hora real y respaldo diario de la base.
+    revision_cada_s: float = 60.0  # ⚙
+    respaldos_dir: str = "./respaldos"
+    respaldos_conservar: int = 7  # ⚙
 
     @property
     def cors_origenes(self) -> list[str]:

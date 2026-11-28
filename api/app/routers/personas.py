@@ -12,6 +12,7 @@ from sqlmodel import select
 
 from .. import repositorio as repo
 from ..archivos_semilla import leer_json_semilla
+from ..config import get_settings
 from ..domain import clock
 from ..domain.config_reglas import cargar_config
 from ..domain.consentimientos import configuracion_pendiente, declinar, otorgar, revocar, ultimo_por_tipo
@@ -364,8 +365,14 @@ def dar_de_alta_contacto(persona_id: str, datos: ContactoNuevo, actor: ActorActu
         if not contactos.r5_valida(alerta_r5, persona_id):
             raise HTTPException(409, "Esa solicitud de contacto no existe o es de otra persona.")
         exigir(actor, Accion.ATENDER_ALERTA, recurso(ctx, alerta_r5), "Esa solicitud ya no se puede atender.")
-    familiar = contactos.dar_de_alta(db, ctx, actor.id, datos.model_dump(), clock.ahora(), alerta_r5)
-    return {"familiar_id": familiar.id, "estado": EstadoVinculo.INVITADO.value}
+    real = get_settings().modo == "real"
+    familiar, codigo = contactos.dar_de_alta(db, ctx, actor.id, datos.model_dump(), clock.ahora(), alerta_r5, con_codigo=real)
+    respuesta = {"familiar_id": familiar.id, "estado": EstadoVinculo.INVITADO.value}
+    if codigo is not None:
+        # P21: el código de invitación se muestra una sola vez, a quien agregó al familiar, para compartirlo.
+        horas = leer_json_semilla("config_reglas.json")["contactos"]["token_activacion_horas"]
+        respuesta |= {"codigo": codigo, "vence_en_horas": horas}
+    return respuesta
 
 
 NOMBRE_SOLICITADO = re.compile(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{1,40}$")

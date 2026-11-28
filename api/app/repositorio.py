@@ -10,10 +10,12 @@ from .domain.contexto import ContextoPersona
 from .domain.familiares import FamiliarConocido
 from .domain.reglas import ResultadoDisparo
 from .models import (
+    AceptacionAviso,
     AccionFamiliar,
     Alerta,
     Consentimiento,
     Coordinador,
+    Cuenta,
     EventoAlerta,
     EventoTecnico,
     Familiar,
@@ -47,6 +49,7 @@ def cargar_contexto(db: Session, persona_id: str) -> ContextoPersona:
             EventoTecnico.persona_id == persona_id, EventoTecnico.tipo == TipoEventoTecnico.HISTORIAL_BORRADO
         )
     ).all()
+    cuenta = db.exec(select(Cuenta).where(Cuenta.usuario_id == persona_id)).first()  # P21: solo en modo real
     return ContextoPersona(
         persona=persona,
         vinculos=list(db.exec(select(Vinculo).where(Vinculo.persona_id == persona_id)).all()),
@@ -62,6 +65,9 @@ def cargar_contexto(db: Session, persona_id: str) -> ContextoPersona:
         acciones=acciones,
         coordinador_id=coordinador.id if coordinador else None,
         historial_borrado_en=max(borrados) if borrados else None,
+        registrada_por=cuenta.creada_por if cuenta else None,
+        persona_entro=cuenta is not None
+        and db.exec(select(AceptacionAviso).where(AceptacionAviso.usuario_id == persona_id)).first() is not None,
     )
 
 

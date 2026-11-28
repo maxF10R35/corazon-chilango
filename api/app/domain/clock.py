@@ -3,6 +3,9 @@
 Única excepción (P18): `ahora_real()`, para fechar las cifras de uso de la IA, porque el gasto ocurre en tiempo real
 y el reloj de la demo salta días con el Panel.
 
+Modo real (P21, docs/01 §9): `usar_hora_real()` cambia el reloj del proceso por la hora real; desde ahí `ahora()` es
+la hora de CDMX y el reloj ya no se adelanta.
+
 Todas las fechas llevan zona horaria. La BD (SQLModel) las guarda en UTC; el reloj las da en
 hora de la Ciudad de México (UTC−06:00, sin horario de verano desde 2022).
 """
@@ -46,10 +49,41 @@ class RelojSimulado:
         return self._ahora
 
 
-_reloj: RelojSimulado | None = None
+class RelojReal:
+    """La hora real de CDMX (modo real). No se adelanta ni se fija."""
+
+    @property
+    def inicio(self) -> datetime:
+        return self.ahora()
+
+    def ahora(self) -> datetime:
+        return ahora_real()  # el único lugar que consulta la hora real (test_clock)
+
+    def adelantar(self, horas: float) -> datetime:
+        raise ValueError("En modo real el reloj no se adelanta.")
+
+    def fijar(self, fecha: datetime) -> datetime:
+        raise ValueError("En modo real el reloj no se fija.")
+
+    def reiniciar(self) -> datetime:
+        return self.ahora()
 
 
-def obtener_reloj() -> RelojSimulado:
+_reloj: RelojSimulado | RelojReal | None = None
+
+
+def usar_hora_real() -> None:
+    global _reloj
+    _reloj = RelojReal()
+
+
+def usar_hora_simulada() -> None:
+    """Vuelve al reloj de la demo, desde reloj_inicio (para las pruebas)."""
+    global _reloj
+    _reloj = None
+
+
+def obtener_reloj() -> RelojSimulado | RelojReal:
     """Reloj único del proceso; arranca en config_reglas.json["reloj_inicio"]."""
     global _reloj
     if _reloj is None:

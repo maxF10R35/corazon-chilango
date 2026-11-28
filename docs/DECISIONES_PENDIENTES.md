@@ -99,6 +99,9 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | 47 | Si aceptar el aviso y los permisos dentro de la app cuenta como **consentimiento expreso y por escrito** para datos sensibles (LFPDPPP, DOF 20/03/2025) | Hoy: un «Acepto» por versión, con fecha (`AceptacionAviso`) y los permisos uno por uno con Cochi. Revisar si hace falta firma electrónica u otro medio |
 | 48 | Que el **principal cambie el PIN** de la persona (mientras no hay correo real) | Queda registrado y Cochi lo dice una vez; en P22 se suma el enlace al correo ligado. Revisar si basta o si además debe confirmarlo la persona |
 | 49 | **HTTP en la red local**: el PIN y las contraseñas viajan sin cifrar hasta tener HTTPS | Aceptable solo en una red de confianza y con datos ficticios; HTTPS con el despliegue (P22 o después) |
+| 50 | **Teléfono sin verificar** al registrarse: alguien podría registrar el teléfono de otra persona y ocuparlo | Revisión de seguridad de P21. Verificar el teléfono (SMS) o el correo con el servicio de P22 |
+| 51 | **Bloqueo por intentos como molestia**: quien sepa el teléfono de la persona puede bloquear su entrada (5 min, 10 min, 1 h); y 10 códigos equivocados bloquean todas las invitaciones unos minutos | Revisión de seguridad de P21. Sus sesiones abiertas siguen. Con el despliegue: límite por dirección de red además de por cuenta |
+| 52 | **Probar un mismo PIN en muchas cuentas**: el bloqueo es por cuenta | Revisión de seguridad de P21. Con el despliegue: límite por dirección de red y avisos de intentos raros |
 
 ## 2. Ya resueltas
 
