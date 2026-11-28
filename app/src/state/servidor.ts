@@ -1,6 +1,7 @@
 /**
  * La dirección del servidor en el teléfono (P17): se escribe una vez en «Servidor» y se recuerda. Es lo único que la
- * app guarda en el aparato; nunca nada de las pláticas (CLAUDE.md, regla 1). En el navegador no se usa: la web ya
+ * app guarda en el aparato, junto con el token de la sesión del modo real (P21, cifrado: state/token.ts); nunca nada
+ * de las pláticas (CLAUDE.md, regla 1). En el navegador no se usa: la web ya
  * sabe dónde está su API.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';

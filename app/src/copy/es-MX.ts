@@ -353,6 +353,9 @@ export const copy = {
     agregar: 'Agregar a alguien de su familia',
     agregado:
       'Listo. Le mandamos a {nombre} un enlace para activar su cuenta. Cuando lo haga, le preguntaré si quiere que vea cómo ha estado.',
+    /** P21 (modo real): no se manda enlace; se comparte el código. Propuesto para /revisar-lenguaje. */
+    agregadoCodigo:
+      'Listo, {nombre} quedó en su lista. Compártale el código de abajo para que entre. Cuando lo haga, le preguntaré si quiere que vea cómo ha estado.',
     pedir: 'Pedir a {principal} que agregue a alguien',
     pedirNombre: 'Nombre o apodo de la persona',
     pedirAyuda: 'Escriba solo el nombre o el apodo, por ejemplo: Fer.',
@@ -636,6 +639,9 @@ export const copy = {
     apodos: 'Apodos (separados por comas)',
     apodosAyuda: 'Para que {asistente} sepa a quién se refiere {nombre}. Por ejemplo: Fer, Ferchis.',
     listo: 'Listo. Le mandamos a {contacto} un enlace para activar su cuenta. {nombre} decidirá si puede ver cómo ha estado.',
+    /** P21 (modo real). Propuestos para /revisar-lenguaje. */
+    listoCodigo: 'Listo, {contacto} quedó en la lista. Compártale el código de abajo para que entre. {nombre} decidirá si puede ver cómo ha estado.',
+    altaIntroCodigo: 'Al agregarlo verá un código para compartirle. Entra sin acceso: {nombre} decide si puede ver cómo ha estado.',
   },
 
   /** Ficha de conversación para el familiar principal (D11, docs/09 §3): editar o descartar lo propuesto. */
@@ -1017,6 +1023,10 @@ export const copy = {
     familiarGuardar: 'Agregar',
     familiarListo:
       'Listo. Le mandamos a {nombre} un enlace para activar su cuenta. Cuando lo haga, le preguntaré si quiere que vea cómo ha estado.',
+    /** P21 (modo real). Propuestos para /revisar-lenguaje. */
+    familiarListoCodigo:
+      'Listo, {nombre} quedó en su lista. Compártale el código de abajo para que entre. Cuando lo haga, le preguntaré si quiere que vea cómo ha estado.',
+    otroFamiliar: 'Agregar a otro familiar',
     fin: 'Listo, {nombre}. Ya puede platicar conmigo cuando quiera. Si cambia de opinión, todo está en Ajustes.',
     irInicio: 'Ir al inicio',
   },
@@ -1025,6 +1035,178 @@ export const copy = {
     usuarioActual: 'Usuario de prueba: {etiqueta}',
     cambiarUsuario: 'Cambiar de usuario',
     cambiarUsuarioAyuda: 'Regresa a la pantalla de entrada',
+  },
+
+  /** Cuentas del modo real (P21, docs/01 §9, docs/04 §3 puntos 1a–1f, 7a y 8e). Propuestos para /revisar-lenguaje. */
+  cuentas: {
+    abriendo: 'Abriendo su sesión…',
+    bienvenida: {
+      titulo: '¿Quién va a registrarse?',
+      intro: 'Es la primera vez que se usa {app} en este teléfono.',
+      persona: 'Soy la persona mayor',
+      personaAyuda: 'Usted crea su cuenta y agrega a su familia',
+      cuidador: 'Soy familiar o cuidador',
+      cuidadorAyuda: 'Usted registra a la persona mayor y a su familia',
+      yaTengo: 'Ya tengo cuenta',
+      codigo: 'Tengo un código de invitación',
+    },
+    campos: {
+      nombre: 'Su nombre',
+      nombrePersona: 'Nombre de la persona mayor',
+      telefono: 'Su teléfono (10 dígitos, sin espacios)',
+      telefonoPersona: 'Teléfono de la persona mayor (10 dígitos)',
+      correo: 'Su correo',
+      contrasena: 'Contraseña (al menos 8 caracteres)',
+      contrasenaRepetir: 'Escriba la contraseña otra vez',
+      parentesco: '¿Qué es usted de la persona mayor? Por ejemplo: hija',
+      codigo: 'Código de invitación',
+      codigoAyuda: 'Son 8 letras y números, por ejemplo K7M4-Q2XP.',
+      verClave: 'Ver lo que escribí',
+      ocultarClave: 'Ocultar lo que escribí',
+      verClaveDe: 'Ver lo que escribí: {campo}',
+      ocultarClaveDe: 'Ocultar lo que escribí: {campo}',
+    },
+    pin: {
+      crear: 'Cree su PIN de 8 dígitos',
+      crearPara: 'Cree el PIN de {nombre} (8 dígitos)',
+      repetir: 'Escriba el PIN otra vez',
+      ayuda: 'Solo números. Evite los fáciles de adivinar, como 12345678.',
+      ayudaPara: 'Con su teléfono y este PIN, {nombre} entrará en su propio teléfono. Dígaselo en persona.',
+      noCoinciden: 'Los dos PIN no son iguales.',
+      clavesNoCoinciden: 'Las dos contraseñas no son iguales.',
+      corto: 'El PIN lleva 8 números.',
+    },
+    registroPersona: {
+      titulo: 'Crear mi cuenta',
+      intro: 'Con su teléfono y su PIN entrará a {app}, en este teléfono o en otro.',
+      continuar: 'Continuar',
+      crear: 'Acepto el aviso y crear mi cuenta',
+    },
+    registroCuidador: {
+      titulo: 'Registrar a la persona mayor',
+      pasoUsted: 'Paso 1 de 3: sus datos',
+      pasoPersona: 'Paso 2 de 3: la persona mayor',
+      pasoAviso: 'Paso 3 de 3: aviso de privacidad',
+      intro: 'Usted la registra, pero ella decide qué compartir y con quién cuando entre en su teléfono.',
+      continuar: 'Continuar',
+      crear: 'Acepto el aviso y registrar',
+    },
+    entrar: {
+      titulo: 'Entrar',
+      quien: '¿Quién va a entrar?',
+      persona: 'Soy la persona mayor',
+      otro: 'Soy familiar o de Coordinación',
+      telefono: 'Su teléfono (10 dígitos)',
+      pin: 'Su PIN de 8 dígitos',
+      correo: 'Su correo',
+      contrasena: 'Su contraseña',
+      entrar: 'Entrar',
+      olvidePin: 'Si olvidó su PIN, su familiar principal puede ponerle uno nuevo desde su cuenta.',
+    },
+    invitacion: {
+      titulo: 'Entrar con un código de invitación',
+      intro: 'Escriba el código que le compartieron y cree su contraseña. Entrará con su correo.',
+      entrar: 'Acepto el aviso y entrar',
+    },
+    aviso: {
+      titulo: 'Aviso de privacidad',
+      borrador: 'Borrador sin revisión legal: por ahora solo se usa con datos de prueba.',
+      leer: 'Léalo antes de continuar. También puede escucharlo.',
+      acepto: 'Acepto',
+      noAcepto: 'No acepto',
+      noAceptoDetalle: 'Sin aceptar el aviso no se puede usar la app. Puede cerrar sesión y volver cuando quiera.',
+      temaEscuchar: 'el aviso de privacidad',
+      /** docs/aviso_privacidad_borrador.md, versión 2026-11-28-borrador. Lo marcado [pendiente] lo completa el equipo. */
+      secciones: [
+        {
+          titulo: 'Quién cuida sus datos',
+          parrafos: [
+            '[pendiente: nombre del responsable], con domicilio en [pendiente], es responsable de sus datos personales. Para cualquier duda puede escribir a [pendiente: correo de contacto].',
+          ],
+        },
+        {
+          titulo: 'Qué datos usamos',
+          parrafos: [
+            'Para que pueda entrar: su nombre, su teléfono y su PIN. Del PIN solo guardamos una versión cifrada: nadie puede leerlo.',
+            'De sus familiares: nombre, parentesco, teléfono, correo y los apodos con que usted les llama.',
+            'De sus pláticas con {asistente}: solo la fecha, la duración y una señal de cómo se sintió, con qué tan segura es. Es un resultado experimental: no es un diagnóstico.',
+            'Lo que usted cuenta de cómo le gusta platicar, sus medicamentos (solo nombre y hora) y los permisos que nos da.',
+            'Nunca guardamos lo que usted dice o escribe en sus pláticas ni su voz.',
+            'Las señales de cómo se siente son datos sensibles: le pedimos su permiso uno por uno y puede retirarlo cuando quiera.',
+          ],
+        },
+        {
+          titulo: 'Para qué los usamos',
+          parrafos: [
+            'Para platicar con usted y recordarle sus medicamentos; para avisar a los familiares que usted autorice cuando algo le preocupe; y, si usted lo permite, para avisar a la Coordinación del piloto cuando nadie de su familia responde. No los usamos para publicidad ni los vendemos.',
+          ],
+        },
+        {
+          titulo: 'Con quién los compartimos',
+          parrafos: [
+            'Con los familiares que usted autorice, solo lo que cada uno puede ver y nunca lo que usted platica. Con la Coordinación del piloto, solo con su permiso. Con un servicio de inteligencia artificial, solo si está activado: recibe sus palabras sin su nombre ni el de su familia, y sin teléfonos ni correos. Su voz se convierte en texto en un servicio nuestro.',
+          ],
+        },
+        {
+          titulo: 'Sus derechos',
+          parrafos: [
+            'Puede conocer sus datos, corregirlos, pedir que los borremos y oponerse a su uso. Puede retirar su permiso en Ajustes («Dejar de compartir», sus permisos y «Borrar mi historial») o escribiendo a [pendiente: correo de contacto].',
+          ],
+        },
+        {
+          titulo: 'Cuánto tiempo y cómo los cuidamos',
+          parrafos: [
+            'Las señales y los avisos, 12 meses desde que se cierran; sus medicamentos, hasta que usted los quite. Las contraseñas y los PIN se guardan cifrados y cada persona solo ve lo que le toca.',
+            'Si este aviso cambia, se lo mostraremos de nuevo y le pediremos que lo acepte.',
+          ],
+        },
+      ],
+    },
+    errores: {
+      pin_formato: 'El PIN lleva 8 números.',
+      pin_facil: 'Ese PIN es fácil de adivinar. Elija otro.',
+      telefono: 'Escriba los 10 dígitos de un teléfono de prueba: 55 0000 y cuatro más.',
+      correo: 'En esta etapa, el correo debe terminar en @ejemplo.com.',
+      contrasena_corta: 'La contraseña lleva al menos 8 caracteres.',
+      nombre: 'Escriba solo el nombre, con letras.',
+      parentesco: 'Escriba el parentesco, por ejemplo: hija.',
+      telefono_en_uso: 'Ese teléfono ya tiene cuenta. Toque «Ya tengo cuenta».',
+      correo_en_uso: 'Ese correo ya tiene cuenta. Toque «Ya tengo cuenta».',
+      credencial: 'Los datos no coinciden. Revíselos e intente de nuevo.',
+      espera: 'Por seguridad, espere {minutos} minutos e intente de nuevo.',
+      esperaUno: 'Por seguridad, espere 1 minuto e intente de nuevo.',
+      codigo: 'Ese código no sirve: ya se usó, venció o no existe. Pida uno nuevo.',
+      aviso_version: 'El aviso de privacidad cambió. Cierre la app y ábrala de nuevo.',
+    } as Record<string, string>,
+    codigoInvitacion: {
+      titulo: 'Para que {nombre} entre, compártale este código:',
+      vence: 'Vence en {horas} horas y sirve una sola vez.',
+      compartir: 'Compartir el código',
+      mensaje: 'Le invito a {app}. Descargue la app, toque «Tengo un código de invitación» y escriba este código: {codigo}',
+    },
+    esperando: {
+      titulo: 'Esperando que {nombre} confirme',
+      detalle: 'Cuando entre en su teléfono, {asistente} le preguntará qué quiere compartir y con quién.',
+      familiares: 'Familiares que agregó',
+      ninguno: 'Todavía no agrega a nadie más.',
+      agregar: 'Agregar a otro familiar',
+    },
+    cerrar: {
+      entro: 'Entró como {etiqueta}',
+      boton: 'Cerrar sesión',
+      titulo: '¿Cerrar sesión?',
+      mensajePin: 'Para volver a entrar le pediremos su teléfono y su PIN.',
+      mensajeClave: 'Para volver a entrar le pediremos su correo y su contraseña.',
+      confirmar: 'Sí, cerrar sesión',
+      cancelar: 'No, seguir aquí',
+    },
+    cambiarPin: {
+      titulo: 'Cambiar el PIN de {nombre}',
+      intro: 'Si {nombre} olvidó su PIN, póngale uno nuevo. {nombre} sabrá que usted lo cambió: {asistente} se lo dirá en su siguiente plática.',
+      nuevo: 'PIN nuevo de {nombre}',
+      guardar: 'Guardar el PIN nuevo',
+      listo: 'Listo. Dígale a {nombre} su PIN nuevo en persona.',
+    },
   },
 
   /** Errores de la API por tipo; la app no muestra el `detail` que manda el servidor. */

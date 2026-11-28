@@ -74,6 +74,9 @@ const config: ExpoConfig = {
     ['expo-build-properties', { android: { usesCleartextTraffic: true } }],
     // P19: aviso local a la hora de cada medicamento. Ícono monocromo (Android lo pinta en la barra) y color del tema.
     ['expo-notifications', { icon: './assets/android-icon-monochrome.png', color: '#006A6F' }],
+    // P21: la sesión del modo real (solo el token) en el almacenamiento cifrado del teléfono; el plugin la saca de los
+    // respaldos automáticos de Android (no se puede restaurar en otro teléfono).
+    'expo-secure-store',
   ],
 };
 

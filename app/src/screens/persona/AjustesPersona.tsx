@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { api } from '../../api/client';
 
 import { BotonGrande } from '../../components/BotonGrande';
-import { CuentaDemo } from '../../components/CuentaDemo';
+import { CuentaSesion } from '../../components/CuentaSesion';
 import { ElegirVozCochi } from '../../components/ElegirVozCochi';
 import { PermisosActivos } from '../../components/PermisosActivos';
 import { useConfirmacion } from '../../components/Dialogo';
@@ -104,7 +104,7 @@ export function AjustesPersona() {
           </Texto>
         </Tarjeta>
       )}
-      <CuentaDemo />
+      <CuentaSesion />
       {dialogo}
     </Pantalla>
   );

@@ -1,4 +1,4 @@
-import { CuentaDemo } from '../components/CuentaDemo';
+import { CuentaSesion } from '../components/CuentaSesion';
 import { Pantalla } from '../components/Pantalla';
 import { Texto } from '../components/Texto';
 import { copy } from '../copy/es-MX';
@@ -10,7 +10,7 @@ export function Cuenta() {
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {copy.navegacion.cuenta}
       </Texto>
-      <CuentaDemo />
+      <CuentaSesion />
     </Pantalla>
   );
 }

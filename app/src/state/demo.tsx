@@ -13,7 +13,12 @@ import { ErrorApi, api, type AdelantoDemo } from '../api/client';
 
 export const CONSULTA_MS = 30_000;
 
+/** P21: lo que dice /health. `null` mientras no se sabe (sin servidor o todavía no contesta). */
+export type Modo = 'demo' | 'real' | 'otro' | null;
+
 type Demo = {
+  /** Modo de la API: con `real` hay cuentas propias y no hay demo (docs/01 §9). */
+  modo: Modo;
   /** La API está en modo demo: hay hora de demo y Panel. */
   activo: boolean;
   /** Hora del reloj simulado (ISO), o null mientras no se sabe. */
@@ -30,6 +35,7 @@ const sinDemo = async () => {
   throw new ErrorApi('noExiste', 404);
 };
 const INACTIVO: Demo = {
+  modo: null,
   activo: false,
   ahora: null,
   adelantar: sinDemo,
@@ -44,24 +50,27 @@ const DemoContext = createContext<Demo>(INACTIVO);
  * Reloj simulado de la demo (P09). Pregunta a /health si la API está en modo demo; si lo está, consulta la hora
  * al empezar y cada 30 s (otra persona puede moverla desde otro equipo). Fuera del modo demo no hace nada visible.
  */
-export function ProveedorDemo({ children }: { children: ReactNode }) {
-  const [activo, setActivo] = useState(false);
+export function ProveedorDemo({ children, modoInicial = null }: { children: ReactNode; modoInicial?: Modo }) {
+  const [modo, setModo] = useState<Modo>(modoInicial);
   const [ahora, setAhora] = useState<string | null>(null);
-  const activoRef = useRef(false);
+  const modoRef = useRef<Modo>(modoInicial);
+  const activo = modo === 'demo';
 
-  const consultar = useCallback(async () => {
+  /** `deNuevo`: vuelve a preguntar el modo (otro servidor). Si no, solo lo pregunta mientras no se sabe. */
+  const consultar = useCallback(async (deNuevo = false) => {
     try {
-      if (!activoRef.current) {
+      if (deNuevo || modoRef.current === null) {
         const salud = await api.salud();
-        if (salud.modo !== 'demo') return;
-        activoRef.current = true;
-        setActivo(true);
+        const nuevo: Modo = salud.modo === 'demo' || salud.modo === 'real' ? salud.modo : 'otro';
+        modoRef.current = nuevo;
+        setModo(nuevo);
       }
-      setAhora((await api.demo.reloj()).ahora);
+      if (modoRef.current === 'demo') setAhora((await api.demo.reloj()).ahora);
     } catch {
       // Sin servidor: se vuelve a intentar en la siguiente consulta.
     }
   }, []);
+  const reconsultar = useCallback(() => consultar(true), [consultar]);
 
   useEffect(() => {
     let vigente = true;
@@ -102,9 +111,9 @@ export function ProveedorDemo({ children }: { children: ReactNode }) {
   const valor = useMemo(
     () =>
       activo
-        ? { activo, ahora, adelantar, irAlProximoVencimiento, reiniciar, reconsultar: consultar }
-        : { ...INACTIVO, reconsultar: consultar },
-    [activo, ahora, adelantar, irAlProximoVencimiento, reiniciar, consultar],
+        ? { modo, activo, ahora, adelantar, irAlProximoVencimiento, reiniciar, reconsultar }
+        : { ...INACTIVO, modo, reconsultar },
+    [modo, activo, ahora, adelantar, irAlProximoVencimiento, reiniciar, reconsultar],
   );
   return <DemoContext.Provider value={valor}>{children}</DemoContext.Provider>;
 }

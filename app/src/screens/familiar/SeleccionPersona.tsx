@@ -1,7 +1,7 @@
 import type { PersonaDeFamiliar } from '../../api/client';
 import { Avatar } from '../../components/Avatar';
 import { BotonGrande } from '../../components/BotonGrande';
-import { CuentaDemo } from '../../components/CuentaDemo';
+import { CuentaSesion } from '../../components/CuentaSesion';
 import { Pantalla } from '../../components/Pantalla';
 import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
@@ -23,7 +23,7 @@ export function SeleccionPersona({ personas, onElegir }: { personas: PersonaDeFa
           <BotonGrande texto={formatear(copy.familiar.verA, { alias: p.alias })} icono="arrow-right" onPress={() => onElegir(p.persona_id)} />
         </Tarjeta>
       ))}
-      <CuentaDemo />
+      <CuentaSesion />
     </Pantalla>
   );
 }

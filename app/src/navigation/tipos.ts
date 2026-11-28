@@ -9,6 +9,14 @@ export type RaizParams = {
   EntrarAdministracion: undefined;
   Administracion: undefined;
   InicioSesion: { perfil: Exclude<Rol, 'demo'> };
+  /** P21 (modo real, docs/04 §3 puntos 1a–1f): registro, entrar y el aviso de privacidad. */
+  Bienvenida: undefined;
+  RegistroPersona: undefined;
+  RegistroCuidador: undefined;
+  EntrarCuenta: undefined;
+  Invitacion: undefined;
+  AvisoPrivacidad: undefined;
+  Abriendo: undefined;
   PersonaMayor: undefined;
   Familiar: undefined;
   Coordinacion: undefined;

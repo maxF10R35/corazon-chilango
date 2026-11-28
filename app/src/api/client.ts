@@ -49,6 +49,10 @@ import type {
   ResumenPersona,
   Salud,
   SenalPlatica,
+  SesionReal,
+  RegistroPersona,
+  RegistroCuidador,
+  AltaContacto,
   SenalesPeriodo,
   Tendencia,
   TipoConsentimiento,
@@ -109,6 +113,31 @@ const USUARIO_PANEL = 'DEMO';
 /** Usuario de prueba con el que se firman las peticiones (null al salir). */
 export function fijarUsuario(id: string | null): void {
   usuarioActual = id;
+}
+
+/** P21 (modo real): el token de la sesión. Con él, las peticiones del usuario llevan `Authorization: Bearer` en lugar
+ * de `X-Demo-User`. Vive en memoria; en el teléfono se guarda cifrado (state/token.ts). */
+let tokenSesion: string | null = null;
+/** Lo que hace la app cuando la API dice que la sesión ya no vale (p. ej. se cerró en otro lado). */
+let alTerminarSesion: (() => void) | null = null;
+
+export function fijarToken(token: string | null): void {
+  tokenSesion = token;
+}
+
+export function alPerderSesion(funcion: (() => void) | null): void {
+  alTerminarSesion = funcion;
+}
+
+/** Para pedir con la sesión real aunque todavía no se sepa quién es (al abrir la app: «¿quién soy?»). */
+const CON_SESION = '\u0000sesion';
+
+/** Encabezados de quién pide: sin usuario (`null`), con la sesión real o con el usuario de prueba. */
+function firma(como: string | null): Record<string, string> {
+  if (como === null) return {};
+  if (tokenSesion && (como === CON_SESION || como === usuarioActual)) return { Authorization: `Bearer ${tokenSesion}` };
+  if (como === CON_SESION) return {};
+  return { 'X-Demo-User': como };
 }
 
 /** Sesión de Administración (P18): vive solo en la memoria de la app; al cerrarla o reiniciar la app hay que entrar
@@ -197,7 +226,7 @@ async function pedir<T>(
   const encabezados: Record<string, string> = { Accept: 'application/json' };
   if (admin) {
     if (sesionAdmin) encabezados['X-Admin-Token'] = sesionAdmin;
-  } else if (como) encabezados['X-Demo-User'] = como;
+  } else Object.assign(encabezados, firma(como));
   if (cuerpo !== undefined) encabezados['Content-Type'] = 'application/json';
 
   const control = new AbortController();
@@ -209,7 +238,11 @@ async function pedir<T>(
       body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
       signal: control.signal,
     });
-    if (!respuesta.ok) throw await errorDe(respuesta);
+    if (!respuesta.ok) {
+      // P21: la sesión real ya no vale (cerrada en otro lado o revocada): la app vuelve a la entrada.
+      if (respuesta.status === 401 && tokenSesion && (como === usuarioActual || como === CON_SESION) && !admin) alTerminarSesion?.();
+      throw await errorDe(respuesta);
+    }
     if (respuesta.status === 204) return undefined as T;
     return (await respuesta.json()) as T;
   } catch (error) {
@@ -222,8 +255,7 @@ async function pedir<T>(
 
 /** Turno por voz: la grabación va tal cual en el cuerpo y no se guarda en ningún lado (CLAUDE.md, regla 1). */
 async function pedirConAudio<T>(ruta: string, grabacion: Grabacion): Promise<T> {
-  const encabezados: Record<string, string> = { Accept: 'application/json', 'Content-Type': grabacion.tipo };
-  if (usuarioActual) encabezados['X-Demo-User'] = usuarioActual;
+  const encabezados: Record<string, string> = { Accept: 'application/json', 'Content-Type': grabacion.tipo, ...firma(usuarioActual) };
   const control = new AbortController();
   const temporizador = setTimeout(() => control.abort(), TIEMPO_LIMITE_VOZ_MS);
   try {
@@ -249,7 +281,22 @@ export const api = {
   get url(): string {
     return API_URL;
   },
-  salud: () => pedir<Salud>('GET', '/health'),
+  salud: () => pedir<Salud>('GET', '/health', undefined, null),
+  /** P21 (modo real, docs/01 §9): cuentas propias. Las de registro y entrada van sin sesión. */
+  cuentas: {
+    aviso: () => pedir<{ version: string }>('GET', '/cuentas/aviso', undefined, null),
+    registrarPersona: (datos: RegistroPersona) => pedir<SesionReal>('POST', '/cuentas/registro/persona', datos, null),
+    registrarCuidador: (datos: RegistroCuidador) => pedir<SesionReal & { persona_id: string }>('POST', '/cuentas/registro/cuidador', datos, null),
+    entrar: (identificador: string, credencial: string) =>
+      pedir<SesionReal & { aviso_aceptado: boolean }>('POST', '/cuentas/entrar', { identificador, credencial }, null),
+    invitacion: (codigo: string, contrasena: string, avisoVersion: string) =>
+      pedir<SesionReal>('POST', '/cuentas/invitacion', { codigo, contrasena, aviso_version: avisoVersion }, null),
+    yo: () => pedir<{ usuario: UsuarioDemo; aviso_aceptado: boolean; aviso_version: string }>('GET', '/cuentas/yo', undefined, CON_SESION),
+    aceptarAviso: (version: string) => pedir<{ aviso_aceptado: boolean }>('POST', '/cuentas/aviso', { version }, CON_SESION),
+    salir: () => pedir<void>('POST', '/cuentas/salir', undefined, CON_SESION),
+    cambiarPin: (personaId: string, pin: string) =>
+      pedir<{ persona_id: string; pin_cambiado_en: string }>('PUT', `${persona(personaId)}/pin`, { pin }),
+  },
   usuarios: () => pedir<UsuarioDemo[]>('GET', '/demo/usuarios'),
   /** Panel de demo: solo existe con la API en modo demo. */
   demo: {
@@ -278,8 +325,9 @@ export const api = {
     pedir<{ domicilio_emergencia: string }>('PUT', `${persona(id)}/domicilio-emergencia`, { domicilio }),
   responderFormulario: (id: string, campo: CampoFormulario, valor: string) =>
     pedir<RasgoFicha>('POST', `${persona(id)}/ficha`, { campo, valor }),
+  /** En modo real (P21) trae el código de invitación, que se muestra una sola vez. */
   darDeAltaContacto: (id: string, datos: ContactoNuevo) =>
-    pedir<{ familiar_id: string }>('POST', `${persona(id)}/contactos`, datos),
+    pedir<AltaContacto>('POST', `${persona(id)}/contactos`, datos),
   confirmarToma: (id: string, medicamentoId: number) =>
     pedir<{ medicamento_id: number; fecha: string }>('POST', `${persona(id)}/medicamentos/${medicamentoId}/tomas`),
   borrarHistorial: (id: string) => pedir<{ sesiones_borradas: number }>('DELETE', `${persona(id)}/historial`),

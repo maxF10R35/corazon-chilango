@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { api, type VinculoPersona } from '../../api/client';
 import { BotonEscuchar } from '../../components/BotonEscuchar';
 import { BotonGrande } from '../../components/BotonGrande';
+import { CodigoInvitacion } from '../../components/CodigoInvitacion';
 import { CampoTexto } from '../../components/CampoTexto';
 import { Chip } from '../../components/Chip';
 import { useConfirmacion } from '../../components/Dialogo';
@@ -39,6 +40,8 @@ export function MiFamiliaPersona() {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  // P21 (modo real): el código de invitación del familiar recién agregado, para compartirlo (una sola vez).
+  const [codigo, setCodigo] = useState<{ nombre: string; codigo: string; horas: number } | null>(null);
   const [formulario, setFormulario] = useState(false);
   const [nombre, setNombre] = useState('');
   const [ocultos, setOcultos] = useState<string[]>([]); // «Ahora no»: se vuelve a preguntar otro día
@@ -53,6 +56,7 @@ export function MiFamiliaPersona() {
     setOcupado(true);
     setError(null);
     setAviso(null);
+    setCodigo(null);
     try {
       const resultado = await accion();
       if (resultado) setAviso(resultado);
@@ -99,6 +103,7 @@ export function MiFamiliaPersona() {
           </Texto>
         </Tarjeta>
       )}
+      {codigo && <CodigoInvitacion {...codigo} />}
       {error && (
         <Tarjeta acento="accionBorde">
           <Texto peso="negrita" accessibilityRole="alert">
@@ -227,9 +232,10 @@ export function MiFamiliaPersona() {
             onCancelar={() => setFormulario(false)}
             onGuardar={datos =>
               ejecutar(async () => {
-                await api.darDeAltaContacto(id, datos);
+                const alta = await api.darDeAltaContacto(id, datos);
                 setFormulario(false);
-                return formatear(t.agregado, { nombre: datos.nombre_pila });
+                if (alta.codigo) setCodigo({ nombre: datos.nombre_pila, codigo: alta.codigo, horas: alta.vence_en_horas ?? 72 });
+                return formatear(alta.codigo ? t.agregadoCodigo : t.agregado, { nombre: datos.nombre_pila });
               })
             }
           />

@@ -238,6 +238,8 @@ export type PersonaDeFamiliar = {
   principal: boolean;
   aviso: { tipo: 'revocacion' | 'permiso_vencido'; fecha: string } | null;
   telefono: string | null;
+  /** P21: el cuidador que registró a la persona espera a que ella entre y lo autorice. */
+  esperando?: boolean;
 };
 
 /** MIS: la API calcula y entrega datos; la app arma las frases (docs/02 §1). */
@@ -361,3 +363,18 @@ export type ResumenAdmin = {
 };
 export type PruebaIA = { ok: boolean; motivo: string | null; modelo: string; segundos?: number };
 
+
+/** P21 (modo real): lo que devuelve registrarse o entrar. El token se guarda cifrado en el teléfono. */
+export type SesionReal = { token: string; usuario: UsuarioDemo };
+export type RegistroPersona = { nombre: string; telefono: string; pin: string; aviso_version: string };
+export type RegistroCuidador = {
+  nombre: string;
+  telefono: string;
+  correo: string;
+  contrasena: string;
+  parentesco: string;
+  persona: { nombre: string; telefono: string; pin: string };
+  aviso_version: string;
+};
+/** Alta de un contacto; en modo real, con el código de invitación (se muestra una sola vez). */
+export type AltaContacto = { familiar_id: string; estado: string; codigo?: string; vence_en_horas?: number };

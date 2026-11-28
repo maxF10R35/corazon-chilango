@@ -1,20 +1,25 @@
 import { BotonGrande } from '../../components/BotonGrande';
-import { CuentaDemo } from '../../components/CuentaDemo';
+import { CuentaSesion } from '../../components/CuentaSesion';
 import { Pantalla } from '../../components/Pantalla';
 import { Texto } from '../../components/Texto';
 import { copy } from '../../copy/es-MX';
+import { useDemo } from '../../state/demo';
 import { usePersonaSeguida } from '../../state/personaSeguida';
+import { CambiarPinFamiliar } from './CambiarPinFamiliar';
 
-/** Cuenta del familiar: cambiar de persona (si acompaña a varias) o de usuario de prueba. */
+/** Cuenta del familiar: cambiar de persona (si acompaña a varias) y salir. En modo real (P21), el principal también
+ * puede ponerle un PIN nuevo a la persona si lo olvidó. */
 export function CuentaFamiliar() {
-  const { varias, cambiar } = usePersonaSeguida();
+  const { persona, varias, cambiar } = usePersonaSeguida();
+  const { modo } = useDemo();
   return (
     <Pantalla>
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {copy.navegacion.cuenta}
       </Texto>
       {varias && <BotonGrande texto={copy.familiar.cambiarPersona} variante="secundario" icono="account-switch-outline" onPress={cambiar} />}
-      <CuentaDemo />
+      {modo === 'real' && persona.principal && <CambiarPinFamiliar personaId={persona.persona_id} nombre={persona.nombre_pila} />}
+      <CuentaSesion />
     </Pantalla>
   );
 }

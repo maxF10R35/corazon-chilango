@@ -3,12 +3,14 @@ import { useState } from 'react';
 
 import { api } from '../../api/client';
 import { BotonGrande } from '../../components/BotonGrande';
+import { CodigoInvitacion } from '../../components/CodigoInvitacion';
 import { FormularioFamiliar } from '../../components/FormularioFamiliar';
 import { Pantalla } from '../../components/Pantalla';
 import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
 import { ASSISTANT_NAME, copy, formatear } from '../../copy/es-MX';
 import type { FamiliarAreaParams } from '../../navigation/tipos';
+import { useDemo } from '../../state/demo';
 import { usePersonaSeguida } from '../../state/personaSeguida';
 import { mensajeDeError } from '../persona/permisos';
 
@@ -20,10 +22,13 @@ const c = copy.contactos;
  */
 export function AltaContactoFamiliar({ route, navigation }: NativeStackScreenProps<FamiliarAreaParams, 'AltaContacto'>) {
   const { persona } = usePersonaSeguida();
+  const { modo } = useDemo();
   const { alertaR5Id, nombre } = route.params;
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [listo, setListo] = useState<string | null>(null);
+  // P21 (modo real): el código de invitación, para compartirlo; se muestra una sola vez.
+  const [codigo, setCodigo] = useState<{ nombre: string; codigo: string; horas: number } | null>(null);
   const de = persona.nombre_pila;
 
   return (
@@ -32,7 +37,7 @@ export function AltaContactoFamiliar({ route, navigation }: NativeStackScreenPro
         {c.altaTitulo}
       </Texto>
       {alertaR5Id !== undefined && <Texto peso="negrita">{formatear(c.paraSolicitud, { nombre: de })}</Texto>}
-      <Texto>{formatear(c.altaIntro, { nombre: de })}</Texto>
+      <Texto>{formatear(modo === 'real' ? c.altaIntroCodigo : c.altaIntro, { nombre: de })}</Texto>
       {error && (
         <Tarjeta acento="accionBorde">
           <Texto peso="negrita" accessibilityRole="alert">
@@ -47,6 +52,7 @@ export function AltaContactoFamiliar({ route, navigation }: NativeStackScreenPro
               {listo}
             </Texto>
           </Tarjeta>
+          {codigo && <CodigoInvitacion {...codigo} />}
           <BotonGrande texto={copy.comun.volver} icono="arrow-left" onPress={() => navigation.goBack()} />
         </>
       ) : (
@@ -59,8 +65,12 @@ export function AltaContactoFamiliar({ route, navigation }: NativeStackScreenPro
             setOcupado(true);
             setError(null);
             try {
-              await api.darDeAltaContacto(persona.persona_id, { ...datos, ...(alertaR5Id !== undefined ? { alerta_r5_id: alertaR5Id } : {}) });
-              setListo(formatear(c.listo, { contacto: datos.nombre_pila, nombre: de }));
+              const alta = await api.darDeAltaContacto(persona.persona_id, {
+                ...datos,
+                ...(alertaR5Id !== undefined ? { alerta_r5_id: alertaR5Id } : {}),
+              });
+              setListo(formatear(alta.codigo ? c.listoCodigo : c.listo, { contacto: datos.nombre_pila, nombre: de }));
+              if (alta.codigo) setCodigo({ nombre: datos.nombre_pila, codigo: alta.codigo, horas: alta.vence_en_horas ?? 72 });
             } catch (e) {
               setError(mensajeDeError(e));
             } finally {

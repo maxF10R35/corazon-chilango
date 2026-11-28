@@ -7,9 +7,10 @@ import { api, type TipoConsentimiento } from '../../api/client';
 import { AvisoSinVoz } from '../../components/AvisoSinVoz';
 import { BotonEscuchar } from '../../components/BotonEscuchar';
 import { BotonGrande } from '../../components/BotonGrande';
+import { CodigoInvitacion } from '../../components/CodigoInvitacion';
 import { CampoTexto } from '../../components/CampoTexto';
 import { Chip } from '../../components/Chip';
-import { CuentaDemo } from '../../components/CuentaDemo';
+import { CuentaSesion } from '../../components/CuentaSesion';
 import { useConfirmacion } from '../../components/Dialogo';
 import { Cargando, ErrorCarga } from '../../components/EstadoCarga';
 import { FormularioFamiliar } from '../../components/FormularioFamiliar';
@@ -88,10 +89,12 @@ function Asistente({ id, datos, actualizar }: { id: string; datos: DatosPersona;
   const [temas, setTemas] = useState('');
   const [formulario, setFormulario] = useState(false);
   const [agregado, setAgregado] = useState<string | null>(null);
+  // P21 (modo real): el código del familiar recién agregado, para compartirlo; puede agregar a varios.
+  const [codigo, setCodigo] = useState<{ nombre: string; codigo: string; horas: number } | null>(null);
 
   const paso = pasos[indice];
   const preguntas = pasos.length - 2; // sin bienvenida ni fin
-  const texto = textoDelPaso(paso, { domicilio, agregado, nombre: datos.resumen.nombre });
+  const texto = textoDelPaso(paso, { domicilio, agregado, nombre: datos.resumen.nombre, conCodigo: codigo !== null });
 
   // Cochi lee cada paso en cuanto aparece (después del primer toque: el navegador lo exige).
   useEffect(() => {
@@ -141,7 +144,7 @@ function Asistente({ id, datos, actualizar }: { id: string; datos: DatosPersona;
         return (
           <>
             <BotonGrande texto={t.empezar} icono="play" onPress={() => { setEmpezado(true); avanzar(); }} />
-            <CuentaDemo />
+            <CuentaSesion />
           </>
         );
       case 'permiso':
@@ -219,7 +222,26 @@ function Asistente({ id, datos, actualizar }: { id: string; datos: DatosPersona;
           </>
         );
       case 'familiar':
-        if (agregado !== null) return <BotonGrande texto={t.siguiente} icono="arrow-right" onPress={avanzar} />;
+        if (agregado !== null) {
+          return (
+            <>
+              {codigo && <CodigoInvitacion {...codigo} />}
+              {codigo && (
+                <BotonGrande
+                  texto={t.otroFamiliar}
+                  variante="secundario"
+                  icono="account-plus-outline"
+                  onPress={() => {
+                    setAgregado(null);
+                    setCodigo(null);
+                    setFormulario(true);
+                  }}
+                />
+              )}
+              <BotonGrande texto={t.siguiente} icono="arrow-right" onPress={avanzar} />
+            </>
+          );
+        }
         if (!formulario) return siNo(() => setFormulario(true), avanzar);
         return (
           <FormularioFamiliar
@@ -229,8 +251,9 @@ function Asistente({ id, datos, actualizar }: { id: string; datos: DatosPersona;
               setOcupado(true);
               setError(null);
               try {
-                await api.darDeAltaContacto(id, datosFamiliar);
+                const alta = await api.darDeAltaContacto(id, datosFamiliar);
                 setAgregado(datosFamiliar.nombre_pila);
+                if (alta.codigo) setCodigo({ nombre: datosFamiliar.nombre_pila, codigo: alta.codigo, horas: alta.vence_en_horas ?? 72 });
               } catch (e) {
                 setError(mensajeDeError(e));
               } finally {
@@ -256,7 +279,7 @@ function Asistente({ id, datos, actualizar }: { id: string; datos: DatosPersona;
         <Chip texto={formatear(t.paso, { actual: indice, total: preguntas })} icono="format-list-numbered" tono="primario" />
       )}
       <Tarjeta acento="primario">
-        <TextoDelPaso paso={paso} domicilio={domicilio} agregado={agregado} nombre={datos.resumen.nombre} />
+        <TextoDelPaso paso={paso} domicilio={domicilio} agregado={agregado} nombre={datos.resumen.nombre} conCodigo={codigo !== null} />
         <BotonEscuchar texto={texto} tema={formatear(t.titulo, { asistente: ASSISTANT_NAME })} />
         <AvisoSinVoz />
       </Tarjeta>
@@ -274,7 +297,7 @@ function Asistente({ id, datos, actualizar }: { id: string; datos: DatosPersona;
   );
 }
 
-type Contexto = { domicilio: string | null; agregado: string | null; nombre: string };
+type Contexto = { domicilio: string | null; agregado: string | null; nombre: string; conCodigo?: boolean };
 
 /** Pregunta (en grande) y explicación de cada paso; lo mismo que Cochi lee en voz alta. */
 function partesDelPaso(paso: Paso, c: Contexto): { pregunta: string; explicacion?: string } {
@@ -299,7 +322,7 @@ function partesDelPaso(paso: Paso, c: Contexto): { pregunta: string; explicacion
       return { pregunta: t.temasPregunta };
     case 'familiar':
       return c.agregado !== null
-        ? { pregunta: formatear(t.familiarListo, { nombre: c.agregado }) }
+        ? { pregunta: formatear(c.conCodigo ? t.familiarListoCodigo : t.familiarListo, { nombre: c.agregado }) }
         : { pregunta: t.familiarPregunta };
     case 'fin':
       return { pregunta: formatear(t.fin, { nombre: c.nombre }) };

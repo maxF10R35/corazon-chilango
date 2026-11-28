@@ -3,7 +3,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { api, type PersonaDeFamiliar } from '../../api/client';
 import { BotonGrande } from '../../components/BotonGrande';
-import { CuentaDemo } from '../../components/CuentaDemo';
+import { CuentaSesion } from '../../components/CuentaSesion';
 import { Icono } from '../../components/Icono';
 import { Pantalla } from '../../components/Pantalla';
 import { Tarjeta } from '../../components/Tarjeta';
@@ -58,7 +58,7 @@ export function AvisoFamiliar() {
           <TarjetaAlerta key={alerta.id} alerta={alerta} onPress={() => navegacion.navigate('DetalleAlerta', { alertaId: alerta.id })} />
         ))}
       {varias && <BotonGrande texto={copy.familiar.cambiarPersona} variante="secundario" icono="account-switch-outline" onPress={cambiar} />}
-      <CuentaDemo />
+      <CuentaSesion />
     </Pantalla>
   );
 }

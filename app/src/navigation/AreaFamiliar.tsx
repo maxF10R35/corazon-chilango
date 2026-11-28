@@ -8,11 +8,12 @@ import { Cargando, ErrorCarga } from '../components/EstadoCarga';
 import { Pantalla } from '../components/Pantalla';
 import { Tarjeta } from '../components/Tarjeta';
 import { Texto } from '../components/Texto';
-import { CuentaDemo } from '../components/CuentaDemo';
+import { CuentaSesion } from '../components/CuentaSesion';
 import { copy } from '../copy/es-MX';
 import { AvisoFamiliar } from '../screens/familiar/AvisoFamiliar';
 import { AltaContactoFamiliar } from '../screens/familiar/AltaContactoFamiliar';
 import { DetalleAlertaFamiliar } from '../screens/familiar/DetalleAlertaFamiliar';
+import { EsperandoFamiliar } from '../screens/familiar/EsperandoFamiliar';
 import { EventosFamiliar } from '../screens/familiar/EventosFamiliar';
 import { FichaFamiliar } from '../screens/familiar/FichaFamiliar';
 import { ProponerMedicamentoFamiliar } from '../screens/familiar/ProponerMedicamentoFamiliar';
@@ -65,7 +66,7 @@ export function AreaFamiliar() {
           <Tarjeta>
             <Texto peso="negrita">{copy.familiar.sinPersonas}</Texto>
           </Tarjeta>
-          <CuentaDemo />
+          <CuentaSesion />
         </Pantalla>
       </ConEncabezado>
     );
@@ -92,7 +93,7 @@ export function AreaFamiliar() {
         {conAcceso ? (
           <Area.Screen name="Pestanas" component={PestanasFamiliar} options={{ headerShown: false }} />
         ) : (
-          <Area.Screen name="Aviso" component={AvisoFamiliar} />
+          <Area.Screen name="Aviso" component={persona.esperando ? EsperandoFamiliar : AvisoFamiliar} />
         )}
         <Area.Screen name="DetalleAlerta" component={DetalleAlertaFamiliar} options={{ title: copy.alertas.titulo }} />
         <Area.Screen name="Ficha" component={FichaFamiliar} options={{ title: copy.ficha.titulo }} />

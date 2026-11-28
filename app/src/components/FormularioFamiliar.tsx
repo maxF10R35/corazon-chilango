@@ -31,7 +31,7 @@ export function soloDigitos(escrito: string): string {
   return escrito.replace(/\D/g, '').slice(0, DIGITOS);
 }
 
-function errorDeTelefono(digitos: string): string | undefined {
+export function errorDeTelefono(digitos: string): string | undefined {
   const e = t.familiarErrores;
   if (digitos.length === 0) return e.telefonoVacio;
   const faltan = DIGITOS - digitos.length;
