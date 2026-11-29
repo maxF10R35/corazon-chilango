@@ -1245,3 +1245,44 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   usuario definió el modelo de usuarios y el registro, el PIN, que la IA no se bloquee, aprobó los textos y probó el
   APK. Claude escribió los documentos, el borrador del aviso, la API, la app, las pruebas y el APK, y encontró y
   corrigió los errores de arriba.
+
+### 2026-11-28 · Fase 22 · Ajustes de la prueba en modo real (P22)
+- **Hecho**:
+  - **A · Documentos e investigación** (`f8653d4`): `docs/01` (R1 desde Mi familia), `02`, `03` (caso 25), `04` (Mi
+    familia, actualizar deslizando, teléfonos), `08` §4 (reglas 8 y 10 y las 10 frases de acompañamiento con fuentes:
+    primeros auxilios psicológicos de la OMS, plan de seguridad de Stanley y Brown, anclaje y respiración pausada,
+    guías para hablar con alguien en crisis), CLAUDE.md regla 10, backlog (P22 y P23) y decisiones #53–#58.
+  - **B · API** (`864d69e`):
+    - #54 reproducido: si la persona nombraba a alguien de su lista sin acceso, el aviso se iba al principal y Cochi
+      decía «le aviso a Violeta». Ahora Cochi dice que esa persona aún no tiene acceso y pregunta si se lo da (o que
+      aún no activa su cuenta). Sin el permiso de compartir no se avisa ni se dice que se avisó.
+    - #57: teléfonos de 10 dígitos sin «+52», cualquier celular; semilla en 10 dígitos; las bases anteriores se
+      convierten al arrancar (también la `demo.db`, sin borrar nada).
+    - #55: la persona ve el teléfono de sus familiares autorizados; `POST /personas/{id}/pedir-llamada` crea la R1.
+    - #58: `crisis.acompanamiento` con las 10 frases aprobadas, una por turno sin repetirse (también en inminente); la
+      guía de seguridad vuelve solo cuando el léxico detecta crisis.
+  - **C · App** (`6f60a22`): actualizar deslizando en todas las vistas con datos; refresco cada 15 s en Alertas y
+    Panel; el área del familiar recarga sus personas (el cuidador ya no se queda en «Esperando…»); «Llamar a {nombre}»
+    y «Pedir a {nombre} que me llame» en Mi familia; teléfonos mostrados «55 1234 5678» y marcados con 10 dígitos.
+  - **D · Pruebas en pantalla** (`cda3473`) y textos aprobados (`584275b`).
+  - **E · APK**: no se hizo; pasa al inicio de P23 (decisión del usuario).
+  - **F · Cierre**: revisión de privacidad sin hallazgos (los celulares de 10 dígitos se ocultan antes de llegar a la
+    IA; la persona solo ve los teléfonos de sus autorizados).
+- **Decisiones del usuario (28/11)**: P22 ajustes y P23 avisos y baja; cualquier celular de 10 dígitos sin «+52»
+  (correos `@ejemplo.com`); «Pedir que me llame» = R1 nivel 1; en crisis también rotan las frases en inminente y la
+  guía se repite según el léxico; las 10 frases aprobadas; P22 sin APK.
+- **Errores que se corrigieron**: el aviso por nombre a un familiar sin acceso se iba a otra persona (#54); el área
+  del familiar no volvía a pedir sus personas; dos textos que mencionaban una plática fuera de ella o una pregunta
+  distinta (revisión de lenguaje); pruebas que esperaban el «+52».
+- **Decisiones pendientes**: la prueba en el teléfono de P22 (inicio de P23); validar las frases de acompañamiento con
+  especialistas (#2); una prueba intermitente de la app (#59); #49 (HTTP en la red local) pesa más con números
+  reales.
+- **Pruebas**:
+  - `pytest`: 891 pasan (1 saltada, 7 xfail), 23 nuevas. Evaluación de crisis 33/33.
+  - `jest`: 330 pasan, 5 nuevas (una falló una vez y no se repitió, #59). `tsc` sin errores.
+  - Pruebas en pantalla: P22 3/3, demo 21/21 (escenarios, accesibilidad, P20 y administración), modo real 4/4.
+  - `check_lenguaje`: 0 errores. `verificar_diccionario`: 0 diferencias.
+- **Uso de IA**: Claude Code con `prompts/P22_ajustes_modo_real.md`, búsqueda web (fuentes de las frases de crisis),
+  `/revisar-lenguaje`, `/verificar-privacidad` y `/cerrar-fase`. El usuario observó los problemas en el teléfono,
+  decidió cómo resolverlos, aprobó las 10 frases y los textos, y decidió dejar el APK para P23. Claude investigó y
+  citó las técnicas, escribió los documentos, la API, la app y las pruebas, y reprodujo y corrigió #54.
