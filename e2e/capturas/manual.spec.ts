@@ -181,7 +181,7 @@ test('Escenario 7 · el Chava, Fer y su enlace', async ({ page }) => {
   await page.getByLabel(a.agregarContacto).click();
   const f = copy.configuracion;
   await page.getByLabel(f.familiarParentesco, { exact: true }).fill('nieta');
-  await page.getByLabel(f.familiarTelefono, { exact: true }).fill('+52 55 0000 0403');
+  await page.getByLabel(f.familiarTelefono, { exact: true }).fill('5500000403');
   await page.getByLabel(f.familiarCorreo, { exact: true }).fill('fer@ejemplo.com');
   await page.getByLabel(copy.contactos.apodos, { exact: true }).fill('Fer');
   await captura(page, 'e7-alta-fer');
