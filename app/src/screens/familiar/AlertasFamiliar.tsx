@@ -5,6 +5,7 @@ import { useCallback } from 'react';
 import { api } from '../../api/client';
 import { Cargando, ErrorCarga } from '../../components/EstadoCarga';
 import { Pantalla } from '../../components/Pantalla';
+import { TarjetaAvisosPush } from '../../components/TarjetaAvisosPush';
 import { TarjetaAlerta } from '../../components/TarjetaAlerta';
 import { Texto } from '../../components/Texto';
 import { copy, formatear } from '../../copy/es-MX';
@@ -38,6 +39,7 @@ export function AlertasFamiliar() {
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {copy.alertas.titulo}
       </Texto>
+      <TarjetaAvisosPush />
       {carga.estado === 'cargando' && <Cargando />}
       {carga.estado === 'error' && <ErrorCarga error={carga.error} reintentar={recargar} />}
       {carga.estado === 'ok' && carga.datos.length === 0 && (

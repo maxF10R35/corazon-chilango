@@ -17,6 +17,10 @@ type Opciones = {
   invitacion?: { codigo: string; usuario: UsuarioDemo };
   /** Lo que responde el alta de un contacto en modo real (el código para compartir). */
   codigoAlta?: string;
+  /** P23: si el código de invitación también salió por correo. */
+  porCorreo?: boolean;
+  /** P23, «Olvidé mi PIN»: el código que llegó al correo para ese teléfono (si la cuenta existe). */
+  recuperacion?: { telefono: string; codigo: string };
 };
 
 export function crearApiReal(opciones: Opciones = {}) {
@@ -26,6 +30,8 @@ export function crearApiReal(opciones: Opciones = {}) {
   const llamadas: { metodo: string; ruta: string; cuerpo?: unknown; sesion: boolean }[] = [];
   const conDemoUser: string[] = [];
   const fallos = new Map<string, number>();
+  /** P23: el teléfono para avisos registrado en cada sesión. */
+  const aparatos = new Map<string, string>();
   let tokens = 0;
 
   const responder = (status: number, cuerpo?: unknown) =>
@@ -76,6 +82,18 @@ export function crearApiReal(opciones: Opciones = {}) {
       const nueva = { usuario: opciones.invitacion.usuario, identificador: 'fer@ejemplo.com', credencial: cuerpo.contrasena, avisoAceptado: true };
       return responder(200, { token: abrir(nueva), usuario: nueva.usuario });
     }
+    if (ruta === '/cuentas/recuperar' && metodo === 'POST') return responder(202, { pedido: true }); // igual con o sin cuenta
+    if (ruta === '/cuentas/recuperar/pin' && metodo === 'POST') {
+      const r = opciones.recuperacion;
+      if (cuerpo.pin === '11111111') return responder(422, { detail: { motivo: 'pin_facil' } });
+      if (!r || r.telefono !== cuerpo.telefono || r.codigo.replace(/\D/g, '') !== String(cuerpo.codigo).replace(/\D/g, '')) {
+        return responder(410, { detail: { motivo: 'codigo' } });
+      }
+      const encontrada = cuentas.find(c => c.identificador === cuerpo.telefono);
+      if (!encontrada) return responder(410, { detail: { motivo: 'codigo' } });
+      encontrada.credencial = cuerpo.pin;
+      return responder(200, { token: abrir(encontrada), usuario: encontrada.usuario, aviso_aceptado: encontrada.avisoAceptado });
+    }
     // Desde aquí, todo pide sesión (docs/03 casos 19 y 20).
     if (!cuenta) return responder(401, { detail: { motivo: 'sin_sesion' } });
     if (ruta === '/cuentas/yo') return responder(200, { usuario: cuenta.usuario, aviso_aceptado: cuenta.avisoAceptado, aviso_version: AVISO });
@@ -85,6 +103,16 @@ export function crearApiReal(opciones: Opciones = {}) {
     }
     if (ruta === '/cuentas/salir') {
       sesiones.delete(token!);
+      aparatos.delete(token!); // la API borra el teléfono para avisos de esa sesión (P23)
+      return responder(204);
+    }
+    if (ruta === '/cuentas/aparato' && metodo === 'PUT') {
+      if (cuenta.usuario.rol === 'persona_mayor') return responder(403, { detail: { motivo: 'persona_mayor' } });
+      aparatos.set(token!, cuerpo.token);
+      return responder(204);
+    }
+    if (ruta === '/cuentas/aparato' && metodo === 'DELETE') {
+      aparatos.delete(token!);
       return responder(204);
     }
     if (!cuenta.avisoAceptado) return responder(403, { detail: { motivo: 'aviso_pendiente' } });
@@ -93,7 +121,7 @@ export function crearApiReal(opciones: Opciones = {}) {
     const respuesta = await interna(url, opcionesFetch);
     if (opciones.codigoAlta && metodo === 'POST' && /^\/personas\/[^/]+\/contactos$/.test(ruta) && respuesta.ok) {
       const datos = await respuesta.json();
-      return responder(201, { ...datos, codigo: opciones.codigoAlta, vence_en_horas: 72 });
+      return responder(201, { ...datos, codigo: opciones.codigoAlta, vence_en_horas: 72, por_correo: opciones.porCorreo ?? false });
     }
     return respuesta;
   });
@@ -103,6 +131,8 @@ export function crearApiReal(opciones: Opciones = {}) {
     llamadas,
     conDemoUser,
     sesionesAbiertas: () => sesiones.size,
+    /** P23: los teléfonos para avisos registrados (uno por sesión). */
+    aparatos: () => [...aparatos.values()],
     /** Para preparar una sesión ya guardada en el teléfono. */
     abrirSesion: (usuario: UsuarioDemo, avisoAceptado = true) => abrir({ usuario, identificador: usuario.id, credencial: '', avisoAceptado }),
   };

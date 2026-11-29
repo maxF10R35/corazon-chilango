@@ -1,4 +1,6 @@
 import { createBottomTabNavigator, type BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,8 +18,9 @@ import { usePersonaSeguida } from '../state/personaSeguida';
 import { AjustesPersona } from '../screens/persona/AjustesPersona';
 import { MiFamiliaPersona } from '../screens/persona/MiFamiliaPersona';
 import { PlaticarPersona } from '../screens/persona/PlaticarPersona';
+import { useAvisosPush } from '../recordatorios/avisosPush';
 import { useTema } from '../theme/TemaContext';
-import type { CoordinacionParams, FamiliarParams, PersonaMayorParams } from './tipos';
+import type { CoordinacionAreaParams, CoordinacionParams, FamiliarAreaParams, FamiliarParams, PersonaMayorParams } from './tipos';
 
 /**
  * La pestaña activa no se distingue solo por el color (WCAG 1.4.1; revisión de accesibilidad de P10): además del
@@ -95,6 +98,8 @@ const Familiar = createBottomTabNavigator<FamiliarParams>();
 export function PestanasFamiliar() {
   const opciones = useOpcionesPestanas(false);
   const { persona } = usePersonaSeguida();
+  const navegacion = useNavigation<NativeStackNavigationProp<FamiliarAreaParams>>();
+  useAvisosPush(() => navegacion.navigate('Pestanas', { screen: 'Alertas' })); // P23: modo real, avisos push
   return (
     <Familiar.Navigator screenOptions={opciones}>
       <Familiar.Screen
@@ -129,6 +134,8 @@ const Coordinacion = createBottomTabNavigator<CoordinacionParams>();
 
 export function PestanasCoordinacion() {
   const opciones = useOpcionesPestanas(false);
+  const navegacion = useNavigation<NativeStackNavigationProp<CoordinacionAreaParams>>();
+  useAvisosPush(() => navegacion.navigate('Pestanas', { screen: 'Pendientes' })); // P23: modo real, avisos push
   return (
     <Coordinacion.Navigator screenOptions={opciones}>
       <Coordinacion.Screen

@@ -13,6 +13,7 @@ import { AvisoPrivacidad } from '../screens/cuentas/AvisoPrivacidad';
 import { Bienvenida } from '../screens/cuentas/Bienvenida';
 import { EntrarCuenta } from '../screens/cuentas/EntrarCuenta';
 import { Invitacion } from '../screens/cuentas/Invitacion';
+import { RecuperarPin } from '../screens/cuentas/RecuperarPin';
 import { RegistroCuidador } from '../screens/cuentas/RegistroCuidador';
 import { RegistroPersona } from '../screens/cuentas/RegistroPersona';
 import { PanelDemo } from '../screens/demo/PanelDemo';
@@ -95,6 +96,7 @@ export function Navegacion() {
                 <Raiz.Screen name="RegistroCuidador" component={RegistroCuidador} options={{ title: copy.cuentas.registroCuidador.titulo }} />
                 <Raiz.Screen name="EntrarCuenta" component={EntrarCuenta} options={{ title: copy.cuentas.entrar.titulo }} />
                 <Raiz.Screen name="Invitacion" component={Invitacion} options={{ title: copy.cuentas.invitacion.titulo }} />
+                <Raiz.Screen name="RecuperarPin" component={RecuperarPin} options={{ title: copy.cuentas.recuperar.titulo }} />
               </Raiz.Group>
             ) : (
               <>

@@ -59,11 +59,14 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
    - **"Cerrar sesión"** en Ajustes (persona mayor) y en Cuenta (familiar y Coordinación), con confirmación: "Para
      volver a entrar le pediremos su PIN." / "...su correo y contraseña".
    - **1g. Olvidé mi PIN** (P23): en "Entrar", para la persona mayor. Escribe su teléfono y "Mandar código"; el código
-     llega al correo ligado (el de quien la registró o el de su familiar principal) y no se dice a qué correo. Luego
-     escribe el código y su PIN nuevo dos veces. El mensaje es el mismo exista o no la cuenta.
+     llega al correo ligado (el de quien la registró, si ella lo autorizó, o el de su familiar principal) y no se dice
+     a qué correo. Luego escribe el código (8 números, como llega: "4821 0937") y su PIN nuevo dos veces, y entra; o
+     "Mandar otro código". El mensaje es el mismo exista o no la cuenta.
    - **1h. Avisos en el teléfono** (P23, familiar y Coordinación): al entrar, una tarjeta "Para avisarle aunque no
-     tenga la app abierta, necesito permiso para mostrar avisos" con "Permitir avisos". El aviso dice solo
-     "Corazón Chilango: tiene un aviso nuevo. Ábralo en la app."; al tocarlo abre Alertas (o Pendientes).
+     tenga la app abierta, necesito permiso para mostrar avisos" con "Permitir avisos" y "Ahora no" (vuelve a
+     aparecer al abrir la app otra vez). Si los avisos están apagados en el teléfono, lo dice, sin botón. El aviso dice
+     solo "Corazón Chilango: tiene un aviso nuevo. Ábralo en la app."; al tocarlo abre Alertas (o Pendientes), también
+     con la app cerrada. Solo en modo real y en el teléfono (en la web y en la demo no aparece).
 2. **Selección de perfil** — Soy persona mayor / Soy familiar o persona cuidadora / Coordinación del piloto.
    En la app instalada (P17), al final, el botón "Servidor" lleva a "Conectar con el servidor". Ahí se escribe la
    dirección de la computadora, se prueba y se guarda en el teléfono. En la web no aparece.

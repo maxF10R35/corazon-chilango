@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { api } from '../../api/client';
 import { BotonGrande } from '../../components/BotonGrande';
-import { CodigoInvitacion } from '../../components/CodigoInvitacion';
+import { CodigoInvitacion, type Invitado } from '../../components/CodigoInvitacion';
 import { FormularioFamiliar } from '../../components/FormularioFamiliar';
 import { Pantalla } from '../../components/Pantalla';
 import { Tarjeta } from '../../components/Tarjeta';
@@ -28,7 +28,7 @@ export function AltaContactoFamiliar({ route, navigation }: NativeStackScreenPro
   const [error, setError] = useState<string | null>(null);
   const [listo, setListo] = useState<string | null>(null);
   // P21 (modo real): el código de invitación, para compartirlo; se muestra una sola vez.
-  const [codigo, setCodigo] = useState<{ nombre: string; codigo: string; horas: number } | null>(null);
+  const [codigo, setCodigo] = useState<Invitado | null>(null);
   const de = persona.nombre_pila;
 
   return (
@@ -70,7 +70,7 @@ export function AltaContactoFamiliar({ route, navigation }: NativeStackScreenPro
                 ...(alertaR5Id !== undefined ? { alerta_r5_id: alertaR5Id } : {}),
               });
               setListo(formatear(alta.codigo ? c.listoCodigo : c.listo, { contacto: datos.nombre_pila, nombre: de }));
-              if (alta.codigo) setCodigo({ nombre: datos.nombre_pila, codigo: alta.codigo, horas: alta.vence_en_horas ?? 72 });
+              if (alta.codigo) setCodigo({ nombre: datos.nombre_pila, codigo: alta.codigo, horas: alta.vence_en_horas ?? 72, porCorreo: alta.por_correo ?? false });
             } catch (e) {
               setError(mensajeDeError(e));
             } finally {

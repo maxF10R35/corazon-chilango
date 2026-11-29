@@ -296,6 +296,13 @@ export const api = {
     salir: () => pedir<void>('POST', '/cuentas/salir', undefined, CON_SESION),
     cambiarPin: (personaId: string, pin: string) =>
       pedir<{ persona_id: string; pin_cambiado_en: string }>('PUT', `${persona(personaId)}/pin`, { pin }),
+    /** P23 (docs/03 caso 28): el teléfono del familiar o de Coordinación para avisos push; la API lo borra al salir. */
+    registrarAparato: (token: string) => pedir<void>('PUT', '/cuentas/aparato', { token }, CON_SESION),
+    borrarAparato: () => pedir<void>('DELETE', '/cuentas/aparato', undefined, CON_SESION),
+    /** P23, «Olvidé mi PIN» (caso 27): responde igual exista o no la cuenta y no dice a qué correo. */
+    pedirCodigo: (telefono: string) => pedir<{ pedido: boolean }>('POST', '/cuentas/recuperar', { telefono }, null),
+    ponerPinConCodigo: (telefono: string, codigo: string, pin: string) =>
+      pedir<SesionReal & { aviso_aceptado: boolean }>('POST', '/cuentas/recuperar/pin', { telefono, codigo, pin }, null),
   },
   usuarios: () => pedir<UsuarioDemo[]>('GET', '/demo/usuarios'),
   /** Panel de demo: solo existe con la API en modo demo. */

@@ -5,7 +5,7 @@ import { Linking, View } from 'react-native';
 import { ErrorApi, api, type VinculoPersona } from '../../api/client';
 import { BotonEscuchar } from '../../components/BotonEscuchar';
 import { BotonGrande } from '../../components/BotonGrande';
-import { CodigoInvitacion } from '../../components/CodigoInvitacion';
+import { CodigoInvitacion, type Invitado } from '../../components/CodigoInvitacion';
 import { CampoTexto } from '../../components/CampoTexto';
 import { Chip } from '../../components/Chip';
 import { useConfirmacion } from '../../components/Dialogo';
@@ -42,7 +42,7 @@ export function MiFamiliaPersona() {
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   // P21 (modo real): el código de invitación del familiar recién agregado, para compartirlo (una sola vez).
-  const [codigo, setCodigo] = useState<{ nombre: string; codigo: string; horas: number } | null>(null);
+  const [codigo, setCodigo] = useState<Invitado | null>(null);
   const [formulario, setFormulario] = useState(false);
   const [nombre, setNombre] = useState('');
   const [ocultos, setOcultos] = useState<string[]>([]); // «Ahora no»: se vuelve a preguntar otro día
@@ -266,7 +266,7 @@ export function MiFamiliaPersona() {
               ejecutar(async () => {
                 const alta = await api.darDeAltaContacto(id, datos);
                 setFormulario(false);
-                if (alta.codigo) setCodigo({ nombre: datos.nombre_pila, codigo: alta.codigo, horas: alta.vence_en_horas ?? 72 });
+                if (alta.codigo) setCodigo({ nombre: datos.nombre_pila, codigo: alta.codigo, horas: alta.vence_en_horas ?? 72, porCorreo: alta.por_correo ?? false });
                 return formatear(alta.codigo ? t.agregadoCodigo : t.agregado, { nombre: datos.nombre_pila });
               })
             }

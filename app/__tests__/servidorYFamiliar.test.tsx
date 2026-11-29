@@ -89,7 +89,7 @@ test('el formulario del familiar dice debajo de cada campo qué falta y no enví
   const u = userEvent.setup();
   await u.type(screen.getByLabelText(t.familiarNombre), 'Paty');
   await u.type(screen.getByLabelText(t.familiarTelefono), '0512345678'); // P22: un celular no empieza con 0
-  await u.type(screen.getByLabelText(t.familiarCorreo), 'paty@gmail.com');
+  await u.type(screen.getByLabelText(t.familiarCorreo), 'paty@gmail');
   await u.press(screen.getByLabelText(t.familiarGuardar));
   expect(screen.getByText(t.familiarErrores.parentesco)).toBeOnTheScreen();
   expect(screen.getByText(t.familiarErrores.telefono)).toBeOnTheScreen();

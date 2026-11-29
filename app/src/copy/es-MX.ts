@@ -1021,9 +1021,9 @@ export const copy = {
     familiarTelefono: 'Teléfono (10 dígitos, sin espacios)', // P20 (#42). Aprobado en /revisar-lenguaje (28/11)
     familiarTelefonoEjemplo: '5500000441',
     familiarCorreo: 'Correo',
-    familiarCorreoEjemplo: 'nombre@ejemplo.com',
+    familiarCorreoEjemplo: 'nombre@correo.com', // P23: correos reales (regla 10). Por aprobar
     familiarAyuda: // P20 (#42): el teléfono va sin +52 ni espacios. Aprobado en /revisar-lenguaje (28/11)
-      'Escriba el celular con sus 10 dígitos. En esta etapa, el correo debe terminar en @ejemplo.com.', // P22 (#57)
+      'Escriba el celular con sus 10 dígitos y su correo.', // P23: correos reales (regla 10). Por aprobar
     /** #38 (P17): qué le falta a cada dato del familiar. Aprobados el 26/11. */
     familiarErrores: {
       nombre_pila: 'Escriba el nombre.',
@@ -1033,7 +1033,7 @@ export const copy = {
       telefonoVacio: 'Escriba el teléfono: 10 dígitos, sin espacios.',
       telefonoFalta: 'Falta 1 dígito: el teléfono lleva 10.',
       telefonoFaltan: 'Faltan {n} dígitos: el teléfono lleva 10.',
-      correo: 'En la demostración el correo debe terminar en @ejemplo.com.',
+      correo: 'Revise el correo: debe ser como nombre@correo.com.', // P23. Por aprobar
     } as Record<string, string>,
     familiarGuardar: 'Agregar',
     familiarListo:
@@ -1116,7 +1116,21 @@ export const copy = {
       correo: 'Su correo',
       contrasena: 'Su contraseña',
       entrar: 'Entrar',
-      olvidePin: 'Si olvidó su PIN, su familiar principal puede ponerle uno nuevo desde su cuenta.',
+      // P23 (docs/04 1g). Por aprobar en /revisar-lenguaje
+      olvidePinBoton: 'Olvidé mi PIN',
+      olvidePin: 'También su familiar principal puede ponerle uno nuevo desde su cuenta.',
+    },
+    /** P23 (docs/04 1g, docs/03 caso 27): «Olvidé mi PIN». Por aprobar en /revisar-lenguaje. */
+    recuperar: {
+      titulo: 'Poner un PIN nuevo',
+      intro: 'Escriba su teléfono. Le mandaremos un código al correo del familiar que le ayuda con la app.',
+      mandar: 'Mandar código',
+      enviado: 'Si ese teléfono tiene cuenta, le llegó un código al correo de su familiar. Pídaselo: vence en 30 minutos.',
+      codigo: 'Código del correo (8 números)',
+      pinNuevo: 'Su PIN nuevo de 8 dígitos',
+      repetir: 'Escriba el PIN nuevo otra vez',
+      poner: 'Poner mi PIN nuevo y entrar',
+      otroCodigo: 'Mandar otro código',
     },
     invitacion: {
       titulo: 'Entrar con un código de invitación',
@@ -1181,7 +1195,7 @@ export const copy = {
       pin_formato: 'El PIN lleva 8 números.',
       pin_facil: 'Ese PIN es fácil de adivinar. Elija otro.',
       telefono: 'Escriba los 10 dígitos del celular, sin espacios.', // P22 (#57). Aprobado en /revisar-lenguaje (28/11)
-      correo: 'En esta etapa, el correo debe terminar en @ejemplo.com.',
+      correo: 'Revise el correo: debe ser como nombre@correo.com.', // P23. Por aprobar
       contrasena_corta: 'La contraseña lleva al menos 8 caracteres.',
       nombre: 'Escriba solo el nombre, con letras.',
       parentesco: 'Escriba el parentesco, por ejemplo: hija.',
@@ -1197,6 +1211,7 @@ export const copy = {
       titulo: 'Para que {nombre} entre, compártale este código:',
       vence: 'Vence en {horas} horas y sirve una sola vez.',
       compartir: 'Compartir el código',
+      porCorreo: 'También se lo mandamos a {nombre} por correo.', // P23. Por aprobar
       mensaje: 'Le invito a {app}. Descargue la app, toque «Tengo un código de invitación» y escriba este código: {codigo}',
     },
     esperando: {
@@ -1432,6 +1447,16 @@ export const copy = {
     permisoVencido:
       'El permiso de {nombre} para compartir con usted venció el {fecha}. Solo {nombre} puede renovarlo: en su app, Ajustes → Permisos → «Compartir con mi familia».',
     inconcluso: 'Señal inconclusa',
+  },
+
+  /** P23 (docs/04 1h): avisos push para familiares y Coordinación, en modo real. Por aprobar en /revisar-lenguaje. */
+  avisosPush: {
+    titulo: 'Avisos en este teléfono',
+    detalle: 'Para avisarle aunque no tenga la app abierta, necesito permiso para mostrar avisos.',
+    permitir: 'Permitir avisos',
+    ahoraNo: 'Ahora no',
+    negado: 'Los avisos están apagados en los ajustes del teléfono. Verá cada aviso al abrir la app.',
+    canal: 'Avisos de {app}',
   },
 
   estadoApi: {

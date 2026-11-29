@@ -7,7 +7,7 @@ import { api, type TipoConsentimiento } from '../../api/client';
 import { AvisoSinVoz } from '../../components/AvisoSinVoz';
 import { BotonEscuchar } from '../../components/BotonEscuchar';
 import { BotonGrande } from '../../components/BotonGrande';
-import { CodigoInvitacion } from '../../components/CodigoInvitacion';
+import { CodigoInvitacion, type Invitado } from '../../components/CodigoInvitacion';
 import { CampoTexto } from '../../components/CampoTexto';
 import { Chip } from '../../components/Chip';
 import { CuentaSesion } from '../../components/CuentaSesion';
@@ -90,7 +90,7 @@ function Asistente({ id, datos, actualizar }: { id: string; datos: DatosPersona;
   const [formulario, setFormulario] = useState(false);
   const [agregado, setAgregado] = useState<string | null>(null);
   // P21 (modo real): el código del familiar recién agregado, para compartirlo; puede agregar a varios.
-  const [codigo, setCodigo] = useState<{ nombre: string; codigo: string; horas: number } | null>(null);
+  const [codigo, setCodigo] = useState<Invitado | null>(null);
 
   const paso = pasos[indice];
   const preguntas = pasos.length - 2; // sin bienvenida ni fin
@@ -253,7 +253,7 @@ function Asistente({ id, datos, actualizar }: { id: string; datos: DatosPersona;
               try {
                 const alta = await api.darDeAltaContacto(id, datosFamiliar);
                 setAgregado(datosFamiliar.nombre_pila);
-                if (alta.codigo) setCodigo({ nombre: datosFamiliar.nombre_pila, codigo: alta.codigo, horas: alta.vence_en_horas ?? 72 });
+                if (alta.codigo) setCodigo({ nombre: datosFamiliar.nombre_pila, codigo: alta.codigo, horas: alta.vence_en_horas ?? 72, porCorreo: alta.por_correo ?? false });
               } catch (e) {
                 setError(mensajeDeError(e));
               } finally {

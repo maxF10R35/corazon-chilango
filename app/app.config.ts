@@ -1,6 +1,15 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 import type { ExpoConfig } from 'expo/config';
 
 import { APP_NAME, copy } from './src/copy/es-MX.ts';
+
+// P23: con `app/google-services.json` (Firebase, fuera de git; docs/CONFIGURAR_AVISOS_Y_CORREO.md §1) el APK recibe
+// avisos push; sin él compila igual, sin avisos push y sin el permiso que usan.
+const GOOGLE_SERVICES = join(__dirname, 'google-services.json');
+const CON_FIREBASE = existsSync(GOOGLE_SERVICES);
+const PERMISO_DE_FIREBASE = 'com.google.android.c2dm.permission.RECEIVE';
 
 // El nombre visible sale de APP_NAME (CLAUDE.md §3, regla 11); no lo escriba aquí a mano.
 const config: ExpoConfig = {
@@ -17,6 +26,7 @@ const config: ExpoConfig = {
   android: {
     // P17 (decisión del equipo, 26/11): APK para la red local.
     package: 'mx.corazonchilango.app',
+    ...(CON_FIREBASE ? { googleServicesFile: './google-services.json' } : {}),
     versionCode: 5, // P22: mayor que el de P21 (4), para instalarlo encima sin borrar nada
     // Solo lo necesario: micrófono (plática por voz) y vibración (aviso del botón de crisis). Internet lo agrega Expo;
     // P19: expo-notifications agrega POST_NOTIFICATIONS (mostrar avisos) y RECEIVE_BOOT_COMPLETED (rehacerlos al
@@ -31,8 +41,8 @@ const config: ExpoConfig = {
       'android.permission.WRITE_EXTERNAL_STORAGE',
       'android.permission.SYSTEM_ALERT_WINDOW',
       // P19: expo-notifications trae lo de las notificaciones push (Firebase) y los contadores sobre el ícono de
-      // varias marcas. Solo usamos avisos locales, sin contador: no hacen falta.
-      'com.google.android.c2dm.permission.RECEIVE',
+      // varias marcas. Sin contador; P23: el permiso de Firebase solo se bloquea si el APK no lleva Firebase.
+      ...(CON_FIREBASE ? [] : [PERMISO_DE_FIREBASE]),
       'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
       'android.permission.READ_APP_BADGE',
       'com.anddoes.launcher.permission.UPDATE_COUNT',
@@ -76,7 +86,9 @@ const config: ExpoConfig = {
     // P17: en la red local la API va por HTTP sin cifrar; Android lo bloquea si no se permite (solo datos ficticios).
     ['expo-build-properties', { android: { usesCleartextTraffic: true } }],
     // P19: aviso local a la hora de cada medicamento. Ícono monocromo (Android lo pinta en la barra) y color del tema.
-    ['expo-notifications', { icon: './assets/android-icon-monochrome.png', color: '#006A6F' }],
+    // P23: los avisos push que muestra Android con la app cerrada usan el canal «avisos» (lo crea la app al registrar
+    // el teléfono) y este mismo ícono.
+    ['expo-notifications', { icon: './assets/android-icon-monochrome.png', color: '#006A6F', defaultChannel: 'avisos' }],
     // P21: la sesión del modo real (solo el token) en el almacenamiento cifrado del teléfono; el plugin la saca de los
     // respaldos automáticos de Android (no se puede restaurar en otro teléfono).
     'expo-secure-store',

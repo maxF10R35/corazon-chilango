@@ -8,6 +8,7 @@ import { BotonGrande } from '../../components/BotonGrande';
 import { Cargando, ErrorCarga } from '../../components/EstadoCarga';
 import { Icono } from '../../components/Icono';
 import { Pantalla } from '../../components/Pantalla';
+import { TarjetaAvisosPush } from '../../components/TarjetaAvisosPush';
 import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
 import { motivoDe, nivelDe } from '../../copy/alertas';
@@ -91,6 +92,7 @@ export function PendientesCoordinacion() {
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {c.titulo}
       </Texto>
+      <TarjetaAvisosPush />
       <AvisoServicio perfil={perfil} />
       {carga.estado === 'cargando' && <Cargando />}
       {carga.estado === 'error' && <ErrorCarga error={carga.error} reintentar={recargar} />}

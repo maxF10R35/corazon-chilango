@@ -5,7 +5,7 @@ import { BotonGrande } from '../../components/BotonGrande';
 import { CampoClave } from '../../components/CampoClave';
 import { CampoTexto } from '../../components/CampoTexto';
 import { Chip } from '../../components/Chip';
-import { errorDeTelefono, soloDigitos } from '../../components/FormularioFamiliar';
+import { CORREO, errorDeTelefono, soloDigitos } from '../../components/FormularioFamiliar';
 import { Pantalla } from '../../components/Pantalla';
 import { Tarjeta } from '../../components/Tarjeta';
 import { TextoAviso } from '../../components/TextoAviso';
@@ -16,7 +16,6 @@ import { mensajeDeCuenta } from './errores';
 import { erroresDePin } from './RegistroPersona';
 
 const t = copy.cuentas;
-const CORREO = /^[^\s@]+@ejemplo\.com$/i;
 type Paso = 'usted' | 'persona' | 'aviso';
 
 /** Motivos de la API que se corrigen en el paso de la persona (los demás, en el del cuidador). */

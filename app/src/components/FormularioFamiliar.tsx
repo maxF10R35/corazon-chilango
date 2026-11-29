@@ -11,7 +11,8 @@ const VACIO: ContactoNuevo = { nombre_pila: '', parentesco: '', telefono: '', co
 // (P20, #42); desde P22 (#57) se guarda así, sin +52, y se acepta cualquier celular (CLAUDE.md regla 10).
 const DIGITOS = 10;
 const TELEFONO = /^[1-9]\d{9}$/;
-const CORREO_FICTICIO = /^[^\s@]+@ejemplo\.com$/i;
+/** P23 (CLAUDE.md regla 10): cualquier correo con forma de correo; la API hace la misma revisión. */
+export const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/;
 
 type Campo = 'nombre_pila' | 'parentesco' | 'telefono' | 'correo';
 
@@ -22,7 +23,7 @@ export function revisarFamiliar(datos: ContactoNuevo): Partial<Record<Campo, str
   if (!datos.parentesco.trim()) errores.parentesco = t.familiarErrores.parentesco;
   const telefono = errorDeTelefono(datos.telefono);
   if (telefono) errores.telefono = telefono;
-  if (!CORREO_FICTICIO.test(datos.correo.trim())) errores.correo = t.familiarErrores.correo;
+  if (!CORREO.test(datos.correo.trim())) errores.correo = t.familiarErrores.correo;
   return errores;
 }
 
@@ -46,7 +47,7 @@ export function telefonoParaGuardar(digitos: string): string {
 }
 
 /**
- * Alta de un contacto con datos ficticios: nombre, parentesco, teléfono y correo (caso C de docs/09). El familiar
+ * Alta de un contacto: nombre, parentesco, teléfono y correo (caso C de docs/09; P23: correos reales). El familiar
  * principal agrega además apodos (D10) y, si atiende una R5, llega con el nombre que pidió la persona.
  */
 export function FormularioFamiliar({

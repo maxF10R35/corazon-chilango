@@ -1,3 +1,5 @@
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -11,6 +13,7 @@ import { Pantalla } from '../../components/Pantalla';
 import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
 import { copy } from '../../copy/es-MX';
+import type { RaizParams } from '../../navigation/tipos';
 import { useSesion } from '../../state/sesion';
 import { useTema } from '../../theme/TemaContext';
 import { mensajeDeCuenta } from './errores';
@@ -24,6 +27,7 @@ const t = copy.cuentas.entrar;
 export function EntrarCuenta() {
   const tema = useTema();
   const { entrarReal } = useSesion();
+  const navegacion = useNavigation<NativeStackNavigationProp<RaizParams>>();
   const [quien, setQuien] = useState<'persona' | 'otro'>('persona');
   const [identificador, setIdentificador] = useState('');
   const [clave, setClave] = useState('');
@@ -82,7 +86,12 @@ export function EntrarCuenta() {
       )}
       <CampoClave pin={persona} etiqueta={persona ? t.pin : t.contrasena} valor={clave} onCambio={setClave} />
       <BotonGrande texto={t.entrar} icono="login" deshabilitado={ocupado || !listo} onPress={() => void entrar()} />
-      {persona && <Texto color="textoSecundario">{t.olvidePin}</Texto>}
+      {persona && (
+        <>
+          <BotonGrande texto={t.olvidePinBoton} variante="secundario" icono="lock-question" onPress={() => navegacion.navigate('RecuperarPin')} />
+          <Texto color="textoSecundario">{t.olvidePin}</Texto>
+        </>
+      )}
     </Pantalla>
   );
 }

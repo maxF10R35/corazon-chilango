@@ -1,3 +1,5 @@
+import type { NavigatorScreenParams } from '@react-navigation/native';
+
 import type { Rol } from '../api/client';
 
 /** Pantallas de la pila raíz: la entrada sin usuario, o el área de cada perfil con usuario elegido; encima de
@@ -15,6 +17,8 @@ export type RaizParams = {
   RegistroCuidador: undefined;
   EntrarCuenta: undefined;
   Invitacion: undefined;
+  /** P23 (docs/04 1g): «Olvidé mi PIN», con el código del correo. */
+  RecuperarPin: undefined;
   AvisoPrivacidad: undefined;
   Abriendo: undefined;
   PersonaMayor: undefined;
@@ -39,7 +43,8 @@ export type PersonaMayorParams = { Platicar: undefined; MiFamilia: undefined; Aj
 /** Área del familiar (P08): sus pestañas y, encima, el detalle de una alerta, la ficha y el alta de contacto. */
 export type FamiliarAreaParams = {
   Aviso: undefined;
-  Pestanas: undefined;
+  /** P23: tocar un aviso push abre la pestaña Alertas. */
+  Pestanas: NavigatorScreenParams<FamiliarParams> | undefined;
   DetalleAlerta: { alertaId: number };
   Ficha: undefined;
   AltaContacto: { alertaR5Id?: number; nombre?: string };
@@ -50,4 +55,4 @@ export type FamiliarAreaParams = {
 export type FamiliarParams = { Alertas: undefined; PanelFamiliar: undefined; Contactos: undefined; Cuenta: undefined };
 export type CoordinacionParams = { Pendientes: undefined; Cuenta: undefined };
 /** Área de Coordinación (P09): sus pestañas y, encima, el detalle de una alerta pendiente. */
-export type CoordinacionAreaParams = { Pestanas: undefined; DetalleAlerta: { alertaId: number } };
+export type CoordinacionAreaParams = { Pestanas: NavigatorScreenParams<CoordinacionParams> | undefined; DetalleAlerta: { alertaId: number } };

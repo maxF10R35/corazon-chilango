@@ -122,7 +122,7 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | 61 | Un **Gmail personal** sirve para pruebas (unos 500 correos al día); para el piloto, correo empresarial o servicio de correo con su contrato de datos | Solo cambia `api/.env` |
 | 59 | Una prueba de la app falló una vez el 28/11 y pasó en las dos corridas siguientes (330/330); no se pudo identificar cuál | Si vuelve a pasar, anotar el nombre de la prueba y revisar si depende del tiempo (refrescos de 15 s, temporizadores) |
 
-### M. Decisiones de implementación de P23 (paso B, 29/11; para aprobar)
+### M. Decisiones de implementación de P23 (paso B, 29/11; **aprobadas por el usuario el 29/11**)
 
 | # | Qué se decidió al construir | Por qué |
 |---|-----------------------------|---------|

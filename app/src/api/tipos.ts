@@ -379,4 +379,5 @@ export type RegistroCuidador = {
   aviso_version: string;
 };
 /** Alta de un contacto; en modo real, con el código de invitación (se muestra una sola vez). */
-export type AltaContacto = { familiar_id: string; estado: string; codigo?: string; vence_en_horas?: number };
+/** P21: en modo real, el código de invitación; P23: `por_correo` si también salió por correo. */
+export type AltaContacto = { familiar_id: string; estado: string; codigo?: string; vence_en_horas?: number; por_correo?: boolean };
