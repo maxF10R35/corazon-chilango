@@ -75,7 +75,8 @@ P23:
 
 26. Un aviso push solo llega a quien la alerta quedó **notificada** (la misma regla que ver esa alerta); el texto es
     fijo y no dice de quién es. La persona mayor nunca recibe avisos push de sus alertas.
-27. «Olvidé mi PIN»: pedir el código responde igual exista o no la cuenta; el código llega solo al correo ligado; con
+27. «Olvidé mi PIN»: pedir el código responde igual exista o no la cuenta; el código llega solo al correo ligado (el
+    del cuidador solo si ella lo autorizó; si no, el del principal); ⚙ 3 códigos por hora; con
     un código equivocado 3 veces, o vencido, o ya usado → hay que pedir otro. Solo cambia el PIN de esa persona.
 28. Un familiar o Coordinación registran el identificador de **su** teléfono; al cerrar sesión se borra.
 

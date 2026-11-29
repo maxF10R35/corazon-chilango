@@ -28,6 +28,7 @@ from ..domain import clock
 from ..domain.clasificacion import etiqueta_de_sesion
 from ..domain.clasificador import Clasificador, ClasificadorPalabrasClave, ResultadoTurno, Tema
 from ..domain.config_reglas import cargar_config
+from ..domain.cuentas import CAMBIO_CON_CODIGO
 from ..domain.contexto import ContextoPersona
 from ..config import get_settings
 from ..domain.familiares import CasoMencion, FamiliarConocido, nombre_para_agregar, nombre_suelto, resolver_mencion
@@ -227,8 +228,12 @@ class ServicioConversacion:
         saludo = self._guion.saludo(estado.nombre, ahora)
         # P21 (docs/03 caso 22): si su principal le cambió el PIN, se lo dice una sola vez.
         if (cuenta := servicio_cuentas.pin_por_avisar(db, persona_id)) is not None:
-            quien = repo.nombre_de(db, cuenta.pin_cambiado_por, TipoResponsable.FAMILIAR)
-            saludo += " " + self._guion.texto("R5.pin_cambiado", familiar=quien, fecha=fecha_para_decir(cuenta.pin_cambiado_en))
+            fecha = fecha_para_decir(cuenta.pin_cambiado_en)
+            if cuenta.pin_cambiado_por == CAMBIO_CON_CODIGO:  # P23: «Olvidé mi PIN», con el código del correo
+                saludo += " " + self._guion.texto("R5.pin_cambiado_con_codigo", fecha=fecha)
+            else:
+                quien = repo.nombre_de(db, cuenta.pin_cambiado_por, TipoResponsable.FAMILIAR)
+                saludo += " " + self._guion.texto("R5.pin_cambiado", familiar=quien, fecha=fecha)
             cuenta.pin_cambio_avisado = True
             db.add(cuenta)
             db.commit()

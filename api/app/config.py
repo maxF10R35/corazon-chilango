@@ -40,6 +40,14 @@ class Settings(BaseSettings):
     revision_cada_s: float = 60.0  # ⚙
     respaldos_dir: str = "./respaldos"
     respaldos_conservar: int = 7  # ⚙
+    # Avisos push y correo (P23, docs/CONFIGURAR_AVISOS_Y_CORREO.md). Vacíos = apagados: todo sigue como en P22.
+    # La clave de servicio de Firebase vive en api/secretos/ (fuera de git); aquí solo su ruta.
+    firebase_credenciales: str = ""
+    smtp_servidor: str = ""
+    smtp_puerto: int = 587
+    smtp_usuario: str = ""
+    smtp_clave: str = ""
+    smtp_remitente: str = ""
 
     @property
     def cors_origenes(self) -> list[str]:

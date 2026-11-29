@@ -69,6 +69,8 @@ class Alerta(SQLModel, table=True):
     notificados_adicionales: list[str] = Field(
         default_factory=list, sa_column=Column(JSON, nullable=False)
     )
+    # P23: quiénes ya quedaron avisados por aviso push (familiares y Coordinación), para no repetirlo.
+    avisados_push: list[str] = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
     estado: EstadoAlerta = campo_enum(EstadoAlerta)
     # Nulos solo en "Pendiente de seguimiento humano" sin consentimiento de escalamiento.
     responsable_tipo: TipoResponsable | None = campo_enum(

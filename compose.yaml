@@ -48,6 +48,18 @@ services:
       HOME: /tmp
     command: uvicorn app.main:app --host 0.0.0.0 --port 8100 --no-access-log
 
+  # --- Buzón de pruebas de correo (P23): recibe lo que manda la API y lo muestra en el navegador, sin mandarlo a nadie.
+  #   docker compose --profile correo up -d mailpit   → http://localhost:8025
+  #   docker compose run --rm api python -m scripts.probar_correo --buzon fer@ejemplo.com
+  #   API con el buzón: agregar `-e SMTP_SERVIDOR=mailpit -e SMTP_PUERTO=1025 -e SMTP_USUARIO=` al levantarla
+  mailpit:
+    profiles: ["correo"]
+    image: axllent/mailpit:v1.27.0
+    ports:
+      - "127.0.0.1:8025:8025" # la página del buzón, solo en esta computadora
+    environment:
+      MP_MAX_MESSAGES: 200
+
   # --- Pruebas en pantalla (P10). Solo con el perfil e2e: `docker compose up api` no las arranca. -----------------
   api-e2e:
     profiles: ["e2e"]
@@ -67,6 +79,9 @@ services:
       # pantalla nunca llamen a Claude con la clave real (cuesta y saca texto, aunque sea ficticio).
       ANTHROPIC_API_KEY: ""
       COCHI_IA: "false"
+      # P23: ni avisos push ni correos de verdad desde las pruebas en pantalla, aunque api/.env los tenga.
+      FIREBASE_CREDENCIALES: ""
+      SMTP_SERVIDOR: ""
       # P18: contraseña de Administración solo para las pruebas en pantalla («clave-e2e»).
       ADMIN_CLAVE_HASH: "scrypt:16384:8:1:1fHpnO/gAfon8hUj+BYZSQ==:yatCjVfKVXhkaXbSmKU/OGDS4pOPtOb/xB9v2vCOeJs="
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
@@ -90,6 +105,9 @@ services:
       HOME: /tmp
       ANTHROPIC_API_KEY: ""
       COCHI_IA: "false"
+      # P23: ni avisos push ni correos de verdad desde las pruebas en pantalla, aunque api/.env los tenga.
+      FIREBASE_CREDENCIALES: ""
+      SMTP_SERVIDOR: ""
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
 
   e2e:

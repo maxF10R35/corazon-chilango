@@ -120,8 +120,9 @@
     "contacto_sigue_sin_acceso": "Está bien, {familiar} sigue en su lista, pero sin ver cómo ha estado.",
     "_nota_cuidador": "P21 (modo real, docs/09 §2): el cuidador que la registró se pregunta primero, con su propia frase.",
     "cuidador_registro": "{familiar} le ayudó a registrarse en la app. ¿Quiere que vea cómo ha estado?",
-    "_nota_pin": "P21 (docs/03 caso 22): si su familiar principal le cambió el PIN, Cochi se lo dice una vez al saludar.",
-    "pin_cambiado": "Le cuento que {familiar} cambió su PIN el {fecha}."
+    "_nota_pin": "P21 (docs/03 caso 22): si su familiar principal le cambió el PIN, Cochi se lo dice una vez al saludar. P23 (caso 27): igual si se cambió con el código de «Olvidé mi PIN».",
+    "pin_cambiado": "Le cuento que {familiar} cambió su PIN el {fecha}.",
+    "pin_cambiado_con_codigo": "Le cuento que su PIN se cambió el {fecha}, con un código que llegó por correo."
   },
   "ficha": {
     "confirmar_rasgo": "{familiar} comenta que {rasgo}. ¿Es así?",

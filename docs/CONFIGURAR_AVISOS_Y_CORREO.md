@@ -26,8 +26,9 @@ Con una cuenta de Google del equipo, gratis (el plan «Spark» alcanza):
    Messaging (V1): **Habilitada**». Si dice inhabilitada, toque los tres puntos → «Administrar API en Google Cloud
    Console» → **Habilitar**.
 4. **Configuración del proyecto** → pestaña **Cuentas de servicio** → **Generar nueva clave privada** → Generar. Se
-   descarga un archivo `.json`: **es secreto**. Guárdelo como `api/secretos/firebase.json`.
-5. En `api/.env` agregue (sin comillas):
+   descarga un archivo `.json`: **es secreto**. Guárdelo como `api/secretos/firebase.json` (Google le pone un nombre
+   largo, como `corazon-chilango-…-firebase-adminsdk-….json`: cámbielo, o escriba ese nombre en el paso 5).
+5. En `api/.env` agregue (sin comillas; `/code/` es la carpeta `api/` vista desde el contenedor):
    ```
    FIREBASE_CREDENCIALES=/code/secretos/firebase.json
    ```
@@ -59,8 +60,28 @@ Para revocarla: en «Contraseñas de aplicaciones», borrar `Corazón Chilango`.
 
 ## 3. Probar sin mandar correos de verdad
 
-- **Pruebas automáticas**: usan un correo y un FCM falsos; nunca sale nada.
+- **Pruebas automáticas**: usan un correo y un FCM falsos; nunca sale nada, aunque `api/.env` tenga Firebase y Gmail.
+  Las pruebas en pantalla (`./e2e/correr.sh`) tampoco: su API los tiene apagados.
 - **Buzón de pruebas en la computadora** (Mailpit, en Docker): recibe los correos que manda la API y los muestra en el
-  navegador, sin mandarlos a nadie. Sirve para ver cómo se ven antes de usar Gmail (se agrega en P23 paso B).
-- **Un correo real a usted mismo**: con Gmail configurado, `scripts/probar_correo.py` manda un correo de prueba a la
-  dirección que usted escriba (se agrega en P23 paso B).
+  navegador, sin mandarlos a nadie. Sirve para ver cómo se ven antes de usar Gmail:
+  ```bash
+  docker compose --profile correo up -d mailpit        # el buzón: http://localhost:8025
+  docker compose run --rm api python -m scripts.probar_correo --buzon fer@ejemplo.com
+  ```
+  Para que la API (demo o modo real) mande al buzón en lugar de a Gmail, agregue al levantarla
+  `-e SMTP_SERVIDOR=mailpit -e SMTP_PUERTO=1025 -e SMTP_USUARIO=`. Se apaga con `docker compose stop mailpit`.
+- **Un correo real a usted mismo**: con Gmail configurado, manda un correo de prueba solo a la dirección que escriba:
+  ```bash
+  docker compose run --rm api python -m scripts.probar_correo su.correo@gmail.com
+  ```
+  Si falla, solo dice el tipo de error (p. ej. `SMTPAuthenticationError`: revise la contraseña de aplicación).
+
+## 4. Qué manda la app y cuándo
+
+- **Aviso push**: cuando una alerta queda notificada a un familiar o a Coordinación con sesión abierta en un teléfono
+  con permiso de avisos (al crearse, al escalar o a todos en una R4 inminente). Una vez por alerta y persona. Texto fijo.
+- **Correo con el código de invitación**: en modo real, al agregar un familiar (además de mostrarse en pantalla).
+- **Correo de «Olvidé mi PIN»**: al cuidador que registró a la persona, si ella lo autorizó; si no, a su familiar
+  principal. Hasta 3 por hora.
+- En la **demo** no se manda ningún correo, y a los correos ficticios `@ejemplo.com` nunca se les manda por Gmail.
+- Los correos no llevan nombres; el aviso push tampoco.

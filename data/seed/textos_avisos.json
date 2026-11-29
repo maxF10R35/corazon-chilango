@@ -1,0 +1,19 @@
+{
+  "_nota": "P23 (docs/01 §9): textos fijos del aviso push y de los correos. Ninguno lleva nombres, teléfonos ni nada de las pláticas (regla 1): el detalle se ve al abrir la app. {app} es APP_NAME.",
+  "push": {
+    "titulo": "{app}",
+    "cuerpo": "Tiene un aviso nuevo. Ábralo en la app."
+  },
+  "correo_invitacion": {
+    "asunto": "{app}: su código de invitación",
+    "cuerpo": "Hola:\n\nLo agregaron como contacto en {app}, una app de acompañamiento para personas mayores. Para entrar, descargue la app, toque «Tengo un código de invitación» y escriba este código:\n\n{codigo}\n\nSirve una sola vez y vence en {horas} horas. Con el código crea su contraseña; verá la información de su familiar solo cuando él o ella lo autorice.\n\nSi no esperaba este correo, puede ignorarlo."
+  },
+  "correo_recuperacion": {
+    "asunto": "{app}: código para poner un PIN nuevo",
+    "cuerpo": "Hola:\n\nSe pidió un código para poner un PIN nuevo en {app}, en la cuenta de un familiar que tiene este correo para recuperarla. El código es:\n\n{codigo}\n\nSirve una sola vez y vence en {minutos} minutos. Compártalo solo con su familiar. Si nadie lo pidió, ignore este correo: el PIN no cambia."
+  },
+  "correo_prueba": {
+    "asunto": "{app}: correo de prueba",
+    "cuerpo": "Hola:\n\nEste es un correo de prueba de {app}. Si le llegó, el correo de la app está bien configurado.\n\nNo hace falta responderlo."
+  }
+}

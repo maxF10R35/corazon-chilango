@@ -26,6 +26,7 @@ from .models import (
 )
 from .models.enums import CampoFicha, EstadoRasgo, EstadoVinculo, TipoEventoTecnico, TipoResponsable
 from .models.sistema import AjusteSistema
+from .servicios import push
 
 
 def cargar_contextos(db: Session) -> list[ContextoPersona]:
@@ -128,10 +129,15 @@ def guardar_disparo(db: Session, resultado: ResultadoDisparo) -> None:
 
 
 def guardar_eventos(db: Session, alerta: Alerta, eventos: Iterable[EventoAlerta]) -> None:
+    """Toda transición de una alerta pasa por aquí. P23: también apunta los avisos push de quien la acaba de recibir;
+    salen cuando la sesión confirma (`servicios/push.py`)."""
+    eventos = list(eventos)
     for evento in eventos:
         evento.alerta_id = alerta.id
         db.add(evento)
     db.add(alerta)
+    if eventos:
+        push.anotar(db, cargar_contexto(db, alerta.persona_id), alerta, eventos[-1].fecha)
 
 
 def ficha_confirmada(db: Session, persona_id: str) -> dict[str, str]:

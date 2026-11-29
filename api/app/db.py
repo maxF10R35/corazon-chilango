@@ -25,11 +25,12 @@ def _activar_llaves_foraneas(conexion_dbapi, _registro) -> None:
 
 
 # Columnas agregadas después de que una base ya existía (no hay herramienta de migraciones en el prototipo): se
-# agregan al arrancar, sin borrar datos. P19: medicamentos propuestos por el familiar.
+# agregan al arrancar, sin borrar datos. P19: medicamentos propuestos por el familiar. P23: avisos push ya mandados.
 COLUMNAS_NUEVAS = (
     ("medicamento", "estado", "VARCHAR(40) NOT NULL DEFAULT 'activo'"),
     ("medicamento", "propuesto_por", "VARCHAR"),
     ("medicamento", "fecha_estado", "DATETIME"),
+    ("alerta", "avisados_push", "JSON NOT NULL DEFAULT '[]'"),  # P23
 )
 
 

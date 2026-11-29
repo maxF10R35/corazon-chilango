@@ -31,6 +31,23 @@ def sin_ia_real(monkeypatch) -> None:
     monkeypatch.setattr(sesiones.servicio.ia, "clasificador_activo", False)
 
 
+@pytest.fixture(autouse=True)
+def sin_envios_reales(monkeypatch) -> Iterator[None]:
+    """P23: las pruebas nunca mandan avisos push ni correos de verdad, aunque api/.env tenga Firebase y el correo
+    configurados. Los envíos corren en el mismo hilo; las pruebas de P23 ponen un Firebase y un correo falsos."""
+    from app.config import get_settings
+    from app.servicios import correo, envios, push
+
+    monkeypatch.setattr(get_settings(), "firebase_credenciales", "")
+    monkeypatch.setattr(get_settings(), "smtp_servidor", "")
+    monkeypatch.setattr(envios, "sincrono", True)
+    push.usar(None)
+    correo.usar(None)
+    yield
+    push.usar(None)
+    correo.usar(None)
+
+
 @pytest.fixture
 def motor():
     motor = create_engine(

@@ -44,3 +44,25 @@ class AceptacionAviso(SQLModel, table=True):
     usuario_id: str = Field(index=True)
     version: str
     fecha: datetime
+
+
+class AparatoAviso(SQLModel, table=True):
+    """P23 (docs/03 caso 28): un teléfono de familiar o de Coordinación al que se mandan avisos push. El token lo da
+    Firebase; no es secreto ni lleva datos de la persona. Va ligado a la sesión: al cerrarla se borra."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    cuenta_id: int = Field(foreign_key="cuenta.id", index=True)
+    sesion_id: int = Field(foreign_key="sesionapp.id", index=True)
+    token: str = Field(index=True, unique=True)
+    registrado_en: datetime
+
+
+class CodigoRecuperacion(SQLModel, table=True):
+    """P23 (docs/03 caso 27), «Olvidé mi PIN»: un solo uso, ⚙ 30 min, ⚙ 3 intentos. Solo el hash del código."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    cuenta_id: int = Field(foreign_key="cuenta.id", index=True)
+    hash_codigo: str
+    expira_en: datetime
+    usado_en: datetime | None = None
+    intentos: int = 0

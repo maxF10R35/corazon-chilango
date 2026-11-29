@@ -9,12 +9,24 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from ..domain import cuentas as dc
 from ..domain.clave_admin import BloqueoIntentos
 from ..domain.telefono import normalizar_telefono
-from ..models import AceptacionAviso, Coordinador, Cuenta, Familiar, Persona, SesionApp, TokenActivacion, Vinculo
+from .. import repositorio as repo
+from ..models import (
+    AceptacionAviso,
+    AparatoAviso,
+    CodigoRecuperacion,
+    Coordinador,
+    Cuenta,
+    Familiar,
+    Persona,
+    SesionApp,
+    TokenActivacion,
+    Vinculo,
+)
 from ..models.enums import AltaPor, EstadoVinculo, TipoCuenta
 from . import contactos
 
@@ -304,9 +316,47 @@ def sesion_de(db: Session, token: str, ahora: datetime) -> tuple[Cuenta, SesionA
 
 
 def cerrar_sesion(db: Session, sesion: SesionApp, ahora: datetime) -> None:
+    """P23 (docs/03 caso 28): también se borra el teléfono para avisos de esa sesión."""
     sesion.revocada_en = ahora
     db.add(sesion)
+    borrar_aparatos(db, sesion)
     db.commit()
+
+
+# --- Teléfonos para avisos push (P23, docs/03 casos 26 y 28) -----------------------------------------------------
+
+_TOKEN_FCM = re.compile(r"[A-Za-z0-9_:.-]{20,500}")
+MAXIMO_APARATOS = 5  # por cuenta: al pasar, se borra el más viejo
+
+
+class SinAvisosPush(Exception):
+    """La persona mayor no recibe avisos push de sus alertas (403)."""
+
+
+def registrar_aparato(db: Session, cuenta: Cuenta, sesion: SesionApp, token: str, ahora: datetime) -> None:
+    if cuenta.tipo == TipoCuenta.PERSONA_MAYOR:
+        raise SinAvisosPush()
+    if not _TOKEN_FCM.fullmatch(token):
+        raise dc.DatoInvalido("token")
+    aparato = db.exec(select(AparatoAviso).where(AparatoAviso.token == token)).first()
+    if aparato is None:
+        aparato = AparatoAviso(cuenta_id=cuenta.id, sesion_id=sesion.id, token=token, registrado_en=ahora)
+    # El mismo teléfono con otra cuenta o sesión cambia de dueño: solo recibe los avisos de quien entró ahí.
+    aparato.cuenta_id, aparato.sesion_id, aparato.registrado_en = cuenta.id, sesion.id, ahora
+    db.add(aparato)
+    db.flush()
+    suyos = db.exec(
+        select(AparatoAviso).where(AparatoAviso.cuenta_id == cuenta.id).order_by(col(AparatoAviso.registrado_en).desc(), col(AparatoAviso.id).desc())
+    ).all()
+    for viejo in suyos[MAXIMO_APARATOS:]:
+        db.delete(viejo)
+    db.commit()
+
+
+def borrar_aparatos(db: Session, sesion: SesionApp) -> None:
+    """Sin confirmar: lo confirma quien llama."""
+    for aparato in db.exec(select(AparatoAviso).where(AparatoAviso.sesion_id == sesion.id)).all():
+        db.delete(aparato)
 
 
 # --- Aviso de privacidad ------------------------------------------------------------------------------------------
@@ -373,3 +423,91 @@ def pin_por_avisar(db: Session, persona_id: str) -> Cuenta | None:
     if cuenta is None or cuenta.pin_cambiado_por is None or cuenta.pin_cambio_avisado:
         return None
     return cuenta
+
+
+# --- Olvidé mi PIN (P23, docs/03 caso 27) ----------------------------------------------------------------------------
+
+
+class CodigoNoValido(Exception):
+    """Código equivocado, vencido, usado o con sus 3 intentos gastados, exista o no la cuenta (410)."""
+
+
+@dataclass
+class EnvioDeCodigo:
+    correo: str
+    codigo: str
+
+
+def _cuenta_de_persona(db: Session, telefono: str) -> Cuenta | None:
+    return db.exec(select(Cuenta).where(Cuenta.identificador == telefono, Cuenta.tipo == TipoCuenta.PERSONA_MAYOR)).first()
+
+
+def correo_para_recuperar(db: Session, cuenta: Cuenta, ahora: datetime) -> str | None:
+    """El del cuidador que la registró, si ella lo autorizó; si no, el de su familiar principal; si no tiene
+    familiares autorizados, ninguno. Nunca a alguien a quien ella le dijo que no (revisión de seguridad de P23)."""
+    autorizados = [r.id for r in repo.cargar_contexto(db, cuenta.usuario_id).familiares(ahora)]
+    if not autorizados:
+        return None
+    elegido = cuenta.creada_por if cuenta.creada_por in autorizados else autorizados[0]
+    familiar = db.get(Familiar, elegido)
+    return familiar.correo if familiar and familiar.correo else None
+
+
+def pedir_recuperacion(db: Session, *, telefono: str, ahora: datetime) -> EnvioDeCodigo | None:
+    """Crea el código y dice a qué correo mandarlo, o None. Quien llama responde igual en los dos casos."""
+    telefono = _telefono(telefono)
+    cuenta = _cuenta_de_persona(db, telefono)
+    destino = correo_para_recuperar(db, cuenta, ahora) if cuenta is not None else None
+    if cuenta is None or destino is None:
+        dc.hash_credencial("señuelo")  # tarda lo mismo que con cuenta
+        return None
+    codigos = db.exec(select(CodigoRecuperacion).where(CodigoRecuperacion.cuenta_id == cuenta.id)).all()
+    hace_una_hora = ahora - timedelta(hours=1)
+    pedidos = [c for c in codigos if c.expira_en - timedelta(minutes=dc.RECUPERACION_MINUTOS) > hace_una_hora]
+    if len(pedidos) >= dc.RECUPERACION_POR_HORA:
+        dc.hash_credencial("señuelo")
+        return None
+    for anterior in codigos:  # pedir otro anula los anteriores
+        anterior.intentos = max(anterior.intentos, dc.RECUPERACION_INTENTOS)
+        db.add(anterior)
+    codigo = dc.nuevo_codigo_recuperacion()
+    db.add(
+        CodigoRecuperacion(
+            cuenta_id=cuenta.id,
+            hash_codigo=dc.hash_credencial(dc.normalizar_codigo_recuperacion(codigo)),
+            expira_en=ahora + timedelta(minutes=dc.RECUPERACION_MINUTOS),
+        )
+    )
+    db.commit()
+    return EnvioDeCodigo(destino, codigo)
+
+
+def recuperar_pin(db: Session, *, telefono: str, codigo: str, pin: str, ahora: datetime) -> Entrada:
+    """Con el código del correo pone un PIN nuevo y entra. Cochi se lo dice en la siguiente plática."""
+    pin = dc.validar_pin(pin)
+    try:
+        cuenta = _cuenta_de_persona(db, normalizar_telefono(telefono))
+    except ValueError:
+        cuenta = None
+    vigente = None
+    if cuenta is not None:
+        vigente = db.exec(
+            select(CodigoRecuperacion)
+            .where(CodigoRecuperacion.cuenta_id == cuenta.id, col(CodigoRecuperacion.usado_en).is_(None))
+            .order_by(col(CodigoRecuperacion.id).desc())
+        ).first()
+    if vigente is None or vigente.intentos >= dc.RECUPERACION_INTENTOS or vigente.expira_en <= ahora:
+        dc.credencial_correcta(codigo, dc.HASH_SEÑUELO)  # tarda lo mismo
+        raise CodigoNoValido()
+    if not dc.credencial_correcta(dc.normalizar_codigo_recuperacion(codigo), vigente.hash_codigo):
+        vigente.intentos += 1
+        db.add(vigente)
+        db.commit()
+        raise CodigoNoValido()
+    vigente.usado_en = ahora
+    db.add(vigente)
+    cuenta.hash_credencial = dc.hash_credencial(pin)
+    cuenta.pin_cambiado_por, cuenta.pin_cambiado_en, cuenta.pin_cambio_avisado = dc.CAMBIO_CON_CODIGO, ahora, False
+    cuenta.intentos_fallidos, cuenta.bloqueada_hasta = 0, None
+    db.add(cuenta)
+    return Entrada(cuenta, crear_sesion(db, cuenta, ahora))

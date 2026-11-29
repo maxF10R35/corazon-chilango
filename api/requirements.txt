@@ -4,6 +4,8 @@ sqlmodel==0.0.50
 pydantic-settings==2.16.3
 # Modo con IA (P14): SDK oficial de Anthropic. La clave vive en api/.env (fuera de git), nunca en la app.
 anthropic==2.14.0
+# Avisos push (P23): firmar el acceso a Firebase con la clave de servicio (RS256). Sin red ni SDK de Google.
+cryptography==49.0.0
 
 # Pruebas (httpx2 lo usa el TestClient de FastAPI/Starlette)
 pytest==9.2.0

@@ -1037,7 +1037,7 @@ Cuerpo:
 
 ```json
 {
-  "token": "<token de un solo uso>"
+  "token": "<token>"
 }
 ```
 
@@ -1798,7 +1798,7 @@ Respuesta `200`:
   {
     "familiar_id": "F-FER",
     "correo": "fer@ejemplo.com",
-    "token": "<token de un solo uso>",
+    "token": "<token>",
     "enlace": "/contactos/activar?token=<token>",
     "nombre_pila": "Fer",
     "parentesco": "nieta",
@@ -1901,18 +1901,6 @@ Respuesta `200`:
   "uso": {
     "dias": [
       {
-        "dia": "2026-11-22",
-        "turnos_ia": 0,
-        "turnos_guion": 0,
-        "llamadas": 0,
-        "tokens_entrada": 0,
-        "tokens_salida": 0,
-        "usd": 0.0,
-        "respaldos": 0,
-        "segundos_maximo": 0.0,
-        "segundos_promedio": null
-      },
-      {
         "dia": "2026-11-23",
         "turnos_ia": 0,
         "turnos_guion": 0,
@@ -1926,6 +1914,18 @@ Respuesta `200`:
       },
       {
         "dia": "2026-11-24",
+        "turnos_ia": 0,
+        "turnos_guion": 0,
+        "llamadas": 0,
+        "tokens_entrada": 0,
+        "tokens_salida": 0,
+        "usd": 0.0,
+        "respaldos": 0,
+        "segundos_maximo": 0.0,
+        "segundos_promedio": null
+      },
+      {
+        "dia": "2026-11-25",
         "turnos_ia": 0,
         "turnos_guion": 0,
         "llamadas": 0,
@@ -2003,7 +2003,7 @@ Respuesta `200`:
     {
       "clave": "cochi_ia",
       "valor": false,
-      "fecha": "2026-11-28T18:53:01.260074-06:00",
+      "fecha": "2026-11-29T16:17:16.177991-06:00",
       "actor_id": "ADMIN"
     }
   ],
@@ -2027,14 +2027,14 @@ Respuesta `200`:
 }
 ```
 
-## Modo real (P21)
+## Modo real (P21 y P23)
 
 > Estas rutas existen solo con `MODO=real` (`docs/01` §9). En ese modo no hay `/auth/demo`, `/demo/*` ni
 > `X-Demo-User`: cada llamada lleva `Authorization: Bearer <token>` de la sesión. Sin sesión: 401; sin el aviso
 > vigente aceptado: 403 con `motivo: aviso_pendiente` (salvo `/cuentas/yo`, `/cuentas/aviso` y `/cuentas/salir`).
 > Los errores llevan un `motivo` cerrado (`pin_formato`, `pin_facil`, `telefono`, `correo_en_uso`, `credencial`,
 > `espera`, `codigo`…) y nunca regresan el PIN ni la contraseña. Los ejemplos son de un recorrido con datos
-> ficticios; los tokens y el código se ocultan.
+> ficticios; los tokens y los códigos se ocultan. En el recorrido el correo es falso: no sale nada.
 
 | Método | Ruta | Quién la usa |
 |---|---|---|
@@ -2047,6 +2047,10 @@ Respuesta `200`:
 | `POST` | `/cuentas/aviso` | Persona mayor o familiar: acepta la versión vigente del aviso |
 | `POST` | `/cuentas/salir` | Cualquiera con sesión: «Cerrar sesión» |
 | `PUT` | `/personas/{persona_id}/pin` | Solo el familiar principal; Cochi se lo dice a la persona en su siguiente plática |
+| `PUT` | `/cuentas/aparato` | P23 · Familiar o Coordinación: su teléfono para avisos push (la persona mayor no: 403); se borra al salir |
+| `DELETE` | `/cuentas/aparato` | P23 · Familiar o Coordinación: deja de recibir avisos push en este teléfono |
+| `POST` | `/cuentas/recuperar` | P23 · «Olvidé mi PIN» (sin sesión): manda un código al correo ligado; responde igual exista o no la cuenta |
+| `POST` | `/cuentas/recuperar/pin` | P23 · Con el código del correo (un solo uso, 30 min, 3 intentos): PIN nuevo y entra |
 
 ### `GET /cuentas/aviso`
 
@@ -2083,7 +2087,7 @@ Respuesta `201`:
 
 ```json
 {
-  "token": "<token de un solo uso>",
+  "token": "<token>",
   "usuario": {
     "id": "P-1002",
     "rol": "persona_mayor",
@@ -2120,7 +2124,7 @@ Respuesta `201`:
 
 ```json
 {
-  "token": "<token de un solo uso>",
+  "token": "<token>",
   "usuario": {
     "id": "F-LUCIA",
     "rol": "familiar",
@@ -2149,7 +2153,7 @@ Respuesta `200`:
 
 ```json
 {
-  "token": "<token de un solo uso>",
+  "token": "<token>",
   "usuario": {
     "id": "P-1001",
     "rol": "persona_mayor",
@@ -2169,7 +2173,7 @@ Cuerpo:
 
 ```json
 {
-  "codigo": "<código de invitación>",
+  "codigo": "<código de invitación o de recuperación>",
   "contrasena": "<contraseña>",
   "aviso_version": "2026-11-28-borrador"
 }
@@ -2179,7 +2183,7 @@ Respuesta `200`:
 
 ```json
 {
-  "token": "<token de un solo uso>",
+  "token": "<token>",
   "usuario": {
     "id": "F-FER",
     "rol": "familiar",
@@ -2258,5 +2262,81 @@ Respuesta `200`:
 {
   "persona_id": "P-1001",
   "pin_cambiado_en": "<fecha y hora real>"
+}
+```
+
+### `PUT /cuentas/aparato`
+
+**Quién la usa:** P23 · Familiar o Coordinación: su teléfono para avisos push (la persona mayor no: 403); se borra al salir
+
+Ejemplo: `PUT /cuentas/aparato` · `Authorization: Bearer <token de F-LUCIA>`
+
+Cuerpo:
+
+```json
+{
+  "token": "<token>"
+}
+```
+
+Respuesta `204` sin cuerpo.
+
+### `DELETE /cuentas/aparato`
+
+**Quién la usa:** P23 · Familiar o Coordinación: deja de recibir avisos push en este teléfono
+
+Ejemplo: `DELETE /cuentas/aparato` · `Authorization: Bearer <token de F-LUCIA>`
+
+Respuesta `204` sin cuerpo.
+
+### `POST /cuentas/recuperar`
+
+**Quién la usa:** P23 · «Olvidé mi PIN» (sin sesión): manda un código al correo ligado; responde igual exista o no la cuenta
+
+Ejemplo: `POST /cuentas/recuperar` · `(sin encabezado)`
+
+Cuerpo:
+
+```json
+{
+  "telefono": "5500000012"
+}
+```
+
+Respuesta `202`:
+
+```json
+{
+  "pedido": true
+}
+```
+
+### `POST /cuentas/recuperar/pin`
+
+**Quién la usa:** P23 · Con el código del correo (un solo uso, 30 min, 3 intentos): PIN nuevo y entra
+
+Ejemplo: `POST /cuentas/recuperar/pin` · `(sin encabezado)`
+
+Cuerpo:
+
+```json
+{
+  "telefono": "5500000012",
+  "codigo": "<código de invitación o de recuperación>",
+  "pin": "<PIN de 8 dígitos>"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "token": "<token>",
+  "usuario": {
+    "id": "P-1001",
+    "rol": "persona_mayor",
+    "etiqueta": "Carmen"
+  },
+  "aviso_aceptado": true
 }
 ```

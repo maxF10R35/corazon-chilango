@@ -1,8 +1,9 @@
 """Cuentas del modo real (P21, docs/01 §9, docs/03 casos 19 a 24). Solo se registran con MODO=real.
 
-Sin sesión: registrarse (persona mayor o cuidador), entrar, entrar con un código de invitación y consultar la versión
-vigente del aviso. Con sesión: quién soy, aceptar el aviso, cerrar sesión y, el familiar principal, cambiar el PIN de
-la persona. Los errores son motivos cerrados que la app traduce; nunca regresan el PIN ni la contraseña.
+Sin sesión: registrarse (persona mayor o cuidador), entrar, entrar con un código de invitación, consultar la versión
+vigente del aviso y, P23, «Olvidé mi PIN» (pedir el código por correo y poner uno nuevo). Con sesión: quién soy, aceptar
+el aviso, cerrar sesión, P23 registrar o borrar el teléfono para avisos push y, el familiar principal, cambiar el PIN de
+la persona. Los errores son motivos cerrados que la app traduce; nunca regresan el PIN, la contraseña ni el código.
 """
 
 from typing import Any
@@ -14,7 +15,7 @@ from ..domain import clock
 from ..domain import cuentas as dc
 from ..domain.permisos import Accion
 from ..models import Cuenta
-from ..servicios import contactos
+from ..servicios import contactos, correo
 from ..servicios import cuentas as servicio
 from .dependencias import BD, ActorActual, CuentaActual, contexto, exigir, recurso
 
@@ -66,6 +67,20 @@ class PinNuevo(BaseModel):
     pin: str = _PIN
 
 
+class Aparato(BaseModel):
+    token: str = Field(min_length=1, max_length=600)
+
+
+class PedirCodigo(BaseModel):
+    telefono: str = Field(min_length=1, max_length=30)
+
+
+class PinConCodigo(BaseModel):
+    telefono: str = Field(min_length=1, max_length=30)
+    codigo: str = Field(min_length=1, max_length=20)
+    pin: str = _PIN
+
+
 def _segundos(espera) -> int:
     return max(1, round(espera.total_seconds())) if espera else 0
 
@@ -90,8 +105,10 @@ def _errores(funcion):
         raise HTTPException(429, {"motivo": "espera", "espera_s": _segundos(e.espera)}) from None
     except servicio.CredencialIncorrecta as e:
         raise HTTPException(401, {"motivo": "credencial", "espera_s": _segundos(e.espera)}) from None
-    except contactos.TokenUsadoOVencido:
+    except (contactos.TokenUsadoOVencido, servicio.CodigoNoValido):
         raise HTTPException(410, {"motivo": "codigo"}) from None
+    except servicio.SinAvisosPush:
+        raise HTTPException(403, {"motivo": "persona_mayor"}) from None
 
 
 @router.get("/cuentas/aviso")
@@ -164,6 +181,39 @@ def aceptar_aviso(cuerpo: Aceptacion, sesion: CuentaActual, db: BD) -> dict[str,
 @router.post("/cuentas/salir", status_code=204)
 def salir(sesion: CuentaActual, db: BD) -> None:
     servicio.cerrar_sesion(db, sesion[1], clock.ahora_real())
+
+
+@router.put("/cuentas/aparato", status_code=204)
+def registrar_aparato(cuerpo: Aparato, sesion: CuentaActual, db: BD) -> None:
+    """P23 (docs/03 caso 28): el familiar o Coordinación registran su teléfono para avisos push. Se borra al salir."""
+    cuenta, sesion_app = sesion
+    _errores(lambda: servicio.registrar_aparato(db, cuenta, sesion_app, cuerpo.token, clock.ahora_real()))
+
+
+@router.delete("/cuentas/aparato", status_code=204)
+def borrar_aparato(sesion: CuentaActual, db: BD) -> None:
+    """Deja de mandar avisos push a este teléfono sin cerrar la sesión (p. ej., si quitó el permiso)."""
+    servicio.borrar_aparatos(db, sesion[1])
+    db.commit()
+
+
+@router.post("/cuentas/recuperar", status_code=202)
+def pedir_codigo(cuerpo: PedirCodigo, db: BD) -> dict[str, bool]:
+    """P23, «Olvidé mi PIN» (docs/03 caso 27): manda un código al correo ligado. Responde igual exista o no la cuenta
+    y no dice a qué correo."""
+    envio = _errores(lambda: servicio.pedir_recuperacion(db, telefono=cuerpo.telefono, ahora=clock.ahora_real()))
+    if envio is not None:
+        correo.mandar(envio.correo, "correo_recuperacion", codigo=envio.codigo, minutos=dc.RECUPERACION_MINUTOS)
+    return {"pedido": True}
+
+
+@router.post("/cuentas/recuperar/pin")
+def poner_pin_con_codigo(cuerpo: PinConCodigo, db: BD) -> dict[str, Any]:
+    """Con el código del correo, un PIN nuevo; entra de una vez. Cochi se lo dice en la siguiente plática."""
+    entrada = _errores(
+        lambda: servicio.recuperar_pin(db, telefono=cuerpo.telefono, codigo=cuerpo.codigo, pin=cuerpo.pin, ahora=clock.ahora_real())
+    )
+    return _sesion(db, entrada, aviso_aceptado=servicio.aviso_aceptado(db, entrada.cuenta.usuario_id))
 
 
 @router.put("/personas/{persona_id}/pin")

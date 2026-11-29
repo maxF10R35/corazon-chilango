@@ -15,6 +15,7 @@ from ..archivos_semilla import leer_json_semilla
 from ..config import get_settings
 from ..domain import clock
 from ..domain.config_reglas import cargar_config
+from ..domain.correo import normalizar_correo
 from ..domain.consentimientos import configuracion_pendiente, declinar, otorgar, revocar, ultimo_por_tipo
 from ..domain.familiares import CasoMencion, resolver_mencion
 from ..domain.medicamentos import (
@@ -53,7 +54,7 @@ from ..models.enums import (
     TipoResponsable,
 )
 from ..servicios import alertas as servicio_alertas
-from ..servicios import contactos
+from ..servicios import contactos, correo
 from ..servicios.reloj import revisar_y_guardar
 from .dependencias import BD, ActorActual, contexto, exigir, recurso
 from .formato import iso
@@ -381,10 +382,12 @@ class ContactoNuevo(BaseModel):
 
     @field_validator("correo")
     @classmethod
-    def correo_ficticio(cls, valor: str) -> str:
-        if not re.fullmatch(r"[a-z0-9._-]+@ejemplo\.com", valor):
-            raise ValueError("Usa un correo ficticio @ejemplo.com.")
-        return valor
+    def correo_valido(cls, valor: str) -> str:
+        """P23 (CLAUDE.md regla 10): cualquier correo, para probar con los del equipo; se guarda en minúsculas."""
+        try:
+            return normalizar_correo(valor)
+        except ValueError:
+            raise ValueError("Escriba un correo como nombre@correo.com.") from None
 
 
 @router.post("/{persona_id}/contactos", status_code=201)
@@ -404,7 +407,9 @@ def dar_de_alta_contacto(persona_id: str, datos: ContactoNuevo, actor: ActorActu
     if codigo is not None:
         # P21: el código de invitación se muestra una sola vez, a quien agregó al familiar, para compartirlo.
         horas = leer_json_semilla("config_reglas.json")["contactos"]["token_activacion_horas"]
-        respuesta |= {"codigo": codigo, "vence_en_horas": horas}
+        # P23: también le llega por correo (si el correo está configurado); el texto no lleva nombres.
+        por_correo = correo.mandar(familiar.correo, "correo_invitacion", codigo=codigo, horas=horas)
+        respuesta |= {"codigo": codigo, "vence_en_horas": horas, "por_correo": por_correo}
     return respuesta
 
 

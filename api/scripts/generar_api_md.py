@@ -120,8 +120,8 @@ AUDIO_DE_EJEMPLO = (b"<grabacion de ejemplo>", "audio/webm")
 OCULTOS = {
     "audio_id": "<id temporal del audio>",
     "audio": "/voz/audio/<id temporal del audio>",
-    "sesion_id": "<id temporal de la plática>", "token": "<token de un solo uso>", "enlace": "/contactos/activar?token=<token>",
-    "sesion": "<token de la sesión de administración>", "codigo": "<código de invitación>",
+    "sesion_id": "<id temporal de la plática>", "token": "<token>", "enlace": "/contactos/activar?token=<token>",
+    "sesion": "<token de la sesión de administración>", "codigo": "<código de invitación o de recuperación>",
     "pin_cambiado_en": "<fecha y hora real>", "pin": "<PIN de 8 dígitos>", "credencial": "<PIN o contraseña>"}
 ADMIN = "ADMIN"  # en el recorrido, «quien» para las llamadas con la sesión de administración
 CLAVE_DE_EJEMPLO = "clave-de-ejemplo"  # solo para este recorrido; la real vive como hash en api/.env
@@ -185,6 +185,7 @@ class RecorridoReal(Recorrido):
     def __init__(self, cliente: TestClient) -> None:
         super().__init__(cliente)
         self.tokens: dict[str, str] = {}
+        self.buzon: list[tuple[str, str, str]] = []
 
     def encabezados(self, quien: str | None) -> dict[str, str]:
         return {"Authorization": f"Bearer {self.tokens[quien]}"} if quien else {}
@@ -192,7 +193,8 @@ class RecorridoReal(Recorrido):
 
 def recorrer_modo_real(r: RecorridoReal) -> None:
     """Lucía registra a Carmen; Carmen entra, acepta el aviso y la autoriza; Lucía agrega a Fer y le cambia el PIN a
-    Carmen; Fer entra con su código; Rosa se registra sola; Carmen cierra sesión. Todo ficticio."""
+    Carmen; Fer entra con su código; Lucía registra y borra su teléfono para avisos; Carmen pone un PIN nuevo con el
+    código del correo (P23); Rosa se registra sola; Carmen cierra sesión. Todo ficticio."""
     aviso = r("GET", "/cuentas/aviso")["version"]
     carmen = {"nombre": "Carmen", "telefono": "5500000012", "pin": "27053194"}
     lucia = r("POST", "/cuentas/registro/cuidador", None, {
@@ -211,6 +213,12 @@ def recorrer_modo_real(r: RecorridoReal) -> None:
     codigo = r.cliente.post(f"/personas/{persona_id}/contactos", json=fer, headers=r.encabezados("F-LUCIA")).json()["codigo"]
     r("POST", "/cuentas/invitacion", None, {"codigo": codigo, "contrasena": "<contraseña>", "aviso_version": aviso})
     r("PUT", "/personas/{persona_id}/pin", "F-LUCIA", {"pin": "58203716"}, persona_id=persona_id)
+    # P23: Lucía registra su teléfono para avisos push y lo borra; Carmen pide un código y pone un PIN nuevo.
+    r("PUT", "/cuentas/aparato", "F-LUCIA", {"token": "token-de-firebase-ficticio:APA91b-ejemplo"})
+    r("DELETE", "/cuentas/aparato", "F-LUCIA")
+    r("POST", "/cuentas/recuperar", None, {"telefono": "5500000012"})
+    codigo_correo = next(l.strip() for l in r.buzon[-1][2].splitlines() if l.strip().replace(" ", "").isdigit())
+    r("POST", "/cuentas/recuperar/pin", None, {"telefono": "5500000012", "codigo": codigo_correo, "pin": "73920481"})
     r("POST", "/cuentas/registro/persona", None, {"nombre": "Rosa", "telefono": "5500000021", "pin": "40718263", "aviso_version": aviso})
     r("POST", "/cuentas/salir", persona_id)
 
@@ -225,20 +233,24 @@ ROLES_MODO_REAL = {
     ("POST", "/cuentas/aviso"): "Persona mayor o familiar: acepta la versión vigente del aviso",
     ("POST", "/cuentas/salir"): "Cualquiera con sesión: «Cerrar sesión»",
     ("PUT", "/personas/{persona_id}/pin"): "Solo el familiar principal; Cochi se lo dice a la persona en su siguiente plática",
+    ("PUT", "/cuentas/aparato"): "P23 · Familiar o Coordinación: su teléfono para avisos push (la persona mayor no: 403); se borra al salir",
+    ("DELETE", "/cuentas/aparato"): "P23 · Familiar o Coordinación: deja de recibir avisos push en este teléfono",
+    ("POST", "/cuentas/recuperar"): "P23 · «Olvidé mi PIN» (sin sesión): manda un código al correo ligado; responde igual exista o no la cuenta",
+    ("POST", "/cuentas/recuperar/pin"): "P23 · Con el código del correo (un solo uso, 30 min, 3 intentos): PIN nuevo y entra",
 }
 
 
 def documento_modo_real(ejemplos: dict[tuple[str, str], Ejemplo]) -> str:
     lineas = [
         "",
-        "## Modo real (P21)",
+        "## Modo real (P21 y P23)",
         "",
         "> Estas rutas existen solo con `MODO=real` (`docs/01` §9). En ese modo no hay `/auth/demo`, `/demo/*` ni",
         "> `X-Demo-User`: cada llamada lleva `Authorization: Bearer <token>` de la sesión. Sin sesión: 401; sin el aviso",
         "> vigente aceptado: 403 con `motivo: aviso_pendiente` (salvo `/cuentas/yo`, `/cuentas/aviso` y `/cuentas/salir`).",
         "> Los errores llevan un `motivo` cerrado (`pin_formato`, `pin_facil`, `telefono`, `correo_en_uso`, `credencial`,",
         "> `espera`, `codigo`…) y nunca regresan el PIN ni la contraseña. Los ejemplos son de un recorrido con datos",
-        "> ficticios; los tokens y el código se ocultan.",
+        "> ficticios; los tokens y los códigos se ocultan. En el recorrido el correo es falso: no sale nada.",
         "",
         "| Método | Ruta | Quién la usa |",
         "|---|---|---|",
@@ -259,7 +271,17 @@ def documento_modo_real(ejemplos: dict[tuple[str, str], Ejemplo]) -> str:
 
 def generar_modo_real() -> str:
     """Un segundo recorrido, con MODO=real y una base vacía (solo Coordinación). Restituye el modo y el reloj."""
+    from app.servicios import correo, envios, push
     from app.servicios import cuentas as servicio_cuentas
+
+    class BuzonDelRecorrido:  # P23: el código de «Olvidé mi PIN» se lee aquí; no sale ningún correo
+        acepta_ficticios = True
+
+        def __init__(self) -> None:
+            self.enviados: list[tuple[str, str, str]] = []
+
+        def enviar(self, para: str, asunto: str, cuerpo: str) -> None:
+            self.enviados.append((para, asunto, cuerpo))
 
     motor = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     SQLModel.metadata.create_all(motor)
@@ -267,6 +289,10 @@ def generar_modo_real() -> str:
     modo_original = ajustes.modo
     ajustes.modo = "real"
     servicio_cuentas.reiniciar()
+    buzon, sincrono_original = BuzonDelRecorrido(), envios.sincrono
+    correo.usar(buzon)
+    push.usar(None)  # ni un aviso push real, aunque api/.env tenga Firebase
+    envios.sincrono = True
     try:
         with Session(motor) as bd:
             servicio_cuentas.crear_coordinacion(
@@ -280,6 +306,7 @@ def generar_modo_real() -> str:
 
         app.dependency_overrides[get_session] = sesion_en_memoria
         recorrido = RecorridoReal(TestClient(app))
+        recorrido.buzon = buzon.enviados
         recorrer_modo_real(recorrido)
         faltan = [r for r in rutas_de(app) if r[0] and r in ROLES_MODO_REAL and r not in recorrido.ejemplos]
         nuevas = [r for r in rutas_de(app) if r[1].startswith("/cuentas") or r[1].endswith("/pin")]
@@ -290,6 +317,9 @@ def generar_modo_real() -> str:
         ajustes.modo = modo_original
         clock.usar_hora_simulada()
         servicio_cuentas.reiniciar()
+        correo.usar(correo.SIN_CARGAR)
+        push.usar(push.SIN_CARGAR)
+        envios.sincrono = sincrono_original
 
 
 def recorrer(r: Recorrido) -> None:

@@ -12,6 +12,7 @@ import re
 import secrets
 from datetime import datetime, timedelta
 
+from . import correo as correo_dominio
 from .clave_admin import generar_hash, verificar
 
 # Versión vigente del aviso de privacidad (docs/aviso_privacidad_borrador.md). Si cambia, todos lo aceptan de nuevo.
@@ -44,11 +45,11 @@ def validar_contrasena(contrasena: str) -> str:
 
 
 def normalizar_correo(correo: str) -> str:
-    """En esta etapa solo correos ficticios (CLAUDE.md, regla 10), como en el alta de contactos."""
-    limpio = correo.strip().lower()
-    if not re.fullmatch(r"[a-z0-9._-]+@ejemplo\.com", limpio):
-        raise DatoInvalido("correo")
-    return limpio
+    """P23: cualquier correo con forma de correo (CLAUDE.md regla 10), como en el alta de contactos."""
+    try:
+        return correo_dominio.normalizar_correo(correo)
+    except ValueError:
+        raise DatoInvalido("correo") from None
 
 
 def hash_credencial(credencial: str) -> str:
@@ -97,3 +98,26 @@ def normalizar_codigo(escrito: str) -> str:
     """Acepta minúsculas, espacios y sin guion: «k7m4 q2xp» → «K7M4-Q2XP»."""
     limpio = re.sub(r"[^0-9A-Za-z]", "", escrito).upper()
     return f"{limpio[:4]}-{limpio[4:]}" if len(limpio) == 8 else limpio
+
+
+# --- Olvidé mi PIN (P23, docs/03 caso 27) ---------------------------------------------------------------------------
+# El código llega al correo ligado: un solo uso, ⚙ 30 min y ⚙ 3 intentos. Son 8 dígitos (se escriben en el teclado de
+# números, como el PIN): con 3 intentos por código y ⚙ 3 códigos por hora, adivinarlo es de 9 en 100 millones por hora.
+
+RECUPERACION_MINUTOS = 30
+RECUPERACION_INTENTOS = 3
+RECUPERACION_POR_HORA = 3
+DIGITOS_RECUPERACION = 8
+# `Cuenta.pin_cambiado_por` cuando el PIN nuevo se puso con el código del correo (y no lo cambió el principal).
+CAMBIO_CON_CODIGO = "codigo_por_correo"
+
+
+def nuevo_codigo_recuperacion() -> str:
+    """«4821 0937»: así se lee en el correo."""
+    digitos = "".join(secrets.choice("0123456789") for _ in range(DIGITOS_RECUPERACION))
+    return f"{digitos[:4]} {digitos[4:]}"
+
+
+def normalizar_codigo_recuperacion(escrito: str) -> str:
+    """Solo los dígitos: «4821 0937», «4821-0937» o «48210937» → «48210937»."""
+    return re.sub(r"\D", "", escrito)

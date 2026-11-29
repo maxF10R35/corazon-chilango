@@ -136,12 +136,13 @@ def test_solo_el_principal_da_de_alta_contactos(cliente):
     assert cliente.post("/personas/P-0031/contactos", json=FER, headers=TONO).status_code == 403
 
 
-def test_el_correo_del_contacto_debe_ser_ficticio(cliente):
-    # P22 (#57, CLAUDE.md regla 10): el teléfono puede ser cualquier celular de 10 dígitos; el correo sigue ficticio.
+def test_el_telefono_y_el_correo_del_contacto_deben_tener_forma(cliente):
+    # P22 (#57) y P23 (CLAUDE.md regla 10): cualquier celular de 10 dígitos y cualquier correo, para probar con los del
+    # equipo; la semilla y las pruebas siguen ficticias.
     corto = {**FER, "telefono": "551234567"}
     assert cliente.post("/personas/P-0031/contactos", json=corto, headers=SALVADOR).status_code == 422
-    correo = {**FER, "correo": "fer@gmail.com"}
-    assert cliente.post("/personas/P-0031/contactos", json=correo, headers=SALVADOR).status_code == 422
+    sin_forma = {**FER, "correo": "fer-sin-arroba"}
+    assert cliente.post("/personas/P-0031/contactos", json=sin_forma, headers=SALVADOR).status_code == 422
 
 
 # --- Medicamentos -------------------------------------------------------------------------------------------

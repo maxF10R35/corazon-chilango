@@ -12,4 +12,4 @@ def test_el_recorrido_documenta_todos_los_endpoints_con_respuesta_2xx():
     documento = generar()  # sale con SystemExit si un ejemplo no responde 2xx o falta un endpoint
     for metodo, ruta in ROLES:
         assert f"### `{metodo} {ruta}`" in documento
-    assert "<id temporal de la plática>" in documento and "<token de un solo uso>" in documento
+    assert "<id temporal de la plática>" in documento and "<token>" in documento

@@ -49,7 +49,8 @@ corazon-chilango/
   pendientes (no guarda, calcula desde TPS y CRM).
 - **Reloj simulado**: toda la lógica de tiempo usa `domain/clock.py` (nunca `datetime.now()` directo)
   para poder adelantar horas en la demo y mostrar vencimientos y escalamientos. Única excepción (P18): las cifras de
-  uso de la IA se fechan con la hora real (`clock.ahora_real()`), porque el gasto ocurre en tiempo real.
+  uso de la IA se fechan con la hora real (`clock.ahora_real()`), porque el gasto ocurre en tiempo real; igual los
+  bloqueos y códigos de las cuentas (P21, P23) y el acceso a Firebase (P23).
 - **Autenticación simulada**: el usuario se elige de una lista sembrada; la API recibe
   `X-Demo-User: <id>`. Está declarado como simulado en la UI. El rol **Administración** (P18) entra con contraseña
   (temporal en esta etapa): en `api/.env` va solo su hash (`ADMIN_CLAVE_HASH`); la contraseña no se escribe en docs.
@@ -58,6 +59,11 @@ corazon-chilango/
   dígitos; familiares y Coordinación con correo y contraseña; en la base solo hashes. Registro por la persona o por un
   cuidador, que no ve nada hasta que ella confirma (`docs/01` §9). Se prueba solo con datos ficticios; la IA funciona igual
   que en la demo (sin bloqueo en P21). `MODO=demo` (por omisión) sigue igual.
+- **Avisos push y correo (P23)**: con `FIREBASE_CREDENCIALES` y `SMTP_*` en `api/.env` (guía
+  `docs/CONFIGURAR_AVISOS_Y_CORREO.md`; claves solo en `api/.env` y `api/secretos/`). Toda transición de una alerta pasa
+  por `repositorio.guardar_eventos`, que apunta el aviso push de quien la acaba de recibir (`domain/avisos.py`); sale al
+  confirmar, en segundo plano. Textos fijos y sin nombres en `data/seed/textos_avisos.json`. Las pruebas usan falsos y
+  nunca mandan nada; el buzón de pruebas es Mailpit (`--profile correo`).
 - **Voz (P15)**: la persona toca «Toque y hable» y habla; la grabación termina al tocar de nuevo o tras ⚙ 4.5 s
   de silencio. La app manda el audio a nuestro **servicio de voz** (Whisper large-v3-turbo, código abierto, con
   GPU), que lo convierte en texto en memoria y lo descarta; ese texto entra al mismo turno. Cochi responde con voz
