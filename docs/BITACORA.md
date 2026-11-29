@@ -1185,3 +1185,63 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   `/cerrar-fase`. El usuario pidió los cuatro ajustes tras probar el APK 0.2.0, decidió cómo resolver cada uno, aprobó
   los textos y probó el APK 0.3.0. Claude escribió los documentos, la API, la app, las pruebas y el APK, y encontró y
   corrigió los errores de arriba.
+
+### 2026-11-28 · Fase 21 · Cuentas y modo real en la red local (P21)
+- **Hecho**:
+  - **A · Documentos** (`a50f4aa`, `104177b`): `docs/01` §9, `02` (Cuenta, SesionApp, AceptacionAviso), `03` (rol del
+    cuidador y casos 19 a 24), `04` (puntos 1a–1f, 7a y 8e), `08`, `09`, CLAUDE.md, backlog (P21 y P22) y el
+    borrador del aviso de privacidad (`docs/aviso_privacidad_borrador.md`, copia en `entregas/`).
+  - **B · API** (`62dc9f8`):
+    - Un usuario por persona. La persona mayor entra con su teléfono y un PIN de 8 dígitos (sin los fáciles de
+      adivinar); familiares y Coordinación con correo y contraseña. En la base solo hashes (scrypt para PIN y
+      contraseñas, sha256 para tokens y códigos).
+    - Registro por la persona o por un cuidador; el cuidador no ve nada hasta que ella entra, acepta el aviso y lo
+      autoriza (Cochi pregunta primero por él).
+    - Sesión con token hasta «Cerrar sesión»; bloqueo de 5 min, 10 min y 1 h sin revelar si la cuenta existe.
+    - Código de invitación legible (`K7M4-Q2XP`), un solo uso, 72 h, con su propio límite de intentos.
+    - El principal cambia el PIN olvidado; queda quién y cuándo, y Cochi lo dice una vez.
+    - `MODO=real`: sin `X-Demo-User`, `/auth/demo` ni `/demo/*`; hora real con revisión de plazos cada minuto;
+      respaldo diario de la base (7 copias); `scripts/crear_coordinacion.py`. La demo sigue igual.
+    - `docs/API.md` con una sección «Modo real (P21)» generada con un segundo recorrido.
+  - **C · App** (`f451324`): bienvenida «¿Quién va a registrarse?», registro de la persona y del cuidador, entrar,
+    aviso de privacidad, sesión guardada (solo el token, cifrado con `expo-secure-store`), «Cerrar sesión»,
+    «Esperando que {nombre} confirme», código de invitación con «Compartir» y «Cambiar el PIN de {nombre}».
+  - **D · Pruebas en pantalla** (`2c3e58e`): API aislada en modo real (`api-e2e-real`,
+    `MODO_E2E=real ./e2e/correr.sh pruebas/modo_real.spec.ts`), accesibilidad de 9 pantallas nuevas y 11 capturas.
+  - **E · APK 0.4.0** (`476c638`): elige el modo según el servidor; mismos permisos que el de P20.
+  - **F · Cierre**: revisión de privacidad sin hallazgos; `ARQUITECTURA.md` actualizado.
+- **Prueba en el celular (28/11)**: filas 22 a 28 de `docs/INSTALAR_APK.md` funcionaron (registro de la persona y del
+  cuidador, sesión guardada, código compartido por WhatsApp, entrar con el código, aviso, autorización por Cochi y
+  cambio de PIN).
+- **Decisiones del usuario (28/11)**:
+  - P21 cuentas y modo real; P22 avisos push, correo real y baja por fallecimiento.
+  - Un usuario por persona; registro por la persona o por un cuidador; PIN de 8 dígitos, que se pide solo al cerrar
+    sesión; la persona entra con su teléfono; el principal cambia el PIN olvidado.
+  - La IA no se bloquea en modo real mientras solo haya datos ficticios; el lanzamiento usará otra cuenta de Claude
+    con contrato de cero retención.
+  - Aviso de privacidad: borrador de Claude, provisional en la app, con copia en `entregas/`.
+  - Textos aprobados en dos tandas (los de la app y cuatro ajustes de claridad).
+- **Errores que se corrigieron**:
+  - **Revisión de seguridad (paso B)**: la activación de la demo seguía abierta en modo real y permitía adivinar
+    códigos sin límite (alta); el cuidador seguía agregando familiares después de que la persona le dijera que no
+    (media); la lista en memoria de intentos sin cuenta no tenía tope (baja). Corregidos con prueba.
+  - **Permisos de más en el APK**: `expo-secure-store` traía los de huella y rostro; se bloquearon y se recompiló.
+  - **Coordinación y el aviso**: el aviso es para la persona y los familiares; Coordinación es personal del piloto.
+- **Decisiones pendientes** (`docs/DECISIONES_PENDIENTES.md`):
+  - §J: revisión legal del aviso (#46), consentimiento electrónico (#47), cambio de PIN por el principal (#48),
+    HTTP en la red local (#49), teléfono sin verificar (#50), bloqueo como molestia (#51), mismo PIN en muchas
+    cuentas (#52).
+  - §K, de la prueba del 28/11, para la siguiente fase: alertas que tardan (#53); un aviso a Violeta que no apareció
+    en su panel (#54, revisar antes de corregir); botones «Llamar» y «Pedir que me llame» en Mi familia (#55);
+    actualizar deslizando en todas las vistas (#56); teléfonos sin el +52 y cualquier celular (#57, choca con la
+    regla 10); frases o técnicas de acompañamiento después del aviso de crisis (#58, con especialistas).
+- **Pruebas**:
+  - `pytest`: 868 pasan (1 saltada, 7 xfail), 30 nuevas. Evaluación de crisis 33/33.
+  - `jest`: 325 pasan, 11 nuevas. `tsc` y `expo-doctor` (20/20) sin errores.
+  - Pruebas en pantalla: modo real 4/4 y demo 20/20 (escenarios, accesibilidad, P20 y administración).
+  - `check_lenguaje`: 0 errores. `verificar_diccionario`: 0 diferencias.
+- **Uso de IA**: Claude Code con `prompts/P21_cuentas_y_modo_real.md`, `/revisar-lenguaje`, `/verificar-privacidad` y
+  `/cerrar-fase`. La revisión de seguridad se hizo a mano porque `/security-review` necesita una rama con remoto. El
+  usuario definió el modelo de usuarios y el registro, el PIN, que la IA no se bloquee, aprobó los textos y probó el
+  APK. Claude escribió los documentos, el borrador del aviso, la API, la app, las pruebas y el APK, y encontró y
+  corrigió los errores de arriba.

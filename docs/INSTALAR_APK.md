@@ -168,8 +168,8 @@ Y en WSL: `docker compose stop voz` (y `docker compose stop api` si ya no la usa
 ## Qué probar
 
 Lista para revisar el APK después de instalarlo o de compilar uno nuevo. La última columna es la prueba del equipo
-del 26/11 (filas 1 a 10), del 28/11 con el APK 0.2.0 (filas 11 a 16), del 28/11 con el APK 0.3.0 (filas 17 a 21) y la
-del APK 0.4.0 en modo real (filas 22 a 28), en un teléfono con Android 16 y la computadora del equipo por Wi-Fi.
+del 26/11 (filas 1 a 10), del 28/11 con el APK 0.2.0 (filas 11 a 16), del 28/11 con el APK 0.3.0 (filas 17 a 21) y del
+28/11 con el APK 0.4.0 en modo real (filas 22 a 28), en un teléfono con Android 16 y la computadora del equipo por Wi-Fi.
 
 | # | Qué hacer | Qué debe pasar | Resultado |
 |---|-----------|----------------|-------|
@@ -194,13 +194,17 @@ del APK 0.4.0 en modo real (filas 22 a 28), en un teléfono con Android 16 y la 
 | 19 | P20 · Lucía → Contactos → «Agregar contacto», teléfono «5500000403» | Solo acepta números, hasta 10; si faltan dice cuántos; el contacto se agrega (#42) | Funcionó (28/11) |
 | 20 | P20 · Carmen → «Así me gusta platicar» → «Agregar algo» → «Cómo le llamo»; y Lucía → Panel → «Cómo le gusta platicar a Carmen» → «Proponer algo» | Cochi la saluda con el nombre nuevo en la siguiente plática; lo que propone Lucía le aparece a Carmen para decir «Sí» o «No» (#44) | Funcionó (28/11) |
 | 21 | P20 · Repetir la fila 12 (un medicamento a 2 o 3 minutos de la hora real) y anotar cuánto tarda el aviso | Suena; si llega tarde, anotar cuántos minutos para decidir en P21 (#45) | Funcionó (28/11): sonó a la hora exacta, sin retraso |
-| 22 | P21 · Con la API en modo real (paso 2b): abrir la app → «Soy la persona mayor» → nombre, teléfono (p. ej. 5500000012) y PIN de 8 dígitos dos veces → aviso → «Acepto el aviso y crear mi cuenta» | Sin usuarios de prueba ni Panel; sigue la configuración con Cochi | Pendiente |
-| 23 | P21 · Cerrar la app por completo y abrirla de nuevo; luego Ajustes → «Cerrar sesión» → «Sí, cerrar sesión» | Al reabrir entra directo, sin pedir el PIN; después de cerrar sesión vuelve «¿Quién va a registrarse?» | Pendiente |
-| 24 | P21 · «Soy familiar o cuidador»: sus datos (correo `…@ejemplo.com`), los de otra persona mayor con su PIN, el aviso | Ve «Esperando que {nombre} confirme», nada de sus señales | Pendiente |
-| 25 | P21 · En «Esperando…» → «Agregar a otro familiar» → «Compartir el código» | Se abre WhatsApp o mensajes con el código; vence en 72 h | Pendiente |
-| 26 | P21 · Cerrar sesión → «Tengo un código de invitación» → el código (en minúsculas también sirve) y una contraseña | Entra; ve «Ya está en la lista de…», sin datos | Pendiente |
-| 27 | P21 · Cerrar sesión → «Ya tengo cuenta» → la persona del paso 24 con su teléfono y PIN | Primero el aviso; luego la configuración; en la plática Cochi dice «{cuidador} le ayudó a registrarse… ¿Quiere que vea cómo ha estado?»; con «Sí», el cuidador ve el Panel | Pendiente |
-| 28 | P21 · Como el cuidador (ya principal): Cuenta → «Cambiar el PIN de {nombre}»; luego la persona platica | Con el PIN nuevo entra; Cochi le dice «Le cuento que {cuidador} cambió su PIN el…» una sola vez | Pendiente |
+| 22 | P21 · Con la API en modo real (paso 2b): abrir la app → «Soy la persona mayor» → nombre, teléfono (p. ej. 5500000012) y PIN de 8 dígitos dos veces → aviso → «Acepto el aviso y crear mi cuenta» | Sin usuarios de prueba ni Panel; sigue la configuración con Cochi | Funcionó (28/11) |
+| 23 | P21 · Cerrar la app por completo y abrirla de nuevo; luego Ajustes → «Cerrar sesión» → «Sí, cerrar sesión» | Al reabrir entra directo, sin pedir el PIN; después de cerrar sesión vuelve «¿Quién va a registrarse?» | Funcionó (28/11) |
+| 24 | P21 · «Soy familiar o cuidador»: sus datos (correo `…@ejemplo.com`), los de otra persona mayor con su PIN, el aviso | Ve «Esperando que {nombre} confirme», nada de sus señales | Funcionó (28/11) |
+| 25 | P21 · En «Esperando…» → «Agregar a otro familiar» → «Compartir el código» | Se abre WhatsApp o mensajes con el código; vence en 72 h | Funcionó (28/11) |
+| 26 | P21 · Cerrar sesión → «Tengo un código de invitación» → el código (en minúsculas también sirve) y una contraseña | Entra; ve «Ya está en la lista de…», sin datos | Funcionó (28/11) |
+| 27 | P21 · Cerrar sesión → «Ya tengo cuenta» → la persona del paso 24 con su teléfono y PIN | Primero el aviso; luego la configuración; en la plática Cochi dice «{cuidador} le ayudó a registrarse… ¿Quiere que vea cómo ha estado?»; con «Sí», el cuidador ve el Panel | Funcionó (28/11) |
+| 28 | P21 · Como el cuidador (ya principal): Cuenta → «Cambiar el PIN de {nombre}»; luego la persona platica | Con el PIN nuevo entra; Cochi le dice «Le cuento que {cuidador} cambió su PIN el…» una sola vez | Funcionó (28/11) |
+
+**Prueba del 28/11 en modo real (APK 0.4.0).** Todo funcionó. Dos observaciones quedan para la siguiente fase
+(`docs/DECISIONES_PENDIENTES.md` §K): las alertas tardaron un poco más en verse (#53) y un aviso pedido en la plática
+(«avísale a Violeta…») no apareció en el panel de Violeta (#54).
 
 El aviso del medicamento usa la hora **real** del teléfono, no la hora de demo del Panel: es el teléfono el que avisa.
 

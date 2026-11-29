@@ -144,8 +144,8 @@ sequenceDiagram
 | Clasificador de señales | **Simulado** | Experimental y determinista (palabras clave con reglas de contexto), con etiqueta, confianza y versión | `domain/clasificador.py` (`ClasificadorPalabrasClave`) |
 | Conversación de Cochi | **Simulado** | Guion fijo aprobado (`conversacion_guion.json`), con filtro de salida | `conversation/guion.py` (`GuionDemo`) |
 | Plática por voz (P15) | **Implementado** | «Toque y hable» graba en memoria y termina al tocar o tras ⚙ 4.5 s de silencio; Whisper transcribe en nuestro servicio de voz y el texto entra al mismo turno. Cochi responde con Kokoro («dora» o «alex», a elegir en Ajustes). Si el servicio está apagado, la persona escribe o toca frases y Cochi usa la voz del aparato | `voz/`, `routers/sesiones.py` (`turno-voz`), `routers/voz.py`, `app/src/voz/`; `e2e/pruebas/voz.spec.ts`, `api/tests/eval/eval_voz.py` (33/33) |
-| Autenticación | **Simulado** | Se elige un usuario de prueba; la API recibe `X-Demo-User` | `routers/dependencias.py`, pantalla de entrada |
-| Reloj | **Simulado** | Empieza el lunes 23/11/2026 a las 9:00 y solo avanza desde el Panel | `domain/clock.py`, Panel de demo |
+| Autenticación | **Simulado** en la demo · **Implementado** en modo real (P21) | Demo: se elige un usuario de prueba (`X-Demo-User`). Modo real: un usuario por persona, PIN de 8 dígitos o correo y contraseña (solo hashes), sesión con token guardado cifrado en el teléfono, bloqueo escalonado, aviso de privacidad (borrador) | `routers/dependencias.py`, `servicios/cuentas.py`, `routers/cuentas.py`, `app/src/screens/cuentas/`, `tests/test_p21_cuentas.py` |
+| Reloj | **Simulado** en la demo · **real** en modo real (P21) | Demo: empieza el lunes 23/11/2026 a las 9:00 y solo avanza desde el Panel. Modo real: la hora real y la revisión de plazos cada minuto | `domain/clock.py`, `main.py` (`tarea_del_modo_real`) |
 | Correo de activación | **Simulado** | El enlace de un solo uso aparece en el Panel; no se envía ningún correo | `servicios/contactos.py` (`BUZON`) |
 | Avisos al familiar | **Simulado** | Aparecen en su app al consultar; no hay notificaciones push | `AlertasFamiliar.tsx` |
 | Llamadas (SOS, Llamar, Línea de la Vida) | **Simulado** | Abren el marcador del teléfono; la app no hace la llamada ni sabe qué pasa en ella | `BotonSOS.tsx`, `BotonCrisis.tsx` |
@@ -154,7 +154,7 @@ sequenceDiagram
 | «Generar propuesta de ficha» | **Futuro** | Botón deshabilitado hasta resolver el hallazgo 4 | Panel de demo |
 | Despliegue en la nube, PostgreSQL, cifrado en reposo | **Futuro** | Propuesta en `docs/06` §C.2 | — |
 | Notificaciones push | **Futuro** | Fuera del alcance del prototipo | `docs/07` (fuera de alcance) |
-| Autenticación y correo reales | **Futuro** | En el prototipo son simulados (ver arriba); no hay diseño detallado todavía | — |
+| Correo real y avisos push | **Futuro** (P22) | En modo real el código de invitación se comparte a mano (WhatsApp, mensajes) | `docs/07` (P22) |
 | App instalable en Android, red local (P17) | **Implementado** | APK de la demo (arm64) contra la computadora del equipo por Wi-Fi; dirección del servidor configurable sin recompilar. Probado en Android 16 el 26/11 | `tools/compilar_apk.sh`, `app/app.config.ts`, `screens/entrada/Servidor.tsx`, `docs/INSTALAR_APK.md` |
 | App en las tiendas, firmada para producción | **Futuro** | Hoy el APK es de prueba y se instala a mano | `docs/06` §C.2 (producción propuesta) |
 | Ubicación, SIPC-AM, DSS | **Futuro** | Fuera del alcance (`docs/07`) | — |

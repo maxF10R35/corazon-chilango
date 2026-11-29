@@ -103,6 +103,17 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | 51 | **Bloqueo por intentos como molestia**: quien sepa el teléfono de la persona puede bloquear su entrada (5 min, 10 min, 1 h); y 10 códigos equivocados bloquean todas las invitaciones unos minutos | Revisión de seguridad de P21. Sus sesiones abiertas siguen. Con el despliegue: límite por dirección de red además de por cuenta |
 | 52 | **Probar un mismo PIN en muchas cuentas**: el bloqueo es por cuenta | Revisión de seguridad de P21. Con el despliegue: límite por dirección de red y avisos de intentos raros |
 
+### K. Notas de la prueba en el celular del 28/11 (APK 0.4.0, modo real; para la siguiente fase)
+
+| # | Qué se pidió u observó | Qué hay que cuidar |
+|---|------------------------|--------------------|
+| 53 | Las alertas tardan un poco más en verse | En modo real los plazos se revisan cada minuto y la app consulta cada 30 s; también puede ser la red. Medir; los avisos push son de P22 |
+| 54 | En la plática se pidió avisar a Violeta para que llamara a su papá, y en el panel de Violeta nunca apareció | Revisar con la bitácora: si Violeta ya estaba autorizada (un contacto sin autorizar no recibe alertas), si el nombre coincidió (caso A/B/C de `docs/09` §1) y si se creó la R1. Prueba que lo reproduzca antes de corregir |
+| 55 | En «Mi familia» de la persona mayor, en cada familiar: un botón para llamarle y otro para pedirle que llame | «Llamar» abre el marcador (como SOS, la app no llama sola); «Pedir que me llame» es una R1 por petición suya (regla 5c); solo con familiares autorizados |
+| 56 | Actualizar deslizando hacia abajo en todas las vistas, como un feed, para ver alertas y datos al momento | Sin cambiar qué ve cada rol; con el refresco cada 30 s que ya existe |
+| 57 | Teléfonos: quitar el «+52» y aceptar cualquier celular de 10 dígitos, por ahora | Choca con la regla 10 (solo datos ficticios): decidir con el equipo si se relaja y cómo se protege (#46, #49). Afecta el registro, los contactos y lo que ve Coordinación |
+| 58 | Después del aviso de crisis, Cochi solo repite esa respuesta: que siga con frases de la plática sensible o con una sección de crisis de unas 10 frases o técnicas para acompañar y calmar (después del aviso y de la Línea de la Vida) | Investigar técnicas reconocidas (primeros auxilios psicológicos, respiración, anclaje) y citarlas; sin preguntar por métodos ni pedir que maneje objetos (regla 5b); validar con especialistas (#1, #2) |
+
 ## 2. Ya resueltas
 
 | Decisión | Origen | Cómo se resolvió | Dónde |
