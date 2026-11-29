@@ -7,10 +7,10 @@ import { CampoTexto } from './CampoTexto';
 
 const t = copy.configuracion;
 const VACIO: ContactoNuevo = { nombre_pila: '', parentesco: '', telefono: '', correo: '' };
-// Las mismas reglas que la API (datos ficticios, CLAUDE.md regla 10): así se avisa antes de enviar (#38). Desde P20
-// (#42) el teléfono se escribe con 10 dígitos, sin espacios, y la app agrega el +52 al guardar.
+// Las mismas reglas que la API: así se avisa antes de enviar (#38). El teléfono se escribe con 10 dígitos, sin espacios
+// (P20, #42); desde P22 (#57) se guarda así, sin +52, y se acepta cualquier celular (CLAUDE.md regla 10).
 const DIGITOS = 10;
-const TELEFONO_FICTICIO = /^550000\d{4}$/;
+const TELEFONO = /^[1-9]\d{9}$/;
 const CORREO_FICTICIO = /^[^\s@]+@ejemplo\.com$/i;
 
 type Campo = 'nombre_pila' | 'parentesco' | 'telefono' | 'correo';
@@ -37,12 +37,12 @@ export function errorDeTelefono(digitos: string): string | undefined {
   const faltan = DIGITOS - digitos.length;
   if (faltan === 1) return e.telefonoFalta;
   if (faltan > 1) return formatear(e.telefonoFaltan, { n: faltan });
-  return TELEFONO_FICTICIO.test(digitos) ? undefined : e.telefono;
+  return TELEFONO.test(digitos) ? undefined : e.telefono;
 }
 
-/** «5500000441» → «+52 55 0000 0441», el formato de la semilla y de la API. */
+/** P22 (#57): se guarda tal cual, 10 dígitos sin +52 (como la semilla y la API). */
 export function telefonoParaGuardar(digitos: string): string {
-  return `+52 ${digitos.slice(0, 2)} ${digitos.slice(2, 6)} ${digitos.slice(6)}`;
+  return digitos;
 }
 
 /**

@@ -14,6 +14,7 @@ import { SelectorPeriodo, type Semanas } from '../../components/SelectorPeriodo'
 import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
 import { copy, formatear } from '../../copy/es-MX';
+import { enlaceParaMarcar, telefonoVisible } from '../../copy/telefono';
 import { diaCorto } from '../../copy/fechas';
 import type { FamiliarAreaParams } from '../../navigation/tipos';
 import { usePersonaSeguida } from '../../state/personaSeguida';
@@ -24,7 +25,7 @@ import { GraficaAyudo, GraficaContinuidad, GraficaHabitual, GraficaSenales } fro
 
 const f = copy.familiar;
 const p = copy.panelFamiliar;
-export const REFRESCO_MS = 30_000;
+export const REFRESCO_MS = 15_000; // P22 (#53): antes 30 s
 
 type Datos = {
   tendencia: Tendencia;
@@ -118,7 +119,7 @@ export function PanelFamiliar() {
   };
 
   return (
-    <Pantalla cabecera={<Leyenda />}>
+    <Pantalla alActualizar={() => Promise.all([actualizar(), periodo.actualizar()])} cabecera={<Leyenda />}>
       {carga.estado === 'cargando' && <Cargando />}
       {carga.estado === 'error' && <ErrorCarga error={carga.error} reintentar={recargar} />}
       {carga.estado === 'ok' &&
@@ -145,10 +146,10 @@ export function PanelFamiliar() {
                   <BotonGrande
                     ligero
                     texto={formatear(f.llamar, { nombre: persona.nombre_pila })}
-                    etiqueta={formatear(f.llamarEtiqueta, { nombre: persona.nombre_pila, telefono: persona.telefono })}
+                    etiqueta={formatear(f.llamarEtiqueta, { nombre: persona.nombre_pila, telefono: telefonoVisible(persona.telefono) })}
                     variante="accion"
                     icono="phone"
-                    onPress={() => void Linking.openURL(`tel:${persona.telefono?.replace(/[^\d+]/g, '')}`)}
+                    onPress={() => void Linking.openURL(enlaceParaMarcar(persona.telefono ?? ''))}
                   />
                 )}
               </Tarjeta>

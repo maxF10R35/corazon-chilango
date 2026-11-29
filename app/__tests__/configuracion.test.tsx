@@ -91,7 +91,7 @@ test('primer uso de Doña Chelo: Cochi lee cada paso, guarda cada respuesta y te
     {
       metodo: 'POST',
       ruta: '/personas/P-0044/contactos',
-      cuerpo: { nombre_pila: 'Paty', parentesco: 'hija', telefono: '+52 55 0000 0441', correo: 'paty@ejemplo.com' },
+      cuerpo: { nombre_pila: 'Paty', parentesco: 'hija', telefono: '5500000441', correo: 'paty@ejemplo.com' },
     },
   ]);
 

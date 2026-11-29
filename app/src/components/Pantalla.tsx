@@ -1,20 +1,55 @@
-import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { useCallback, useState, type ReactNode } from 'react';
+import { RefreshControl, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
+import { copy } from '../copy/es-MX';
 import { useTema } from '../theme/TemaContext';
 
 /** Contenido desplazable con el fondo, los márgenes y la separación del tema. `cabecera` queda fija arriba (p. ej.
  * la leyenda, visible sin desplazar) y `pie` fijo abajo. P20 (#43): al escribir, se desplaza solo para que la caja
- * enfocada quede arriba del teclado (docs/04 §6). */
-export function Pantalla({ children, pie, cabecera }: { children: ReactNode; pie?: ReactNode; cabecera?: ReactNode }) {
+ * enfocada quede arriba del teclado (docs/04 §6). P22 (#56): con `alActualizar`, deslizar hacia abajo vuelve a pedir
+ * los datos de la vista al momento. */
+export function Pantalla({
+  children,
+  pie,
+  cabecera,
+  alActualizar,
+}: {
+  children: ReactNode;
+  pie?: ReactNode;
+  cabecera?: ReactNode;
+  alActualizar?: () => unknown;
+}) {
   const tema = useTema();
+  const [actualizando, setActualizando] = useState(false);
+  const actualizar = useCallback(async () => {
+    if (!alActualizar) return;
+    setActualizando(true);
+    try {
+      await alActualizar();
+    } finally {
+      setActualizando(false);
+    }
+  }, [alActualizar]);
   const contenido = (
     <KeyboardAwareScrollView
       style={{ flex: 1, backgroundColor: tema.colores.fondo }}
       contentContainerStyle={{ padding: tema.espacios.l, gap: tema.espacios.l, paddingBottom: tema.espacios.xl }}
       keyboardShouldPersistTaps="handled"
       bottomOffset={tema.espacios.xl}
+      testID="pantalla"
+      refreshControl={
+        alActualizar ? (
+          <RefreshControl
+            refreshing={actualizando}
+            onRefresh={() => void actualizar()}
+            colors={[tema.colores.primario]}
+            tintColor={tema.colores.primario}
+            title={copy.comun.actualizando}
+            accessibilityLabel={copy.comun.actualizar}
+          />
+        ) : undefined
+      }
     >
       {children}
     </KeyboardAwareScrollView>

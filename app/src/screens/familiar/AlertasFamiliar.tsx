@@ -34,7 +34,7 @@ export function AlertasFamiliar() {
   );
 
   return (
-    <Pantalla>
+    <Pantalla alActualizar={actualizar}>
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {copy.alertas.titulo}
       </Texto>

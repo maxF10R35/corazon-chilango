@@ -207,6 +207,17 @@ describe('Cuidador, código de invitación y PIN', () => {
     expect(api.conDemoUser).toEqual([]);
   });
 
+  test('P22 (#54): cuando la persona lo autoriza, el cuidador pasa de «Esperando…» a su Panel al deslizar', async () => {
+    const { datos } = crearApiFamiliarFalsa({ personas: [{ ...CARMEN_DE_LUCIA, estado_vinculo: 'aceptado', orden: null, principal: false, esperando: true }] });
+    const api = crearApiReal();
+    guardado.set(CLAVE_TOKEN, api.abrirSesion(LUCIA_REAL));
+    await abrirApp();
+    expect(await screen.findByText(formatear(t.esperando.titulo, { nombre: 'Carmen' }))).toBeOnTheScreen();
+    datos.personas = [{ ...CARMEN_DE_LUCIA }]; // Carmen la autorizó con Cochi
+    await screen.getByTestId('pantalla').props.refreshControl.props.onRefresh();
+    expect(await screen.findByLabelText(copy.navegacion.panelFamiliar)).toBeOnTheScreen();
+  });
+
   test('el familiar invitado escribe su código como sea y entra', async () => {
     crearApiFamiliarFalsa({ personas: [{ ...CARMEN_DE_LUCIA, estado_vinculo: 'aceptado', orden: null, principal: false }] });
     const api = crearApiReal({ invitacion: { codigo: 'K7M4-Q2XP', usuario: { id: 'F-FER', rol: 'familiar', etiqueta: 'Fer' } } });

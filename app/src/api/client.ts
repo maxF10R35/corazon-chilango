@@ -343,6 +343,9 @@ export const api = {
       `${persona(id)}/vinculos/${encodeURIComponent(familiarId)}`,
       { decision },
     ),
+  /** P22 (#55): «Pedir a {nombre} que me llame» (la misma R1 que pedirlo en la plática). */
+  pedirLlamada: (id: string, familiarId: string) =>
+    pedir<{ alerta_id: number | null; familiar: string; avisado: boolean }>('POST', `${persona(id)}/pedir-llamada`, { familiar_id: familiarId }),
   pedirContacto: (id: string, nombre: string) =>
     pedir<{ alerta_id: number; principal: string }>('POST', `${persona(id)}/solicitudes-contacto`, { nombre }),
   pausar: (id: string, dias: number | null) =>

@@ -106,6 +106,8 @@ export type VinculoPersona = {
   estado: 'invitado' | 'aceptado' | 'solicitud_pendiente' | 'autorizado' | 'revocado';
   orden: number | null;
   alta_por: string;
+  /** P22: solo para la persona y solo de sus familiares autorizados (para llamarles). */
+  telefono?: string | null;
 };
 
 export type CampoFormulario = 'nombre_preferido' | 'trato' | 'temas_que_alegran';

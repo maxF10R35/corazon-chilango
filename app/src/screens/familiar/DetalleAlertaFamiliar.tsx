@@ -13,6 +13,7 @@ import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
 import { esInminente, historialDe, motivoDe, nivelDe, responsableDe, seAvisoDe, tiempoDe } from '../../copy/alertas';
 import { copy, formatear } from '../../copy/es-MX';
+import { enlaceParaMarcar, telefonoVisible } from '../../copy/telefono';
 import type { FamiliarAreaParams } from '../../navigation/tipos';
 import { usePersonaSeguida } from '../../state/personaSeguida';
 import { useSesion } from '../../state/sesion';
@@ -83,7 +84,7 @@ export function DetalleAlertaFamiliar({ route, navigation }: NativeStackScreenPr
   const telefono = d.telefono ?? persona.telefono;
 
   return (
-    <Pantalla>
+    <Pantalla alActualizar={actualizar}>
       {d.regla === 'R4' && d.abierta && (
         <Tarjeta acento="accionBorde" style={{ backgroundColor: tema.colores.accionSuave }}>
           <Texto tamano="titulo" peso="extra" accessibilityRole="header">
@@ -94,10 +95,10 @@ export function DetalleAlertaFamiliar({ route, navigation }: NativeStackScreenPr
           {telefono && (
             <BotonGrande
               texto={formatear(f.llamar, { nombre: d.persona_nombre_pila })}
-              etiqueta={formatear(f.llamarEtiqueta, { nombre: d.persona_nombre_pila, telefono })}
+              etiqueta={formatear(f.llamarEtiqueta, { nombre: d.persona_nombre_pila, telefono: telefonoVisible(telefono) })}
               variante="accion"
               icono="phone"
-              onPress={() => void Linking.openURL(`tel:${telefono.replace(/[^\d+]/g, '')}`)}
+              onPress={() => void Linking.openURL(enlaceParaMarcar(telefono))}
             />
           )}
         </Tarjeta>

@@ -10,7 +10,7 @@ const c = copy.contactos;
 const t = copy.fichaFamiliar;
 const f = copy.configuracion;
 const SALVADOR: UsuarioDemo = { id: 'F-SALVADOR', rol: 'familiar', etiqueta: 'Salvador' };
-const FRANK: PersonaDeFamiliar = { ...CARMEN_DE_LUCIA, persona_id: 'P-0031', alias: 'Don Frank', nombre_pila: 'Francisco', parentesco: 'hijo', telefono: '+52 55 0000 0031' };
+const FRANK: PersonaDeFamiliar = { ...CARMEN_DE_LUCIA, persona_id: 'P-0031', alias: 'Don Frank', nombre_pila: 'Francisco', parentesco: 'hijo', telefono: '5500000031' };
 const vinculo = (familiar_id: string, nombre_pila: string, parentesco: string, estado: VinculoPersona['estado'], orden: number | null): VinculoPersona => ({
   familiar_id,
   nombre_pila,
@@ -68,7 +68,7 @@ describe('Contactos (D10)', () => {
     expect(llamadas.find(l => l.metodo === 'POST')?.cuerpo).toEqual({
       nombre_pila: 'Fer',
       parentesco: 'nieta',
-      telefono: '+52 55 0000 0403',
+      telefono: '5500000403',
       correo: 'fer@ejemplo.com',
       apodos: ['Fer', 'Ferchis'],
     });

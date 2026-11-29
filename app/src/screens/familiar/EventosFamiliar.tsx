@@ -141,7 +141,7 @@ export function EventosFamiliar() {
   const { persona } = usePersonaSeguida();
   const [semanas, setSemanas] = useState<Semanas>(2);
   const [filtro, setFiltro] = useState<Filtro>('todo');
-  const { carga, recargar } = useCarga(() => api.eventos(persona.persona_id, semanas === 2 ? 14 : 28), [persona.persona_id, semanas]);
+  const { carga, recargar, actualizar } = useCarga(() => api.eventos(persona.persona_id, semanas === 2 ? 14 : 28), [persona.persona_id, semanas]);
 
   const filtros: Filtro[] = ['todo', 'platica', 'alerta', 'permiso'];
   if (carga.estado === 'ok' && carga.datos.con_medicamentos) filtros.push('medicamento');
@@ -158,7 +158,7 @@ export function EventosFamiliar() {
   }
 
   return (
-    <Pantalla cabecera={<Leyenda />}>
+    <Pantalla alActualizar={actualizar} cabecera={<Leyenda />}>
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {formatear(e.titulo, { nombre: persona.nombre_pila })}
       </Texto>

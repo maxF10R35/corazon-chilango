@@ -31,6 +31,9 @@ export const copy = {
     si: 'Sí',
     no: 'No',
     volver: 'Volver',
+    /** P22 (#56): deslizar hacia abajo. Propuestos para /revisar-lenguaje. */
+    actualizar: 'Deslice hacia abajo para actualizar',
+    actualizando: 'Actualizando…',
   },
 
   /** docs/04 §1 y §4. El SOS abre el marcador; la app no llama ni monitorea. */
@@ -220,7 +223,7 @@ export const copy = {
     pasoEntrar: 'Paso 2 de 2: Entrar',
     tituloEntrar: 'Iniciar sesión en {app}',
     telefono: 'Número de teléfono',
-    telefonoEjemplo: '+52 55 0000 0000',
+    telefonoEjemplo: '55 0000 0000', // P22: sin +52
     telefonoNota: 'Solo de muestra: en esta demostración no se escribe ni se envía ningún número.',
     telefonoLector: '{telefono}: {ejemplo}. {nota}',
     simulado: 'Acceso simulado con datos ficticios',
@@ -357,6 +360,18 @@ export const copy = {
     agregadoCodigo:
       'Listo, {nombre} quedó en su lista. Compártale el código de abajo para que entre. Cuando lo haga, le preguntaré si quiere que vea cómo ha estado.',
     pedir: 'Pedir a {principal} que agregue a alguien',
+    /** P22 (#55): llamar o pedir que le llamen. Propuestos para /revisar-lenguaje. */
+    llamar: 'Llamar a {nombre}',
+    llamarEtiqueta: 'Llamar a {nombre} al {telefono}',
+    pedirLlamada: 'Pedir a {nombre} que me llame',
+    confirmarLlamada: {
+      titulo: '¿Le pido a {nombre} que le llame?',
+      mensaje: 'Le aviso solo eso, no lo que platicamos.',
+      confirmar: 'Sí, pedirlo',
+      cancelar: 'No',
+    },
+    llamadaPedida: 'Listo, le avisé a {nombre} que le llame.',
+    llamadaSinPermiso: 'Para pedirle a {nombre} que le llame, active «Compartir con mi familia» en sus permisos.',
     pedirNombre: 'Nombre o apodo de la persona',
     pedirAyuda: 'Escriba solo el nombre o el apodo, por ejemplo: Fer.',
     pedirBoton: 'Pedírselo a {principal}',
@@ -1008,13 +1023,13 @@ export const copy = {
     familiarCorreo: 'Correo',
     familiarCorreoEjemplo: 'nombre@ejemplo.com',
     familiarAyuda: // P20 (#42): el teléfono va sin +52 ni espacios. Aprobado en /revisar-lenguaje (28/11)
-      'En la demostración use un teléfono como 5500000441 y un correo que termine en @ejemplo.com.',
+      'Escriba el celular con sus 10 dígitos. En esta etapa, el correo debe terminar en @ejemplo.com.', // P22 (#57)
     /** #38 (P17): qué le falta a cada dato del familiar. Aprobados el 26/11. */
     familiarErrores: {
       nombre_pila: 'Escriba el nombre.',
       parentesco: 'Escriba el parentesco, por ejemplo: hija.',
       // P20 (#42): solo dígitos; la app agrega el +52. Aprobados en /revisar-lenguaje (28/11).
-      telefono: 'En la demostración el teléfono empieza con 55 0000, por ejemplo 5500000441.',
+      telefono: 'Revise el número: un celular de 10 dígitos no empieza con 0.', // P22 (#57). Propuesto para /revisar-lenguaje
       telefonoVacio: 'Escriba el teléfono: 10 dígitos, sin espacios.',
       telefonoFalta: 'Falta 1 dígito: el teléfono lleva 10.',
       telefonoFaltan: 'Faltan {n} dígitos: el teléfono lleva 10.',
@@ -1165,7 +1180,7 @@ export const copy = {
     errores: {
       pin_formato: 'El PIN lleva 8 números.',
       pin_facil: 'Ese PIN es fácil de adivinar. Elija otro.',
-      telefono: 'Escriba los 10 dígitos de un teléfono de prueba: 55 0000 y cuatro más.',
+      telefono: 'Escriba los 10 dígitos del celular, sin espacios.', // P22 (#57). Propuesto para /revisar-lenguaje
       correo: 'En esta etapa, el correo debe terminar en @ejemplo.com.',
       contrasena_corta: 'La contraseña lleva al menos 8 caracteres.',
       nombre: 'Escriba solo el nombre, con letras.',

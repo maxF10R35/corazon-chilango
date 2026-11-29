@@ -49,7 +49,7 @@ beforeEach(() => {
           orden: 1,
           principal: true,
           aviso: null,
-          telefono: '+52 55 0000 0012',
+          telefono: '5500000012',
         },
       ],
     },

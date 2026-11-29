@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { api } from '../api/client';
@@ -21,6 +21,7 @@ import { SeleccionPersona } from '../screens/familiar/SeleccionPersona';
 import { PersonaSeguidaContext } from '../state/personaSeguida';
 import { useCarga } from '../state/useCarga';
 import { useTema } from '../theme/TemaContext';
+import { REFRESCO_MS } from '../screens/familiar/PanelFamiliar';
 import { PestanasFamiliar } from './Pestanas';
 import type { FamiliarAreaParams } from './tipos';
 
@@ -42,14 +43,22 @@ function ConEncabezado({ children }: { children: ReactNode }) {
  */
 export function AreaFamiliar() {
   const tema = useTema();
-  const { carga, recargar } = useCarga(api.familiarPersonas);
+  const { carga, recargar, actualizar } = useCarga(api.familiarPersonas);
   const [elegida, setElegida] = useState<string | null>(null);
+  // P22 (#54): su acceso puede cambiar mientras tiene la app abierta (la persona lo autoriza, revoca o vence).
+  useEffect(() => {
+    const intervalo = setInterval(() => void actualizar(), REFRESCO_MS);
+    return () => clearInterval(intervalo);
+  }, [actualizar]);
 
   const personas = carga.estado === 'ok' ? carga.datos : [];
   const persona = personas.find(p => p.persona_id === elegida) ?? (personas.length === 1 ? personas[0] : null);
   const valor = useMemo(
-    () => (persona ? { persona, varias: personas.length > 1, cambiar: () => setElegida(null) } : null),
-    [persona, personas.length],
+    () =>
+      persona
+        ? { persona, varias: personas.length > 1, cambiar: () => setElegida(null), actualizarPersonas: actualizar }
+        : null,
+    [persona, personas.length, actualizar],
   );
 
   if (carga.estado !== 'ok') {

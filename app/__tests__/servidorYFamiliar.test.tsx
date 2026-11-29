@@ -88,7 +88,7 @@ test('el formulario del familiar dice debajo de cada campo qué falta y no enví
   await render(<FormularioFamiliar ocupado={false} onGuardar={guardar} onCancelar={jest.fn()} />);
   const u = userEvent.setup();
   await u.type(screen.getByLabelText(t.familiarNombre), 'Paty');
-  await u.type(screen.getByLabelText(t.familiarTelefono), '5512345678'); // un teléfono normal, no ficticio
+  await u.type(screen.getByLabelText(t.familiarTelefono), '0512345678'); // P22: un celular no empieza con 0
   await u.type(screen.getByLabelText(t.familiarCorreo), 'paty@gmail.com');
   await u.press(screen.getByLabelText(t.familiarGuardar));
   expect(screen.getByText(t.familiarErrores.parentesco)).toBeOnTheScreen();
@@ -104,10 +104,10 @@ test('el formulario del familiar dice debajo de cada campo qué falta y no enví
   await u.type(screen.getByLabelText(t.familiarCorreo), 'paty@ejemplo.com');
   await waitFor(() => expect(screen.queryByText(t.familiarErrores.telefono)).toBeNull()); // se quita al corregir
   await u.press(screen.getByLabelText(t.familiarGuardar));
-  expect(guardar).toHaveBeenCalledWith({ nombre_pila: 'Paty', parentesco: 'hija', telefono: '+52 55 0000 0441', correo: 'paty@ejemplo.com' });
+  expect(guardar).toHaveBeenCalledWith({ nombre_pila: 'Paty', parentesco: 'hija', telefono: '5500000441', correo: 'paty@ejemplo.com' });
 });
 
-test('P20: el teléfono acepta solo dígitos, dice cuántos faltan y se guarda con el +52', async () => {
+test('P20/P22: el teléfono acepta solo dígitos, dice cuántos faltan y se guarda sin +52', async () => {
   const guardar = jest.fn();
   await render(<FormularioFamiliar ocupado={false} onGuardar={guardar} onCancelar={jest.fn()} />);
   const u = userEvent.setup();
@@ -123,7 +123,7 @@ test('P20: el teléfono acepta solo dígitos, dice cuántos faltan y se guarda c
   await u.type(screen.getByLabelText(t.familiarTelefono), '19');
   expect(screen.getByLabelText(t.familiarTelefono)).toHaveDisplayValue('5500000441'); // no pasa de 10
   await u.press(screen.getByLabelText(t.familiarGuardar));
-  expect(guardar).toHaveBeenCalledWith({ nombre_pila: 'Paty', parentesco: 'hija', telefono: '+52 55 0000 0441', correo: 'paty@ejemplo.com' });
+  expect(guardar).toHaveBeenCalledWith({ nombre_pila: 'Paty', parentesco: 'hija', telefono: '5500000441', correo: 'paty@ejemplo.com' });
 });
 
 test('si la API rechaza un dato, el mensaje dice cuál', () => {

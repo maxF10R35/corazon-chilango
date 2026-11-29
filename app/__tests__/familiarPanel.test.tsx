@@ -136,8 +136,8 @@ describe('C · Panel del principal (P19, antes «Resumen»)', () => {
     const abrirUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     crearApiFamiliarFalsa();
     const u = await abrirPanel();
-    await u.press(screen.getByRole('button', { name: formatear(f.llamarEtiqueta, { nombre: 'Carmen', telefono: '+52 55 0000 0012' }) }));
-    expect(abrirUrl).toHaveBeenCalledWith('tel:+525500000012');
+    await u.press(screen.getByRole('button', { name: formatear(f.llamarEtiqueta, { nombre: 'Carmen', telefono: '55 0000 0012' }) }));
+    expect(abrirUrl).toHaveBeenCalledWith('tel:5500000012');
   });
 
   test('sin el permiso de medicamentos no hay tomas ni «Proponer»; sin 14 días, la comparación lo dice', async () => {

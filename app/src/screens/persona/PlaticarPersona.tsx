@@ -78,7 +78,7 @@ export function PlaticarPersona() {
   const conCrisis = enfocada && (sesion.huboCrisis || (carga.estado === 'ok' && carga.datos.r4Abierta));
 
   return (
-    <Pantalla pie={conCrisis ? <BotonCrisis /> : undefined}>
+    <Pantalla alActualizar={actualizar} pie={conCrisis ? <BotonCrisis /> : undefined}>
       {sesion.banner && <BannerAviso aviso={sesion.banner} onCerrar={() => sesion.mostrarBanner(null)} />}
       {carga.estado === 'cargando' && <Cargando />}
       {carga.estado === 'error' && <ErrorCarga error={carga.error} reintentar={recargar} />}

@@ -59,7 +59,7 @@ export function FichaFamiliar() {
   const visibles = carga.estado === 'ok' ? carga.datos.filter(r => r.estado !== 'rechazado') : [];
 
   return (
-    <Pantalla>
+    <Pantalla alActualizar={actualizar}>
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {formatear(t.titulo, { nombre })}
       </Texto>

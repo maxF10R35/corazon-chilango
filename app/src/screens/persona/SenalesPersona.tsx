@@ -46,7 +46,7 @@ export function SenalesPersona() {
   };
 
   return (
-    <Pantalla>
+    <Pantalla alActualizar={actualizar}>
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {t.titulo}
       </Texto>

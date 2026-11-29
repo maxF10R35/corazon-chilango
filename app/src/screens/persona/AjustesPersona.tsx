@@ -59,7 +59,7 @@ export function AjustesPersona() {
   };
 
   return (
-    <Pantalla>
+    <Pantalla alActualizar={actualizar}>
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {a.titulo}
       </Texto>

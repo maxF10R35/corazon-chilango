@@ -26,7 +26,7 @@ const t = copy.cuentas.esperando;
  */
 export function EsperandoFamiliar() {
   const tema = useTema();
-  const { persona, varias, cambiar } = usePersonaSeguida();
+  const { persona, varias, cambiar, actualizarPersonas } = usePersonaSeguida();
   const { usuario } = useSesion();
   const navegacion = useNavigation<NativeStackNavigationProp<FamiliarAreaParams>>();
   const { carga, recargar, actualizar } = useCarga(() => api.vinculos(persona.persona_id), [persona.persona_id]);
@@ -38,7 +38,7 @@ export function EsperandoFamiliar() {
   const otros = carga.estado === 'ok' ? carga.datos.filter(v => v.familiar_id !== usuario?.id && v.estado !== 'revocado') : [];
 
   return (
-    <Pantalla>
+    <Pantalla alActualizar={() => Promise.all([actualizar(), actualizarPersonas()])}>
       <Tarjeta acento="primario">
         <Icono nombre="timer-sand" tamano={tema.tamanos.titulo} color={tema.colores.primario} />
         <Texto tamano="subtitulo" peso="extra" accessibilityRole="header">

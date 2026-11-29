@@ -35,7 +35,7 @@ export function ContactosFamiliar() {
     .sort((x, y) => ORDEN_DE_ESTADO.indexOf(x.estado) - ORDEN_DE_ESTADO.indexOf(y.estado) || (x.orden ?? 99) - (y.orden ?? 99));
 
   return (
-    <Pantalla>
+    <Pantalla alActualizar={actualizar}>
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {formatear(c.titulo, { nombre })}
       </Texto>

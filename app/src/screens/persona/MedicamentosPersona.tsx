@@ -103,7 +103,7 @@ export function MedicamentosPersona() {
   const propuestos = medicamentos.filter(m => m.estado === 'propuesto');
 
   return (
-    <Pantalla>
+    <Pantalla alActualizar={actualizar}>
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {t.titulo}
       </Texto>

@@ -58,7 +58,7 @@ export function FichaPersona() {
   const pendientes = rasgos.filter(r => r.estado === 'propuesto' || r.estado === 'editado');
 
   return (
-    <Pantalla>
+    <Pantalla alActualizar={actualizar}>
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {t.titulo}
       </Texto>

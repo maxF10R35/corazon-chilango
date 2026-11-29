@@ -42,7 +42,7 @@ const base = (extra: Partial<VistaAlerta>): VistaAlerta => ({
   motivo_cierre: null,
   acciones_permitidas: ACCIONES,
   contacto_solicitado: null,
-  telefono: '+52 55 0000 0007',
+  telefono: '5500000007',
   intentos: 0,
   ...extra,
 });
@@ -134,7 +134,7 @@ beforeEach(() => {
     nivel: 4,
     inicio_responsable: '2026-11-23T09:00:00-06:00',
     segundos_restantes: 12 * 60,
-    telefono: '+52 55 0000 0031',
+    telefono: '5500000031',
     domicilio_emergencia: 'Calle Ficticia 123, Coyoacán',
     intentos: 1,
     acciones_permitidas: [...ACCIONES, 'llamo_911'],
@@ -186,7 +186,7 @@ test('la lista: R4 inminente arriba con su contador de minutos y los datos que C
   expect(screen.getByText(copy.alertas.motivos.R2)).toBeOnTheScreen();
   expect(screen.getByText(formatear(copy.alertas.venceEn, { tiempo: '4 h' }))).toBeOnTheScreen();
   expect(
-    screen.getByText(formatear(c.telefono, { telefono: '+52 55 0000 0007' })),
+    screen.getByText(formatear(c.telefono, { telefono: '55 0000 0007' })),
   ).toBeOnTheScreen();
   expect(
     screen.getByText(formatear(c.pendienteDesde, { fecha: '23 nov, 20:00' })),
@@ -249,10 +249,10 @@ test('detalle R2: llamar, historial y sin domicilio ni 911', async () => {
 
   await usuario.press(
     screen.getByLabelText(
-      formatear(copy.familiar.llamarEtiqueta, { nombre: 'Luis', telefono: '+52 55 0000 0007' }),
+      formatear(copy.familiar.llamarEtiqueta, { nombre: 'Luis', telefono: '55 0000 0007' }),
     ),
   );
-  expect(abrirUrl).toHaveBeenCalledWith('tel:+525500000007');
+  expect(abrirUrl).toHaveBeenCalledWith('tel:5500000007');
   abrirUrl.mockRestore();
 });
 

@@ -1,4 +1,5 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 
 import type { UsuarioDemo, VinculoPersona } from '../src/api/client';
 import { copy, formatear } from '../src/copy/es-MX';
@@ -17,8 +18,8 @@ const vinculo = (familiar_id: string, nombre_pila: string, parentesco: string, e
 function luis(activos: Parameters<typeof persona>[2] = ['compartir_familiar']) {
   const datos = persona('P-0007', 'Luis', activos);
   datos.vinculos = [
-    vinculo('F-ANA', 'Ana', 'hija', 'autorizado', 1),
-    vinculo('F-MARCO', 'Marco', 'vecino de confianza', 'autorizado', 2),
+    { ...vinculo('F-ANA', 'Ana', 'hija', 'autorizado', 1), telefono: '5512345678' },
+    { ...vinculo('F-MARCO', 'Marco', 'vecino de confianza', 'autorizado', 2), telefono: '5587654321' },
     vinculo('F-ROBERTO', 'Roberto', 'sobrino', 'solicitud_pendiente', null),
     vinculo('F-FER', 'Fer', 'nieta', 'aceptado', null),
     vinculo('F-PATY', 'Paty', 'nuera', 'invitado', null),
@@ -108,8 +109,48 @@ test('sin familiares (caso C): «Agregar a alguien de su familia» con el formul
     {
       metodo: 'POST',
       ruta: '/personas/P-0044/contactos',
-      cuerpo: { nombre_pila: 'Paty', parentesco: 'hija', telefono: '+52 55 0000 0441', correo: 'paty@ejemplo.com' },
+      cuerpo: { nombre_pila: 'Paty', parentesco: 'hija', telefono: '5500000441', correo: 'paty@ejemplo.com' },
     },
   ]);
   expect(await screen.findByText(formatear(t.agregado, { nombre: 'Paty' }))).toBeOnTheScreen();
+});
+
+
+describe('P22: llamar, pedir que me llame y actualizar deslizando', () => {
+  test('«Llamar a Ana» abre el marcador con sus 10 dígitos; los no autorizados no tienen botón', async () => {
+    crearApiFalsa(luis());
+    const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const u = await abrirMiFamilia(LUIS);
+    await u.press(screen.getByRole('button', { name: formatear(t.llamarEtiqueta, { nombre: 'Ana', telefono: '55 1234 5678' }) }));
+    expect(abrir).toHaveBeenCalledWith('tel:5512345678');
+    expect(screen.queryByLabelText(formatear(t.llamar, { nombre: 'Fer' }))).toBeNull();
+    expect(screen.queryByLabelText(formatear(t.pedirLlamada, { nombre: 'Paty' }))).toBeNull();
+  });
+
+  test('«Pedir a Ana que me llame» confirma y avisa a Ana', async () => {
+    const api = crearApiFalsa(luis());
+    const u = await abrirMiFamilia(LUIS);
+    await u.press(screen.getByLabelText(formatear(t.pedirLlamada, { nombre: 'Ana' })));
+    expect(screen.getByText(formatear(t.confirmarLlamada.titulo, { nombre: 'Ana' }))).toBeOnTheScreen();
+    await u.press(screen.getByLabelText(t.confirmarLlamada.confirmar));
+    expect(await screen.findByText(formatear(t.llamadaPedida, { nombre: 'Ana' }))).toBeOnTheScreen();
+    expect(api.cambios()).toContainEqual({ metodo: 'POST', ruta: '/personas/P-0007/pedir-llamada', cuerpo: { familiar_id: 'F-ANA' } });
+  });
+
+  test('sin el permiso de compartir, dice qué activar y no pide nada', async () => {
+    crearApiFalsa(luis([]));
+    const u = await abrirMiFamilia(LUIS);
+    await u.press(screen.getByLabelText(formatear(t.pedirLlamada, { nombre: 'Ana' })));
+    await u.press(screen.getByLabelText(t.confirmarLlamada.confirmar));
+    expect(await screen.findByText(formatear(t.llamadaSinPermiso, { nombre: 'Ana' }))).toBeOnTheScreen();
+  });
+
+  test('deslizar hacia abajo vuelve a pedir la familia', async () => {
+    const api = crearApiFalsa(luis());
+    await abrirMiFamilia(LUIS);
+    const antes = api.llamadas.filter(l => l.ruta === '/personas/P-0007/vinculos').length;
+    await screen.getByTestId('pantalla').props.refreshControl.props.onRefresh();
+    await screen.findByText('Ana · hija');
+    expect(api.llamadas.filter(l => l.ruta === '/personas/P-0007/vinculos').length).toBeGreaterThan(antes);
+  });
 });

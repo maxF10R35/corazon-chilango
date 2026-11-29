@@ -12,6 +12,7 @@ import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
 import { motivoDe, nivelDe } from '../../copy/alertas';
 import { copy, formatear } from '../../copy/es-MX';
+import { telefonoVisible } from '../../copy/telefono';
 import { fechaHora } from '../../copy/fechas';
 import type { CoordinacionAreaParams } from '../../navigation/tipos';
 import { useCarga } from '../../state/useCarga';
@@ -51,7 +52,7 @@ function Pendiente({ alerta, onAbrir }: { alerta: VistaAlerta; onAbrir: () => vo
         </Texto>
       )}
       <Texto>{motivoDe(alerta)}</Texto>
-      {alerta.telefono && <Texto>{formatear(c.telefono, { telefono: alerta.telefono })}</Texto>}
+      {alerta.telefono && <Texto>{formatear(c.telefono, { telefono: telefonoVisible(alerta.telefono) })}</Texto>}
       <Texto tamano="chico">
         {formatear(c.pendienteDesde, { fecha: fechaHora(alerta.inicio_responsable) })}
       </Texto>
@@ -86,7 +87,7 @@ export function PendientesCoordinacion() {
   );
 
   return (
-    <Pantalla>
+    <Pantalla alActualizar={actualizar}>
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {c.titulo}
       </Texto>

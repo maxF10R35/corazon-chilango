@@ -8,6 +8,8 @@ export type PersonaSeguida = {
   /** Acompaña a más de una persona: puede cambiar desde Cuenta. */
   varias: boolean;
   cambiar: () => void;
+  /** P22 (#54): vuelve a pedir sus personas (p. ej. «Esperando…» → ya la autorizaron). */
+  actualizarPersonas: () => Promise<unknown>;
 };
 
 export const PersonaSeguidaContext = createContext<PersonaSeguida | null>(null);

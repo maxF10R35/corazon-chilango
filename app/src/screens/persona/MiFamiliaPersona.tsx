@@ -1,8 +1,8 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 
-import { api, type VinculoPersona } from '../../api/client';
+import { ErrorApi, api, type VinculoPersona } from '../../api/client';
 import { BotonEscuchar } from '../../components/BotonEscuchar';
 import { BotonGrande } from '../../components/BotonGrande';
 import { CodigoInvitacion } from '../../components/CodigoInvitacion';
@@ -15,6 +15,7 @@ import { Pantalla } from '../../components/Pantalla';
 import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
 import { copy, formatear } from '../../copy/es-MX';
+import { enlaceParaMarcar, telefonoVisible } from '../../copy/telefono';
 import { useSesion } from '../../state/sesion';
 import { useCarga } from '../../state/useCarga';
 import { useTema } from '../../theme/TemaContext';
@@ -90,7 +91,7 @@ export function MiFamiliaPersona() {
     });
 
   return (
-    <Pantalla>
+    <Pantalla alActualizar={actualizar}>
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {t.titulo}
       </Texto>
@@ -121,6 +122,37 @@ export function MiFamiliaPersona() {
             texto={v.orden === 1 ? t.primero : formatear(t.despues, { orden: v.orden ?? '' })}
             icono="format-list-numbered"
             tono="primario"
+          />
+          {/* P22 (#55): la app no llama sola, abre el marcador; pedir la llamada es una R1 (regla 5c: lo pide ella). */}
+          {v.telefono && (
+            <BotonGrande
+              texto={formatear(t.llamar, { nombre: v.nombre_pila })}
+              etiqueta={formatear(t.llamarEtiqueta, { nombre: v.nombre_pila, telefono: telefonoVisible(v.telefono) })}
+              variante="accion"
+              icono="phone"
+              onPress={() => void Linking.openURL(enlaceParaMarcar(v.telefono ?? ''))}
+            />
+          )}
+          <BotonGrande
+            texto={formatear(t.pedirLlamada, { nombre: v.nombre_pila })}
+            variante="secundario"
+            icono="phone-incoming-outline"
+            deshabilitado={ocupado}
+            onPress={async () => {
+              const c = t.confirmarLlamada;
+              if (!(await confirmar({ ...c, titulo: formatear(c.titulo, { nombre: v.nombre_pila }) }))) return;
+              await ejecutar(async () => {
+                try {
+                  await api.pedirLlamada(id, v.familiar_id);
+                  return formatear(t.llamadaPedida, { nombre: v.nombre_pila });
+                } catch (e) {
+                  if (e instanceof ErrorApi && e.motivo === 'sin_consentimiento') {
+                    return formatear(t.llamadaSinPermiso, { nombre: v.nombre_pila });
+                  }
+                  throw e;
+                }
+              });
+            }}
           />
         </Tarjeta>
       ))}

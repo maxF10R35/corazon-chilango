@@ -48,7 +48,7 @@ export const CARMEN_DE_LUCIA: PersonaDeFamiliar = {
   orden: 1,
   principal: true,
   aviso: null,
-  telefono: '+52 55 0000 0012',
+  telefono: '5500000012',
 };
 
 /** 21 días antes de la semana de la tendencia (27 oct–16 nov): tranquilidad casi diario, un día sin plática por semana. */
@@ -238,7 +238,7 @@ export function vista(parcial: Partial<VistaAlerta> = {}): VistaAlerta {
     motivo_cierre: null,
     acciones_permitidas: ['llame', 'visite', 'descarte', 'no_puedo_atender', 'intento_contacto', 'abrir'],
     contacto_solicitado: null,
-    telefono: '+52 55 0000 0012',
+    telefono: '5500000012',
     ...parcial,
   };
 }

@@ -13,6 +13,7 @@ import { Tarjeta } from '../../components/Tarjeta';
 import { Texto } from '../../components/Texto';
 import { historialDe, motivoDe, nivelDe } from '../../copy/alertas';
 import { copy, formatear } from '../../copy/es-MX';
+import { enlaceParaMarcar, telefonoVisible } from '../../copy/telefono';
 import { fechaHora } from '../../copy/fechas';
 import type { CoordinacionAreaParams } from '../../navigation/tipos';
 import { useCarga } from '../../state/useCarga';
@@ -103,7 +104,7 @@ export function DetalleCoordinacion({
   const tiempo = tiempoParaCoordinacion(d);
 
   return (
-    <Pantalla>
+    <Pantalla alActualizar={actualizar}>
       {inminente && (
         <Tarjeta acento="accionBorde" style={{ backgroundColor: tema.colores.accionSuave }}>
           <Texto tamano="titulo" peso="extra" accessibilityRole="header">
@@ -142,16 +143,16 @@ export function DetalleCoordinacion({
         <Texto tamano="chico">{intentosDe(d)}</Texto>
         {d.telefono && (
           <>
-            <Texto>{formatear(c.telefono, { telefono: d.telefono })}</Texto>
+            <Texto>{formatear(c.telefono, { telefono: telefonoVisible(d.telefono) })}</Texto>
             <BotonGrande
               texto={formatear(f.llamar, { nombre: d.persona_nombre_pila })}
               etiqueta={formatear(f.llamarEtiqueta, {
                 nombre: d.persona_nombre_pila,
-                telefono: d.telefono,
+                telefono: telefonoVisible(d.telefono),
               })}
               variante="accion"
               icono="phone"
-              onPress={() => void Linking.openURL(`tel:${d.telefono?.replace(/[^\d+]/g, '')}`)}
+              onPress={() => void Linking.openURL(enlaceParaMarcar(d.telefono ?? ''))}
             />
           </>
         )}

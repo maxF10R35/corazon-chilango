@@ -213,6 +213,13 @@ export function crearApiFalsa(inicial: ReturnType<typeof persona>, usuarios: Usu
       else Object.assign(v, { estado: 'autorizado', orden: siguiente });
       return responder(200, { familiar_id: v.familiar_id, estado: v.estado, orden: v.orden });
     }
+    if (metodo === 'POST' && ruta === `${base}/pedir-llamada`) {
+      // Como la API real (P22): solo a un autorizado y con el permiso de compartir.
+      const v = estado.vinculos.find(x => x.familiar_id === cuerpo.familiar_id);
+      if (!v || v.estado !== 'autorizado') return responder(409, { detail: { motivo: 'no_autorizado' } });
+      if (!consentimiento('compartir_familiar').vigente) return responder(409, { detail: { motivo: 'sin_consentimiento' } });
+      return responder(201, { alerta_id: 11, familiar: v.nombre_pila, avisado: true });
+    }
     if (metodo === 'POST' && ruta === `${base}/solicitudes-contacto`) {
       const principal = estado.vinculos.find(x => x.estado === 'autorizado' && x.orden === 1)?.nombre_pila;
       return responder(201, { alerta_id: 9, principal });

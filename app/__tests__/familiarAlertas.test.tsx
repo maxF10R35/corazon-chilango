@@ -130,7 +130,7 @@ describe('alerta R4 (8d)', () => {
     expect(screen.getByText(a.r4Titulo)).toBeOnTheScreen();
     expect(screen.getByText(formatear(a.r4Guia, { nombre: 'Carmen' }))).toBeOnTheScreen();
     expect(screen.getByText(copy.niveles[3])).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: formatear(copy.familiar.llamarEtiqueta, { nombre: 'Carmen', telefono: '+52 55 0000 0012' }) })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: formatear(copy.familiar.llamarEtiqueta, { nombre: 'Carmen', telefono: '55 0000 0012' }) })).toBeOnTheScreen();
   });
 
   test('en R4 inminente, «Pendiente de seguimiento humano» no dice que nadie de la familia respondió (P09)', async () => {

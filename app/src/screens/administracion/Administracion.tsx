@@ -130,7 +130,7 @@ export function Administracion({ navigation }: NativeStackScreenProps<RaizParams
   }
 
   return (
-    <Pantalla>
+    <Pantalla alActualizar={actualizar}>
       <Texto tamano="titulo" peso="extra" accessibilityRole="header">
         {t.titulo}
       </Texto>

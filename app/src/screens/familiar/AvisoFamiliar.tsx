@@ -36,16 +36,16 @@ export function textoDeAviso(p: PersonaDeFamiliar): string {
  */
 export function AvisoFamiliar() {
   const tema = useTema();
-  const { persona, varias, cambiar } = usePersonaSeguida();
+  const { persona, varias, cambiar, actualizarPersonas } = usePersonaSeguida();
   const navegacion = useNavigation<NativeStackNavigationProp<FamiliarAreaParams>>();
   const autorizado = persona.estado_vinculo === 'autorizado';
-  const { carga } = useCarga(
+  const { carga, actualizar } = useCarga(
     async () => (autorizado ? (await api.alertas()).alertas.filter(a => a.persona_id === persona.persona_id && a.regla === 'R4') : []),
     [persona.persona_id, autorizado],
   );
   const pendiente = persona.estado_vinculo === 'solicitud_pendiente';
   return (
-    <Pantalla>
+    <Pantalla alActualizar={() => Promise.all([actualizar(), actualizarPersonas()])}>
       <Tarjeta acento="primario">
         <Icono nombre={pendiente ? 'timer-sand' : 'information-outline'} tamano={tema.tamanos.titulo} color={tema.colores.primario} />
         <Texto tamano="subtitulo" peso="extra" accessibilityRole="header">

@@ -45,7 +45,7 @@ const CARMEN_DE_LUCIA = {
   orden: 1,
   principal: true,
   aviso: null,
-  telefono: '+52 55 0000 0012',
+  telefono: '5500000012',
 };
 
 type Llamada = { metodo: string; ruta: string; usuario?: string; cuerpo?: unknown };
