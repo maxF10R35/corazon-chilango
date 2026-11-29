@@ -6,7 +6,7 @@ import { APP_NAME, copy } from './src/copy/es-MX.ts';
 const config: ExpoConfig = {
   name: APP_NAME,
   slug: 'corazon-chilango',
-  version: '0.4.0', // P21
+  version: '0.5.0', // P22 (se compila al inicio de P23)
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
@@ -17,7 +17,7 @@ const config: ExpoConfig = {
   android: {
     // P17 (decisión del equipo, 26/11): APK para la red local.
     package: 'mx.corazonchilango.app',
-    versionCode: 4, // P21: mayor que el de P20 (3), para instalarlo encima sin borrar nada
+    versionCode: 5, // P22: mayor que el de P21 (4), para instalarlo encima sin borrar nada
     // Solo lo necesario: micrófono (plática por voz) y vibración (aviso del botón de crisis). Internet lo agrega Expo;
     // P19: expo-notifications agrega POST_NOTIFICATIONS (mostrar avisos) y RECEIVE_BOOT_COMPLETED (rehacerlos al
     // reiniciar el teléfono). Sin SCHEDULE_EXACT_ALARM: Android puede retrasar el aviso unos minutos (#45: se queda

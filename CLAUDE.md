@@ -111,10 +111,10 @@ corazon-chilango/
 9. **Accesibilidad**: estados con texto + ícono (nunca solo color), objetivos táctiles ≥ 56 dp,
    texto base ≥ 18 pt en modo persona mayor, contraste AA. Trato de "usted" a la persona mayor, salvo que
    ella confirme "tú" en su ficha de conversación (`docs/09` §3).
-10. **Datos ficticios** siempre: nombres de personaje, correos `@ejemplo.com`, sin fotos reales. Teléfonos de 10
-   dígitos sin «+52»; la semilla y las pruebas usan `55 0000 00xx`. Excepción (P22, decisión del usuario del 28/11):
-   la app acepta cualquier celular de 10 dígitos para probar con el número propio del equipo, **nunca** con el de una
-   persona que no lo sepa.
+10. **Datos ficticios** siempre: nombres de personaje, sin fotos reales. Teléfonos de 10 dígitos sin «+52»; la
+   semilla y las pruebas usan `55 0000 00xx` y correos `@ejemplo.com`. Excepción (decisiones del usuario del 28/11:
+   P22 teléfonos, P23 correos): la app acepta cualquier celular de 10 dígitos y cualquier correo para probar con los
+   propios del equipo, **nunca** con los de una persona que no lo sepa.
 11. **Nombre de la app** en una sola constante (`APP_NAME`) — hoy "Corazón Chilango". El asistente se llama
     **Cochi** (`ASSISTANT_NAME`).
 

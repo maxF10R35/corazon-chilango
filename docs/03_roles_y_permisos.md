@@ -71,3 +71,11 @@ P22:
     solicitud pendiente, no. Con «Pedir a {nombre} que me llame» se crea una R1 nivel 1 a ese familiar, igual que si
     lo pidiera en la plática (sin consentimiento vigente no se crea, regla 2). A un familiar no autorizado → 409.
 
+P23:
+
+26. Un aviso push solo llega a quien la alerta quedó **notificada** (la misma regla que ver esa alerta); el texto es
+    fijo y no dice de quién es. La persona mayor nunca recibe avisos push de sus alertas.
+27. «Olvidé mi PIN»: pedir el código responde igual exista o no la cuenta; el código llega solo al correo ligado; con
+    un código equivocado 3 veces, o vencido, o ya usado → hay que pedir otro. Solo cambia el PIN de esa persona.
+28. Un familiar o Coordinación registran el identificador de **su** teléfono; al cerrar sesión se borra.
+

@@ -295,3 +295,17 @@ retención, antes de cualquier persona real 🔎.
 
 **Respaldos**: una copia de la base al día, se conservan las últimas ⚙ 7, fuera de git. Cifrado de respaldos y
 PostgreSQL llegan con la nube (`06` §C.2).
+
+**Avisos push y correo (P23)**: con Firebase y el correo configurados (`docs/CONFIGURAR_AVISOS_Y_CORREO.md`):
+- Cuando una alerta queda **notificada a alguien** (al crearse, al escalar al siguiente, o a todos en una R4
+  inminente), esa persona recibe un aviso push con un texto fijo, **sin nombres ni nada de la persona mayor**:
+  «Corazón Chilango: tiene un aviso nuevo. Ábralo en la app.» El detalle se ve al abrir la app, con las mismas reglas
+  de `03`. Lo reciben los familiares y Coordinación con sesión abierta en un teléfono; nunca la persona mayor.
+- El **código de invitación** llega también al correo del familiar (sigue mostrándose a quien lo agregó).
+- **Olvidé mi PIN**: la persona (o quien la ayude) pide un código; llega al correo ligado (el del cuidador que la
+  registró o, si ella se registró sola, el de su familiar principal). Con el código (un solo uso, ⚙ 30 min, 3
+  intentos) pone un PIN nuevo; Cochi se lo dice en la siguiente plática, como cuando lo cambia el principal. El mensaje
+  es el mismo exista o no la cuenta.
+- Sin configuración, nada cambia: los avisos se ven al abrir la app y los códigos se comparten a mano.
+- Ningún aviso ni correo lleva texto de pláticas (regla 1).
+

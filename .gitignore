@@ -48,3 +48,7 @@ entregas/
 
 # Respaldos de la base en modo real (P21)
 api/respaldos/
+
+# Avisos push y correo (P23): la clave de servicio de Firebase y su archivo de la app, fuera de git
+api/secretos/
+app/google-services.json

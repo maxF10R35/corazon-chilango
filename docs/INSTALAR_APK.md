@@ -60,7 +60,7 @@ activa. Desde P19 también mostrar avisos (el aviso de cada medicamento) y rehac
 No pide almacenamiento, notificaciones push, contadores sobre el ícono, ventanas flotantes, servicios en segundo plano ni alarmas exactas: Android puede retrasar el
 aviso del medicamento unos minutos si el teléfono está ahorrando batería.
 
-**Versión.** El APK de P21 es la versión 0.4.0 (código 4). Se instala encima de los anteriores sin desinstalarlos y
+**Versión.** El APK de P22 es la versión 0.5.0 (código 5), compilado al inicio de P23. Se instala encima de los anteriores sin desinstalarlos y
 conserva la dirección del servidor y los avisos de medicamentos. P21 no agrega permisos: la sesión del modo real (solo
 el token) va en el almacenamiento cifrado del teléfono y queda fuera de los respaldos automáticos de Android.
 
@@ -169,7 +169,7 @@ Y en WSL: `docker compose stop voz` (y `docker compose stop api` si ya no la usa
 
 Lista para revisar el APK después de instalarlo o de compilar uno nuevo. La última columna es la prueba del equipo
 del 26/11 (filas 1 a 10), del 28/11 con el APK 0.2.0 (filas 11 a 16), del 28/11 con el APK 0.3.0 (filas 17 a 21) y del
-28/11 con el APK 0.4.0 en modo real (filas 22 a 28), en un teléfono con Android 16 y la computadora del equipo por Wi-Fi.
+28/11 con el APK 0.4.0 en modo real (filas 22 a 28) y la del APK 0.5.0 (filas 29 a 35), en un teléfono con Android 16 y la computadora del equipo por Wi-Fi.
 
 | # | Qué hacer | Qué debe pasar | Resultado |
 |---|-----------|----------------|-------|
@@ -201,6 +201,13 @@ del 26/11 (filas 1 a 10), del 28/11 con el APK 0.2.0 (filas 11 a 16), del 28/11 
 | 26 | P21 · Cerrar sesión → «Tengo un código de invitación» → el código (en minúsculas también sirve) y una contraseña | Entra; ve «Ya está en la lista de…», sin datos | Funcionó (28/11) |
 | 27 | P21 · Cerrar sesión → «Ya tengo cuenta» → la persona del paso 24 con su teléfono y PIN | Primero el aviso; luego la configuración; en la plática Cochi dice «{cuidador} le ayudó a registrarse… ¿Quiere que vea cómo ha estado?»; con «Sí», el cuidador ve el Panel | Funcionó (28/11) |
 | 28 | P21 · Como el cuidador (ya principal): Cuenta → «Cambiar el PIN de {nombre}»; luego la persona platica | Con el PIN nuevo entra; Cochi le dice «Le cuento que {cuidador} cambió su PIN el…» una sola vez | Funcionó (28/11) |
+| 29 | P22 · Cualquier vista con datos (Alertas, Panel, Mi familia, Platicar…): deslizar hacia abajo | Aparece el indicador de carga y los datos se actualizan al momento (#56) | Pendiente |
+| 30 | P22 · Como familiar, dejar la app abierta en Alertas mientras la persona pide «avísale a {nombre} que me llame» | El aviso aparece en menos de 15 s, o al deslizar (#53) | Pendiente |
+| 31 | P22 · Persona mayor → Mi familia → «Llamar a {nombre}» | Se abre el marcador con los 10 dígitos, sin +52 (#55, #57) | Pendiente |
+| 32 | P22 · Mi familia → «Pedir a {nombre} que me llame» → «Sí, pedirlo» | «Listo, le avisé…»; al familiar le llega el aviso (#55) | Pendiente |
+| 33 | P22 · Agregar un contacto con un celular real del equipo (10 dígitos, sin +52) | Se acepta y se muestra «55 1234 5678» (#57) | Pendiente |
+| 34 | P22 · En la plática, nombrar a un familiar que está en la lista pero sin acceso («avísale a Fer…») | Cochi dice que todavía no puede recibir avisos y pregunta si le da acceso; el aviso no se va a otra persona (#54) | Pendiente |
+| 35 | P22 · Una frase de crisis y luego varias respuestas cortas («no sé», «ajá») | Después del aviso, Cochi dice una frase de acompañamiento distinta cada vez; la guía de seguridad vuelve solo con otra frase de crisis (#58) | Pendiente |
 
 **Prueba del 28/11 en modo real (APK 0.4.0).** Todo funcionó. Dos observaciones quedan para la siguiente fase
 (`docs/DECISIONES_PENDIENTES.md` §K): las alertas tardaron un poco más en verse (#53) y un aviso pedido en la plática

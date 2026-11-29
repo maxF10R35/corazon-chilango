@@ -118,6 +118,8 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 
 | # | Qué falta | Qué hay que cuidar |
 |---|-----------|--------------------|
+| 60 | El **aviso de privacidad** debe nombrar a Google (Firebase, avisos push) y al servicio de correo como encargados, con lo que reciben (identificador del teléfono y texto fijo; correo con un código) | Antes de cualquier persona real (#46) |
+| 61 | Un **Gmail personal** sirve para pruebas (unos 500 correos al día); para el piloto, correo empresarial o servicio de correo con su contrato de datos | Solo cambia `api/.env` |
 | 59 | Una prueba de la app falló una vez el 28/11 y pasó en las dos corridas siguientes (330/330); no se pudo identificar cuál | Si vuelve a pasar, anotar el nombre de la prueba y revisar si depende del tiempo (refrescos de 15 s, temporizadores) |
 
 ## 2. Ya resueltas
@@ -156,6 +158,7 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | IA en modo real (P21) | 28/11 | Usuario: no se bloquea sin contrato de cero retención; en pruebas solo hay datos ficticios y el lanzamiento usará otra cuenta de Claude, con ese contrato, antes de cualquier persona real | `docs/01` §9, `docs/08` |
 | Fase de ajustes del modo real (P22) | 28/11 | Usuario: P22 son los ajustes #53–#58; avisos push, correo real y baja pasan a P23. Teléfonos: cualquier celular de 10 dígitos sin «+52» (correos `@ejemplo.com`). «Pedir que me llame» = R1 nivel 1. En crisis, también en nivel inminente rotan las frases de acompañamiento; la guía de seguridad se repite cuando el léxico detecta crisis | `docs/07`, `docs/08` §4, CLAUDE.md regla 10, `prompts/P22_ajustes_modo_real.md` |
 | APK de P22 | 28/11 | Usuario: P22 cierra sin APK; el APK 0.5.0 y la prueba en el teléfono (actualizar deslizando, Mi familia, celular real, acompañamiento en crisis, el aviso por nombre) son lo primero de P23 | `docs/07` (P22 y P23) |
+| Alcance de P23 y P24 | 28/11 | Usuario: P23 = prueba de P22 en el teléfono, avisos push y correo real; P24 = baja por fallecimiento. Push con Firebase (el equipo crea el proyecto con la guía `docs/CONFIGURAR_AVISOS_Y_CORREO.md`); correo con un Gmail personal para pruebas (después, uno empresarial o un servicio); se aceptan correos reales para probar con los del equipo (CLAUDE.md regla 10) | `docs/07`, `docs/01` §9, `prompts/P23_avisos_push_y_correo.md` |
 | Error al agregar un familiar (#38) | Prueba en el celular, 26/11 | Resuelto en P17: la API solo acepta datos ficticios (`+52 55 0000 0xxx`, `@ejemplo.com`) y la app no decía cuál fallaba. Ahora el formulario revisa antes de enviar y avisa debajo de cada campo, y un 422 dice qué datos revisar | `FormularioFamiliar.tsx`, `permisos.ts`, `client.ts` |
 | APK de P17 | 26/11 | Equipo: se compila en la computadora del equipo (Java y SDK de Android de Windows); paquete `mx.corazonchilango.app`; la dirección del servidor se escribe en la app | `prompts/P17_apk_red_local.md`, `docs/INSTALAR_APK.md` |
 | Compilar el APK en Windows | P17 paso C (26/11) | La compilación falló por rutas de más de 260 caracteres (el ninja 1.10 del CMake 3.22.1 del SDK no las acepta aunque Windows las tenga activas). Se instaló CMake 3.31.6 en el SDK del equipo (ninja 1.12.1) y se compila en `C:\cca` | `tools/compilar_apk.ps1`, `docs/INSTALAR_APK.md` |

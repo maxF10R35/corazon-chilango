@@ -58,6 +58,12 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
      aceptar no se entra. Se vuelve a mostrar si cambia la versión.
    - **"Cerrar sesión"** en Ajustes (persona mayor) y en Cuenta (familiar y Coordinación), con confirmación: "Para
      volver a entrar le pediremos su PIN." / "...su correo y contraseña".
+   - **1g. Olvidé mi PIN** (P23): en "Entrar", para la persona mayor. Escribe su teléfono y "Mandar código"; el código
+     llega al correo ligado (el de quien la registró o el de su familiar principal) y no se dice a qué correo. Luego
+     escribe el código y su PIN nuevo dos veces. El mensaje es el mismo exista o no la cuenta.
+   - **1h. Avisos en el teléfono** (P23, familiar y Coordinación): al entrar, una tarjeta "Para avisarle aunque no
+     tenga la app abierta, necesito permiso para mostrar avisos" con "Permitir avisos". El aviso dice solo
+     "Corazón Chilango: tiene un aviso nuevo. Ábralo en la app."; al tocarlo abre Alertas (o Pendientes).
 2. **Selección de perfil** — Soy persona mayor / Soy familiar o persona cuidadora / Coordinación del piloto.
    En la app instalada (P17), al final, el botón "Servidor" lleva a "Conectar con el servidor". Ahí se escribe la
    dirección de la computadora, se prueba y se guarda en el teléfono. En la web no aparece.

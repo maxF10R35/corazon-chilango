@@ -42,6 +42,8 @@ sesión de administración y la cuenta de intentos fallidos viven en la memoria 
 | `Cuenta` | id, usuario_id (`P-…`, `F-…` o `C-…`), tipo (`persona_mayor`/`familiar`/`coordinacion`), identificador (persona: su teléfono `+52 55 0000 0441`; los demás: su correo), hash_credencial (PIN de 8 dígitos o contraseña, con scrypt), creada_en, creada_por (usuario que hizo el registro), correo_recuperacion (persona registrada por un cuidador: el correo de él; nullable), intentos_fallidos, bloqueada_hasta (nullable), pin_cambiado_por (familiar_id, nullable), pin_cambiado_en (nullable), pin_cambio_avisado (bool) | Un usuario por persona (`01` §9). **Nunca se guarda el PIN ni la contraseña en claro**. Administración sigue con su hash en `api/.env` (P18). Si el principal cambia el PIN, Cochi lo dice en la siguiente plática y se marca `pin_cambio_avisado` |
 | `SesionApp` | id, cuenta_id, hash_token, creada_en, ultimo_uso, revocada_en (nullable) | La app guarda el token en el almacenamiento cifrado del teléfono (`expo-secure-store`); la base, solo su hash. Sin vencimiento: dura hasta «Cerrar sesión» o hasta que se revoca |
 | `AceptacionAviso` | id, usuario_id, version (p. ej. `2026-11-28-borrador`), fecha | Una fila por versión aceptada. Sin aceptar la versión vigente no se entra 🔎 |
+| `AparatoAviso` | id, cuenta_id, token (el identificador del teléfono que da Firebase), registrado_en | P23: a qué teléfonos mandar avisos push. Se borra al cerrar sesión o si Firebase dice que ya no vale. No es un secreto ni lleva datos de la persona |
+| `CodigoRecuperacion` | id, cuenta_id, hash_codigo, expira_en, usado_en (nullable), intentos | P23, «Olvidé mi PIN»: un solo uso, ⚙ 30 min, ⚙ 3 intentos. Nunca se guarda el código en claro |
 
 ### MIS (calculado, no se guarda)
 - `tendencia_semanal(persona, desde)` → por día: señal del día + confianza del día (moda, `01` §2); resumen
@@ -170,6 +172,8 @@ ficticios.
 | Familiar · Esperando (P21) | «Esperando que {nombre} confirme» | Consentimiento `compartir_familiar` sin otorgar + Vinculo no `autorizado` | El cuidador que registró a la persona |
 | Familiar · Cambiar el PIN (P21) | PIN nuevo de la persona | Cuenta (`pin_cambiado_por`, `pin_cambiado_en`) | Familiar principal |
 | A · Plática (P21) | «{familiar} cambió su PIN el {fecha}» | Cuenta (`pin_cambiado_por`, `pin_cambiado_en`, `pin_cambio_avisado`) | Persona mayor |
+| Aviso push (P23) | «Corazón Chilango: tiene un aviso nuevo. Ábralo en la app.» | AparatoAviso + la alerta notificada (solo dispara el aviso; el texto es fijo) | Familiar o Coordinación notificados |
+| Olvidé mi PIN (P23) | Código por correo y PIN nuevo | CodigoRecuperacion + Cuenta.correo_recuperacion (o el correo del principal) | Quien tenga ese correo |
 
 ## 3. Conservación (propuesta del equipo, a validar)
 | Dato | Plazo |
