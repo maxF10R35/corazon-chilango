@@ -1,16 +1,16 @@
 {
-  "_nota": "P23 (docs/01 §9): textos fijos del aviso push y de los correos. Ninguno lleva nombres, teléfonos ni nada de las pláticas (regla 1): el detalle se ve al abrir la app. {app} es APP_NAME.",
+  "_nota": "P23 (docs/01 §9): textos fijos del aviso push y de los correos. Ninguno lleva nombres, teléfonos ni nada de las pláticas (regla 1): el detalle se ve al abrir la app. {app} es APP_NAME. Aprobados en /revisar-lenguaje (29/11).",
   "push": {
     "titulo": "{app}",
     "cuerpo": "Tiene un aviso nuevo. Ábralo en la app."
   },
   "correo_invitacion": {
     "asunto": "{app}: su código de invitación",
-    "cuerpo": "Hola:\n\nLo agregaron como contacto en {app}, una app de acompañamiento para personas mayores. Para entrar, descargue la app, toque «Tengo un código de invitación» y escriba este código:\n\n{codigo}\n\nSirve una sola vez y vence en {horas} horas. Con el código crea su contraseña; verá la información de su familiar solo cuando él o ella lo autorice.\n\nSi no esperaba este correo, puede ignorarlo."
+    "cuerpo": "Hola:\n\nUsted quedó como contacto en {app}, una app de acompañamiento para personas mayores. Para entrar, descargue la app, toque «Tengo un código de invitación» y escriba este código:\n\n{codigo}\n\nSirve una sola vez y vence en {horas} horas. Con el código crea su contraseña; la persona a quien va a acompañar decide qué puede ver usted.\n\nSi no esperaba este correo, puede ignorarlo."
   },
   "correo_recuperacion": {
     "asunto": "{app}: código para poner un PIN nuevo",
-    "cuerpo": "Hola:\n\nSe pidió un código para poner un PIN nuevo en {app}, en la cuenta de un familiar que tiene este correo para recuperarla. El código es:\n\n{codigo}\n\nSirve una sola vez y vence en {minutos} minutos. Compártalo solo con su familiar. Si nadie lo pidió, ignore este correo: el PIN no cambia."
+    "cuerpo": "Hola:\n\nSe pidió un código para poner un PIN nuevo en la cuenta de su familiar en {app}; este correo está registrado para ayudarle a recuperarla. El código es:\n\n{codigo}\n\nSirve una sola vez y vence en {minutos} minutos. Compártalo solo con su familiar, en persona o por teléfono: nadie de {app} se lo va a pedir. Si nadie lo pidió, ignore este correo: el PIN no cambia."
   },
   "correo_prueba": {
     "asunto": "{app}: correo de prueba",

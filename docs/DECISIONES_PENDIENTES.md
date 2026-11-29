@@ -131,7 +131,7 @@ abiertas** (§1) y, para que no se vuelvan a preguntar, las que **ya se resolvie
 | 64 | A un correo ficticio `@ejemplo.com` **nunca** se le manda por un servidor real (Gmail); solo al buzón de pruebas (Mailpit) | `ejemplo.com` es un dominio de alguien más: los correos de la semilla y de las pruebas no deben salir |
 | 65 | Código de recuperación de **8 dígitos** (como el PIN, en el teclado de números), ⚙ 3 intentos, ⚙ 30 min y ⚙ **3 códigos por hora** por cuenta; pedir otro anula el anterior | Con esos límites, adivinarlo es de 9 en 100 millones por hora |
 | 66 | El teléfono para avisos queda ligado a la **sesión** (`AparatoAviso.sesion_id`): al cerrarla se borra; el mismo teléfono con otra cuenta cambia de dueño; ⚙ 5 por cuenta. La alerta guarda a quién ya se le mandó el aviso (`Alerta.avisados_push`) para no repetirlo | docs/03 caso 28; que un teléfono prestado no siga recibiendo avisos de otra cuenta |
-| 67 | Cuando el PIN se pone con el código, Cochi dice: «Le cuento que su PIN se cambió el {fecha}, con un código que llegó por correo.» | Igual que cuando lo cambia el principal (caso 22), para que nada pase a sus espaldas. Texto para aprobar en el paso D |
+| 67 | Cuando el PIN se pone con el código, Cochi dice: «Le cuento que su PIN se cambió el {fecha}, con un código que llegó por correo. Si no fue usted, avísele a su familia.» | Igual que cuando lo cambia el principal (caso 22), para que nada pase a sus espaldas. Texto aprobado en /revisar-lenguaje (29/11) |
 
 ## 2. Ya resueltas
 

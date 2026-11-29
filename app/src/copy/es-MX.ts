@@ -1021,9 +1021,9 @@ export const copy = {
     familiarTelefono: 'Teléfono (10 dígitos, sin espacios)', // P20 (#42). Aprobado en /revisar-lenguaje (28/11)
     familiarTelefonoEjemplo: '5500000441',
     familiarCorreo: 'Correo',
-    familiarCorreoEjemplo: 'nombre@correo.com', // P23: correos reales (regla 10). Por aprobar
-    familiarAyuda: // P20 (#42): el teléfono va sin +52 ni espacios. Aprobado en /revisar-lenguaje (28/11)
-      'Escriba el celular con sus 10 dígitos y su correo.', // P23: correos reales (regla 10). Por aprobar
+    familiarCorreoEjemplo: 'nombre@correo.com', // P23: correos reales (regla 10). Aprobado en /revisar-lenguaje (29/11)
+    familiarAyuda: // P20 (#42), P23 (correos reales, regla 10). Aprobado en /revisar-lenguaje (29/11)
+      'Escriba el celular de 10 dígitos y el correo de la persona que agrega.',
     /** #38 (P17): qué le falta a cada dato del familiar. Aprobados el 26/11. */
     familiarErrores: {
       nombre_pila: 'Escriba el nombre.',
@@ -1033,7 +1033,7 @@ export const copy = {
       telefonoVacio: 'Escriba el teléfono: 10 dígitos, sin espacios.',
       telefonoFalta: 'Falta 1 dígito: el teléfono lleva 10.',
       telefonoFaltan: 'Faltan {n} dígitos: el teléfono lleva 10.',
-      correo: 'Revise el correo: debe ser como nombre@correo.com.', // P23. Por aprobar
+      correo: 'Revise el correo: debe ser como nombre@correo.com.', // P23. Aprobado en /revisar-lenguaje (29/11)
     } as Record<string, string>,
     familiarGuardar: 'Agregar',
     familiarListo:
@@ -1116,16 +1116,16 @@ export const copy = {
       correo: 'Su correo',
       contrasena: 'Su contraseña',
       entrar: 'Entrar',
-      // P23 (docs/04 1g). Por aprobar en /revisar-lenguaje
+      // P23 (docs/04 1g). Aprobados en /revisar-lenguaje (29/11)
       olvidePinBoton: 'Olvidé mi PIN',
-      olvidePin: 'También su familiar principal puede ponerle uno nuevo desde su cuenta.',
+      olvidePin: 'También puede pedirle a su familiar principal que le ponga uno nuevo desde su propia app.',
     },
-    /** P23 (docs/04 1g, docs/03 caso 27): «Olvidé mi PIN». Por aprobar en /revisar-lenguaje. */
+    /** P23 (docs/04 1g, docs/03 caso 27): «Olvidé mi PIN». Aprobados en /revisar-lenguaje (29/11). */
     recuperar: {
       titulo: 'Poner un PIN nuevo',
       intro: 'Escriba su teléfono. Le mandaremos un código al correo del familiar que le ayuda con la app.',
       mandar: 'Mandar código',
-      enviado: 'Si ese teléfono tiene cuenta, le llegó un código al correo de su familiar. Pídaselo: vence en 30 minutos.',
+      enviado: 'Si ese teléfono tiene cuenta, en unos minutos llegará un código al correo de su familiar. Pídaselo: vence en 30 minutos.',
       codigo: 'Código del correo (8 números)',
       pinNuevo: 'Su PIN nuevo de 8 dígitos',
       repetir: 'Escriba el PIN nuevo otra vez',
@@ -1195,7 +1195,7 @@ export const copy = {
       pin_formato: 'El PIN lleva 8 números.',
       pin_facil: 'Ese PIN es fácil de adivinar. Elija otro.',
       telefono: 'Escriba los 10 dígitos del celular, sin espacios.', // P22 (#57). Aprobado en /revisar-lenguaje (28/11)
-      correo: 'Revise el correo: debe ser como nombre@correo.com.', // P23. Por aprobar
+      correo: 'Revise el correo: debe ser como nombre@correo.com.', // P23. Aprobado en /revisar-lenguaje (29/11)
       contrasena_corta: 'La contraseña lleva al menos 8 caracteres.',
       nombre: 'Escriba solo el nombre, con letras.',
       parentesco: 'Escriba el parentesco, por ejemplo: hija.',
@@ -1211,7 +1211,7 @@ export const copy = {
       titulo: 'Para que {nombre} entre, compártale este código:',
       vence: 'Vence en {horas} horas y sirve una sola vez.',
       compartir: 'Compartir el código',
-      porCorreo: 'También se lo mandamos a {nombre} por correo.', // P23. Por aprobar
+      porCorreo: 'También se lo mandamos a {nombre} por correo.', // P23. Aprobado en /revisar-lenguaje (29/11)
       mensaje: 'Le invito a {app}. Descargue la app, toque «Tengo un código de invitación» y escriba este código: {codigo}',
     },
     esperando: {
@@ -1449,7 +1449,7 @@ export const copy = {
     inconcluso: 'Señal inconclusa',
   },
 
-  /** P23 (docs/04 1h): avisos push para familiares y Coordinación, en modo real. Por aprobar en /revisar-lenguaje. */
+  /** P23 (docs/04 1h): avisos push para familiares y Coordinación, en modo real. Aprobados en /revisar-lenguaje (29/11). */
   avisosPush: {
     titulo: 'Avisos en este teléfono',
     detalle: 'Para avisarle aunque no tenga la app abierta, necesito permiso para mostrar avisos.',

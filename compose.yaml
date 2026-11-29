@@ -53,7 +53,7 @@ services:
   #   docker compose run --rm api python -m scripts.probar_correo --buzon fer@ejemplo.com
   #   API con el buzón: agregar `-e SMTP_SERVIDOR=mailpit -e SMTP_PUERTO=1025 -e SMTP_USUARIO=` al levantarla
   mailpit:
-    profiles: ["correo"]
+    profiles: ["correo", "e2e"] # P23: también recibe los correos de las pruebas en pantalla del modo real
     image: axllent/mailpit:v1.27.0
     ports:
       - "127.0.0.1:8025:8025" # la página del buzón, solo en esta computadora
@@ -105,9 +105,13 @@ services:
       HOME: /tmp
       ANTHROPIC_API_KEY: ""
       COCHI_IA: "false"
-      # P23: ni avisos push ni correos de verdad desde las pruebas en pantalla, aunque api/.env los tenga.
+      # P23: sin avisos push; los correos van al buzón de pruebas (Mailpit), nunca a Gmail, aunque api/.env lo tenga.
       FIREBASE_CREDENCIALES: ""
-      SMTP_SERVIDOR: ""
+      SMTP_SERVIDOR: mailpit
+      SMTP_PUERTO: "1025"
+      SMTP_USUARIO: ""
+      SMTP_CLAVE: ""
+      SMTP_REMITENTE: "Corazón Chilango <pruebas@mailpit>"
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
 
   e2e:
