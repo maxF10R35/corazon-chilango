@@ -25,10 +25,10 @@ def test_el_telefono_con_10_digitos_se_guarda_con_el_formato_de_la_semilla(clien
     alta = cliente.post(CONTACTOS, json={**FER, "telefono": escrito}, headers=SALVADOR)
     assert alta.status_code == 201, alta.text
     with Session(motor) as bd:
-        assert bd.get(Familiar, alta.json()["familiar_id"]).telefono == "+52 55 0000 0403"
+        assert bd.get(Familiar, alta.json()["familiar_id"]).telefono == "5500000403"  # P22: sin +52
 
 
-@pytest.mark.parametrize("escrito", ["550000040", "55000004031", "5512345678", "+52 5512345678", "55 0000 04a3", ""])
+@pytest.mark.parametrize("escrito", ["550000040", "55000004031", "0500000403", "55 0000 04a3", ""])  # P22: cualquier celular de 10
 def test_un_telefono_que_no_tiene_10_digitos_ficticios_se_rechaza(cliente, escrito):
     alta = cliente.post(CONTACTOS, json={**FER, "telefono": escrito}, headers=SALVADOR)
     assert alta.status_code == 422
@@ -132,18 +132,18 @@ def test_cochi_recibe_todos_los_temas_confirmados_y_un_solo_nombre(cliente, moto
         assert len(bd.exec(select(RasgoFicha).where(RasgoFicha.persona_id == "P-0044")).all()) == 3
 
 
-# --- Dominio: normalizar el teléfono (sin FastAPI) -----------------------------------------------------------------
+# --- Dominio: normalizar el teléfono (sin FastAPI); desde P22 sin +52 y cualquier celular -------------------------
 
 
 @pytest.mark.parametrize(
     ("escrito", "guardado"),
-    [("5500000441", "+52 55 0000 0441"), ("+525500000441", "+52 55 0000 0441"), ("55 0000 0441", "+52 55 0000 0441")],
+    [("5500000441", "5500000441"), ("+525500000441", "5500000441"), ("55 0000 0441", "5500000441")],
 )
 def test_normalizar_telefono(escrito, guardado):
     assert normalizar_telefono(escrito) == guardado
 
 
-@pytest.mark.parametrize("escrito", ["55-0000-0441", "(55) 0000 0441", "5200000441", "+1 5500000441", "55000004410"])
-def test_normalizar_telefono_rechaza_lo_que_no_es_ficticio_de_10_digitos(escrito):
+@pytest.mark.parametrize("escrito", ["55-0000-0441", "(55) 0000 0441", "+1 5500000441", "55000004410"])
+def test_normalizar_telefono_rechaza_lo_que_no_son_10_digitos(escrito):
     with pytest.raises(ValueError):
         normalizar_telefono(escrito)

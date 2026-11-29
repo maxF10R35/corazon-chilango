@@ -13,7 +13,7 @@ class Cuenta(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     usuario_id: str = Field(index=True, unique=True)  # P-…, F-… o C-…
     tipo: TipoCuenta = campo_enum(TipoCuenta)
-    identificador: str = Field(index=True, unique=True)  # persona: «+52 55 0000 0441»; los demás: su correo
+    identificador: str = Field(index=True, unique=True)  # persona: su teléfono «5512345678»; los demás: su correo
     hash_credencial: str  # PIN de 8 dígitos o contraseña, con scrypt
     creada_en: datetime
     creada_por: str  # usuario que hizo el registro (la persona misma o el cuidador)

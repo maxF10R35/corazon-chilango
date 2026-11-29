@@ -39,11 +39,12 @@ def textos_de_crisis() -> list[str]:
     crisis = leer_json_semilla("conversacion_guion.json")["crisis"]
     valores = {"nombre": "Frank", "contacto": "{contacto}"}
     textos = []
-    for clave, texto in crisis.items():
+    for clave, nodo in crisis.items():
         if clave.startswith("_"):
             continue
-        for contacto in ("Antonio", "Salvador", "la Coordinación del programa"):
-            textos.append(texto.format(**{**valores, "contacto": contacto}))
+        for texto in nodo if isinstance(nodo, list) else [nodo]:  # P22: `acompanamiento` es una lista de frases
+            for contacto in ("Antonio", "Salvador", "la Coordinación del programa"):
+                textos.append(texto.format(**{**valores, "contacto": contacto}))
     return sorted(set(textos), key=len, reverse=True)
 
 

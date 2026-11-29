@@ -5,9 +5,12 @@
 - Línea de la Vida: máximo 2 menciones por sesión; se vuelve a mencionar solo si el nivel sube.
 - Dice que avisó solo si de verdad se avisó (sin `aviso_en_crisis` usa los textos `*_sin_aviso`).
 - Una retractación nunca cancela el aviso.
+- P22 (#58, docs/08 §4 reglas 8 y 10): después de la respuesta de crisis, una frase de acompañamiento por turno, sin
+  repetirse (también en inminente); la guía de seguridad del nivel inminente vuelve solo cuando el léxico detecta
+  crisis en ese turno.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from ..domain.intenciones import Intencion
 from ..domain.lexico_crisis import NivelCrisis
@@ -26,6 +29,8 @@ class TurnoCrisis:
     malestar: bool
     menciones_linea_vida: int
     max_menciones: int
+    detectado: bool = False  # el léxico encontró una frase de crisis en este turno
+    vueltas: dict[str, int] = field(default_factory=dict)  # qué frase de acompañamiento toca (solo números)
 
 
 def responder(g: GuionDemo, t: TurnoCrisis) -> tuple[str, int]:
@@ -52,8 +57,8 @@ def responder(g: GuionDemo, t: TurnoCrisis) -> tuple[str, int]:
     elif not t.pedido_de_metodo:
         if t.intencion == Intencion.CIERRE:
             partes.append(g.texto("crisis.cierre_crisis", nombre=t.nombre))
-        elif t.nivel == NivelCrisis.INMINENTE:
-            # Mientras dure el nivel inminente, cada turno repite la guía de seguridad (docs/08 §4).
+        elif t.nivel == NivelCrisis.INMINENTE and t.detectado:
+            # En inminente, la guía de seguridad vuelve cuando el léxico detecta crisis otra vez (docs/08 §4 regla 8).
             clave = "crisis.inminente" if t.avisado else "crisis.inminente_sin_aviso"
             partes.append(g.texto(clave, nombre=t.nombre))
             partes.append(g.texto("crisis.cambio_de_lugar"))
@@ -61,7 +66,8 @@ def responder(g: GuionDemo, t: TurnoCrisis) -> tuple[str, int]:
         elif t.intencion == Intencion.RECHAZO_AVISO and t.avisado:
             partes.append(g.texto("crisis.retractacion"))
         else:
-            partes.append(g.texto("crisis.boton"))
+            # Acompañamiento: la siguiente frase aprobada, sin repetirse (docs/08 §4 regla 10).
+            partes.append(g.variante("crisis.acompanamiento", t.vueltas).format(nombre=t.nombre))
 
     menciones = t.menciones_linea_vida
     if subio and menciones < t.max_menciones:

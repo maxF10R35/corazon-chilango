@@ -47,7 +47,7 @@ def test_nadie_mas_ve_los_contactos(cliente):
 
 
 def test_solo_el_principal_con_permiso_vigente_recibe_el_telefono(cliente):
-    assert personas_de(cliente, LUCIA)["P-0012"]["telefono"] == "+52 55 0000 0012"
+    assert personas_de(cliente, LUCIA)["P-0012"]["telefono"] == "5500000012"
     assert personas_de(cliente, MARCO)["P-0007"]["telefono"] is None
     assert personas_de(cliente, ELENA)["P-0021"]["telefono"] is None
     assert personas_de(cliente, ROBERTO)["P-0007"]["telefono"] is None

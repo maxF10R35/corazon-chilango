@@ -1,22 +1,22 @@
 {
-  "_nota": "Datos 100% ficticios para la demo. Fechas relativas: 'hace_dias' y 'hora' se resuelven contra el reloj simulado al reiniciar. Teléfonos con formato +52 55 0000 0xxx; correos @ejemplo.com. Integra la semilla del 18/11 (jerarquía por 'orden', Elena) con la de v2 (correo y apodos, contacto para momentos difíciles, domicilio de emergencia ficticio, Don Frank P-0031 para los escenarios 6–9). Doña Chelo P-0044 está en su primer uso: sin permisos, sin familiares ni pláticas (configuración inicial y caso C).",
+  "_nota": "Datos 100% ficticios para la demo. Fechas relativas: 'hace_dias' y 'hora' se resuelven contra el reloj simulado al reiniciar. Teléfonos de 10 dígitos 5500000xxx (sin +52, P22); correos @ejemplo.com. Integra la semilla del 18/11 (jerarquía por 'orden', Elena) con la de v2 (correo y apodos, contacto para momentos difíciles, domicilio de emergencia ficticio, Don Frank P-0031 para los escenarios 6–9). Doña Chelo P-0044 está en su primer uso: sin permisos, sin familiares ni pláticas (configuración inicial y caso C).",
   "_nota_vinculos": "Estados v2: solicitud_pendiente / invitado → aceptado (activó su cuenta, sin acceso) → autorizado (la persona lo confirmó; solo este recibe datos). 'orden' es la jerarquía (1 = principal) y es nulo mientras no esté autorizado.",
   "personas": [
-    {"id": "P-0012", "alias": "Doña Carmen", "nombre_pila": "Carmen", "edad": 78, "alcaldia": "Coyoacán", "telefono": "+52 55 0000 0012", "pausa_hasta": null, "activa": true, "contacto_dificil_tipo": null, "contacto_dificil_id": null, "domicilio_emergencia": null},
-    {"id": "P-0007", "alias": "Don Luis", "nombre_pila": "Luis", "edad": 81, "alcaldia": "Coyoacán", "telefono": "+52 55 0000 0007", "pausa_hasta": null, "activa": true, "contacto_dificil_tipo": null, "contacto_dificil_id": null, "domicilio_emergencia": null},
-    {"id": "P-0021", "alias": "Doña Rosa", "nombre_pila": "Rosa", "edad": 74, "alcaldia": "Coyoacán", "telefono": "+52 55 0000 0021", "pausa_hasta": null, "activa": true, "contacto_dificil_tipo": null, "contacto_dificil_id": null, "domicilio_emergencia": null},
-    {"id": "P-0031", "alias": "Don Frank", "nombre_pila": "Francisco", "edad": 79, "alcaldia": "Coyoacán", "telefono": "+52 55 0000 0031", "pausa_hasta": null, "activa": true, "contacto_dificil_tipo": "familiar", "contacto_dificil_id": "F-TONO", "domicilio_emergencia": "Calle Ficticia 123, Col. Ejemplo, Coyoacán (dato ficticio)"},
-    {"id": "P-0044", "alias": "Doña Chelo", "nombre_pila": "Consuelo", "edad": 76, "alcaldia": "Coyoacán", "telefono": "+52 55 0000 0044", "pausa_hasta": null, "activa": true, "contacto_dificil_tipo": null, "contacto_dificil_id": null, "domicilio_emergencia": null}
+    {"id": "P-0012", "alias": "Doña Carmen", "nombre_pila": "Carmen", "edad": 78, "alcaldia": "Coyoacán", "telefono": "5500000012", "pausa_hasta": null, "activa": true, "contacto_dificil_tipo": null, "contacto_dificil_id": null, "domicilio_emergencia": null},
+    {"id": "P-0007", "alias": "Don Luis", "nombre_pila": "Luis", "edad": 81, "alcaldia": "Coyoacán", "telefono": "5500000007", "pausa_hasta": null, "activa": true, "contacto_dificil_tipo": null, "contacto_dificil_id": null, "domicilio_emergencia": null},
+    {"id": "P-0021", "alias": "Doña Rosa", "nombre_pila": "Rosa", "edad": 74, "alcaldia": "Coyoacán", "telefono": "5500000021", "pausa_hasta": null, "activa": true, "contacto_dificil_tipo": null, "contacto_dificil_id": null, "domicilio_emergencia": null},
+    {"id": "P-0031", "alias": "Don Frank", "nombre_pila": "Francisco", "edad": 79, "alcaldia": "Coyoacán", "telefono": "5500000031", "pausa_hasta": null, "activa": true, "contacto_dificil_tipo": "familiar", "contacto_dificil_id": "F-TONO", "domicilio_emergencia": "Calle Ficticia 123, Col. Ejemplo, Coyoacán (dato ficticio)"},
+    {"id": "P-0044", "alias": "Doña Chelo", "nombre_pila": "Consuelo", "edad": 76, "alcaldia": "Coyoacán", "telefono": "5500000044", "pausa_hasta": null, "activa": true, "contacto_dificil_tipo": null, "contacto_dificil_id": null, "domicilio_emergencia": null}
   ],
   "familiares": [
-    {"id": "F-LUCIA", "nombre_pila": "Lucía", "telefono": "+52 55 0000 0101", "correo": "lucia@ejemplo.com", "apodos": []},
-    {"id": "F-JORGE", "nombre_pila": "Jorge", "telefono": "+52 55 0000 0102", "correo": "jorge@ejemplo.com", "apodos": []},
-    {"id": "F-ANA", "nombre_pila": "Ana", "telefono": "+52 55 0000 0201", "correo": "ana@ejemplo.com", "apodos": []},
-    {"id": "F-MARCO", "nombre_pila": "Marco", "telefono": "+52 55 0000 0202", "correo": "marco@ejemplo.com", "apodos": []},
-    {"id": "F-ROBERTO", "nombre_pila": "Roberto", "telefono": "+52 55 0000 0203", "correo": "roberto@ejemplo.com", "apodos": ["Beto"]},
-    {"id": "F-ELENA", "nombre_pila": "Elena", "telefono": "+52 55 0000 0301", "correo": "elena@ejemplo.com", "apodos": []},
-    {"id": "F-SALVADOR", "nombre_pila": "Salvador", "telefono": "+52 55 0000 0401", "correo": "salvador@ejemplo.com", "apodos": ["Chava"]},
-    {"id": "F-TONO", "nombre_pila": "Antonio", "telefono": "+52 55 0000 0402", "correo": "antonio@ejemplo.com", "apodos": ["Toño", "compadre Toño"]}
+    {"id": "F-LUCIA", "nombre_pila": "Lucía", "telefono": "5500000101", "correo": "lucia@ejemplo.com", "apodos": []},
+    {"id": "F-JORGE", "nombre_pila": "Jorge", "telefono": "5500000102", "correo": "jorge@ejemplo.com", "apodos": []},
+    {"id": "F-ANA", "nombre_pila": "Ana", "telefono": "5500000201", "correo": "ana@ejemplo.com", "apodos": []},
+    {"id": "F-MARCO", "nombre_pila": "Marco", "telefono": "5500000202", "correo": "marco@ejemplo.com", "apodos": []},
+    {"id": "F-ROBERTO", "nombre_pila": "Roberto", "telefono": "5500000203", "correo": "roberto@ejemplo.com", "apodos": ["Beto"]},
+    {"id": "F-ELENA", "nombre_pila": "Elena", "telefono": "5500000301", "correo": "elena@ejemplo.com", "apodos": []},
+    {"id": "F-SALVADOR", "nombre_pila": "Salvador", "telefono": "5500000401", "correo": "salvador@ejemplo.com", "apodos": ["Chava"]},
+    {"id": "F-TONO", "nombre_pila": "Antonio", "telefono": "5500000402", "correo": "antonio@ejemplo.com", "apodos": ["Toño", "compadre Toño"]}
   ],
   "vinculos": [
     {"persona_id": "P-0012", "familiar_id": "F-LUCIA", "parentesco": "hija", "orden": 1, "estado": "autorizado", "alta_por": "persona", "hace_dias": 40},

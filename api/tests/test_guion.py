@@ -109,12 +109,23 @@ def test_el_filtro_deja_pasar_la_leyenda_y_los_textos_del_guion():
     assert es_segura(g.texto("crisis.linea_vida"))
 
 
-def test_mientras_dura_el_nivel_inminente_cada_turno_repite_la_guia_de_seguridad():
+def test_en_inminente_la_guia_de_seguridad_vuelve_cuando_el_lexico_detecta_crisis():
+    # P22 (docs/08 §4 regla 8): con una nueva frase de crisis en el turno, la guía completa otra vez.
     texto, menciones = crisis.responder(
-        g, turno_crisis(nivel_anterior=NC.INMINENTE, nivel=NC.INMINENTE, menciones_linea_vida=2)
+        g, turno_crisis(nivel_anterior=NC.INMINENTE, nivel=NC.INMINENTE, menciones_linea_vida=2, detectado=True)
     )
     assert "vaya a otro lugar de la casa" in texto and "911" in texto and "contésteles" in texto
     assert LINEA not in texto and menciones == 2
+
+
+def test_en_inminente_sin_frase_de_crisis_va_una_frase_de_acompanamiento():
+    # P22 (docs/08 §4 regla 10): sin detección, la siguiente frase aprobada, sin repetir la guía.
+    vueltas: dict[str, int] = {}
+    textos = [
+        crisis.responder(g, turno_crisis(nivel_anterior=NC.INMINENTE, nivel=NC.INMINENTE, menciones_linea_vida=2, vueltas=vueltas))[0]
+        for _ in range(2)
+    ]
+    assert textos[0] != textos[1] and all("vaya a otro lugar de la casa" not in t for t in textos)
 
 
 # --- Variedad (P16, decisión del equipo del 26/11) ---------------------------------------------------------------

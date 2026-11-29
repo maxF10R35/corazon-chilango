@@ -143,7 +143,7 @@ def test_sesiones_semilla_marcadas_como_experimentales_y_sin_alerta(session):
 
 def test_telefonos_son_ficticios(session):
     cargar_semilla(session)
-    patron = re.compile(r"^\+52 55 0000 0\d{3}$")
+    patron = re.compile(r"^55000000?\d{2,3}$")  # P22: 10 dígitos, sin +52 (5500000xxx)
     telefonos = [p.telefono for p in session.exec(select(Persona)).all()]
     telefonos += [f.telefono for f in session.exec(select(Familiar)).all()]
     assert telefonos and all(patron.match(t) for t in telefonos)

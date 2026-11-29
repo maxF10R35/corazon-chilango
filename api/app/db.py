@@ -7,6 +7,7 @@ from sqlmodel import Session, SQLModel, create_engine
 
 from . import models  # noqa: F401  (registra todas las tablas)
 from .config import get_settings
+from .domain.telefono import sin_lada_internacional
 
 _url = get_settings().database_url
 _connect_args = {"check_same_thread": False} if _url.startswith("sqlite") else {}
@@ -32,8 +33,13 @@ COLUMNAS_NUEVAS = (
 )
 
 
+# P22 (#57): los teléfonos se guardan con 10 dígitos, sin «+52»; las bases anteriores se convierten al arrancar.
+TELEFONOS = (("persona", "id", "telefono"), ("familiar", "id", "telefono"), ("cuenta", "id", "identificador"))
+
+
 def migrar(motor: Engine) -> list[str]:
-    """Agrega las columnas que falten en tablas existentes. Devuelve las que agregó."""
+    """Agrega las columnas que falten en tablas existentes y convierte los teléfonos guardados con «+52». Devuelve las
+    columnas que agregó."""
     inspector = inspect(motor)
     tablas = set(inspector.get_table_names())
     agregadas = []
@@ -42,6 +48,15 @@ def migrar(motor: Engine) -> list[str]:
             if tabla in tablas and columna not in {c["name"] for c in inspector.get_columns(tabla)}:
                 conexion.execute(text(f'ALTER TABLE "{tabla}" ADD COLUMN "{columna}" {ddl}'))
                 agregadas.append(f"{tabla}.{columna}")
+        for tabla, llave, columna in TELEFONOS:
+            if tabla not in tablas:
+                continue
+            filas = conexion.execute(text(f'SELECT "{llave}", "{columna}" FROM "{tabla}" WHERE "{columna}" LIKE :p'), {"p": "+52%"})
+            for llave_valor, valor in filas.fetchall():
+                conexion.execute(
+                    text(f'UPDATE "{tabla}" SET "{columna}" = :v WHERE "{llave}" = :k'),
+                    {"v": sin_lada_internacional(valor), "k": llave_valor},
+                )
     return agregadas
 
 

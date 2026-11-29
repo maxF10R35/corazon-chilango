@@ -26,7 +26,7 @@ from ..domain.medicamentos import (
     validar_nombre,
 )
 from ..domain.permisos import Accion, puede
-from ..domain.reglas import Disparo, aplicar_disparo
+from ..domain.reglas import Disparo, aplicar_disparo, evaluar_reglas
 from ..domain.revocacion import revocar_compartir
 from ..domain.telefono import normalizar_telefono
 from ..domain.vinculos import CambioInvalido, Decision, decidir
@@ -265,23 +265,56 @@ def registrar_domicilio(persona_id: str, cuerpo: DomicilioEmergencia, actor: Act
 @router.get("/{persona_id}/vinculos")
 def vinculos(persona_id: str, actor: ActorActual, db: BD) -> list[dict[str, Any]]:
     """Familiares en orden de jerarquía y solicitudes: la persona (Mi familia) y el familiar principal (Contactos, P08).
-    Sin teléfonos ni correos."""
+    Sin correos. P22 (docs/03 caso 25): la persona ve el teléfono de sus familiares autorizados, para llamarles; el
+    familiar principal no ve teléfonos."""
     ctx = contexto(db, persona_id)
     exigir(actor, Accion.VER_CONTACTOS, recurso(ctx), "Solo la persona y su familiar principal ven los contactos.")
+    es_la_persona = actor.id == persona_id
     salida = []
     for v in sorted(ctx.vinculos, key=lambda v: (v.orden is None, v.orden or 0, v.familiar_id)):
         familiar = db.get(Familiar, v.familiar_id)
-        salida.append(
-            {
-                "familiar_id": v.familiar_id,
-                "nombre_pila": familiar.nombre_pila,
-                "parentesco": v.parentesco,
-                "estado": v.estado.value,
-                "orden": v.orden,
-                "alta_por": v.alta_por.value,
-            }
-        )
+        fila = {
+            "familiar_id": v.familiar_id,
+            "nombre_pila": familiar.nombre_pila,
+            "parentesco": v.parentesco,
+            "estado": v.estado.value,
+            "orden": v.orden,
+            "alta_por": v.alta_por.value,
+        }
+        if es_la_persona:
+            fila["telefono"] = familiar.telefono if v.estado == EstadoVinculo.AUTORIZADO else None
+        salida.append(fila)
     return salida
+
+
+class PedidoLlamada(BaseModel):
+    familiar_id: str = Field(min_length=1, max_length=60)
+
+
+@router.post("/{persona_id}/pedir-llamada", status_code=201)
+def pedir_llamada(persona_id: str, cuerpo: PedidoLlamada, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """«Pedir a {nombre} que me llame» en Mi familia (P22, #55, docs/03 caso 25): la misma R1 nivel 1 que pedirlo en
+    la plática (regla 5c: lo pide ella). Solo a un familiar autorizado y con el permiso de compartir vigente."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.PEDIR_LLAMADA, recurso(ctx), "Solo la persona puede pedir que le llamen.")
+    vinculo = ctx.vinculo_de(cuerpo.familiar_id)
+    if vinculo is None or vinculo.estado != EstadoVinculo.AUTORIZADO:
+        raise HTTPException(409, {"motivo": "no_autorizado"})
+    ahora, config = clock.ahora(), cargar_config()
+    if not ctx.compartir_vigente(ahora):
+        raise HTTPException(409, {"motivo": "sin_consentimiento"})
+    alerta_id = None
+    for disparo in evaluar_reglas(ctx, ahora, config, solicitud_aviso=True, familiar_nombrado=cuerpo.familiar_id):
+        aplicado = aplicar_disparo(ctx, disparo, ahora, config)
+        if aplicado is not None:
+            repo.guardar_disparo(db, aplicado)
+            alerta_id = aplicado.alerta.id
+    db.commit()
+    return {
+        "alerta_id": alerta_id,
+        "familiar": repo.nombre_de(db, cuerpo.familiar_id, TipoResponsable.FAMILIAR),
+        "avisado": alerta_id is not None,
+    }
 
 
 class DecisionVinculo(BaseModel):
@@ -340,11 +373,11 @@ class ContactoNuevo(BaseModel):
     @field_validator("telefono")
     @classmethod
     def telefono_ficticio(cls, valor: str) -> str:
-        """P20 (#42): 10 dígitos ficticios, con o sin +52 y espacios; se guarda como «+52 55 0000 0441»."""
+        """P20 (#42), P22 (#57): 10 dígitos, con o sin +52 y espacios; se guarda como «5512345678»."""
         try:
             return normalizar_telefono(valor)
         except ValueError:
-            raise ValueError("Escriba los 10 dígitos de un teléfono ficticio, sin espacios: 55 0000 y cuatro más.") from None
+            raise ValueError("Escriba los 10 dígitos del teléfono, sin espacios.") from None
 
     @field_validator("correo")
     @classmethod

@@ -1,18 +1,27 @@
-"""P20 (#42, docs/09 §2): el teléfono de un contacto nuevo se escribe con 10 dígitos, sin espacios, y se guarda con el
-formato de la semilla (`+52 55 0000 0441`). En la demo solo se aceptan números ficticios (CLAUDE.md, regla 10)."""
+"""Teléfonos (P20 #42, P22 #57, docs/09 §2): se escriben con 10 dígitos, sin «+52» ni espacios, y se guardan así
+(`5512345678`). Desde P22 se acepta cualquier celular de 10 dígitos (CLAUDE.md regla 10: probar solo con el número
+propio del equipo; la semilla y las pruebas siguen con `55 0000 00xx`)."""
 
 import re
 
-_FICTICIO = re.compile(r"550000\d{4}")
+_DIEZ = re.compile(r"[1-9]\d{9}")
 _ESPACIOS = re.compile(r"[ \t]+")
 
 
 def normalizar_telefono(escrito: str) -> str:
-    """«5500000441», « 55 0000 0441 » o «+52 55 0000 0441» → «+52 55 0000 0441». ValueError si no son 10 dígitos
-    ficticios (con o sin el +52 adelante)."""
+    """«5512345678», « 55 1234 5678 » o «+52 55 1234 5678» → «5512345678». ValueError si no son 10 dígitos (con o sin
+    el +52 adelante); no se aceptan guiones, letras ni un primer dígito 0."""
     limpio = _ESPACIOS.sub("", escrito.strip())
     if limpio.startswith("+52"):
         limpio = limpio[3:]
-    if not _FICTICIO.fullmatch(limpio):
+    if not _DIEZ.fullmatch(limpio):
         raise ValueError("telefono")
-    return f"+52 {limpio[:2]} {limpio[2:6]} {limpio[6:]}"
+    return limpio
+
+
+def sin_lada_internacional(guardado: str) -> str:
+    """Para convertir lo guardado antes de P22 («+52 55 0000 0441» → «5500000441»). Si no lo reconoce, lo deja igual."""
+    try:
+        return normalizar_telefono(guardado)
+    except ValueError:
+        return guardado

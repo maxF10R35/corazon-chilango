@@ -77,7 +77,7 @@ SENALES_DE_LUIS = [
 def test_coordinacion_no_ve_senales_ni_ficha_aunque_tenga_la_alerta(cliente, ruta):
     llevar_r2_de_luis_a_coordinacion(cliente)
     (pendiente,) = alertas(cliente, COORD)
-    assert pendiente["telefono"] == "+52 55 0000 0007"  # la alerta sí, con teléfono
+    assert pendiente["telefono"] == "5500000007"  # la alerta sí, con teléfono
     assert cliente.get(ruta, headers=COORD).status_code == 403
 
 

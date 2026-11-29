@@ -62,7 +62,8 @@ ROLES: dict[tuple[str, str], str] = {
     ("PUT", "/personas/{persona_id}/contacto-dificil"): "Persona mayor (familiar autorizado, o Coordinación con su aviso vigente)",
     ("PUT", "/personas/{persona_id}/domicilio-emergencia"): "Persona mayor (con el permiso `domicilio_emergencia` vigente)",
     ("POST", "/personas/{persona_id}/ficha"): "Persona mayor (queda `confirmado`; cualquiera de los 8 campos) · Familiar principal (queda `propuesto`, P20)",
-    ("GET", "/personas/{persona_id}/vinculos"): "Persona mayor · Familiar principal (Contactos, sin teléfonos)",
+    ("GET", "/personas/{persona_id}/vinculos"): "Persona mayor (con el teléfono de sus familiares autorizados, P22) · Familiar principal (Contactos, sin teléfonos)",
+    ("POST", "/personas/{persona_id}/pedir-llamada"): "Persona mayor: «Pedir a {nombre} que me llame» (R1 nivel 1, solo a un familiar autorizado, P22)",
     ("PUT", "/personas/{persona_id}/vinculos/{familiar_id}"): "Persona mayor",
     ("POST", "/personas/{persona_id}/solicitudes"): "Familiar sin vínculo (o con vínculo revocado)",
     ("POST", "/personas/{persona_id}/contactos"): "Familiar principal · Persona mayor sin ningún familiar (caso C)",
@@ -393,6 +394,8 @@ def recorrer(r: Recorrido) -> None:
       persona_id="P-0031", rasgo_id=rasgos["estilo"], decision="confirmar")
     r("DELETE", "/personas/{persona_id}/ficha/{rasgo_id}", "P-0031", persona_id="P-0031", rasgo_id=rasgos["habitual"])
 
+    # P22: desde Mi familia, Carmen le pide a Lucía que le llame (la misma R1 que pedirlo en la plática).
+    r("POST", "/personas/{persona_id}/pedir-llamada", "P-0012", {"familiar_id": "F-LUCIA"}, persona_id="P-0012")
     r("DELETE", "/personas/{persona_id}/historial", "P-0012", persona_id="P-0012")
 
     # Administración (P18): entra con la contraseña, revisa, apaga la IA para la siguiente plática y sale.

@@ -40,7 +40,8 @@
 | `PUT` | `/personas/{persona_id}/consentimientos/{tipo}` | Persona mayor (nadie más cambia un consentimiento) |
 | `PUT` | `/personas/{persona_id}/contacto-dificil` | Persona mayor (familiar autorizado, o Coordinación con su aviso vigente) |
 | `PUT` | `/personas/{persona_id}/domicilio-emergencia` | Persona mayor (con el permiso `domicilio_emergencia` vigente) |
-| `GET` | `/personas/{persona_id}/vinculos` | Persona mayor · Familiar principal (Contactos, sin teléfonos) |
+| `GET` | `/personas/{persona_id}/vinculos` | Persona mayor (con el teléfono de sus familiares autorizados, P22) · Familiar principal (Contactos, sin teléfonos) |
+| `POST` | `/personas/{persona_id}/pedir-llamada` | Persona mayor: «Pedir a {nombre} que me llame» (R1 nivel 1, solo a un familiar autorizado, P22) |
 | `PUT` | `/personas/{persona_id}/vinculos/{familiar_id}` | Persona mayor |
 | `POST` | `/personas/{persona_id}/solicitudes` | Familiar sin vínculo (o con vínculo revocado) |
 | `POST` | `/personas/{persona_id}/contactos` | Familiar principal · Persona mayor sin ningún familiar (caso C) |
@@ -463,7 +464,7 @@ Respuesta `200`:
 
 ### `GET /personas/{persona_id}/vinculos`
 
-**Quién la usa:** Persona mayor · Familiar principal (Contactos, sin teléfonos)
+**Quién la usa:** Persona mayor (con el teléfono de sus familiares autorizados, P22) · Familiar principal (Contactos, sin teléfonos)
 
 Ejemplo: `GET /personas/P-0007/vinculos` · `X-Demo-User: P-0007`
 
@@ -477,7 +478,8 @@ Respuesta `200`:
     "parentesco": "hija",
     "estado": "autorizado",
     "orden": 1,
-    "alta_por": "persona"
+    "alta_por": "persona",
+    "telefono": "5500000201"
   },
   {
     "familiar_id": "F-MARCO",
@@ -485,7 +487,8 @@ Respuesta `200`:
     "parentesco": "vecino de confianza",
     "estado": "autorizado",
     "orden": 2,
-    "alta_por": "persona"
+    "alta_por": "persona",
+    "telefono": "5500000202"
   },
   {
     "familiar_id": "F-ROBERTO",
@@ -493,9 +496,34 @@ Respuesta `200`:
     "parentesco": "sobrino",
     "estado": "solicitud_pendiente",
     "orden": null,
-    "alta_por": "persona"
+    "alta_por": "persona",
+    "telefono": null
   }
 ]
+```
+
+### `POST /personas/{persona_id}/pedir-llamada`
+
+**Quién la usa:** Persona mayor: «Pedir a {nombre} que me llame» (R1 nivel 1, solo a un familiar autorizado, P22)
+
+Ejemplo: `POST /personas/P-0012/pedir-llamada` · `X-Demo-User: P-0012`
+
+Cuerpo:
+
+```json
+{
+  "familiar_id": "F-LUCIA"
+}
+```
+
+Respuesta `201`:
+
+```json
+{
+  "alerta_id": 4,
+  "familiar": "Lucía",
+  "avisado": true
+}
 ```
 
 ### `PUT /personas/{persona_id}/vinculos/{familiar_id}`
@@ -816,7 +844,7 @@ Respuesta `200`:
     "intento_contacto"
   ],
   "contacto_solicitado": null,
-  "telefono": "+52 55 0000 0031"
+  "telefono": "5500000031"
 }
 ```
 
@@ -1043,7 +1071,7 @@ Respuesta `200`:
     "orden": 1,
     "principal": true,
     "aviso": null,
-    "telefono": "+52 55 0000 0012",
+    "telefono": "5500000012",
     "esperando": false
   }
 ]
@@ -1098,7 +1126,7 @@ Respuesta `200`:
         "abrir"
       ],
       "contacto_solicitado": null,
-      "telefono": "+52 55 0000 0007"
+      "telefono": "5500000007"
     }
   ]
 }
@@ -1148,7 +1176,7 @@ Respuesta `200`:
     "intento_contacto"
   ],
   "contacto_solicitado": null,
-  "telefono": "+52 55 0000 0007",
+  "telefono": "5500000007",
   "eventos": [
     {
       "fecha": "2026-11-23T09:00:00-06:00",
@@ -1226,7 +1254,7 @@ Respuesta `200`:
     "intento_contacto"
   ],
   "contacto_solicitado": null,
-  "telefono": "+52 55 0000 0007"
+  "telefono": "5500000007"
 }
 ```
 
@@ -1975,7 +2003,7 @@ Respuesta `200`:
     {
       "clave": "cochi_ia",
       "valor": false,
-      "fecha": "2026-11-28T15:37:59.487929-06:00",
+      "fecha": "2026-11-28T18:53:01.260074-06:00",
       "actor_id": "ADMIN"
     }
   ],

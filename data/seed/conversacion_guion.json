@@ -104,6 +104,11 @@
   "_nota_avisos": "Fuera de crisis Cochi nunca ofrece avisar ni anuncia avisos automáticos (R2, R3): el aviso es un banner de la app (docs/04 §4). Solo confirma lo que la persona pidió (R1). En crisis dice con transparencia que avisó (crisis.*).",
   "R1": {
     "confirmacion_inline": "Listo, {nombre}: le aviso a {familiar} que le gustaría que le llamara. Solo le digo eso, no lo que platicamos.",
+    "_nota_sin_permiso": "P22 (#54): sin el permiso compartir_familiar no se crea el aviso; Cochi no dice que avisó (regla 2).",
+    "sin_permiso": "Para avisarle a {familiar} necesito su permiso «Compartir con mi familia», {nombre}. Lo puede activar en Ajustes, en Permisos. Mientras, aquí sigo para platicar con usted.",
+    "_nota_sin_acceso": "P22 (#54): nombró a alguien de su lista que todavía no tiene acceso; el aviso no se manda a otra persona.",
+    "sin_acceso": "{familiar} todavía no puede recibir avisos, {nombre}: primero necesita que usted le dé acceso. ¿Quiere que vea cómo ha estado?",
+    "sin_cuenta": "{familiar} todavía no activa su cuenta, {nombre}. Cuando lo haga, le preguntaré si quiere que reciba avisos.",
     "pregunta_ambigua": "¿Se refiere a {opcion_1} o a {opcion_2}?",
     "sin_familiares": "Aquí estoy para platicar con usted, {nombre}."
   },
@@ -141,6 +146,19 @@
     "_nota_graduales": "P19 (#37, decisión del equipo del 27/11, provisional hasta validarla con especialistas): fuera de crisis, cada turno sensible avanza un paso: pregunta_animo, pregunta_cuenteme y, al tercero, pregunta_ideas. En crisis va el protocolo.",
     "pregunta_animo": "¿Se ha sentido mal estos días? ¿Más de ánimo o del cuerpo?",
     "pregunta_cuenteme": "Ya veo. Cuénteme más, ¿qué ha sentido?",
+    "_nota_acompanamiento": "P22 (#58, docs/08 §4 regla 10, aprobadas por el usuario el 28/11; provisionales hasta validarlas con especialistas): después de la respuesta de crisis, una por turno sin repetirse, también en inminente. Fuentes en docs/08 §4.",
+    "acompanamiento": [
+      "Gracias por seguir platicando conmigo, {nombre}. Lo que siente pesa mucho, y tiene sentido que le duela.",
+      "Aquí sigo con usted. No tiene que pasar este momento sin compañía.",
+      "Si quiere, respiremos juntos: tome aire contando hasta cuatro, sosténgalo cuatro y suéltelo despacio contando hasta seis. Lo podemos repetir unas veces.",
+      "Probemos algo para estar aquí y ahora: dígame cinco cosas que alcanza a ver a su alrededor.",
+      "Muy bien. Ahora fíjese en cuatro cosas que puede sentir con las manos o el cuerpo, como su ropa o el piso bajo sus pies.",
+      "Y ahora escuche con calma: ¿qué tres sonidos alcanza a oír?",
+      "Si puede, vaya a un lugar donde haya más luz o más gente, o acérquese a alguien de confianza. No tiene que explicarle nada.",
+      "Hablar con alguien capacitado puede ayudar ahora mismo: el botón de abajo le comunica gratis, a cualquier hora. Yo sigo aquí.",
+      "A veces ayuda algo pequeño: tomar un vaso de agua, ver una foto querida o escuchar una canción que le guste. ¿Qué le ha ayudado otras veces?",
+      "No tiene que resolver todo ahora. Solo este momento, y lo estamos pasando juntos."
+    ],
     "pregunta_ideas": "Le hago una pregunta directa, porque me importa cómo está: ¿ha pensado en quitarse la vida o en hacerse daño?",
     "pregunta_seguridad": "¿Hay alguien con usted en este momento? ¿Está a salvo?",
     "linea_vida": "Si quiere hablar ahora mismo con alguien preparado para escucharle, la Línea de la Vida atiende gratis las 24 horas: 800 911 2000. Abajo tiene un botón grande para llamar.",

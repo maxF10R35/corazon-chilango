@@ -457,6 +457,8 @@ class ServicioConversacion:
                 malestar=resultado is not None and Tema.MALESTAR_FISICO in resultado.temas,
                 menciones_linea_vida=estado.menciones_linea_vida,
                 max_menciones=config.r4_max_menciones_linea_vida,
+                detectado=crisis_turno.nivel != NivelCrisis.NINGUNO,
+                vueltas=estado.vueltas,
             ),
         )
         estado.nivel_crisis = nivel
@@ -566,6 +568,10 @@ class ServicioConversacion:
         ahora = clock.ahora()
         normal = NivelCrisis.NINGUNO.value
         familiares = repo.familiares_conocidos(db, ctx, ahora)
+        # P22 (#54): si nombra a alguien de su lista que todavía no recibe avisos, no se avisa a otra persona.
+        sin_acceso = resolver_mencion(texto, repo.familiares_sin_acceso(db, ctx))
+        if sin_acceso.caso == CasoMencion.A and resolver_mencion(texto, familiares).caso != CasoMencion.A:
+            return self._sin_acceso(db, ctx, estado, sin_acceso.familiar_id)
         if not familiares:
             # Caso C durante una plática: solo apoyo y un tema (decisión del 18/11).
             tema = self._guion.tema(estado.indice_tema)
@@ -582,6 +588,15 @@ class ServicioConversacion:
             return self._preguntar_r5(estado, mencion.nombre_mencionado, familiares)
         objetivo = mencion.familiar_id if mencion.caso == CasoMencion.A else familiares[0].id
         return self._crear_r1(db, ctx, estado, objetivo)
+
+    def _sin_acceso(self, db, ctx: ContextoPersona, estado: EstadoSesion, familiar_id: str) -> RespuestaTurno:
+        """Nombró a alguien sin acceso: si ya activó su cuenta, Cochi pregunta si se lo da (como D10); si no, lo dice."""
+        nombre = repo.nombre_de(db, familiar_id, TipoResponsable.FAMILIAR)
+        if ctx.vinculo_de(familiar_id).estado == EstadoVinculo.ACEPTADO:
+            estado.pendiente = _Pendiente("autorizar_contacto", opciones=(familiar_id,), nombre=nombre)
+            texto = self._guion.texto("R1.sin_acceso", familiar=nombre, nombre=estado.nombre)
+            return RespuestaTurno(texto, False, NivelCrisis.NINGUNO.value, None, True)
+        return RespuestaTurno(self._guion.texto("R1.sin_cuenta", familiar=nombre, nombre=estado.nombre), False, NivelCrisis.NINGUNO.value)
 
     def _preguntar_r5(self, estado: EstadoSesion, nombre: str, familiares) -> RespuestaTurno:
         """Caso B: nombra a alguien que no está en su lista; Cochi pide permiso antes de pedírselo al principal."""
@@ -618,6 +633,11 @@ class ServicioConversacion:
     def _crear_r1(self, db, ctx, estado, familiar_id: str) -> RespuestaTurno:
         ahora, config = clock.ahora(), cargar_config()
         banner = None
+        nombre_familiar = repo.nombre_de(db, familiar_id, TipoResponsable.FAMILIAR)
+        if not ctx.compartir_vigente(ahora):
+            # P22 (#54): sin el permiso no se avisa (regla 2); Cochi no dice que avisó.
+            texto = self._guion.texto("R1.sin_permiso", nombre=estado.nombre, familiar=nombre_familiar)
+            return RespuestaTurno(texto, False, NivelCrisis.NINGUNO.value, None)
         for disparo in evaluar_reglas(
             ctx, ahora, config, solicitud_aviso=True, familiar_nombrado=familiar_id
         ):
@@ -625,8 +645,7 @@ class ServicioConversacion:
             if aplicado is not None:
                 repo.guardar_disparo(db, aplicado)
                 estado.aportes.append((Regla.R1, aplicado.alerta.id))
-                banner = Banner(Regla.R1.value, "familiar", repo.nombre_de(db, familiar_id, TipoResponsable.FAMILIAR))
-        nombre_familiar = repo.nombre_de(db, familiar_id, TipoResponsable.FAMILIAR)
+                banner = Banner(Regla.R1.value, "familiar", nombre_familiar)
         texto = self._guion.texto("R1.confirmacion_inline", nombre=estado.nombre, familiar=nombre_familiar)
         return RespuestaTurno(texto, False, NivelCrisis.NINGUNO.value, banner)
 

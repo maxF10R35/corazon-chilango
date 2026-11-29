@@ -136,9 +136,10 @@ def test_solo_el_principal_da_de_alta_contactos(cliente):
     assert cliente.post("/personas/P-0031/contactos", json=FER, headers=TONO).status_code == 403
 
 
-def test_los_datos_del_contacto_deben_ser_ficticios(cliente):
-    real = {**FER, "telefono": "+52 55 1234 5678"}
-    assert cliente.post("/personas/P-0031/contactos", json=real, headers=SALVADOR).status_code == 422
+def test_el_correo_del_contacto_debe_ser_ficticio(cliente):
+    # P22 (#57, CLAUDE.md regla 10): el teléfono puede ser cualquier celular de 10 dígitos; el correo sigue ficticio.
+    corto = {**FER, "telefono": "551234567"}
+    assert cliente.post("/personas/P-0031/contactos", json=corto, headers=SALVADOR).status_code == 422
     correo = {**FER, "correo": "fer@gmail.com"}
     assert cliente.post("/personas/P-0031/contactos", json=correo, headers=SALVADOR).status_code == 422
 

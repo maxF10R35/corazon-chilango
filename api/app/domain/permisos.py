@@ -62,6 +62,7 @@ class Accion(StrEnum):
     VER_ADMINISTRACION = "ver_administracion"  # P18: estado, conteos y cifras (solo números)
     CAMBIAR_INTERRUPTOR = "cambiar_interruptor"  # P18: IA para todos, desde la siguiente plática
     CAMBIAR_PIN = "cambiar_pin"  # P21: el familiar principal, si la persona olvidó su PIN (docs/03 caso 22)
+    PEDIR_LLAMADA = "pedir_llamada"  # P22: la persona pide a un familiar autorizado que le llame (R1, caso 25)
 
 
 @dataclass(frozen=True)
@@ -98,6 +99,7 @@ _PERSONA = frozenset(
         A.PEDIR_CONTACTO,
         A.BORRAR_HISTORIAL,
         A.VER_CONTACTOS,
+        A.PEDIR_LLAMADA,
     }
 )
 _SOLO_PRINCIPAL = frozenset(

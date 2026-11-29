@@ -24,7 +24,7 @@ from .models import (
     Sesion,
     Vinculo,
 )
-from .models.enums import CampoFicha, EstadoRasgo, TipoEventoTecnico, TipoResponsable
+from .models.enums import CampoFicha, EstadoRasgo, EstadoVinculo, TipoEventoTecnico, TipoResponsable
 from .models.sistema import AjusteSistema
 
 
@@ -95,6 +95,16 @@ def familiares_conocidos(db: Session, ctx: ContextoPersona, ahora: datetime) -> 
             )
         )
     return conocidos
+
+
+def familiares_sin_acceso(db: Session, ctx: ContextoPersona) -> list[FamiliarConocido]:
+    """P22 (#54): los de su lista que todavía no reciben avisos (invitados o con cuenta activada, sin autorizar)."""
+    salida = []
+    for vinculo in ctx.vinculos:
+        if vinculo.estado in (EstadoVinculo.ACEPTADO, EstadoVinculo.INVITADO):
+            familiar = db.get(Familiar, vinculo.familiar_id)
+            salida.append(FamiliarConocido(familiar.id, familiar.nombre_pila, vinculo.parentesco, tuple(familiar.apodos)))
+    return salida
 
 
 def nombre_de(db: Session, responsable_id: str | None, tipo: TipoResponsable | None) -> str:

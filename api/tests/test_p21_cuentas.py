@@ -132,7 +132,7 @@ def test_la_persona_se_registra_con_su_telefono_y_su_pin_y_ya_acepto_el_aviso(re
     assert resumen.status_code == 200 and resumen.json()["configuracion_pendiente"] is True
     with Session(motor) as db:
         cuenta = db.exec(select(Cuenta).where(Cuenta.tipo == "persona_mayor")).one()
-        assert cuenta.identificador == "+52 55 0000 0012" and cuenta.creada_por == cuenta.usuario_id
+        assert cuenta.identificador == "5500000012" and cuenta.creada_por == cuenta.usuario_id
         assert cuenta.hash_credencial.startswith("scrypt:") and PIN_CARMEN not in cuenta.hash_credencial
 
 
@@ -144,7 +144,7 @@ def test_la_persona_se_registra_con_su_telefono_y_su_pin_y_ya_acepto_el_aviso(re
         ({"pin": "11111111"}, 422, "pin_facil"),
         ({"pin": "12345678"}, 422, "pin_facil"),
         ({"pin": "87654321"}, 422, "pin_facil"),
-        ({"telefono": "5512345678"}, 422, "telefono"),  # solo ficticios (regla 10)
+        ({"telefono": "551234567"}, 422, "telefono"),  # 10 dígitos (P22: cualquier celular)
         ({"nombre": "Carmen 123"}, 422, "nombre"),
         ({"aviso_version": "otra"}, 422, "aviso_version"),
     ],

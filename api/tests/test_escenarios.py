@@ -150,7 +150,7 @@ def test_escenario_2_ana_6_h_marco_5_h_y_coordinacion_la_atiende(cliente):
     # 6. Coordinación: ID seudónimo, nombre de pila, teléfono (solo ahora), nivel, regla y fechas; registra la
     #    llamada → Atendida, cerrada por Coordinación con fecha.
     (de_coord,) = alertas(cliente, COORD)
-    assert (de_coord["persona_id"], de_coord["persona_nombre_pila"], de_coord["telefono"]) == ("P-0007", "Luis", "+52 55 0000 0007")
+    assert (de_coord["persona_id"], de_coord["persona_nombre_pila"], de_coord["telefono"]) == ("P-0007", "Luis", "5500000007")
     assert (de_coord["estado"], de_coord["nivel"], de_coord["regla"]) == ("Pendiente de seguimiento humano", 2, "R2")
     assert (de_coord["responsable"]["tipo"], de_coord["segundos_restantes"], de_coord["intentos"]) == ("coordinacion", 4 * HORA, 0)
     assert de_coord["inicio_responsable"] == "2026-11-23T20:00:00-06:00"
@@ -375,7 +375,7 @@ def test_escenario_10_primer_uso_completo_de_dona_chelo_con_alta_del_primer_fami
     for campo, valor in (("nombre_preferido", "Chelo"), ("trato", "usted"), ("temas_que_alegran", "sus nietos")):
         respuesta = cliente.post("/personas/P-0044/ficha", json={"campo": campo, "valor": valor}, headers=CHELO)
         assert respuesta.status_code == 201
-    primer_familiar = {"nombre_pila": "Paty", "parentesco": "hija", "telefono": "+52 55 0000 0441", "correo": "paty@ejemplo.com"}
+    primer_familiar = {"nombre_pila": "Paty", "parentesco": "hija", "telefono": "5500000441", "correo": "paty@ejemplo.com"}
     assert cliente.post("/personas/P-0044/contactos", json=primer_familiar, headers=CHELO).status_code == 201
 
     datos = cliente.get("/personas/P-0044", headers=CHELO).json()
