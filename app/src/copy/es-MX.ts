@@ -31,7 +31,7 @@ export const copy = {
     si: 'Sí',
     no: 'No',
     volver: 'Volver',
-    /** P22 (#56): deslizar hacia abajo. Propuestos para /revisar-lenguaje. */
+    /** P22 (#56): deslizar hacia abajo. Aprobados en /revisar-lenguaje (28/11). */
     actualizar: 'Deslice hacia abajo para actualizar',
     actualizando: 'Actualizando…',
   },
@@ -360,13 +360,13 @@ export const copy = {
     agregadoCodigo:
       'Listo, {nombre} quedó en su lista. Compártale el código de abajo para que entre. Cuando lo haga, le preguntaré si quiere que vea cómo ha estado.',
     pedir: 'Pedir a {principal} que agregue a alguien',
-    /** P22 (#55): llamar o pedir que le llamen. Propuestos para /revisar-lenguaje. */
+    /** P22 (#55): llamar o pedir que le llamen. Aprobados en /revisar-lenguaje (28/11). */
     llamar: 'Llamar a {nombre}',
     llamarEtiqueta: 'Llamar a {nombre} al {telefono}',
     pedirLlamada: 'Pedir a {nombre} que me llame',
     confirmarLlamada: {
       titulo: '¿Le pido a {nombre} que le llame?',
-      mensaje: 'Le aviso solo eso, no lo que platicamos.',
+      mensaje: 'Solo le digo que usted quiere que le llame; nada más.',
       confirmar: 'Sí, pedirlo',
       cancelar: 'No',
     },
@@ -1029,7 +1029,7 @@ export const copy = {
       nombre_pila: 'Escriba el nombre.',
       parentesco: 'Escriba el parentesco, por ejemplo: hija.',
       // P20 (#42): solo dígitos; la app agrega el +52. Aprobados en /revisar-lenguaje (28/11).
-      telefono: 'Revise el número: un celular de 10 dígitos no empieza con 0.', // P22 (#57). Propuesto para /revisar-lenguaje
+      telefono: 'Revise el número: un celular de 10 dígitos no empieza con 0.', // P22 (#57). Aprobado en /revisar-lenguaje (28/11)
       telefonoVacio: 'Escriba el teléfono: 10 dígitos, sin espacios.',
       telefonoFalta: 'Falta 1 dígito: el teléfono lleva 10.',
       telefonoFaltan: 'Faltan {n} dígitos: el teléfono lleva 10.',
@@ -1180,7 +1180,7 @@ export const copy = {
     errores: {
       pin_formato: 'El PIN lleva 8 números.',
       pin_facil: 'Ese PIN es fácil de adivinar. Elija otro.',
-      telefono: 'Escriba los 10 dígitos del celular, sin espacios.', // P22 (#57). Propuesto para /revisar-lenguaje
+      telefono: 'Escriba los 10 dígitos del celular, sin espacios.', // P22 (#57). Aprobado en /revisar-lenguaje (28/11)
       correo: 'En esta etapa, el correo debe terminar en @ejemplo.com.',
       contrasena_corta: 'La contraseña lleva al menos 8 caracteres.',
       nombre: 'Escriba solo el nombre, con letras.',

@@ -108,7 +108,7 @@
     "sin_permiso": "Para avisarle a {familiar} necesito su permiso «Compartir con mi familia», {nombre}. Lo puede activar en Ajustes, en Permisos. Mientras, aquí sigo para platicar con usted.",
     "_nota_sin_acceso": "P22 (#54): nombró a alguien de su lista que todavía no tiene acceso; el aviso no se manda a otra persona.",
     "sin_acceso": "{familiar} todavía no puede recibir avisos, {nombre}: primero necesita que usted le dé acceso. ¿Quiere que vea cómo ha estado?",
-    "sin_cuenta": "{familiar} todavía no activa su cuenta, {nombre}. Cuando lo haga, le preguntaré si quiere que reciba avisos.",
+    "sin_cuenta": "{familiar} todavía no activa su cuenta, {nombre}. Cuando lo haga, le preguntaré si quiere que vea cómo ha estado.",
     "pregunta_ambigua": "¿Se refiere a {opcion_1} o a {opcion_2}?",
     "sin_familiares": "Aquí estoy para platicar con usted, {nombre}."
   },
