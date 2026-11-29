@@ -154,7 +154,7 @@ sequenceDiagram
 | «Generar propuesta de ficha» | **Futuro** | Botón deshabilitado hasta resolver el hallazgo 4 | Panel de demo |
 | Despliegue en la nube, PostgreSQL, cifrado en reposo | **Futuro** | Propuesta en `docs/06` §C.2 | — |
 | Notificaciones push | **Futuro** | Fuera del alcance del prototipo | `docs/07` (fuera de alcance) |
-| Correo real y avisos push | **Futuro** (P22) | En modo real el código de invitación se comparte a mano (WhatsApp, mensajes) | `docs/07` (P22) |
+| Correo real y avisos push | **Futuro** (P23) | En modo real el código de invitación se comparte a mano (WhatsApp, mensajes) | `docs/07` (P22) |
 | App instalable en Android, red local (P17) | **Implementado** | APK de la demo (arm64) contra la computadora del equipo por Wi-Fi; dirección del servidor configurable sin recompilar. Probado en Android 16 el 26/11 | `tools/compilar_apk.sh`, `app/app.config.ts`, `screens/entrada/Servidor.tsx`, `docs/INSTALAR_APK.md` |
 | App en las tiendas, firmada para producción | **Futuro** | Hoy el APK es de prueba y se instala a mano | `docs/06` §C.2 (producción propuesta) |
 | Ubicación, SIPC-AM, DSS | **Futuro** | Fuera del alcance (`docs/07`) | — |

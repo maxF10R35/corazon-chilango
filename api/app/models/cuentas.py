@@ -17,7 +17,7 @@ class Cuenta(SQLModel, table=True):
     hash_credencial: str  # PIN de 8 dígitos o contraseña, con scrypt
     creada_en: datetime
     creada_por: str  # usuario que hizo el registro (la persona misma o el cuidador)
-    correo_recuperacion: str | None = None  # persona registrada por un cuidador: el correo de él (P22)
+    correo_recuperacion: str | None = None  # persona registrada por un cuidador: el correo de él (P23)
     intentos_fallidos: int = 0
     bloqueada_hasta: datetime | None = None
     pin_cambiado_por: str | None = None  # familiar principal que le puso un PIN nuevo

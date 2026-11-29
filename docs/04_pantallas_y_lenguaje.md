@@ -91,7 +91,8 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
 6. **Ajustes** — "Dejar de compartir" y los permisos activos (desde P19), **"Mis medicamentos"** (P19: agregar con
    nombre y hora, sin dosis; desde P20 la hora se escribe a mano, con «− 1 hora», «+ 1 hora», «− 15 min» y
    «+ 15 min» debajo, las dos opciones a la vista (#41); cambiar la hora; quitar; confirmar o rechazar lo que propone su familiar principal; a la
-   hora de cada uno, un aviso en el teléfono), permisos, mis familiares (en orden de jerarquía) y solicitudes (sin botón "Agregar" si ya tiene
+   hora de cada uno, un aviso en el teléfono), permisos, mis familiares (en orden de jerarquía; desde P22, en cada
+   autorizado, «Llamar a {nombre}», que abre el marcador, y «Pedir a {nombre} que me llame», con confirmación, #55) y solicitudes (sin botón "Agregar" si ya tiene
    familiares; en su lugar "Pedir a {principal} que agregue a alguien"), pausa/viaje, "Mis señales" con "No era así",
    "Así me gusta platicar" (rasgos confirmados, con borrar; desde P20, "Agregar algo": elige qué quiere contar, un
    botón grande por campo, y lo escribe; «Cómo le hablo» con dos botones, "De usted" y "De tú"; queda confirmado
@@ -237,3 +238,6 @@ Advertencias (revisar): estable, monitoreo, riesgo, porcentajes junto a emocione
 - `accessibilityLabel` en todos los botones.
 - Al escribir, la caja enfocada queda **arriba del teclado**, también en el teléfono; en Platicar la caja de texto
   sube pegada al teclado (P20, #43).
+- **Actualizar deslizando** (P22, #56): en toda vista con datos, deslizar hacia abajo los vuelve a pedir al momento
+  (alertas, panel, pendientes, familia…), además del refresco automático (⚙ 15 s en Alertas y Panel).
+- **Teléfonos** (P22, #57): se escriben con 10 dígitos, sin «+52» ni espacios, y se muestran como «55 1234 5678».

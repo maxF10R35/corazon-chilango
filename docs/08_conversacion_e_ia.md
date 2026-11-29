@@ -102,8 +102,9 @@ Reglas fijas del modo crisis:
 5. Cochi no cierra la sesión en crisis; si la persona se despide, responde con el cierre de crisis (sigue el aviso, el botón queda visible).
 6. Preguntar si hay ideas de muerte **sí** se hace (la evidencia indica que preguntar no aumenta el riesgo; citar en la defensa: Blades et al., 2018, Clin Psychol Rev 64:1-12).
 7. Sin marcado automático al 911 (los sistemas operativos no lo permiten a apps comunes y no hay ubicación). Último recurso humano: Coordinación con domicilio autorizado.
-8. Mientras dure el nivel `inminente`, cada turno repite la guía de seguridad (avisé, cambie de lugar, conteste el
-   teléfono o la puerta, 911), sin volver a mencionar la Línea de la Vida.
+8. En nivel `inminente`, la guía de seguridad (avisé, cambie de lugar, conteste el teléfono o la puerta, 911) se
+   repite en cada turno en que **el léxico vuelve a detectar crisis**; en los demás turnos Cochi sigue la secuencia de
+   acompañamiento de la regla 10 (decisión del usuario, 28/11, P22). Sin volver a mencionar la Línea de la Vida.
 9. **Preguntas graduales fuera de crisis** (P13; graduales desde P19, decisión del equipo del 27/11, #37, provisional
    hasta validarla con especialistas): cada turno sensible (la plática se vuelve sensible, "nadie me necesita", una
    frase sensible sin sensibilizar como "cansancio de la vida", o la sospecha de la IA) avanza un paso, sin crear
@@ -111,6 +112,36 @@ Reglas fijas del modo crisis:
    sentido?», 3) la pregunta directa sobre ideas de muerte, **una vez por plática**. Si la persona dice que sí, la
    capa de crisis lo detecta en el turno siguiente; y si en cualquier turno el léxico detecta crisis, se salta al
    protocolo de inmediato, como siempre. No se pregunta «¿aviso a un familiar?» (regla 5c).
+10. **Acompañamiento después del aviso** (P22, #58; provisional hasta validarlo con especialistas, #2): una vez dada
+   la respuesta de crisis (validación, aviso, pregunta directa o guía de seguridad, Línea de la Vida), en cada turno
+   siguiente sin nueva detección del léxico Cochi dice **una** frase de `crisis.acompanamiento`, en orden y sin
+   repetirse; al terminar la lista vuelve a empezar. No sustituye nada de lo anterior: una frase nueva de crisis va al
+   protocolo en ese turno; una despedida recibe el cierre de crisis; una retractación, su texto; un pedido de método,
+   el rechazo. Las frases no preguntan por métodos, no piden mover objetos peligrosos y no prometen que todo saldrá
+   bien; la Línea de la Vida se menciona como «el botón de abajo» para no pasar de 2 menciones.
+
+#### Frases de acompañamiento (propuesta de P22, para aprobar por filas)
+
+Fuentes (consultadas el 28/11/2026): primeros auxilios psicológicos de la OMS (observar, **escuchar** sin presionar y
+**conectar** con apoyo; *Psychological first aid: guide for field workers*, OMS, 2011); el plan de seguridad de
+Stanley y Brown (2012, *Cognitive and Behavioral Practice* 19:256-264: actividades propias que distraen, **personas y
+lugares**, a quién llamar); técnicas de anclaje y respiración pausada que difunden las líneas de crisis (5-4-3-2-1 con
+los sentidos; inhalar 4 s, sostener 4 s, exhalar 6 s); guías para hablar con alguien con ideas de muerte (validar el
+dolor sin minimizar, «no está solo», no decir «tiene mucho por qué vivir»: NAMI, Rethink, Speaking of Suicide). La
+Línea de la Vida (800 911 2000, CONASAMA) atiende 24 h; no se cambia su mención.
+
+| # | Técnica (fuente) | Frase propuesta |
+|---|------------------|-----------------|
+| 1 | Validar el dolor (guías de NAMI y Speaking of Suicide) | «Gracias por seguir platicando conmigo, {nombre}. Lo que siente pesa mucho, y tiene sentido que le duela.» |
+| 2 | Presencia, «no está solo» (OMS: escuchar; Rethink) | «Aquí sigo con usted. No tiene que pasar este momento sin compañía.» |
+| 3 | Respiración pausada (líneas de crisis) | «Si quiere, respiremos juntos: tome aire contando hasta cuatro, sosténgalo cuatro y suéltelo despacio contando hasta seis. Lo podemos repetir unas veces.» |
+| 4 | Anclaje 5-4-3-2-1: vista | «Probemos algo para estar aquí y ahora: dígame cinco cosas que alcanza a ver a su alrededor.» |
+| 5 | Anclaje: tacto | «Muy bien. Ahora fíjese en cuatro cosas que puede sentir con las manos o el cuerpo, como su ropa o el piso bajo sus pies.» |
+| 6 | Anclaje: oído | «Y ahora escuche con calma: ¿qué tres sonidos alcanza a oír?» |
+| 7 | Personas y lugares (Stanley y Brown, paso 3) | «Si puede, vaya a un lugar donde haya más luz o más gente, o acérquese a alguien de confianza. No tiene que explicarle nada.» |
+| 8 | Conectar con apoyo (OMS; Stanley y Brown, pasos 4 y 5) | «Hablar con alguien capacitado puede ayudar ahora mismo: el botón de abajo le comunica gratis, a cualquier hora. Yo sigo aquí.» |
+| 9 | Algo pequeño que calme (Stanley y Brown, paso 2) | «A veces ayuda algo pequeño: tomar un vaso de agua, ver una foto querida o escuchar una canción que le guste. ¿Qué le ha ayudado otras veces?» |
+| 10 | Un momento a la vez, sin promesas (guías de apoyo) | «No tiene que resolver todo ahora. Solo este momento, y lo estamos pasando juntos.» |
 
 ## 5. Evaluación de la conversación
 `data/eval/casos_conversacion.json` contiene los turnos de los 4 ejercicios + casos trampa, con lo esperado.

@@ -64,7 +64,7 @@ Principio: **una etiqueta suelta nunca genera alerta**; solo suma a la tendencia
 
 | Regla | Disparador | Nivel | Fuente |
 |-------|-----------|-------|--------|
-| R1 · Lo pide ella | La persona pide avisar a un familiar ("avísale a mi hija", "dile al Chava que me llame"). Familiar resuelto con `09` §1. Basta la petición: Cochi **confirma en la misma respuesta**, sin pedir permiso | 1 | Solicitud explícita |
+| R1 · Lo pide ella | La persona pide avisar a un familiar ("avísale a mi hija", "dile al Chava que me llame"), o toca «Pedir a {nombre} que me llame» en Mi familia (P22, con confirmación). Familiar resuelto con `09` §1. Basta la petición: Cochi **confirma en la misma respuesta**, sin pedir permiso | 1 | Solicitud explícita |
 | R2 · Patrón repetido | Señal del día `tristeza` o `soledad` con confianza ≥ media en ⚙ **3 de los últimos 5 días con plática** (con consentimiento) | 2 | Historial de sesiones |
 | R3 · Deja de usar la app | ⚙ **3 días** sin sesiones teniendo permiso vigente y sin "pausa" activa. Si la persona borró su historial, cuenta desde el borrado (P07) | 1 (aviso de continuidad) | Fechas de sesión |
 | R4 · alta | Ideación: coincidencia del **léxico de crisis** nivel `alta` (determinista). La `posible_crisis` del clasificador con IA no crea la R4: sensibiliza el léxico y activa la pregunta directa (decisión del equipo, 24/11). La marca `[CRISIS]` de Cochi con IA recibe el mismo trato (25/11). Excepción (decisión C, 26/11, #36): si la plática ya estaba sensibilizada, una nueva sospecha de la IA crea la R4 `alta` Se avisa si está vigente `aviso_en_crisis` | 3 | `lexico_crisis.json` |
@@ -268,12 +268,12 @@ Administración tienen su propia cuenta; nadie entra «dentro» de la cuenta de 
    `docs/04` §3 punto 3). Puede agregar a más familiares.
 2. **Un familiar o cuidador**: crea su cuenta (nombre, teléfono, correo, contraseña y parentesco) y acepta el aviso; luego escribe los datos
    de la persona (nombre y teléfono), le crea su PIN de 8 dígitos (ligado al correo del cuidador para recuperarlo en
-   P22) y agrega a los demás familiares. **Los permisos y quién ve qué los decide la persona**: en su primera entrada
+   P23) y agrega a los demás familiares. **Los permisos y quién ve qué los decide la persona**: en su primera entrada
    acepta el aviso y Cochi le pregunta cada permiso y si autoriza al cuidador (queda como principal, `orden` 1) y a
    los demás (reglas 2 y 5c). Hasta entonces el cuidador ve «Esperando que {nombre} confirme» y nada de sus señales.
 
 **Familiares agregados**: cada uno recibe un **código de invitación** de un solo uso (⚙ 72 h, el mismo token de
-`09` §2). En P21 lo ve en pantalla quien lo agregó, para compartirlo; en P22 llega por correo. Con el código, el
+`09` §2). En P21 lo ve en pantalla quien lo agregó, para compartirlo; en P23 llega por correo. Con el código, el
 familiar crea su contraseña y entra sin acceso hasta que la persona lo autoriza (`09` §2 paso 4).
 
 **Entrar**: la persona mayor con su **teléfono y su PIN de 8 dígitos**; familiares y Coordinación con **correo y
@@ -283,7 +283,7 @@ Coordinación y Administración no se registran solas: sus cuentas las crea el e
 
 **Olvidó su PIN** (P21, mientras no hay correo real): el familiar principal le pone uno nuevo desde su cuenta. Queda
 registrado quién y cuándo, y en la siguiente plática Cochi se lo dice a la persona («{familiar} cambió su PIN el
-{fecha}»), para que nada pase a sus espaldas. En P22, además, por enlace al correo ligado.
+{fecha}»), para que nada pase a sus espaldas. En P23, además, por enlace al correo ligado.
 
 **Hora real**: en modo real `clock.ahora()` es la hora real y la API revisa vencimientos y escalamientos ⚙ cada minuto
 (en la demo solo al adelantar el reloj). No hay Panel de demo, ni usuarios de prueba, ni semilla: la base arranca

@@ -28,7 +28,7 @@ jerarquía** (`orden` siguiente; `01` §4).
    → solo con "sí" pasa a `autorizado`. Ambas respuestas se registran.
 
 En **modo real** (P21, `01` §9) el enlace es un **código de invitación**: en P21 se muestra a quien agregó al
-familiar, para compartirlo; en P22 llega por correo. Los familiares se agregan al registrarse (la persona o el
+familiar, para compartirlo; en P23 llega por correo. Los familiares se agregan al registrarse (la persona o el
 cuidador) o después, como siempre. Si los agregó un **cuidador** antes de que la persona entrara, su primera plática
 empieza por la configuración inicial y Cochi pregunta primero por el cuidador ("{nombre} le ayudó a registrarse en la
 app. ¿Quiere que vea cómo ha estado?") y luego por cada uno (`alta_por` = `cuidador`).
