@@ -15,7 +15,7 @@ const PERMISO_DE_FIREBASE = 'com.google.android.c2dm.permission.RECEIVE';
 const config: ExpoConfig = {
   name: APP_NAME,
   slug: 'corazon-chilango',
-  version: '0.5.0', // P22 (se compila al inicio de P23)
+  version: '0.6.0', // P23: avisos push y correo
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
@@ -27,7 +27,7 @@ const config: ExpoConfig = {
     // P17 (decisión del equipo, 26/11): APK para la red local.
     package: 'mx.corazonchilango.app',
     ...(CON_FIREBASE ? { googleServicesFile: './google-services.json' } : {}),
-    versionCode: 5, // P22: mayor que el de P21 (4), para instalarlo encima sin borrar nada
+    versionCode: 6, // P23: mayor que el de P22 (5), para instalarlo encima sin borrar nada
     // Solo lo necesario: micrófono (plática por voz) y vibración (aviso del botón de crisis). Internet lo agrega Expo;
     // P19: expo-notifications agrega POST_NOTIFICATIONS (mostrar avisos) y RECEIVE_BOOT_COMPLETED (rehacerlos al
     // reiniciar el teléfono). Sin SCHEDULE_EXACT_ALARM: Android puede retrasar el aviso unos minutos (#45: se queda

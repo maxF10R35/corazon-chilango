@@ -57,10 +57,10 @@ Gradle lo dice al empezar.
 
 **Permisos del APK.** Internet, micrófono, ajustes de audio, vibración, estado de la red y mantener la pantalla
 activa. Desde P19 también mostrar avisos (el aviso de cada medicamento) y rehacer esos avisos al reiniciar el teléfono.
-No pide almacenamiento, notificaciones push, contadores sobre el ícono, ventanas flotantes, servicios en segundo plano ni alarmas exactas: Android puede retrasar el
+Desde P23 (con `app/google-services.json`), recibir avisos push de Firebase. No pide almacenamiento, contadores sobre el ícono, ventanas flotantes, servicios en segundo plano ni alarmas exactas: Android puede retrasar el
 aviso del medicamento unos minutos si el teléfono está ahorrando batería.
 
-**Versión.** El APK de P22 es la versión 0.5.0 (código 5), compilado al inicio de P23. Se instala encima de los anteriores sin desinstalarlos y
+**Versión.** El APK de P23 es la versión 0.6.0 (código 6): `entregas/corazon-chilango-20261129-1705.apk`, con Firebase. Se instala encima de los anteriores sin desinstalarlos y
 conserva la dirección del servidor y los avisos de medicamentos. P21 no agrega permisos: la sesión del modo real (solo
 el token) va en el almacenamiento cifrado del teléfono y queda fuera de los respaldos automáticos de Android.
 
@@ -90,6 +90,17 @@ docker compose run --rm -e DATABASE_URL=sqlite:////code/real.db api \
 docker compose run --rm --service-ports -e MODO=real -e DATABASE_URL=sqlite:////code/real.db \
     -e RESPALDOS_DIR=/code/respaldos api
 ```
+
+**Avisos push y correo (P23).** Con Firebase y Gmail en `api/.env` (`docs/CONFIGURAR_AVISOS_Y_CORREO.md`), esta API
+manda los avisos push y los correos de verdad; no hace falta nada más en el comando. Antes de probar en el teléfono:
+
+```bash
+# El correo funciona (un correo de prueba solo a usted):
+docker compose run --rm api python -m scripts.probar_correo su.correo@gmail.com
+```
+
+El APK debe compilarse con `app/google-services.json` en su lugar (el de P23 ya lo trae). Para probar correos sin
+Gmail, use el buzón de pruebas (guía de configuración §3). En la demo no se manda ningún correo.
 
 Para volver a la demo: detener la de modo real (Ctrl+C) y `docker compose up -d api`. La app se da cuenta sola al
 abrirla (o al tocar «Probar y guardar» en Servidor). Los respaldos diarios quedan en `api/respaldos/` (fuera de git).
@@ -208,6 +219,14 @@ del 26/11 (filas 1 a 10), del 28/11 con el APK 0.2.0 (filas 11 a 16), del 28/11 
 | 33 | P22 · Agregar un contacto con un celular real del equipo (10 dígitos, sin +52) | Se acepta y se muestra «55 1234 5678» (#57) | Pendiente |
 | 34 | P22 · En la plática, nombrar a un familiar que está en la lista pero sin acceso («avísale a Fer…») | Cochi dice que todavía no puede recibir avisos y pregunta si le da acceso; el aviso no se va a otra persona (#54) | Pendiente |
 | 35 | P22 · Una frase de crisis y luego varias respuestas cortas («no sé», «ajá») | Después del aviso, Cochi dice una frase de acompañamiento distinta cada vez; la guía de seguridad vuelve solo con otra frase de crisis (#58) | Pendiente |
+| 36 | P23 · Modo real, como familiar (o Coordinación): al entrar, la tarjeta «Avisos en este teléfono» → «Permitir avisos» | Android pregunta el permiso; la tarjeta desaparece (con «Ahora no» se oculta hasta volver a abrir la app) | Pendiente |
+| 37 | P23 · Con la app del familiar **cerrada**, la persona pide «avísale a {nombre} que me llame» y confirma | En segundos llega «Corazón Chilango · Tiene un aviso nuevo. Ábralo en la app.», sin nombres; al tocarlo abre Alertas con el aviso | Pendiente |
+| 38 | P23 · Con la app del familiar abierta en otra pestaña (Cuenta), llega otro aviso y se toca | Abre Alertas | Pendiente |
+| 39 | P23 · El familiar cierra sesión; la persona pide otro aviso | A ese teléfono ya no le llega el aviso push (lo ve al entrar de nuevo) | Pendiente |
+| 40 | P23 · Como principal, agregar un contacto con un correo real del equipo | Se acepta; bajo el código dice «También se lo mandamos a {nombre} por correo» y el correo llega (sin nombres) | Pendiente |
+| 41 | P23 · Persona mayor: Entrar → «Olvidé mi PIN» → su teléfono → «Mandar código» | Llega un correo con 8 números al familiar que la registró (o a su principal); la pantalla no dice a qué correo | Pendiente |
+| 42 | P23 · Escribir el código y el PIN nuevo dos veces → «Poner mi PIN nuevo y entrar»; luego platicar | Entra; Cochi dice «Le cuento que su PIN se cambió el…, con un código que llegó por correo. Si no fue usted, avísele a su familia.» una sola vez | Pendiente |
+| 43 | P23 · La persona mayor (modo real) | No aparece la tarjeta de avisos ni le llegan avisos push de sus alertas | Pendiente |
 
 **Prueba del 28/11 en modo real (APK 0.4.0).** Todo funcionó. Dos observaciones quedan para la siguiente fase
 (`docs/DECISIONES_PENDIENTES.md` §K): las alertas tardaron un poco más en verse (#53) y un aviso pedido en la plática
