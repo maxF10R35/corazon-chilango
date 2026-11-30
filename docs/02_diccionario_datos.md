@@ -57,6 +57,12 @@ sesión de administración y la cuenta de intentos fallidos viven en la memoria 
 - `senales_por_dia(persona, dias)` (P19) → la señal del día de los últimos 14 o 28 días (o "sin plática"), para la
   gráfica; la confianza sigue solo en el resumen semanal.
 - `continuidad_semanal(persona, semanas)` (P19) → días con plática de cada una de las últimas 2 o 4 semanas.
+- `indicadores(coordinación)` (P24, pieza 4 del docente, #75) → en los últimos ⚙ 28 días, por nivel y por semana, de
+  las personas que hoy tienen el permiso de aviso a esa Coordinación y solo alertas de bienestar (R1–R4):
+  **atendidas en plazo** (de las cerradas como Atendida o Descartada, las Atendidas antes de vencer el plazo de quien
+  la tenía), **tiempo medio de cierre** (minutos de creada a cerrada) y **alertas que llegan a Coordinación** (de las
+  creadas, las que pasaron por «Pendiente de seguimiento humano», según EventoAlerta). Con menos de ⚙ 5 alertas en una
+  celda, la cifra va vacía. Sin nombres ni ids.
 - `eventos(persona, dias)` (P19) → línea de tiempo calculada desde Sesion (fecha y señal), EventoAlerta y
   AccionFamiliar (quién atendió, sin notas), Consentimiento (otorgó o retiró), Vinculo (contacto autorizado) y, con
   el permiso `medicamentos`, TomaMedicamento. Nunca texto de pláticas ni notas libres.
@@ -156,6 +162,7 @@ ficticios.
 | Ajustes | "Borrar mi historial" | Borra `Sesion`; EventoTecnico `historial_borrado` (fecha) | Persona mayor |
 | C · Panel | Gráficas: señales por día, días con plática por semana, comparación con su semana habitual, la plática le ayudó (2 o 4 semanas) | MIS.senales_por_dia, continuidad_semanal, linea_base, evolucion_sesion | Familiar `orden` 1 |
 | Eventos de {nombre} | Línea de tiempo con filtros | MIS.eventos | Familiar `orden` 1 |
+| Pendientes (Coordinación) | "Cómo va el servicio": atendidas a tiempo, tiempo para cerrarlas y llegan a Coordinación (P24) | MIS.indicadores desde Alerta y EventoAlerta | Coordinación |
 | Ajustes → Mis medicamentos | Lista, agregar, cambiar hora, quitar, confirmar una propuesta | Medicamento (`estado`, `propuesto_por`) | Persona mayor |
 | C · Panel | "Proponer un medicamento" y tomas de hoy | Medicamento `propuesto` + TomaMedicamento | Familiar `orden` 1 con permiso `medicamentos` |
 | Teléfono de la persona | Aviso a la hora del medicamento, con su nombre (decisión del equipo del 27/11; también en la pantalla bloqueada) | Medicamento `activo` (nombre y hora); se programa en el teléfono, no sale del aparato | Persona mayor |

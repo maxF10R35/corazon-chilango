@@ -4,11 +4,16 @@ informa cuándo vuelve a haber servicio; las alertas y sus plazos no cambian (de
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
+from sqlmodel import col, select
 
+from .. import repositorio as repo
 from ..domain import clock
+from ..domain.config_reglas import cargar_config
 from ..domain.horario import DIAS, en_horario, leer_horario, proxima_apertura
+from ..domain.indicadores import indicadores
 from ..domain.permisos import Accion, Recurso
-from ..models import Coordinador
+from ..models import Coordinador, EventoAlerta
+from ..models.enums import EstadoAlerta, TipoConsentimiento
 from .dependencias import BD, ActorActual, exigir
 from .formato import iso
 
@@ -38,3 +43,26 @@ def perfil(actor: ActorActual, db: BD) -> dict[str, Any]:
         "en_horario": en_horario(horario, ahora),
         "abre_en": iso(proxima_apertura(horario, ahora)),
     }
+
+
+@router.get("/indicadores")
+def indicadores_de_coordinacion(actor: ActorActual, db: BD) -> dict[str, Any]:
+    """Pieza 4 del docente (P24, #75): atendidas en plazo, tiempo medio de cierre y alertas que llegan a Coordinación,
+    por nivel y por semana. Agregados, sin nombres ni ids, solo de personas que hoy tienen el permiso de aviso a esta
+    Coordinación; con menos de 5 alertas en una celda, la cifra va en null."""
+    ahora = clock.ahora()
+    exigir(actor, Accion.VER_HORARIO_COORDINACION, Recurso(ctx=None, ahora=ahora), "Solo Coordinación ve sus indicadores.")
+    contextos = [
+        ctx for ctx in repo.cargar_contextos(db)
+        if ctx.coordinador_id == actor.id and ctx.vigente(TipoConsentimiento.ESCALAMIENTO_COORDINACION, ahora)
+    ]
+    alertas = [a for ctx in contextos for a in ctx.alertas]
+    ids = [a.id for a in alertas]
+    a_coordinacion = set(
+        db.exec(
+            select(EventoAlerta.alerta_id).where(
+                EventoAlerta.a_estado == EstadoAlerta.PENDIENTE_SEGUIMIENTO_HUMANO, col(EventoAlerta.alerta_id).in_(ids)
+            )
+        ).all()
+    ) if ids else set()
+    return indicadores(alertas, a_coordinacion, ahora, cargar_config())

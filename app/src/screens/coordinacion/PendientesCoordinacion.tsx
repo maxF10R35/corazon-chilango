@@ -20,6 +20,7 @@ import { useCarga } from '../../state/useCarga';
 import { useTema } from '../../theme/TemaContext';
 import { REFRESCO_MS } from '../familiar/PanelFamiliar';
 import { AvisoServicio, HorarioCobertura, usePerfilCoordinacion } from './AvisoHorario';
+import { IndicadoresCoordinacion } from './IndicadoresCoordinacion';
 import { desdeCuandoDe, esInminente, intentosDe, tiempoParaCoordinacion } from './coordinacion';
 
 const c = copy.coordinacion;
@@ -70,6 +71,19 @@ function Pendiente({ alerta, onAbrir }: { alerta: VistaAlerta; onAbrir: () => vo
 }
 
 /**
+ * P24 (pieza 4 del docente): ordenadas por vencimiento, la que vence primero arriba; las R4 inminentes siempre van
+ * primero (docs/04 §3 punto 9). Las cerradas o sin plazo, al final, como vinieron.
+ */
+export function porVencimiento(alertas: VistaAlerta[]): VistaAlerta[] {
+  const clave = (a: VistaAlerta) => [esInminente(a) ? 0 : 1, a.vence_en ? Date.parse(a.vence_en) : Number.POSITIVE_INFINITY] as const;
+  return [...alertas].sort((x, y) => {
+    const [ix, vx] = clave(x);
+    const [iy, vy] = clave(y);
+    return ix - iy || vx - vy;
+  });
+}
+
+/**
  * Pendientes de seguimiento humano (docs/04 §3, punto 9). La API solo le da a Coordinación las alertas en
  * «Pendiente de seguimiento humano» que tiene asignadas, ya ordenadas (R4 inminente arriba). Sin tendencia, señales
  * ni ficha. Se actualiza al entrar y cada 30 s.
@@ -94,11 +108,12 @@ export function PendientesCoordinacion() {
       </Texto>
       <TarjetaAvisosPush />
       <AvisoServicio perfil={perfil} />
+      <IndicadoresCoordinacion />
       {carga.estado === 'cargando' && <Cargando />}
       {carga.estado === 'error' && <ErrorCarga error={carga.error} reintentar={recargar} />}
       {carga.estado === 'ok' && carga.datos.length === 0 && <Texto>{c.vacio}</Texto>}
       {carga.estado === 'ok' &&
-        carga.datos.map(alerta => (
+        porVencimiento(carga.datos).map(alerta => (
           <Pendiente
             key={alerta.id}
             alerta={alerta}

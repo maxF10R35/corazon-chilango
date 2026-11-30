@@ -35,10 +35,15 @@ export function tiempoDe(alerta: VistaAlerta): string | null {
   const s = alerta.segundos_restantes;
   if (s === null) return null;
   if (s <= 0) return a.vencio;
-  const h = Math.floor(s / 3600);
-  const m = Math.round((s % 3600) / 60);
-  const tiempo = h === 0 ? formatear(a.minutos, { m }) : m === 0 ? formatear(a.horas, { h }) : formatear(a.horasMinutos, { h, m });
-  return formatear(a.venceEn, { tiempo });
+  return formatear(a.venceEn, { tiempo: duracion(s / 60) });
+}
+
+/** «40 min», «5 h» o «4 h 30 min». */
+export function duracion(minutos: number): string {
+  const total = Math.round(minutos);
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return h === 0 ? formatear(a.minutos, { m }) : m === 0 ? formatear(a.horas, { h }) : formatear(a.horasMinutos, { h, m });
 }
 
 /** «Se avisó a Marco el 23 nov, 15:00»: cuando la alerta cambió de manos (vencimiento, «No puedo atender», apoyo). */

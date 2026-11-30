@@ -37,6 +37,7 @@ import type {
   MedicamentoVista,
   Pendientes,
   PerfilCoordinacion,
+  IndicadoresCoordinacion,
   InvitacionFamiliar,
   PersonaDeFamiliar,
   DecisionVinculo,
@@ -343,6 +344,7 @@ export const api = {
   borrarHistorial: (id: string) => pedir<{ sesiones_borradas: number }>('DELETE', `${persona(id)}/historial`),
   alertas: () => pedir<{ alertas: VistaAlerta[] }>('GET', '/alertas'),
   coordinacion: () => pedir<PerfilCoordinacion>('GET', '/coordinacion'),
+  indicadoresCoordinacion: () => pedir<IndicadoresCoordinacion>('GET', '/coordinacion/indicadores'),
   alerta: (alertaId: number) => pedir<DetalleAlerta>('GET', `/alertas/${alertaId}`),
   abrirAlerta: (alertaId: number) => pedir<VistaAlerta>('POST', `/alertas/${alertaId}/abrir`),
   registrarAccion: (alertaId: number, tipo: string, nota?: string) =>

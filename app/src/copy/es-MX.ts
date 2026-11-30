@@ -611,6 +611,18 @@ export const copy = {
     idSeudonimo: 'ID seudónimo: {id}',
     telefono: 'Teléfono: {telefono}',
     pendienteDesde: 'Pendiente desde el {fecha}',
+    // P24 (pieza 4 del docente, #75). Aprobado en /revisar-lenguaje (29/11).
+    indicadores: {
+      titulo: 'Cómo va el servicio',
+      periodo: 'Últimos {dias} días, de todas las personas que le dieron permiso de avisarle. Sin nombres.',
+      pocas: 'Aún hay pocas alertas para calcularlo.',
+      enPlazo: { titulo: 'Atendidas a tiempo', detalle: 'De las alertas cerradas, las que alguien atendió antes de que venciera su plazo.' },
+      cierre: { titulo: 'Tiempo para cerrarlas', detalle: 'En promedio, desde que se crea una alerta hasta que alguien la cierra.' },
+      llegan: { titulo: 'Llegan a Coordinación', detalle: 'De las alertas creadas, las que pasaron a Coordinación.' },
+      porcentaje: '{valor} %',
+      estaSemana: 'Esta semana: {valor}',
+      porNivel: '{nivel}: {valor}',
+    },
     // #70 (prueba del 29/11). Aprobado en /revisar-lenguaje (29/11).
     laTieneLaFamilia: 'Pasó a {nombre}, de su familia, el {fecha}, porque no se confirmó contacto a tiempo. Usted puede seguir atendiéndola.',
     sinIntentos: 'Sin intentos de contacto todavía',

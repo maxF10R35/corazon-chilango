@@ -6,7 +6,7 @@
 import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 
-import type { DetalleAlerta, VistaAlerta } from '../src/api/client';
+import type { DetalleAlerta, IndicadoresCoordinacion, VistaAlerta } from '../src/api/client';
 import { copy, formatear } from '../src/copy/es-MX';
 import { Navegacion } from '../src/navigation/Navegacion';
 import { ProveedorSesion } from '../src/state/sesion';
@@ -51,6 +51,14 @@ let r2: VistaAlerta;
 let r4: VistaAlerta;
 let alertas: VistaAlerta[];
 let perfil: Record<string, unknown>;
+const sinNivel = { '1': null, '2': null, '3': null, '4': null };
+let indicadores: IndicadoresCoordinacion = {
+  dias: 28,
+  minimo: 5,
+  atendidas_en_plazo: { total: null, por_nivel: sinNivel, por_semana: [null, null, null, null] },
+  tiempo_medio_cierre_min: { total: null, por_nivel: sinNivel, por_semana: [null, null, null, null] },
+  llegan_a_coordinacion: { total: null, por_nivel: sinNivel, por_semana: [null, null, null, null] },
+};
 type Llamada = {
   metodo: string;
   ruta: string;
@@ -98,6 +106,7 @@ const fetchFalso = jest.fn(async (url: string, opciones: RequestInit = {}) => {
   if (metodo === 'GET' && ruta === '/alertas')
     return responder(200, { alertas: alertas.filter(a => a.abierta) });
   if (metodo === 'GET' && ruta === '/coordinacion') return responder(200, perfil);
+  if (metodo === 'GET' && ruta === '/coordinacion/indicadores') return responder(200, indicadores);
   const id = Number(ruta.match(/^\/alertas\/(\d+)/)?.[1]);
   const alerta = alertas.find(a => a.id === id);
   if (alerta && metodo === 'GET' && ruta === `/alertas/${id}`) {
@@ -375,4 +384,37 @@ test('#70 · si la R4 alta pasó a la familia, la tarjeta dice a quién y cuánd
   ).toBeOnTheScreen();
   expect(screen.queryByText(/^Pendiente desde/)).toBeNull();
   expect(screen.queryByText(formatear(copy.alertas.venceEn, { tiempo: '30 min' }))).toBeNull();
+});
+
+
+describe('P24 · indicadores (pieza 4 del docente) y orden por vencimiento', () => {
+  const ind = c.indicadores;
+
+  test('las tres tarjetas arriba, con su cifra, esta semana y por nivel; con pocas alertas lo dice', async () => {
+    indicadores = {
+      ...indicadores,
+      atendidas_en_plazo: { total: 0.8, por_nivel: { ...sinNivel, '2': 0.75 }, por_semana: [1, null, null, null] },
+      tiempo_medio_cierre_min: { total: 270, por_nivel: sinNivel, por_semana: [null, null, null, null] },
+    };
+    await abrir();
+    expect(await screen.findByText(ind.titulo)).toBeOnTheScreen();
+    expect(screen.getByText(formatear(ind.porcentaje, { valor: 80 }))).toBeOnTheScreen();
+    expect(screen.getByText(formatear(ind.estaSemana, { valor: formatear(ind.porcentaje, { valor: 100 }) }))).toBeOnTheScreen();
+    expect(screen.getByText(formatear(ind.porNivel, { nivel: copy.niveles[2], valor: formatear(ind.porcentaje, { valor: 75 }) }))).toBeOnTheScreen();
+    expect(screen.getByText('4 h 30 min')).toBeOnTheScreen();
+    expect(screen.getByText(ind.pocas)).toBeOnTheScreen(); // llegan a Coordinación: menos de 5 alertas
+  });
+
+  test('la lista va por vencimiento, con las R4 inminentes siempre arriba', async () => {
+    const tarde = base({ id: 21, persona_id: 'P-0021', persona_nombre_pila: 'Rosa', vence_en: '2026-11-24T08:00:00-06:00' });
+    const pronto = base({ id: 22, persona_id: 'P-0044', persona_nombre_pila: 'Chelo', vence_en: '2026-11-23T22:00:00-06:00' });
+    alertas = [tarde, r4, pronto];
+    await abrir();
+    const personas = await screen.findAllByText(/^(Frank|Rosa|Chelo) · P-00/);
+    expect(personas.map(n => n.props.children)).toEqual([
+      formatear(c.persona, { nombre: 'Frank', id: 'P-0031' }),
+      formatear(c.persona, { nombre: 'Chelo', id: 'P-0044' }),
+      formatear(c.persona, { nombre: 'Rosa', id: 'P-0021' }),
+    ]);
+  });
 });

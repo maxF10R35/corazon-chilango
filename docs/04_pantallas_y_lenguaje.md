@@ -165,7 +165,10 @@ Perfil **Coordinación**:
    sin el plazo del familiar) e intentos registrados; R4 inminente arriba, con
    contador de minutos ("Quedan 15 min" / "El plazo venció hace 5 min"). Arriba, el aviso "Este servicio no es de
    emergencia. Si hay peligro, llame al 911." y si ahora hay servicio (fuera de horario, cuándo vuelve); al final,
-   el horario de cobertura completo (`06` §A). Detalle: "Llamar", historial, "Registré un intento de contacto" (no
+   el horario de cobertura completo (`06` §A). **P24 (pieza 4 del docente)**: arriba, "Cómo va el servicio" con
+   tres tarjetas ("Atendidas a tiempo", "Tiempo para cerrarlas", "Llegan a Coordinación"), de los últimos 28 días,
+   sin nombres, con "Esta semana" y por nivel; con menos de 5 alertas: "Aún hay pocas alertas para calcularlo". La
+   lista va por vencimiento, con las R4 inminentes arriba. Detalle: "Llamar", historial, "Registré un intento de contacto" (no
    cierra), "Atendida" y "Descartada" con nota obligatoria (cierran; la alerta sale de la lista). Solo en R4
    inminente: guía, domicilio de emergencia y "Registré llamada al 911" con confirmación (no cierra; la app no marca
    sola). Sin tendencia, señales ni ficha (la API responde 403).

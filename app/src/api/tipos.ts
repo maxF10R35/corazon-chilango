@@ -384,3 +384,13 @@ export type RegistroCuidador = {
 /** Alta de un contacto; en modo real, con el código de invitación (se muestra una sola vez). */
 /** P21: en modo real, el código de invitación; P23: `por_correo` si también salió por correo. */
 export type AltaContacto = { familiar_id: string; estado: string; codigo?: string; vence_en_horas?: number; por_correo?: boolean };
+
+/** P24 (pieza 4 del docente, #75): una cifra en null si hay menos de `minimo` alertas. */
+export type CifraIndicador = { total: number | null; por_nivel: Record<string, number | null>; por_semana: (number | null)[] };
+export type IndicadoresCoordinacion = {
+  dias: number;
+  minimo: number;
+  atendidas_en_plazo: CifraIndicador;
+  tiempo_medio_cierre_min: CifraIndicador;
+  llegan_a_coordinacion: CifraIndicador;
+};

@@ -72,6 +72,7 @@
 | `POST` | `/alertas/{alerta_id}/abrir` | Familiar que la tiene asignada (Notificada → En revisión) |
 | `POST` | `/alertas/{alerta_id}/accion` | Familiar que la recibió · Coordinación en Pendiente (`llamo_911` solo en nivel 4) |
 | `GET` | `/coordinacion` | Coordinación (su horario de cobertura con el reloj simulado) |
+| `GET` | `/coordinacion/indicadores` | P24 · Coordinación: atendidas en plazo, tiempo medio de cierre y alertas que le llegan, por nivel y semana; agregados, sin nombres, con un mínimo de 5 alertas |
 | `GET` | `/mis/tendencia/{persona_id}` | Familiar principal · Persona mayor (la suya) |
 | `GET` | `/mis/continuidad/{persona_id}` | Familiar principal · Persona mayor (la suya) |
 | `GET` | `/mis/linea-base/{persona_id}` | Familiar principal · Persona mayor (la suya) |
@@ -1418,6 +1419,66 @@ Respuesta `200`:
 }
 ```
 
+### `GET /coordinacion/indicadores`
+
+**Quién la usa:** P24 · Coordinación: atendidas en plazo, tiempo medio de cierre y alertas que le llegan, por nivel y semana; agregados, sin nombres, con un mínimo de 5 alertas
+
+Ejemplo: `GET /coordinacion/indicadores` · `X-Demo-User: C-COY01`
+
+Respuesta `200`:
+
+```json
+{
+  "dias": 28,
+  "minimo": 5,
+  "atendidas_en_plazo": {
+    "total": null,
+    "por_nivel": {
+      "1": null,
+      "2": null,
+      "3": null,
+      "4": null
+    },
+    "por_semana": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "tiempo_medio_cierre_min": {
+    "total": null,
+    "por_nivel": {
+      "1": null,
+      "2": null,
+      "3": null,
+      "4": null
+    },
+    "por_semana": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "llegan_a_coordinacion": {
+    "total": null,
+    "por_nivel": {
+      "1": null,
+      "2": null,
+      "3": null,
+      "4": null
+    },
+    "por_semana": [
+      null,
+      null,
+      null,
+      null
+    ]
+  }
+}
+```
+
 ## MIS (se calcula, no se guarda)
 
 ### `GET /mis/tendencia/{persona_id}`
@@ -2071,7 +2132,7 @@ Respuesta `200`:
     {
       "clave": "cochi_ia",
       "valor": false,
-      "fecha": "2026-11-29T21:20:19.116596-06:00",
+      "fecha": "2026-11-29T21:54:37.799794-06:00",
       "actor_id": "ADMIN"
     }
   ],

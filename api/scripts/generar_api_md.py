@@ -53,6 +53,7 @@ ROLES: dict[tuple[str, str], str] = {
     ("GET", "/mis/linea-base/{persona_id}"): "Familiar principal · Persona mayor (la suya)",
     ("GET", "/mis/evolucion/{persona_id}"): "Familiar principal · Persona mayor (la suya)",
     ("GET", "/familiar/personas"): "Familiar",
+    ("GET", "/coordinacion/indicadores"): "P24 · Coordinación: atendidas en plazo, tiempo medio de cierre y alertas que le llegan, por nivel y semana; agregados, sin nombres, con un mínimo de 5 alertas",
     ("GET", "/familiar/invitaciones"): "P24 · Familiar: quién lo agregó como contacto y espera que acepte (el contacto ya existía)",
     ("POST", "/familiar/invitaciones/{persona_id}"): "P24 · Familiar: acepta o no ser contacto de esa persona (luego ella lo autoriza)",
     ("PUT", "/personas/{persona_id}/contactos/{familiar_id}/telefono"): "P24 · Familiar principal: corrige el teléfono de un contacto que aún no tiene cuenta",
@@ -347,6 +348,7 @@ def recorrer(r: Recorrido) -> None:
     r("GET", "/demo/reloj", "DEMO")
     r("GET", "/alertas", "C-COY01")
     r("GET", "/coordinacion", "C-COY01")  # lunes 20:00: fuera de horario
+    r("GET", "/coordinacion/indicadores", "C-COY01")  # P24, pieza 4
     nota = "Llamé a Don Luis; está bien y su hija lo visita el sábado."
     r("POST", "/alertas/{alerta_id}/accion", "C-COY01", {"tipo": "llame", "nota": nota}, alerta_id=alerta)
     r("GET", "/demo/bitacora", "DEMO")
