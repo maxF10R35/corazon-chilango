@@ -41,6 +41,7 @@ ALCANCE = "https://www.googleapis.com/auth/firebase.messaging"
 URL_ENVIO = "https://fcm.googleapis.com/v1/projects/{proyecto}/messages:send"
 CANAL_ANDROID = "avisos"  # el canal que crea la app (P23 paso C); sin él, Android usa uno por omisión
 _PENDIENTES = "avisos_push_pendientes"  # llave en `Session.info`
+_ANOTADO_EN = "avisos_push_anotado_en"  # hora real del primer aviso apuntado: para medir cuánto tarda en salir
 
 
 class Resultado(StrEnum):
@@ -76,6 +77,10 @@ def _clasificar(codigo: int, cuerpo: bytes) -> Resultado:
     except ValueError:
         error = {}
     codigos = {d.get("errorCode") for d in error.get("details", []) if isinstance(d, dict)}
+    # #68: en el registro, solo los códigos de Firebase (nunca el token ni el mensaje, que puede repetirlo).
+    registro.warning(
+        "Firebase no aceptó un aviso: %d %s %s", codigo, error.get("status", "-"), ",".join(sorted(c for c in codigos if c)) or "-"
+    )
     if codigo == 404 or codigos & {"UNREGISTERED", "SENDER_ID_MISMATCH"}:
         return Resultado.INVALIDO
     if codigo == 400 and "registration token" in str(error.get("message", "")).lower():
@@ -140,7 +145,8 @@ class EnviadorFCM:
             if error.code == 401:
                 self._acceso = None  # el acceso venció antes de tiempo: se pide otro la siguiente vez
             return _clasificar(error.code, error.read())
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError):
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError) as error:
+            registro.warning("No se pudo mandar un aviso push: %s", type(error).__name__)
             return Resultado.ERROR
 
 
@@ -164,6 +170,7 @@ def enviador_actual() -> Enviador | None:
         if ruta:
             try:
                 _enviador = EnviadorFCM.desde_archivo(ruta)
+                registro.info("Avisos push encendidos (Firebase)")
             except (OSError, ValueError, KeyError) as error:
                 registro.warning("Avisos push apagados: no se pudo leer la clave de servicio (%s)", type(error).__name__)
     return _enviador
@@ -178,16 +185,21 @@ def anotar(db: Session, ctx: ContextoPersona, alerta: Alerta, ahora: datetime) -
         return
     alerta.avisados_push = sorted({*alerta.avisados_push, *nuevos})  # lista nueva: así se guarda el JSON
     db.add(alerta)
-    tokens = db.exec(
-        select(AparatoAviso.token)
+    filas = db.exec(
+        select(Cuenta.usuario_id, AparatoAviso.token)
         .join(Cuenta, col(Cuenta.id) == col(AparatoAviso.cuenta_id))
         .where(col(Cuenta.usuario_id).in_(nuevos), Cuenta.tipo != TipoCuenta.PERSONA_MAYOR)
     ).all()
-    if tokens:
-        db.info.setdefault(_PENDIENTES, []).extend(tokens)
+    sin_telefono = len(set(nuevos) - {usuario for usuario, _ in filas})
+    if sin_telefono and enviador_actual() is not None:
+        # #68: quien no tiene sesión abierta en ningún teléfono no recibe aviso; verá la alerta al entrar a la app.
+        registro.info("Avisos push: %d por avisar sin teléfono registrado (sin sesión abierta en la app)", sin_telefono)
+    if filas:
+        db.info.setdefault(_PENDIENTES, []).extend(token for _, token in filas)
+        db.info.setdefault(_ANOTADO_EN, clock.ahora_real())
 
 
-def entregar(tokens: Iterable[str], motor: Engine) -> None:
+def entregar(tokens: Iterable[str], motor: Engine, anotado_en: datetime | None = None) -> None:
     enviador = enviador_actual()
     if enviador is None:
         return
@@ -199,16 +211,22 @@ def entregar(tokens: Iterable[str], motor: Engine) -> None:
                 db.delete(aparato)
             db.commit()
     errores = sum(r == Resultado.ERROR for r in resultados.values())
-    registro.info("Avisos push: %d enviados, %d teléfonos borrados, %d con error", len(resultados) - len(invalidos) - errores, len(invalidos), errores)
+    tardo = f"{(clock.ahora_real() - anotado_en).total_seconds():.1f} s" if anotado_en else "-"
+    registro.info(
+        "Avisos push: %d enviados, %d teléfonos borrados, %d con error; %s desde la alerta hasta que Firebase los aceptó",
+        len(resultados) - len(invalidos) - errores, len(invalidos), errores, tardo,
+    )
 
 
 @event.listens_for(Session, "after_commit")
 def _al_confirmar(db: Session) -> None:
     tokens = db.info.pop(_PENDIENTES, None)
+    anotado_en = db.info.pop(_ANOTADO_EN, None)
     if tokens and enviador_actual() is not None:
-        envios.despachar(entregar, list(dict.fromkeys(tokens)), db.get_bind())
+        envios.despachar(entregar, list(dict.fromkeys(tokens)), db.get_bind(), anotado_en)
 
 
 @event.listens_for(Session, "after_rollback")
 def _al_deshacer(db: Session) -> None:
     db.info.pop(_PENDIENTES, None)
+    db.info.pop(_ANOTADO_EN, None)

@@ -31,6 +31,18 @@ from .routers import (
 registro = logging.getLogger("corazon.modo_real")
 
 
+def registro_visible() -> None:
+    """#68: uvicorn solo muestra sus propios registros; así también salen los de la app (`corazon.*`) desde INFO, como
+    los avisos push que salieron y cuánto tardaron. Ninguno lleva nombres, teléfonos, tokens ni texto de pláticas."""
+    app_registro = logging.getLogger("corazon")
+    app_registro.setLevel(logging.INFO)
+    if not any(getattr(h, "_corazon", False) for h in app_registro.handlers):
+        salida = logging.StreamHandler()
+        salida.setFormatter(logging.Formatter("%(levelname)s:     %(name)s · %(message)s"))
+        salida._corazon = True  # type: ignore[attr-defined]  (para no agregarlo dos veces)
+        app_registro.addHandler(salida)
+
+
 def tarea_del_modo_real() -> None:
     """Una vuelta: revisa vencimientos y escalamientos con la hora real y, una vez al día, respalda la base."""
     from sqlmodel import Session
@@ -72,6 +84,7 @@ async def errores_sin_texto(_request: Request, error: RequestValidationError) ->
 
 
 def create_app() -> FastAPI:
+    registro_visible()
     settings = get_settings()
     app = FastAPI(title=f"{APP_NAME} · API", version="0.1.0", lifespan=ciclo_de_vida)
     app.add_middleware(

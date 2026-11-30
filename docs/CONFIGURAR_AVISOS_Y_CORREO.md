@@ -85,3 +85,6 @@ Para revocarla: en «Contraseñas de aplicaciones», borrar `Corazón Chilango`.
   principal. Hasta 3 por hora.
 - En la **demo** no se manda ningún correo, y a los correos ficticios `@ejemplo.com` nunca se les manda por Gmail.
 - Los correos no llevan nombres; el aviso push tampoco.
+- En la consola de la API (`corazon.push`) queda una línea por cada tanda de avisos: cuántos salieron, cuántos fallaron
+  (con el código de Firebase) y cuánto tardaron desde la alerta, o cuántos no salieron porque esa persona no tenía
+  sesión abierta en un teléfono. Nunca nombres, teléfonos ni tokens (cómo leerlas: `docs/INSTALAR_APK.md` §2b).

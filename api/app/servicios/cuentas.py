@@ -9,6 +9,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from sqlalchemy.dialects import postgresql, sqlite
 from sqlmodel import Session, col, select
 
 from ..domain import cuentas as dc
@@ -338,13 +339,16 @@ def registrar_aparato(db: Session, cuenta: Cuenta, sesion: SesionApp, token: str
         raise SinAvisosPush()
     if not _TOKEN_FCM.fullmatch(token):
         raise dc.DatoInvalido("token")
-    aparato = db.exec(select(AparatoAviso).where(AparatoAviso.token == token)).first()
-    if aparato is None:
-        aparato = AparatoAviso(cuenta_id=cuenta.id, sesion_id=sesion.id, token=token, registrado_en=ahora)
-    # El mismo teléfono con otra cuenta o sesión cambia de dueño: solo recibe los avisos de quien entró ahí.
-    aparato.cuenta_id, aparato.sesion_id, aparato.registrado_en = cuenta.id, sesion.id, ahora
-    db.add(aparato)
-    db.flush()
+    # El mismo teléfono con otra cuenta o sesión cambia de dueño: solo recibe los avisos de quien entró ahí. En un solo
+    # paso en la base (#68): la app a veces lo registra dos veces a la vez y buscar y luego insertar chocaba (500).
+    datos = {"cuenta_id": cuenta.id, "sesion_id": sesion.id, "registrado_en": ahora}
+    insertar = postgresql.insert if db.get_bind().dialect.name == "postgresql" else sqlite.insert
+    db.connection().execute(
+        insertar(AparatoAviso)
+        .values(token=token, **datos)
+        .on_conflict_do_update(index_elements=[AparatoAviso.token], set_=datos)
+    )
+    db.expire_all()  # lo que ya estuviera cargado de esa tabla se vuelve a leer
     suyos = db.exec(
         select(AparatoAviso).where(AparatoAviso.cuenta_id == cuenta.id).order_by(col(AparatoAviso.registrado_en).desc(), col(AparatoAviso.id).desc())
     ).all()

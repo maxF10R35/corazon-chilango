@@ -102,6 +102,22 @@ docker compose run --rm api python -m scripts.probar_correo su.correo@gmail.com
 El APK debe compilarse con `app/google-services.json` en su lugar (el de P23 ya lo trae). Para probar correos sin
 Gmail, use el buzón de pruebas (guía de configuración §3). En la demo no se manda ningún correo.
 
+**Cómo probar los avisos push (#68).** El aviso va solo a quien tiene la sesión abierta en un teléfono **cuando la
+alerta le llega**, y una sola vez por alerta. Al cerrar sesión se borra ese teléfono. Por eso:
+
+- El familiar (o Coordinación) entra en **un** teléfono y **no cierra sesión** durante la prueba; puede cerrar la app.
+- La persona mayor platica en **otro** teléfono o en la web (`npx expo start --web`, con la dirección de esta API).
+- Si un mismo teléfono pasa por varias cuentas, solo recibe los avisos de la que está dentro en ese momento.
+
+En la consola de la API, cada aviso deja una línea sin nombres ni tokens:
+
+| Línea | Qué quiere decir |
+|-------|------------------|
+| `corazon.push · Avisos push: 1 enviados, 0 teléfonos borrados, 0 con error; 0.4 s desde la alerta…` | Firebase lo aceptó. Si no llega al teléfono, es del lado del teléfono (vea «Si algo falla») |
+| `corazon.push · Avisos push: 1 por avisar sin teléfono registrado…` | Quien lo recibe no tenía sesión abierta en un teléfono con permiso de avisos; verá la alerta al entrar |
+| `corazon.push · Firebase no aceptó un aviso: 404 NOT_FOUND UNREGISTERED` | Ese teléfono ya no recibe (app desinstalada o datos borrados): se borra solo |
+| `corazon.push · No se pudo mandar un aviso push: URLError` | La computadora no llegó a Firebase (internet) |
+
 Para volver a la demo: detener la de modo real (Ctrl+C) y `docker compose up -d api`. La app se da cuenta sola al
 abrirla (o al tocar «Probar y guardar» en Servidor). Los respaldos diarios quedan en `api/respaldos/` (fuera de git).
 
@@ -174,6 +190,7 @@ Y en WSL: `docker compose stop voz` (y `docker compose stop api` si ya no la usa
 | El micrófono no graba | Permiso del micrófono en Ajustes de Android → Apps → Corazón Chilango → Permisos |
 | Cochi no se oye | Suba el volumen de **multimedia** (no el del timbre). Si dejó de oírse después de grabar, revise que el APK sea del 26/11 o más reciente (vea «Arreglo del 26/11») |
 | No suena el aviso del medicamento | Que la persona tenga activo «Recordatorios de medicamentos» y haya tocado «Permitir avisos» en «Mis medicamentos»; en Ajustes de Android → Apps → Corazón Chilango → Notificaciones, que estén permitidas y el canal «Recordatorios de medicamentos» tenga sonido; que el teléfono no esté en «No molestar». Puede llegar unos minutos tarde con ahorro de batería |
+| La API dice «1 enviados» pero el aviso push no llega, o llega tarde | En Ajustes de Android → Apps → Corazón Chilango: notificaciones permitidas, canal «Avisos de Corazón Chilango» con sonido, y **Batería → Sin restricciones**. Algunas marcas no entregan avisos a una app que se cerró a la fuerza (deslizándola en recientes) hasta abrirla otra vez; que el teléfono no esté en «No molestar» ni en ahorro de batería extremo |
 | Cochi contesta con el guion aunque la IA esté prendida | La API lee `api/.env` solo al arrancar: después de cambiar `COCHI_IA`, `docker compose restart api` (no borra los datos) |
 
 ## Qué probar
