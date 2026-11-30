@@ -1340,3 +1340,42 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   el teléfono, observó los problemas de avisos y escalamiento, decidió las soluciones y aprobó los textos. Claude leyó
   el registro del servidor y la base (solo lectura), reprodujo cada problema con pruebas y escribió la API, la app,
   las pruebas y los documentos.
+
+### 2026-11-29 · Fase 24 · Retroalimentación docente de la sección SIE (P24)
+- **Hecho**:
+  - **A · APK 0.7.0** (`d80023d`) con #69–#72 y «Coordinación CC»; filas 44–52 de `docs/INSTALAR_APK.md` (el usuario las
+    probó el 29/11: todo funcionó, también los avisos push con un teléfono por cuenta). Prompt
+    `prompts/P24_retro_docente.md` y decisiones #73–#76.
+  - **B · Contacto único en la API** (`2ed3fa7`, pieza 3): el teléfono identifica al contacto (índice único); parentesco,
+    apodos y nombre dado en el vínculo; si el teléfono ya existe solo se crea el vínculo y el contacto lo acepta (en su
+    app o con su código y su contraseña de siempre); misma respuesta exista o no (id sin el nombre); código ligado a la
+    persona que invita; cambio de teléfono por el propio contacto o por el principal sin cuenta, registrado sin números;
+    migración que pasa los apodos y reporta repetidos sin fusionar.
+  - **C · La app** (`0bdde47`): invitaciones arriba de Alertas y de «¿A quién quiere ver?», «Mi teléfono» y «Corregir su
+    teléfono»; la prueba en pantalla encontró que el aviso de «Aceptar» se perdía al pasar a dos personas (corregido).
+  - **D · Indicadores de Coordinación** (`36c3f03`, pieza 4): atendidas a tiempo, tiempo para cerrarlas y llegan a
+    Coordinación, 28 días, por nivel y semana, mínimo 5 alertas, sin nombres; lista por vencimiento.
+  - **E · Sección SIE** (`161dbb1`, piezas 1, 2, 5 y 6): `docs/10_seccion_SIE.md` y su PDF y Word; precios oficiales de
+    Azure en Querétaro (29/11, responde #32) y LFPDPPP vigente artículo por artículo.
+  - **Documento integrado** (29/11, a pedido del usuario): `entregas/07_corazon_chilango_integrado.pdf` y `.docx`, 25
+    páginas, sin numeración, con el estilo de los documentos de entrega; une y actualiza los seis documentos anteriores
+    (01 a 06) sin repetir información ni diagramas. Capturas de la app actualizadas (`entregas/img/entrega-*.png`).
+  - **F · Cierre**: revisión de privacidad sin hallazgos graves (indicadores agregados con mínimo 5; eventos de teléfono
+    sin números; la invitación solo muestra a la persona que invita su nombre de pila y el parentesco que dio).
+- **Decisiones del usuario (29/11)**: orden P24 a P26, #73–#76, textos aprobados en /revisar-lenguaje, documento
+  integrado de unas 30 páginas.
+- **Errores que se corrigieron**: `/familiar/personas` iba a mostrar a quien todavía no acepta; el código de activación
+  tomaba el primer vínculo pendiente del contacto; la migración perdía cambios con una sola conexión (inspector del
+  motor); el aviso de «Aceptar» se perdía al cambiar de pantalla.
+- **Decisiones pendientes**: los contactos creados antes de P24 conservan un id con su nombre (`F-LUCIA`), que se
+  revela si otra persona agrega ese teléfono (menor; datos de prueba); elegir entre el presupuesto del 27/11 y la
+  cotización en Querétaro; especialistas (#1–#8), revisión legal (#46, #47) y HTTPS (#49) en P25.
+- **Pruebas**:
+  - `pytest`: 1,013 pasan (1 saltada, 7 xfail), 26 nuevas en P24. Evaluación de crisis 33/33.
+  - `jest`: 369 pasan, 11 nuevas. `tsc` sin errores.
+  - Pruebas en pantalla: demo 23/23, modo real 8/8 (P24 1/1).
+  - `check_lenguaje`: 0 errores. `verificar_diccionario`: 0 diferencias.
+- **Uso de IA**: Claude Code con `prompts/P24_retro_docente.md`, `/revisar-lenguaje`, `/verificar-privacidad` y
+  `/cerrar-fase`; consulta de la API oficial de precios de Azure y del texto vigente de la LFPDPPP. El usuario pidió
+  las piezas, decidió #73–#76, aprobó los textos, probó el APK y pidió el documento integrado. Claude escribió la API,
+  la app, las pruebas, los documentos y los diagramas, y verificó cada cifra en su fuente.
