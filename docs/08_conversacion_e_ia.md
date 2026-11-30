@@ -88,7 +88,7 @@ salida después (la respuesta se convierte en voz en el mismo servicio). Ver §8
 
 | Nivel | Disparador | Avisos | Plazo | Qué hace Cochi |
 |-------|-----------|--------|-------|----------------|
-| R4 · alta = **nivel 3** | Ideación ("a veces quisiera ya no estar vivo") | Primero el contacto para momentos difíciles (elegido por la persona; si no hay, el orden 1); después sigue la jerarquía (`01` §4) | ⚙ 1.5 h, 1 h menos por salto (mín. 30 min) | Valida sin minimizar · pregunta directa: "¿ha pensado en quitarse la vida o hacerse daño?" · dice con transparencia que avisó · ofrece Línea de la Vida · muestra el botón de crisis |
+| R4 · alta = **nivel 3** | Ideación ("a veces quisiera ya no estar vivo") | Primero el contacto para momentos difíciles (elegido por la persona; si no hay, el orden 1); después sigue la jerarquía (`01` §4). Si es Coordinación y no confirma contacto en su plazo, pasa al orden 1 (#70) | ⚙ 1.5 h, 1 h menos por salto (mín. 30 min) | Valida sin minimizar · pregunta directa: "¿ha pensado en quitarse la vida o hacerse daño?" · dice con transparencia que avisó · ofrece Línea de la Vida · muestra el botón de crisis |
 | R4 · inminente = **nivel 4** | Plan, medio a la mano, búsqueda de método, o ideación + "estoy solo" | Contacto difícil + toda la jerarquía + **Coordinación**, simultáneo; Coordinación es responsable desde el inicio | ⚙ 15 min | Pregunta solo "¿hay alguien con usted?" y "¿está a salvo ahorita?" · invita a **moverse a otro lugar de la casa** y respirar · pide contestar el teléfono/puerta · 911 · botón de crisis · no cierra la sesión |
 
 Integración con las decisiones del 18/11 (ver `CAMBIOS_v2.md` §Integración): en crisis Cochi **sí** dice en la

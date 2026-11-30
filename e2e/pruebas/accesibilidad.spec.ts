@@ -109,7 +109,7 @@ test('familiar: Proponer un medicamento (P19), Proponer algo en la ficha y Agreg
 test('Coordinación y Panel de demo', async ({ page, request }) => {
   await platicarPorApi(request, 'P-0007', 'Me siento solo, nadie me visita.');
   await adelantar(request, 11);
-  await entrarComo(page, 'Coordinación piloto Coyoacán');
+  await entrarComo(page, 'Coordinación CC');
   const hallazgos = [...(await medir(page, 'Pendientes', GENERAL))];
   await irA(page, formatear(copy.coordinacion.abrirEtiqueta, { nombre: 'Luis' }));
   await expect(visible(page, `text=${copy.coordinacion.queHizo}`)).toBeVisible();

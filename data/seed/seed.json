@@ -50,7 +50,7 @@
     {"persona_id": "P-0031", "tipo": "domicilio_emergencia", "vigente": true, "otorgado_hace_dias": 20, "vence_en_dias": 345}
   ],
   "coordinacion": [
-    {"id": "C-COY01", "nombre": "Coordinación piloto Coyoacán", "horario_cobertura": "lun-vie 09:00-18:00; sáb 10:00-15:00"}
+    {"id": "C-COY01", "nombre": "Coordinación CC", "horario_cobertura": "lun-vie 09:00-18:00; sáb 10:00-15:00"}
   ],
   "medicamentos": [
     {"persona_id": "P-0012", "nombre": "Calcio", "hora": "19:30", "activo": true},
@@ -99,7 +99,7 @@
     {"id": "F-ELENA", "rol": "familiar", "etiqueta": "Elena (hija de Rosa, permiso vencido)"},
     {"id": "F-SALVADOR", "rol": "familiar", "etiqueta": "Salvador \"Chava\" (hijo de Frank)"},
     {"id": "F-TONO", "rol": "familiar", "etiqueta": "Toño (compadre de Frank, momentos difíciles)"},
-    {"id": "C-COY01", "rol": "coordinacion", "etiqueta": "Coordinación piloto Coyoacán"},
+    {"id": "C-COY01", "rol": "coordinacion", "etiqueta": "Coordinación CC"},
     {"id": "DEMO", "rol": "demo", "etiqueta": "Panel de demo"}
   ],
   "rasgos_ficha": [

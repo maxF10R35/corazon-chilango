@@ -32,7 +32,7 @@ def test_coordinacion_ve_su_horario_dentro_del_horario(cliente):
     perfil = cliente.get("/coordinacion", headers=COORD).json()
     assert perfil == {
         "id": "C-COY01",
-        "nombre": "Coordinación piloto Coyoacán",
+        "nombre": "Coordinación CC",
         "horario": HORARIO_DEL_EQUIPO,
         "en_horario": True,  # el reloj empieza el lunes a las 9:00
         "abre_en": None,

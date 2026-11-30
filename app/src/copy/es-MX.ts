@@ -7,6 +7,8 @@
 
 export const APP_NAME = 'Corazón Chilango';
 export const ASSISTANT_NAME = 'Cochi';
+/** Nombre visible de Coordinación (decisión del usuario, 29/11): en un solo lugar, como APP_NAME. */
+export const COORDINACION_NAME = 'Coordinación CC';
 
 /** Estados válidos de una alerta (CLAUDE.md §4). No se agregan estados. */
 export const ESTADOS_ALERTA = [
@@ -190,7 +192,7 @@ export const copy = {
         descripcion: 'Alertas y resumen semanal de la persona que acompaña.',
       },
       coordinacion: {
-        titulo: 'Coordinación del piloto',
+        titulo: COORDINACION_NAME,
         marca: 'Coyoacán',
         descripcion: 'Seguimiento humano cuando nadie de la familia responde a una alerta.',
       },
@@ -276,7 +278,7 @@ export const copy = {
     yaMeLaTomeEtiqueta: 'Ya me tomé {medicamento}',
     confirmada: 'Ya la confirmó hoy',
     entendido: 'Entendido',
-    bannerCoordinacion: 'Coordinación del piloto',
+    bannerCoordinacion: COORDINACION_NAME,
   },
 
   /** Plática con Cochi (docs/04 §3, punto 5). Las respuestas de Cochi vienen del guion por la API. */
@@ -496,16 +498,16 @@ export const copy = {
     malestar: 'algún malestar',
     tomasHoy: 'Tomas confirmadas hoy: {confirmadas} de {programadas}',
     apoyo: 'Solicitar apoyo humano',
-    apoyoAyuda: 'Coordinación del piloto toma el aviso abierto y puede llamarle a {nombre} en su horario de atención.',
+    apoyoAyuda: `${COORDINACION_NAME} toma el aviso abierto y puede llamarle a {nombre} en su horario de atención.`,
     apoyoSinAlerta: 'Disponible cuando haya un aviso abierto.',
     apoyoConfirmar: {
       titulo: 'Solicitar apoyo humano',
       mensaje:
-        'Coordinación del piloto tomará el aviso abierto de {nombre} y podrá llamarle en su horario de atención. ¿Lo solicita?',
+        `${COORDINACION_NAME} tomará el aviso abierto de {nombre} y podrá llamarle en su horario de atención. ¿Lo solicita?`,
       confirmar: 'Sí, solicitar apoyo',
       cancelar: 'Cancelar',
     },
-    apoyoListo: 'Listo: Coordinación del piloto ya tiene el aviso.',
+    apoyoListo: `Listo: ${COORDINACION_NAME} ya tiene el aviso.`,
     apoyoNoSePudo: 'No se pudo: {nombre} no autorizó el aviso a Coordinación, o ya no hay un aviso abierto.',
   },
 
@@ -523,7 +525,7 @@ export const copy = {
     },
     verAlerta: 'Ver la alerta: {motivo}',
     laTiene: 'La tiene: {nombre}',
-    laTieneCoordinacion: 'La tiene: Coordinación del piloto',
+    laTieneCoordinacion: `La tiene: ${COORDINACION_NAME}`,
     sinAsignar: 'Sin asignar',
     venceEn: 'Vence en {tiempo}',
     vencio: 'Ya venció el plazo',
@@ -532,7 +534,7 @@ export const copy = {
     horasMinutos: '{h} h {m} min',
     minutos: '{m} min',
     seAviso: 'Se avisó a {nombre} el {fecha}.',
-    coordinacion: 'Coordinación del piloto',
+    coordinacion: COORDINACION_NAME,
     historial: 'Lo que ha pasado',
     automatico: 'Aviso automático',
     cambioEstado: '{fecha} · {quien}: {estado}',
@@ -584,7 +586,7 @@ export const copy = {
     agregarContactoAyuda: 'Abre el formulario para agregar a {nombre}',
   },
 
-  /** Coordinación del piloto (docs/03, docs/04 §3 punto 9, docs/06 §A). Nunca ve tendencia, señales ni ficha. */
+  /** Coordinación CC (docs/03, docs/04 §3 punto 9, docs/06 §A). Nunca ve tendencia, señales ni ficha. */
   coordinacion: {
     titulo: 'Pendientes de seguimiento humano',
     noEsEmergencia: 'Este servicio no es de emergencia. Si hay peligro, llame al 911.',
@@ -609,6 +611,8 @@ export const copy = {
     idSeudonimo: 'ID seudónimo: {id}',
     telefono: 'Teléfono: {telefono}',
     pendienteDesde: 'Pendiente desde el {fecha}',
+    // #70 (prueba del 29/11). Aprobado en /revisar-lenguaje (29/11).
+    laTieneLaFamilia: 'Pasó a {nombre}, de su familia, el {fecha}, porque no se confirmó contacto a tiempo. Usted puede seguir atendiéndola.',
     sinIntentos: 'Sin intentos de contacto todavía',
     unIntento: '1 intento de contacto registrado',
     variosIntentos: '{n} intentos de contacto registrados',
@@ -807,7 +811,7 @@ export const copy = {
         titulo: 'Aviso a Coordinación',
         pregunta: '¿Quiere que avise a Coordinación si nadie de su familia responde?',
         explicacion:
-          'Si nadie de su familia responde a un aviso a tiempo, le aviso a Coordinación del piloto en Coyoacán, que puede llamarle en su horario de atención.',
+          `Si nadie de su familia responde a un aviso a tiempo, le aviso a ${COORDINACION_NAME} en Coyoacán, que puede llamarle en su horario de atención.`,
       },
       aviso_en_crisis: {
         titulo: 'Aviso en momentos difíciles',
@@ -819,7 +823,7 @@ export const copy = {
         titulo: 'Domicilio para emergencias',
         pregunta: '¿Quiere registrar su domicilio para emergencias?',
         explicacion:
-          'Solo en un momento difícil muy urgente, si nadie de su familia responde, Coordinación del piloto podrá ver su domicilio para dárselo al 911. Nadie más lo ve.',
+          `Solo en un momento difícil muy urgente, si nadie de su familia responde, ${COORDINACION_NAME} podrá ver su domicilio para dárselo al 911. Nadie más lo ve.`,
       },
     },
     confirmarCompartir: {
@@ -849,9 +853,9 @@ export const copy = {
       titulo: 'Contacto para momentos difíciles',
       pregunta: '¿A quién le aviso primero si un día me dice que no quiere vivir?',
       explicacion:
-        'Es la primera persona a la que aviso en ese caso. Puede ser alguien de su familia o Coordinación del piloto.',
+        `Es la primera persona a la que aviso en ese caso. Puede ser alguien de su familia o ${COORDINACION_NAME}.`,
       ninguno: 'Nadie por ahora',
-      coordinacion: 'Coordinación del piloto',
+      coordinacion: COORDINACION_NAME,
       coordinacionNecesita: 'Para elegir a Coordinación, active primero el aviso a Coordinación.',
       familiar: '{nombre} ({parentesco})',
     },
@@ -1181,13 +1185,13 @@ export const copy = {
         {
           titulo: 'Para qué los usamos',
           parrafos: [
-            'Para platicar con usted y recordarle sus medicamentos; para avisar a los familiares que usted autorice cuando algo le preocupe; y, si usted lo permite, para avisar a la Coordinación del piloto cuando nadie de su familia responde. No los usamos para publicidad ni los vendemos.',
+            `Para platicar con usted y recordarle sus medicamentos; para avisar a los familiares que usted autorice cuando algo le preocupe; y, si usted lo permite, para avisar a ${COORDINACION_NAME} cuando nadie de su familia responde. No los usamos para publicidad ni los vendemos.`,
           ],
         },
         {
           titulo: 'Con quién los compartimos',
           parrafos: [
-            'Con los familiares que usted autorice, solo lo que cada uno puede ver y nunca lo que usted platica. Con la Coordinación del piloto, solo con su permiso. Con un servicio de inteligencia artificial, solo si está activado: recibe sus palabras sin su nombre ni el de su familia, y sin teléfonos ni correos. Su voz se convierte en texto en un servicio nuestro.',
+            `Con los familiares que usted autorice, solo lo que cada uno puede ver y nunca lo que usted platica. Con ${COORDINACION_NAME}, solo con su permiso. Con un servicio de inteligencia artificial, solo si está activado: recibe sus palabras sin su nombre ni el de su familia, y sin teléfonos ni correos. Su voz se convierte en texto en un servicio nuestro.`,
           ],
         },
         {
@@ -1438,7 +1442,7 @@ export const copy = {
   etiquetaEstado: 'Estado: {estado}. {explicacion}',
   /** En R4 inminente la alerta llega a Coordinación desde el primer minuto, junto con la familia (docs/01 §3). Sin
    * prometer atención fuera de horario (docs/06 §A). 🔎 Validar con especialistas (revisión de lenguaje de P09). */
-  pendienteInminente: 'Por la urgencia, también se avisó a Coordinación del piloto desde el primer momento, en su horario de atención.',
+  pendienteInminente: `Por la urgencia, también se avisó a ${COORDINACION_NAME} desde el primer momento, en su horario de atención.`,
 
   /** Nivel de la alerta para el familiar (docs/04 §4; propuesta en la bitácora). Los nombres internos no se muestran. */
   niveles: {

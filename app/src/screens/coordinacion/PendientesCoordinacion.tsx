@@ -20,7 +20,7 @@ import { useCarga } from '../../state/useCarga';
 import { useTema } from '../../theme/TemaContext';
 import { REFRESCO_MS } from '../familiar/PanelFamiliar';
 import { AvisoServicio, HorarioCobertura, usePerfilCoordinacion } from './AvisoHorario';
-import { esInminente, intentosDe, tiempoParaCoordinacion } from './coordinacion';
+import { desdeCuandoDe, esInminente, intentosDe, tiempoParaCoordinacion } from './coordinacion';
 
 const c = copy.coordinacion;
 
@@ -55,7 +55,7 @@ function Pendiente({ alerta, onAbrir }: { alerta: VistaAlerta; onAbrir: () => vo
       <Texto>{motivoDe(alerta)}</Texto>
       {alerta.telefono && <Texto>{formatear(c.telefono, { telefono: telefonoVisible(alerta.telefono) })}</Texto>}
       <Texto tamano="chico">
-        {formatear(c.pendienteDesde, { fecha: fechaHora(alerta.inicio_responsable) })}
+        {desdeCuandoDe(alerta)}
       </Texto>
       <Texto tamano="chico">{intentosDe(alerta)}</Texto>
       <BotonGrande

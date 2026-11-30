@@ -20,7 +20,7 @@ import { useCarga } from '../../state/useCarga';
 import { useTema } from '../../theme/TemaContext';
 import { mensajeDeError } from '../persona/permisos';
 import { AvisoServicio, HorarioCobertura, usePerfilCoordinacion } from './AvisoHorario';
-import { esInminente, intentosDe, tiempoParaCoordinacion } from './coordinacion';
+import { desdeCuandoDe, esInminente, intentosDe, tiempoParaCoordinacion } from './coordinacion';
 
 const c = copy.coordinacion;
 const f = copy.familiar;
@@ -138,7 +138,7 @@ export function DetalleCoordinacion({
         <ChipEstado estado={d.estado} conExplicacion inminente={inminente} />
         {!inminente && tiempo && <Texto peso="seminegrita">{tiempo}</Texto>}
         <Texto tamano="chico">
-          {formatear(c.pendienteDesde, { fecha: fechaHora(d.inicio_responsable) })}
+          {desdeCuandoDe(d)}
         </Texto>
         <Texto tamano="chico">{intentosDe(d)}</Texto>
         {d.telefono && (

@@ -20,7 +20,7 @@ from ..models.enums import (
 from .clasificacion import senales_por_dia
 from .config_reglas import ConfigReglas
 from .contexto import ContextoPersona
-from .estados import SISTEMA, VENCIBLES, EventoTransicion, nuevo_evento, transicionar
+from .estados import SISTEMA, VENCIBLES, EventoTransicion, nuevo_evento, transicionar, ultimo_familiar
 
 
 @dataclass(frozen=True)
@@ -246,10 +246,10 @@ def _notificar_tambien(
 def _avisar_a_toda_la_familia(ctx: ContextoPersona, alerta: Alerta, ahora: datetime) -> list[EventoAlerta]:
     """R4 inminente sobre una alerta que ya tiene Coordinación (p. ej. tras «Solicitar apoyo humano», que solo se la
     pasó a Coordinación): toda la familia queda avisada, como en cualquier inminente (docs/01 §3)."""
-    familiares = sum(1 for r in ctx.cadena_para(alerta, ahora) if r.tipo == TipoResponsable.FAMILIAR)
-    if alerta.posicion_cadena >= familiares - 1:
+    ultimo = ultimo_familiar(ctx.cadena_para(alerta, ahora))
+    if alerta.posicion_cadena >= ultimo:
         return []
-    alerta.posicion_cadena = familiares - 1
+    alerta.posicion_cadena = ultimo
     return [nuevo_evento(alerta, alerta.estado, alerta.estado, SISTEMA, ahora, AVISO_SIMULTANEO)]
 
 

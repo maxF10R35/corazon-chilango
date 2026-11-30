@@ -239,6 +239,15 @@ def _coordinacion(actor: Actor, accion: Accion, r: Recurso) -> bool:
         and alerta.responsable_tipo == TipoResponsable.COORDINACION
         and alerta.responsable_id == actor.id
     )
+    # #70: la R4 alta que tuvo primero (su contacto para momentos difíciles) la sigue viendo y atendiendo mientras la
+    # tiene la familia, con el teléfono que ya tenía.
+    la_tuvo_primero = (
+        alerta is not None
+        and alerta.estado in CON_ACCION_HUMANA
+        and alerta.familiar_objetivo_id == actor.id
+    )
+    if la_tuvo_primero and not asignada:
+        return accion in (A.VER_ALERTA, A.VER_TELEFONO, A.ATENDER_ALERTA)
     if not asignada:
         return False
     inminente = alerta.regla == Regla.R4 and alerta.nivel == NivelAlerta.CUATRO

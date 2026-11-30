@@ -91,7 +91,7 @@ test('Escenario 2 · Ana 6 h → Marco 5 h → Coordinación atiende; historial 
   await expect(textoVisible(page, formatear(p.ahora, { hora: 'lun 23 nov, 20:00' }))).toBeVisible();
 
   // 6. Coordinación: ID seudónimo, nombre, teléfono (solo ahora), nivel, plazo; registra la llamada → Atendida.
-  await page.getByLabel(formatear(p.cambiarA, { etiqueta: 'Coordinación piloto Coyoacán' })).click();
+  await page.getByLabel(formatear(p.cambiarA, { etiqueta: 'Coordinación CC' })).click();
   await expect(textoVisible(page, formatear(c.persona, { nombre: 'Luis', id: 'P-0007' }))).toBeVisible();
   await expect(textoVisible(page, formatear(c.telefono, { telefono: '55 0000 0007' }))).toBeVisible();
   await expect(textoVisible(page, formatear(a.venceEn, { tiempo: '4 h' }))).toBeVisible();

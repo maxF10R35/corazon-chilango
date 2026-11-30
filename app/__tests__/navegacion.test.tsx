@@ -8,7 +8,7 @@ const USUARIOS = [
   { id: 'P-0012', rol: 'persona_mayor', etiqueta: 'Doña Carmen (persona mayor)' },
   { id: 'P-0044', rol: 'persona_mayor', etiqueta: 'Doña Chelo (persona mayor, primer uso)' },
   { id: 'F-LUCIA', rol: 'familiar', etiqueta: 'Lucía (hija de Carmen)' },
-  { id: 'C-COY01', rol: 'coordinacion', etiqueta: 'Coordinación piloto Coyoacán' },
+  { id: 'C-COY01', rol: 'coordinacion', etiqueta: 'Coordinación CC' },
   { id: 'DEMO', rol: 'demo', etiqueta: 'Panel de demo' },
 ];
 const CARMEN = {
@@ -94,7 +94,7 @@ test('la lista de usuarios de prueba solo muestra los del perfil elegido', async
   await usuario.press(elegirPerfil(t.perfiles.persona_mayor.titulo));
   await entrarComo('Doña Carmen (persona mayor)');
   expect(screen.getByLabelText(formatear(t.entrarComo, { etiqueta: 'Doña Chelo (persona mayor, primer uso)' }))).toBeOnTheScreen();
-  for (const otro of ['Lucía (hija de Carmen)', 'Coordinación piloto Coyoacán', 'Panel de demo']) {
+  for (const otro of ['Lucía (hija de Carmen)', 'Coordinación CC', 'Panel de demo']) {
     expect(screen.queryByLabelText(formatear(t.entrarComo, { etiqueta: otro }))).toBeNull();
   }
   await usuario.press(screen.getByLabelText(t.cambiarPerfil));
@@ -135,7 +135,7 @@ test('la pestaña activa no se distingue solo por el color: lleva una barra y le
 test('Coordinación entra a sus pendientes', async () => {
   const usuario = await abrir();
   await usuario.press(elegirPerfil(t.perfiles.coordinacion.titulo));
-  await usuario.press(await entrarComo('Coordinación piloto Coyoacán'));
+  await usuario.press(await entrarComo('Coordinación CC'));
   expect(await screen.findByText(copy.coordinacion.titulo)).toBeOnTheScreen();
 });
 

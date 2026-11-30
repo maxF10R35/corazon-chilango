@@ -15,7 +15,7 @@ const c = copy.coordinacion;
 const COORDINACION = {
   id: 'C-COY01',
   rol: 'coordinacion' as const,
-  etiqueta: 'Coordinación piloto Coyoacán',
+  etiqueta: 'Coordinación CC',
 };
 const ACCIONES = ['llame', 'visite', 'descarte', 'intento_contacto'];
 
@@ -142,7 +142,7 @@ beforeEach(() => {
   alertas = [r4, r2]; // como las ordena la API: abiertas y de nivel más alto primero
   perfil = {
     id: 'C-COY01',
-    nombre: 'Coordinación piloto Coyoacán',
+    nombre: 'Coordinación CC',
     horario: [
       ...[1, 2, 3, 4, 5].map(dia => ({ dia, desde: '09:00', hasta: '18:00' })),
       { dia: 6, desde: '10:00', hasta: '15:00' },
@@ -356,4 +356,23 @@ test('el horario solo junta días seguidos con las mismas horas', () => {
     formatear(c.tramo, { dias: 'Lunes', desde: '9:00', hasta: '18:00' }),
     formatear(c.tramo, { dias: 'Miércoles', desde: '9:00', hasta: '18:00' }),
   ]);
+});
+
+test('#70 · si la R4 alta pasó a la familia, la tarjeta dice a quién y cuándo, sin el plazo del familiar', async () => {
+  alertas = [
+    base({
+      regla: 'R4',
+      nivel: 3,
+      estado: 'Sin respuesta',
+      responsable: { tipo: 'familiar', id: 'F-ANA', nombre: 'Ana' },
+      inicio_responsable: '2026-11-23T10:30:00-06:00',
+      segundos_restantes: 1800,
+    }),
+  ];
+  await abrir();
+  expect(
+    await screen.findByText(formatear(c.laTieneLaFamilia, { nombre: 'Ana', fecha: '23 nov, 10:30' })),
+  ).toBeOnTheScreen();
+  expect(screen.queryByText(/^Pendiente desde/)).toBeNull();
+  expect(screen.queryByText(formatear(copy.alertas.venceEn, { tiempo: '30 min' }))).toBeNull();
 });

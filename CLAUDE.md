@@ -122,7 +122,7 @@ corazon-chilango/
    P22 teléfonos, P23 correos): la app acepta cualquier celular de 10 dígitos y cualquier correo para probar con los
    propios del equipo, **nunca** con los de una persona que no lo sepa.
 11. **Nombre de la app** en una sola constante (`APP_NAME`) — hoy "Corazón Chilango". El asistente se llama
-    **Cochi** (`ASSISTANT_NAME`).
+    **Cochi** (`ASSISTANT_NAME`). Coordinación se muestra como **"Coordinación CC"** (`COORDINACION_NAME`, 29/11).
 
 ## 4. Estados válidos de una alerta
 

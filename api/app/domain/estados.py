@@ -10,7 +10,7 @@ from datetime import datetime
 from enum import StrEnum
 
 from ..models import Alerta, EventoAlerta
-from ..models.enums import EstadoAlerta, NivelAlerta, TipoResponsable
+from ..models.enums import EstadoAlerta, NivelAlerta, Regla, TipoResponsable
 from .cadena import Responsable
 from .contexto import ESTADOS_ABIERTOS
 
@@ -80,6 +80,27 @@ def nuevo_evento(
     )
 
 
+def ultimo_familiar(cadena: Sequence[Responsable]) -> int:
+    """Posición del último familiar de la cadena (-1 si no hay). En R4 alta con Coordinación como contacto difícil la
+    cadena empieza con Coordinación ([Coordinación, orden 1, orden 2…]): no basta contar familiares."""
+    return max((i for i, r in enumerate(cadena) if r.tipo == TipoResponsable.FAMILIAR), default=-1)
+
+
+def pasa_a_la_familia(alerta: Alerta, cadena: Sequence[Responsable]) -> bool:
+    """#70 (prueba del 29/11): una R4 alta que fue directo a Coordinación (su contacto para momentos difíciles) y que
+    Coordinación no ha cerrado vence como cualquier otra: pasa al orden 1 y sigue la jerarquía. Solo desde la primera
+    posición: cuando vuelve a Coordinación después del último familiar, ahí se queda."""
+    return (
+        alerta.estado == E.PENDIENTE_SEGUIMIENTO_HUMANO
+        and alerta.regla == Regla.R4
+        and alerta.nivel == NivelAlerta.TRES
+        and alerta.posicion_cadena == 0
+        and bool(cadena)
+        and cadena[0].tipo == TipoResponsable.COORDINACION
+        and ultimo_familiar(cadena) > 0
+    )
+
+
 def transicionar(
     alerta: Alerta,
     evento: EventoTransicion,
@@ -93,7 +114,7 @@ def transicionar(
 ) -> list[EventoAlerta]:
     """`saltar` (#69): familiares que ya marcaron «No puedo atender»; al pasar la alerta no se les asigna."""
     origen = alerta.estado
-    if origen not in _ORIGENES[evento]:
+    if origen not in _ORIGENES[evento] and not (evento == Ev.VENCER and pasa_a_la_familia(alerta, cadena)):
         raise TransicionInvalida(f"No se puede '{evento}' una alerta en estado '{origen}'.")
     if evento in _SOLO_SISTEMA and actor_id != SISTEMA:
         raise TransicionInvalida(f"'{evento}' solo lo aplica el sistema.")
@@ -117,14 +138,15 @@ def transicionar(
             return [_subir_nivel(alerta, nivel, ahora, motivo)]
         case Ev.VENCER:
             base = motivo or f"Venció el plazo de {alerta.responsable_id}"
+            if origen == E.PENDIENTE_SEGUIMIENTO_HUMANO:
+                base = motivo or "Coordinación no confirmó contacto en su plazo"
             return _pasar_al_siguiente(alerta, actor_id, ahora, cadena, base, saltar)
         case Ev.NO_PUEDO_ATENDER:
             base = f"{actor_id} no puede atender"
             return _pasar_al_siguiente(alerta, actor_id, ahora, cadena, base, saltar)
         case Ev.ESCALAR_A_COORDINACION:
             # Todos los familiares de la cadena quedan como "ya la recibieron".
-            familiares = sum(1 for r in cadena if r.tipo == TipoResponsable.FAMILIAR)
-            alerta.posicion_cadena = familiares - 1
+            alerta.posicion_cadena = ultimo_familiar(cadena)
             base = motivo or "Aviso simultáneo a la familia y a Coordinación"
             return _pasar_al_siguiente(alerta, actor_id, ahora, cadena, base)
         case Ev.APOYO_HUMANO:
@@ -193,11 +215,18 @@ def _pasar_al_siguiente(
         return [_cambiar(alerta, E.SIN_RESPUESTA, actor_id, ahora, f"{base}; pasa a {responsable.id}")]
 
     # Ya no quedan familiares: Coordinación o, sin consentimiento de escalamiento, nadie.
+    vuelve = responsable is None and cadena[0].tipo == TipoResponsable.COORDINACION
+    if vuelve:
+        # #70: la cadena empezó con Coordinación (contacto difícil); después del último familiar vuelve a ella y,
+        # como la posición queda al final, ya no pasa a nadie más y todos los familiares cuentan como avisados.
+        responsable, siguiente = cadena[0], len(cadena)
     eventos = []
     if alerta.estado != E.SIN_RESPUESTA:
         eventos.append(_cambiar(alerta, E.SIN_RESPUESTA, actor_id, ahora, base))
     _asignar(alerta, responsable, siguiente, ahora)
-    if responsable is not None:
+    if vuelve:
+        motivo = f"{base}; vuelve a Coordinación ({responsable.id})"
+    elif responsable is not None:
         motivo = f"{base}; pasa a Coordinación ({responsable.id})"
     else:
         motivo = f"{base}; sin consentimiento de escalamiento a Coordinación, queda sin asignar"

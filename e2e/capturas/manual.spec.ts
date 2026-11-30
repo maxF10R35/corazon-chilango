@@ -90,7 +90,7 @@ test('Escenario 2 · Luis, Ana, Marco y Coordinación', async ({ page }) => {
   await abrirPanel(page);
   await page.getByLabel(p.proximo).click();
   await expect(textoVisible(page, formatear(p.ahora, { hora: 'lun 23 nov, 20:00' }))).toBeVisible();
-  await page.getByLabel(formatear(p.cambiarA, { etiqueta: 'Coordinación piloto Coyoacán' })).click();
+  await page.getByLabel(formatear(p.cambiarA, { etiqueta: 'Coordinación CC' })).click();
   await expect(textoVisible(page, formatear(c.persona, { nombre: 'Luis', id: 'P-0007' }))).toBeVisible();
   await captura(page, 'e2-coordinacion-pendientes');
   await page.getByLabel(formatear(c.abrirEtiqueta, { nombre: 'Luis' })).click();

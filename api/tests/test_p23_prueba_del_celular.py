@@ -16,8 +16,11 @@ from app.domain.estados import transicionar
 from app.domain.permisos import Accion as A
 from app.domain.permisos import Actor, Recurso, Rol, puede
 from app.domain.plazos import revisar_reloj
+from app.domain.reglas import Disparo, aplicar_disparo
 from app.models import AparatoAviso, Cuenta, SesionApp
 from app.models.enums import EstadoAlerta as E
+from app.models.enums import NivelAlerta as N
+from app.models.enums import Regla
 from app.models.enums import TipoCuenta, TipoResponsable
 from app.servicios import cuentas as servicio
 from app.servicios import push
@@ -226,3 +229,90 @@ def test_por_la_api_quien_no_es_responsable_dice_que_no_puede_y_la_alerta_sigue_
     assert [a["tipo"] for a in despues["acciones"]] == ["no_puedo_atender"]
     # Marco sigue a cargo y puede atenderla
     assert "llame" in cliente.get(f"/alertas/{r2['id']}", headers=h.MARCO).json()["acciones_permitidas"]
+
+
+# --- #70: R4 alta con Coordinación como contacto difícil; si no confirma en su plazo, pasa a la familia -------------
+
+COORDINACION = Actor(COORD, Rol.COORDINACION)
+
+
+def _r4_alta_con_coordinacion(**kwargs):
+    ctx = contexto_luis(contacto_dificil=Responsable(TipoResponsable.COORDINACION, COORD), **kwargs)
+    a = aplicar_disparo(ctx, Disparo(Regla.R4, N.TRES), en(0), CONFIG).alerta
+    a.id = 1
+    return ctx, a
+
+
+def test_si_coordinacion_no_confirma_en_su_plazo_la_r4_alta_pasa_al_principal():
+    ctx, a = _r4_alta_con_coordinacion()
+    revisar_reloj([ctx], en(1.4), CONFIG)
+    assert (a.estado, a.responsable_id) == (E.PENDIENTE_SEGUIMIENTO_HUMANO, COORD)  # todavía en su plazo
+    assert not puede(PRINCIPAL, A.VER_ALERTA, _recurso(a, ctx, en(1.4)))
+    resultado = revisar_reloj([ctx], en(1.6), CONFIG)
+    assert (a.estado, a.responsable_tipo, a.responsable_id) == (E.SIN_RESPUESTA, TipoResponsable.FAMILIAR, ANA)
+    assert [(e.de_estado, e.a_estado) for e in resultado.eventos] == [(E.PENDIENTE_SEGUIMIENTO_HUMANO, E.SIN_RESPUESTA)]
+    assert "Coordinación no confirmó contacto" in resultado.eventos[0].motivo
+    assert puede(PRINCIPAL, A.VER_ALERTA, _recurso(a, ctx, en(1.6)))
+    assert puede(PRINCIPAL, A.NO_PUEDO_ATENDER, _recurso(a, ctx, en(1.6)))
+
+
+def test_mientras_la_tiene_la_familia_coordinacion_la_sigue_viendo_y_puede_atenderla():
+    ctx, a = _r4_alta_con_coordinacion()
+    revisar_reloj([ctx], en(1.6), CONFIG)
+    for accion in (A.VER_ALERTA, A.VER_TELEFONO, A.ATENDER_ALERTA):
+        assert puede(COORDINACION, accion, _recurso(a, ctx, en(1.6)))
+    transicionar(a, Ev.ATENDER, COORD, en(1.7), motivo="Hablé con él")
+    assert a.estado == E.ATENDIDA
+
+
+def test_sigue_la_jerarquia_y_despues_del_ultimo_familiar_vuelve_a_coordinacion_y_ahi_se_queda():
+    ctx, a = _r4_alta_con_coordinacion()
+    revisar_reloj([ctx], en(1.6), CONFIG)  # Coordinación → Ana (1.5 h)
+    revisar_reloj([ctx], en(2.1), CONFIG)  # Ana → Marco (1.5 h − 1 h = 30 min)
+    assert a.responsable_id == MARCO
+    revisar_reloj([ctx], en(2.6), CONFIG)  # Marco → Coordinación
+    assert (a.estado, a.responsable_tipo, a.responsable_id) == (E.PENDIENTE_SEGUIMIENTO_HUMANO, TipoResponsable.COORDINACION, COORD)
+    revisar_reloj([ctx], en(48), CONFIG)  # ya no pasa a nadie más
+    assert (a.estado, a.responsable_id) == (E.PENDIENTE_SEGUIMIENTO_HUMANO, COORD)
+    for familiar in (PRINCIPAL, ALTERNO):  # quienes la recibieron la siguen viendo y pueden actuar
+        assert puede(familiar, A.ATENDER_ALERTA, _recurso(a, ctx, en(48)))
+
+
+def test_al_pasar_a_la_familia_se_salta_a_quien_ya_dijo_que_no_puede():
+    ctx, a = _r4_alta_con_coordinacion()
+    a.notificados_adicionales = [ANA]  # la persona pidió «avísele a Ana» y Ana dijo que no puede
+    ctx.acciones.append(no_puedo_atender(ANA))
+    revisar_reloj([ctx], en(1.6), CONFIG)
+    assert (a.estado, a.responsable_id) == (E.SIN_RESPUESTA, MARCO)
+
+
+def test_si_sube_a_inminente_mientras_la_tiene_la_familia_la_toma_coordinacion():
+    ctx, a = _r4_alta_con_coordinacion(aviso_crisis=True)
+    revisar_reloj([ctx], en(1.6), CONFIG)  # la tiene Ana
+    aplicar_disparo(ctx, Disparo(Regla.R4, N.CUATRO), en(1.7), CONFIG)
+    assert (a.estado, a.nivel, a.responsable_id) == (E.PENDIENTE_SEGUIMIENTO_HUMANO, N.CUATRO, COORD)
+    for familiar in (PRINCIPAL, ALTERNO):  # inminente: toda la familia la recibe
+        assert puede(familiar, A.VER_ALERTA, _recurso(a, ctx, en(1.7)))
+
+
+def test_una_inminente_con_coordinacion_no_pasa_a_la_familia_al_vencer():
+    ctx, a = _r4_alta_con_coordinacion(aviso_crisis=True)
+    aplicar_disparo(ctx, Disparo(Regla.R4, N.CUATRO), en(0.5), CONFIG)
+    # toda la familia la recibe, también el último (antes, con la cadena [Coordinación, Ana, Marco], Marco no)
+    for familiar in (PRINCIPAL, ALTERNO):
+        assert puede(familiar, A.VER_ALERTA, _recurso(a, ctx, en(0.5)))
+    revisar_reloj([ctx], en(5), CONFIG)
+    assert (a.estado, a.responsable_id) == (E.PENDIENTE_SEGUIMIENTO_HUMANO, COORD)
+
+
+def test_sin_familiares_la_alerta_se_queda_con_coordinacion():
+    ctx, a = _r4_alta_con_coordinacion(vinculos=[])
+    revisar_reloj([ctx], en(5), CONFIG)
+    assert (a.estado, a.responsable_id) == (E.PENDIENTE_SEGUIMIENTO_HUMANO, COORD)
+
+
+def test_una_alerta_que_llego_a_coordinacion_por_la_jerarquia_no_vuelve_a_la_familia():
+    pendiente = alerta_en(E.PENDIENTE_SEGUIMIENTO_HUMANO)  # Ana y Marco ya no respondieron
+    ctx = contexto_luis(alertas=[pendiente])
+    revisar_reloj([ctx], en(100), CONFIG)
+    assert (pendiente.estado, pendiente.responsable_id) == (E.PENDIENTE_SEGUIMIENTO_HUMANO, COORD)

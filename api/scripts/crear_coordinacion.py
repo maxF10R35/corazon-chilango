@@ -1,4 +1,4 @@
-"""Crea la cuenta de Coordinación del piloto para el modo real (P21, docs/01 §9). Coordinación no se registra en la
+"""Crea la cuenta de Coordinación CC para el modo real (P21, docs/01 §9). Coordinación no se registra en la
 app: su cuenta la crea el equipo. La contraseña no se muestra ni se guarda en claro (solo su hash, en la base).
 
 Desde la raíz del repo, con la base del modo real (DATABASE_URL apuntando a ella):
@@ -21,7 +21,7 @@ def main() -> None:
     argumentos = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     argumentos.add_argument("--correo", required=True, help="correo ficticio @ejemplo.com (regla 10)")
     argumentos.add_argument("--id", default="C-COY01")
-    argumentos.add_argument("--nombre", default="Coordinación Coyoacán")
+    argumentos.add_argument("--nombre", default="Coordinación CC")
     argumentos.add_argument("--horario", default="lun-vie 09:00-18:00; sáb 10:00-15:00")
     datos = argumentos.parse_args()
     clave = getpass.getpass("Contraseña de Coordinación (al menos 8 caracteres): ")

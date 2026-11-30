@@ -1,6 +1,7 @@
 import type { PerfilCoordinacion, VistaAlerta } from '../../api/client';
 import { esInminente, tiempoDe } from '../../copy/alertas';
 import { copy, formatear } from '../../copy/es-MX';
+import { fechaHora } from '../../copy/fechas';
 
 const c = copy.coordinacion;
 
@@ -39,11 +40,25 @@ export { esInminente };
 
 /** En R4 inminente, el contador de minutos (docs/04 §3, punto 9); en las demás, «Vence en 4 h». */
 export function tiempoParaCoordinacion(alerta: VistaAlerta): string | null {
+  if (laTieneLaFamilia(alerta)) return null; // el plazo es del familiar, no de Coordinación
   const s = alerta.segundos_restantes;
   if (!esInminente(alerta) || s === null) return tiempoDe(alerta);
   return s > 0
     ? formatear(c.quedan, { min: Math.ceil(s / 60) })
     : formatear(c.vencioHace, { min: Math.floor(-s / 60) });
+}
+
+/** #70: una R4 alta que Coordinación tuvo primero y pasó a la familia porque no se confirmó contacto a tiempo. */
+export function laTieneLaFamilia(alerta: VistaAlerta): boolean {
+  return alerta.responsable?.tipo === 'familiar';
+}
+
+/** «Pendiente desde el…» o, si ya pasó a la familia, a quién y cuándo. */
+export function desdeCuandoDe(alerta: VistaAlerta): string {
+  const fecha = fechaHora(alerta.inicio_responsable);
+  return laTieneLaFamilia(alerta)
+    ? formatear(c.laTieneLaFamilia, { nombre: alerta.responsable?.nombre ?? '', fecha })
+    : formatear(c.pendienteDesde, { fecha });
 }
 
 export function intentosDe(alerta: VistaAlerta): string {

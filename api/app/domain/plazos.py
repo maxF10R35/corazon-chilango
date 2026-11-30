@@ -8,7 +8,7 @@ from ..models import Alerta, EventoAlerta
 from ..models.enums import NivelAlerta, Regla
 from .config_reglas import ConfigReglas
 from .contexto import ContextoPersona
-from .estados import SISTEMA, VENCIBLES, EventoTransicion, transicionar
+from .estados import SISTEMA, VENCIBLES, EventoTransicion, pasa_a_la_familia, transicionar
 from .reglas import aplicar_disparo, evaluar_r3
 
 
@@ -57,7 +57,8 @@ def revisar_reloj(
         for alerta in list(ctx.alertas):
             cadena = ctx.cadena_para(alerta, ahora)
             de_esta_alerta: list[EventoAlerta] = []
-            while alerta.estado in VENCIBLES and esta_vencida(alerta, ahora, config):
+            # #70: una R4 alta que fue directo a Coordinación también vence y pasa a la familia.
+            while (alerta.estado in VENCIBLES or pasa_a_la_familia(alerta, cadena)) and esta_vencida(alerta, ahora, config):
                 momento = vence_en(alerta, config)
                 de_esta_alerta += transicionar(
                     alerta, EventoTransicion.VENCER, SISTEMA, momento, cadena=cadena, saltar=ctx.no_pueden(alerta)

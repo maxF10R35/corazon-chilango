@@ -94,7 +94,10 @@ Reglas de operación:
   un `EventoAlerta`.
 - **R4 alta** avisa primero al **contacto para momentos difíciles** (si es un familiar de la jerarquía, la alerta
   empieza con él y luego sigue la jerarquía sin repetirlo; si es Coordinación, va directo a Coordinación como en
-  "sin familiares"; si no eligió ninguno, empieza en el orden 1). Si ya había una alerta abierta, R4 alta la sube a
+  "sin familiares"; si no eligió ninguno, empieza en el orden 1). **#70 (29/11)**: si Coordinación, como contacto
+  para momentos difíciles, no confirma contacto (la atiende o la descarta) en su plazo (⚙ 1.5 h), la alerta pasa al
+  orden 1 y sigue la jerarquía como cualquier otra; Coordinación la sigue viendo y puede actuar. Después del último
+  familiar vuelve a Coordinación y ahí se queda. Si mientras tanto sube a inminente, la toma Coordinación. Si ya había una alerta abierta, R4 alta la sube a
   nivel 3 y se queda con quien la tiene.
 - **R4 inminente** avisa **al mismo tiempo** al contacto difícil, a toda la jerarquía y a Coordinación, que es
   responsable desde el inicio (si ya había una alerta abierta, sube a nivel 4, se avisa a quienes faltaban y la toma
@@ -181,6 +184,7 @@ Notificada | En revisión | Sin respuesta | Pendiente de seguimiento humano
 Notificada | En revisión ──(vence plazo o "No puedo atender" de la persona 1)──► Sin respuesta   [responsable := persona 2]
 Sin respuesta ──(vence plazo o "No puedo atender"; quedan familiares)──► Sin respuesta   [responsable := siguiente; evento de reasignación]
 Sin respuesta ──(vence plazo o "No puedo atender" del último familiar)──► Pendiente de seguimiento humano   [responsable := Coordinación]
+Pendiente de seguimiento humano ──(R4 alta con Coordinación como contacto difícil, en su primera posición: vence su plazo)──► Sin respuesta   [responsable := orden 1; #70]
 alerta abierta R1, R2, R3 o R5 ──(la persona revoca compartir_familiar)──► Cerrada por revocación
 ```
 

@@ -67,7 +67,7 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
      aparecer al abrir la app otra vez). Si los avisos están apagados en el teléfono, lo dice, sin botón. El aviso dice
      solo "Corazón Chilango: tiene un aviso nuevo. Ábralo en la app."; al tocarlo abre Alertas (o Pendientes), también
      con la app cerrada. Solo en modo real y en el teléfono (en la web y en la demo no aparece).
-2. **Selección de perfil** — Soy persona mayor / Soy familiar o persona cuidadora / Coordinación del piloto.
+2. **Selección de perfil** — Soy persona mayor / Soy familiar o persona cuidadora / Coordinación CC (nombre visible de Coordinación desde el 29/11, `COORDINACION_NAME`).
    En la app instalada (P17), al final, el botón "Servidor" lleva a "Conectar con el servidor". Ahí se escribe la
    dirección de la computadora, se prueba y se guarda en el teléfono. En la web no aparece.
 3. **Configuración inicial con Cochi** (primer uso) — Cochi explica por voz cada permiso y la persona responde sí/no:
@@ -150,7 +150,9 @@ Perfil **Familiar**:
 
 Perfil **Coordinación**:
 9. **Pendientes de seguimiento humano** — lista con ID seudónimo, nombre de pila, teléfono ficticio (solo en este
-   estado), nivel en lenguaje simple, motivo, "Pendiente desde…" e intentos registrados; R4 inminente arriba, con
+   estado), nivel en lenguaje simple, motivo, "Pendiente desde…" (si una R4 alta pasó a la familia, #70: «Pasó a
+   {nombre}, de su familia, el {fecha}, porque no se confirmó contacto a tiempo. Usted puede seguir atendiéndola.»,
+   sin el plazo del familiar) e intentos registrados; R4 inminente arriba, con
    contador de minutos ("Quedan 15 min" / "El plazo venció hace 5 min"). Arriba, el aviso "Este servicio no es de
    emergencia. Si hay peligro, llame al 911." y si ahora hay servicio (fuera de horario, cuándo vuelve); al final,
    el horario de cobertura completo (`06` §A). Detalle: "Llamar", historial, "Registré un intento de contacto" (no

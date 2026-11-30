@@ -22,7 +22,7 @@ const USUARIOS = [
   { id: 'P-0012', rol: 'persona_mayor', etiqueta: 'Doña Carmen (persona mayor)' },
   { id: 'F-ANA', rol: 'familiar', etiqueta: 'Ana (hija de Luis)' },
   { id: 'F-FER', rol: 'familiar', etiqueta: 'Fer (contacto nuevo)' },
-  { id: 'C-COY01', rol: 'coordinacion', etiqueta: 'Coordinación piloto Coyoacán' },
+  { id: 'C-COY01', rol: 'coordinacion', etiqueta: 'Coordinación CC' },
   { id: 'DEMO', rol: 'demo', etiqueta: 'Panel de demo' },
 ];
 const CARMEN = {
