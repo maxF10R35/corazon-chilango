@@ -144,6 +144,39 @@ Revisado contra la bitácora del servidor y la base del modo real (solo lectura)
 | 70 | «Si no se atiende, la alerta debe escalar» | Con Coordinación como contacto para momentos difíciles, la R4 alta se queda con Coordinación sin plazo: ya no pasa a nadie. `docs/08` §4 dice «primero el contacto para momentos difíciles; después sigue la jerarquía», y `docs/01` §3 dice «va directo a Coordinación como en sin familiares»: los dos documentos no coinciden | **Recomendada**: si Coordinación (como contacto difícil) no confirma contacto en su plazo (⚙ 1.5 h), la alerta pasa al principal y sigue la jerarquía; Coordinación la sigue viendo y puede actuar. Una flecha nueva en `docs/01` §5 (`Pendiente de seguimiento humano` → `Sin respuesta`, responsable := orden 1), sin estados nuevos. Alternativa: dejarlo como está (respeta que ella eligió a Coordinación; la familia solo por «avísele a…») |
 | 71 | Un familiar que se da de alta después de la alerta no la ve | Max se dio de alta 8 min después de la alerta 3 y no la vio hasta que la persona pidió «avísele a Max». Hoy un alterno ve una alerta **cuando le llega** (escalamiento, «avísele a…» o R4 inminente), sin importar cuándo se dio de alta: la cadena se calcula en cada momento, y si la alerta le escala, la recibe (comprobado). Lo que no vio es porque no le había llegado (y en la alerta 3, por #70, nunca le iba a llegar) | **Recomendada**: dejar la regla de `docs/03` (el alterno ve lo que le llega) y resolver el caso con #70. Alternativa: al autorizarlo, recibe en ese momento las alertas **abiertas** (las ve y puede actuar, con aviso push, sin cambiar al responsable); las ya cerradas no. Esto le daría más que a un alterno dado de alta antes, salvo que la regla cambie para todos |
 
+### O. Respuestas del usuario del 29/11 (documento «Decisiones pendientes — Corazón Chilango»)
+
+Siguen **abiertas** solo las que necesitan especialistas, revisión legal u otra persona: A (#1–#8), #9, #14, #15, #20,
+#24, #29 y #46; #18 y #26 esperan una explicación (se dio en el chat del 29/11). El resto quedó así:
+
+| # | Decisión | Respuesta del usuario | Qué sigue |
+|---|----------|-----------------------|-----------|
+| 10 | Aprobada | Los nombres de los niveles deben aparecer en la app como un recurso práctico para que el familiar o cuidador tenga una idea de la gravedad | Construir: explicación de los cuatro niveles en la vista del familiar |
+| 11 | Aprobada | — | Fuera de horario los plazos no se pausan (sin cambio) |
+| 12 | Aprobada | Como respeto a los derechos laborales del equipo de Coordinación | Construir: mostrar el horario de Coordinación a la persona y al familiar |
+| 13 | Con cambios | Sí se guardan los rasgos propuestos, pero antes un aviso explícito de los riesgos que confirme que se tratan con el mayor anonimato posible; buscar y aplicar cifrado también para los rasgos | Construir: aviso antes de proponer rasgos y cifrado de los rasgos en la base (relación con #15) |
+| 16 | Aprobada | — | El cierre «Guardé solo cómo se sintió hoy…» se queda |
+| 17 | Con cambios | Incluir un aviso de que el resultado es una inferencia y no un hecho clínico | Construir: aviso junto a «La plática le ayudó en N de M» (texto a /revisar-lenguaje) |
+| 19 | Con cambios | Sí incluir nombres | Construir: la bitácora del Panel con nombres en lugar de identificadores |
+| 21 | Cerrada | Ya se probó con el APK | — |
+| 22 | Cerrada | El APK seguramente se incluya en la exposición o defensa | — |
+| 23 | Aprobada | Citar la Línea de la Vida; también incluir el número de la policía de Coyoacán | Construir: citar la fuente oficial y agregar el número de la policía de Coyoacán con su fuente oficial |
+| 25 | Cerrada | No es problema por ahora | — |
+| 27 | Pendiente | Se debe ampliar el léxico para mejor reconocimiento | Mantenimiento: ampliar el léxico del clasificador con casos medidos |
+| 28 | Cerrada | Ya se usa Whisper | — |
+| 32 | Pendiente | En el piloto corre por omisión en la GPU; si no está disponible, en el procesador | Falta confirmar regiones y precio de GPU en México |
+| 33 | Con cambios | El espacio sigue siendo insuficiente: quitar el botón SOS de arriba y poner el logo y el nombre «Corazón Chilango» | **Por decidir dónde va el SOS** (regla 6 y `docs/04` §3 punto 4 lo piden siempre a la vista) y falta el archivo del logo (hoy el ícono es el genérico de Expo) |
+| 35 | Cerrada | Funciona mejor; conviene pensar en proveedores o mejores modelos de transcripción | Idea a futuro, sin fase |
+| 47 | Con cambios | No basta el «Acepto»: después debe constar la firma electrónica, con una conversación sobre el manejo de esas firmas | Conversación del equipo sobre firma electrónica antes de construir |
+| 48 | Aprobada | Solo el principal por ahora | Sin cambio |
+| 49 | Rechazada | Que viajen cifradas: usar un método seguro | Construir: HTTPS también en la red local (certificado para la API y la app) |
+| 50 | Con cambios | Si es posible, las dos opciones: «Verificar con correo» y «Verificar con SMS» | Construir verificar con correo (ya hay correo); SMS necesita un proveedor y su contrato de datos |
+| 51 | Aprobada | — | Límite por dirección de red con el despliegue |
+| 52 | Aprobada | — | Límite por dirección de red y avisos con el despliegue |
+| 59 | Aprobada | — | Si vuelve a fallar, anotar cuál |
+| 60 | Aprobada | — | El aviso de privacidad nombra a Google y al servicio de correo (junto con #46) |
+| 61 | Aprobada | El correo es personal, pero ya pertenece exclusivamente a Corazón Chilango | Sin cambio para pruebas |
+
 ## 2. Ya resueltas
 
 | Decisión | Origen | Cómo se resolvió | Dónde |
