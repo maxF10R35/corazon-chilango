@@ -60,7 +60,7 @@ activa. Desde P19 también mostrar avisos (el aviso de cada medicamento) y rehac
 Desde P23 (con `app/google-services.json`), recibir avisos push de Firebase. No pide almacenamiento, contadores sobre el ícono, ventanas flotantes, servicios en segundo plano ni alarmas exactas: Android puede retrasar el
 aviso del medicamento unos minutos si el teléfono está ahorrando batería.
 
-**Versión.** El APK de P23 es la versión 0.6.0 (código 6): `entregas/corazon-chilango-20261129-1705.apk`, con Firebase. Se instala encima de los anteriores sin desinstalarlos y
+**Versión.** El APK de P24 es la versión 0.7.0 (código 7): `entregas/corazon-chilango-20261129-2104.apk`, con Firebase y los mismos permisos que el 0.6.0 (P23). Se instala encima de los anteriores sin desinstalarlos y
 conserva la dirección del servidor y los avisos de medicamentos. P21 no agrega permisos: la sesión del modo real (solo
 el token) va en el almacenamiento cifrado del teléfono y queda fuera de los respaldos automáticos de Android.
 
@@ -197,7 +197,7 @@ Y en WSL: `docker compose stop voz` (y `docker compose stop api` si ya no la usa
 
 Lista para revisar el APK después de instalarlo o de compilar uno nuevo. La última columna es la prueba del equipo
 del 26/11 (filas 1 a 10), del 28/11 con el APK 0.2.0 (filas 11 a 16), del 28/11 con el APK 0.3.0 (filas 17 a 21) y del
-28/11 con el APK 0.4.0 en modo real (filas 22 a 28) y la del 29/11 con el APK 0.6.0 (filas 29 a 43; las 29 a 35 son de P22), en un teléfono con Android 16 y la computadora del equipo por Wi-Fi.
+28/11 con el APK 0.4.0 en modo real (filas 22 a 28) y la del 29/11 con el APK 0.6.0 (filas 29 a 43; las 29 a 35 son de P22); las filas 44 a 52 son para el APK 0.7.0 (P24), en un teléfono con Android 16 y la computadora del equipo por Wi-Fi.
 
 | # | Qué hacer | Qué debe pasar | Resultado |
 |---|-----------|----------------|-------|
@@ -244,6 +244,15 @@ del 26/11 (filas 1 a 10), del 28/11 con el APK 0.2.0 (filas 11 a 16), del 28/11 
 | 41 | P23 · Persona mayor: Entrar → «Olvidé mi PIN» → su teléfono → «Mandar código» | Llega un correo con 8 números al familiar que la registró (o a su principal); la pantalla no dice a qué correo | Funcionó (29/11, APK 0.6.0) |
 | 42 | P23 · Escribir el código y el PIN nuevo dos veces → «Poner mi PIN nuevo y entrar»; luego platicar | Entra; Cochi dice «Le cuento que su PIN se cambió el…, con un código que llegó por correo. Si no fue usted, avísele a su familia.» una sola vez | Funcionó (29/11, APK 0.6.0) |
 | 43 | P23 · La persona mayor (modo real) | No aparece la tarjeta de avisos ni le llegan avisos push de sus alertas | Funcionó (29/11, APK 0.6.0) |
+| 44 | P24 · Avisos push otra vez (#68), modo real: el familiar entra en **un** teléfono y no cierra sesión (puede cerrar la app); la persona platica en **otro** teléfono o en la web y pide «avísale a {nombre} que me llame» | En segundos llega «Corazón Chilango · Tiene un aviso nuevo. Ábralo en la app.» En la consola de la API: `corazon.push · Avisos push: 1 enviados, 0 teléfonos borrados, 0 con error; … s desde la alerta…` | Pendiente |
+| 45 | P24 · Tocar ese aviso con la app cerrada, y otra vez con la app abierta en otra pestaña | Abre Alertas, con la alerta nueva | Pendiente |
+| 46 | P24 · El familiar cierra sesión; la persona pide otro aviso | No llega aviso; en la consola: `Avisos push: 1 por avisar sin teléfono registrado…` | Pendiente |
+| 47 | P24 · #69: con una alerta que tiene el principal, la persona pide «avísale a {alterno}»; el alterno abre la alerta y toca «No puedo atender» | Pide confirmar con «La alerta sigue con quien la tiene ahora…»; la alerta sigue con el principal y el alterno la ve en solo lectura | Pendiente |
+| 48 | P24 · #69: el principal escribe un motivo y toca «Descarté» | Pregunta «¿Descartar la alerta?» y dice que la cierra y ya no pasa a nadie más (con «No puedo atender» sugerido); «Cancelar» no registra nada | Pendiente |
+| 49 | P24 · #70, en la **demo** (por el reloj): Carmen elige «Coordinación CC» como contacto para momentos difíciles en Ajustes → Permisos y dice la frase de prueba de R4 alta; luego Panel de demo → adelantar 2 h | La alerta pasa a Lucía («Sin respuesta»); como Coordinación, la tarjeta dice «Pasó a Lucía, de su familia, el…» y aún puede registrar lo que hizo | Pendiente |
+| 50 | P24 · #72, modo real: un cuidador registra a la persona; ella entra, hace la configuración (en el contacto solo ve «Nadie por ahora» y Coordinación, con la nota de que su familia aparecerá después) y en la plática autoriza al cuidador con «Sí» | Cochi pregunta «Una cosa más: si un día me dice que no quiere vivir, ¿quiere que {nombre} sea a quien le aviso primero?»; con «Sí», en Ajustes → Permisos queda elegido | Pendiente |
+| 51 | P24 · #72: en Mi familia, la persona da acceso a un contacto que ya activó su cuenta (o aprueba una solicitud) cuando su contacto para momentos difíciles es «Nadie» o Coordinación | Pregunta «¿Quiere que {nombre} sea su contacto para momentos difíciles?»; «Ahora no» no cambia nada | Pendiente |
+| 52 | P24 · El nombre de Coordinación en la app (perfil, Permisos, alertas del familiar) | Dice «Coordinación CC» en todas partes | Pendiente |
 
 **Prueba del 28/11 en modo real (APK 0.4.0).** Todo funcionó. Dos observaciones quedan para la siguiente fase
 (`docs/DECISIONES_PENDIENTES.md` §K): las alertas tardaron un poco más en verse (#53) y un aviso pedido en la plática

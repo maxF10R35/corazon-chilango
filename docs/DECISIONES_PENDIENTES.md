@@ -178,6 +178,15 @@ Siguen **abiertas** solo las que necesitan especialistas, revisión legal u otra
 | 60 | Aprobada | — | El aviso de privacidad nombra a Google y al servicio de correo (junto con #46) |
 | 61 | Aprobada | El correo es personal, pero ya pertenece exclusivamente a Corazón Chilango | Sin cambio para pruebas |
 
+### P. Decisiones de P24 (retroalimentación docente; **aprobadas por el usuario el 29/11**)
+
+| # | Qué se decidió | Por qué |
+|---|----------------|---------|
+| 73 | Si al agregar un contacto su teléfono ya existe, se reutiliza el contacto y solo se crea el vínculo; el familiar lo **acepta** en su app («{persona} lo agregó como contacto»). A quien lo agrega se le responde igual exista o no. Nombre y correo son del contacto; parentesco y apodos, de cada vínculo | Pieza 3 del docente: cada contacto existe una sola vez y la jerarquía no avisa dos veces a la misma persona. Que el familiar acepte cuida su consentimiento; la misma respuesta no revela quién usa la app |
+| 74 | El teléfono del contacto lo cambia el propio familiar desde Cuenta; el principal, solo mientras ese contacto no tenga cuenta. El cambio queda registrado | El docente propone que lo cambie el principal, pero un contacto compartido entre dos personas mayores no debe poder cambiarlo el principal de una sola |
+| 75 | Los tres indicadores los ve Coordinación, agregados y sin nombres, solo de personas con permiso de aviso a Coordinación; con menos de 5 alertas dicen «Aún hay pocas alertas para calcularlo» | Con pocas alertas, una cifra podría señalar a una persona |
+| 76 | Los precios de la pieza 5 los busca Claude en las páginas oficiales, con fecha de consulta, y el equipo los revisa | El docente pide precios de las páginas oficiales con fecha |
+
 ## 2. Ya resueltas
 
 | Decisión | Origen | Cómo se resolvió | Dónde |
