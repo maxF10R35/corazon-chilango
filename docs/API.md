@@ -45,6 +45,7 @@
 | `PUT` | `/personas/{persona_id}/vinculos/{familiar_id}` | Persona mayor |
 | `POST` | `/personas/{persona_id}/solicitudes` | Familiar sin vínculo (o con vínculo revocado) |
 | `POST` | `/personas/{persona_id}/contactos` | Familiar principal · Persona mayor sin ningún familiar (caso C) |
+| `PUT` | `/personas/{persona_id}/contactos/{familiar_id}/telefono` | P24 · Familiar principal: corrige el teléfono de un contacto que aún no tiene cuenta |
 | `POST` | `/personas/{persona_id}/solicitudes-contacto` | Persona mayor (pide a su principal que agregue a alguien: R5) |
 | `DELETE` | `/personas/{persona_id}/historial` | Persona mayor (borra las señales de sus pláticas) |
 | `GET` | `/personas/{persona_id}/medicamentos` | Persona mayor · Familiar principal con el permiso `medicamentos` |
@@ -64,6 +65,8 @@
 | `POST` | `/personas/{persona_id}/ficha/{rasgo_id}/{decision}` | Persona mayor (`confirmar` o `rechazar`) · Familiar principal (`descartar` lo propuesto) |
 | `POST` | `/contactos/activar` | Contacto nuevo (sin encabezado, con el token del correo simulado) |
 | `GET` | `/familiar/personas` | Familiar |
+| `GET` | `/familiar/invitaciones` | P24 · Familiar: quién lo agregó como contacto y espera que acepte (el contacto ya existía) |
+| `POST` | `/familiar/invitaciones/{persona_id}` | P24 · Familiar: acepta o no ser contacto de esa persona (luego ella lo autoriza) |
 | `GET` | `/alertas` | Familiar · Coordinación · Persona mayor (las suyas) |
 | `GET` | `/alertas/{alerta_id}` | Quien recibió la alerta · Coordinación en Pendiente · Persona mayor |
 | `POST` | `/alertas/{alerta_id}/abrir` | Familiar que la tiene asignada (Notificada → En revisión) |
@@ -597,8 +600,31 @@ Respuesta `201`:
 
 ```json
 {
-  "familiar_id": "F-FER",
+  "familiar_id": "F-EJEMPLO1",
   "estado": "invitado"
+}
+```
+
+### `PUT /personas/{persona_id}/contactos/{familiar_id}/telefono`
+
+**Quién la usa:** P24 · Familiar principal: corrige el teléfono de un contacto que aún no tiene cuenta
+
+Ejemplo: `PUT /personas/P-0031/contactos/F-EJEMPLO1/telefono` · `X-Demo-User: F-SALVADOR`
+
+Cuerpo:
+
+```json
+{
+  "telefono": "5500000405"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "familiar_id": "F-EJEMPLO1",
+  "cambiado": true
 }
 ```
 
@@ -1046,7 +1072,7 @@ Respuesta `200`:
 
 ```json
 {
-  "familiar_id": "F-FER",
+  "familiar_id": "F-EJEMPLO1",
   "estado": "aceptado"
 }
 ```
@@ -1076,6 +1102,47 @@ Respuesta `200`:
     "esperando": false
   }
 ]
+```
+
+### `GET /familiar/invitaciones`
+
+**Quién la usa:** P24 · Familiar: quién lo agregó como contacto y espera que acepte (el contacto ya existía)
+
+Ejemplo: `GET /familiar/invitaciones` · `X-Demo-User: F-LUCIA`
+
+Respuesta `200`:
+
+```json
+[
+  {
+    "persona_id": "P-0044",
+    "nombre_pila": "Consuelo",
+    "parentesco": "vecina"
+  }
+]
+```
+
+### `POST /familiar/invitaciones/{persona_id}`
+
+**Quién la usa:** P24 · Familiar: acepta o no ser contacto de esa persona (luego ella lo autoriza)
+
+Ejemplo: `POST /familiar/invitaciones/P-0044` · `X-Demo-User: F-LUCIA`
+
+Cuerpo:
+
+```json
+{
+  "acepta": true
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "persona_id": "P-0044",
+  "estado": "aceptado"
+}
 ```
 
 ## Alertas
@@ -1797,7 +1864,7 @@ Respuesta `200`:
 ```json
 [
   {
-    "familiar_id": "F-FER",
+    "familiar_id": "F-EJEMPLO1",
     "correo": "fer@ejemplo.com",
     "token": "<token>",
     "enlace": "/contactos/activar?token=<token>",
@@ -1896,7 +1963,7 @@ Respuesta `200`:
     "personas_mayores": 5,
     "familiares_principales": 4,
     "demas_contactos": 4,
-    "contactos_sin_autorizar": 2,
+    "contactos_sin_autorizar": 3,
     "coordinacion": 1
   },
   "uso": {
@@ -2004,7 +2071,7 @@ Respuesta `200`:
     {
       "clave": "cochi_ia",
       "valor": false,
-      "fecha": "2026-11-29T20:49:11.373754-06:00",
+      "fecha": "2026-11-29T21:20:19.116596-06:00",
       "actor_id": "ADMIN"
     }
   ],
@@ -2049,6 +2116,7 @@ Respuesta `200`:
 | `POST` | `/cuentas/salir` | Cualquiera con sesión: «Cerrar sesión» |
 | `PUT` | `/personas/{persona_id}/pin` | Solo el familiar principal; cierra las sesiones de la persona y Cochi se lo dice en su siguiente plática |
 | `PUT` | `/cuentas/aparato` | P23 · Familiar o Coordinación: su teléfono para avisos push (la persona mayor no: 403); se borra al salir |
+| `PUT` | `/cuentas/telefono` | P24 · Familiar: cambia su propio teléfono de contacto; queda registrado sin los números (la persona mayor no: 403) |
 | `DELETE` | `/cuentas/aparato` | P23 · Familiar o Coordinación: deja de recibir avisos push en este teléfono |
 | `POST` | `/cuentas/recuperar` | P23 · «Olvidé mi PIN» (sin sesión): manda un código al correo ligado; responde igual exista o no la cuenta |
 | `POST` | `/cuentas/recuperar/pin` | P23 · Con el código del correo (un solo uso, 30 min, 3 intentos): PIN nuevo, cierra las sesiones de antes y entra |
@@ -2127,7 +2195,7 @@ Respuesta `201`:
 {
   "token": "<token>",
   "usuario": {
-    "id": "F-LUCIA",
+    "id": "F-EJEMPLO1",
     "rol": "familiar",
     "etiqueta": "Lucía"
   },
@@ -2186,7 +2254,7 @@ Respuesta `200`:
 {
   "token": "<token>",
   "usuario": {
-    "id": "F-FER",
+    "id": "F-EJEMPLO2",
     "rol": "familiar",
     "etiqueta": "Fer"
   }
@@ -2281,6 +2349,28 @@ Cuerpo:
 ```
 
 Respuesta `204` sin cuerpo.
+
+### `PUT /cuentas/telefono`
+
+**Quién la usa:** P24 · Familiar: cambia su propio teléfono de contacto; queda registrado sin los números (la persona mayor no: 403)
+
+Ejemplo: `PUT /cuentas/telefono` · `Authorization: Bearer <token de F-LUCIA>`
+
+Cuerpo:
+
+```json
+{
+  "telefono": "5500000199"
+}
+```
+
+Respuesta `200`:
+
+```json
+{
+  "cambiado": true
+}
+```
 
 ### `DELETE /cuentas/aparato`
 

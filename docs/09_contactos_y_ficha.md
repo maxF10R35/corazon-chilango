@@ -33,6 +33,16 @@ cuidador) o después, como siempre. Si los agregó un **cuidador** antes de que 
 empieza por la configuración inicial y Cochi pregunta primero por el cuidador ("{nombre} le ayudó a registrarse en la
 app. ¿Quiere que vea cómo ha estado?") y luego por cada uno (`alta_por` = `cuidador`).
 
+**Contacto único (P24, pieza 3 de la retroalimentación docente; #73 y #74).** El teléfono identifica al contacto: si
+ya es de alguien (por ejemplo, un hijo que ya es contacto de su papá), no se crea otro, solo el vínculo, con el
+parentesco, los apodos y el nombre que dio quien lo agrega; el contacto conserva su nombre y su correo. A quien lo
+agrega se le responde igual exista o no (mismo tipo de respuesta, código, correo al que escribió e identificador sin el
+nombre), y en su lista lo ve con el nombre que le dio hasta que el contacto acepta. Si el contacto ya tiene cuenta,
+acepta en su app («{persona} lo agregó como contacto») o con el código y su contraseña de siempre; las invitaciones que
+le llegaron antes de abrir su cuenta solo se aceptan con su código. Después, la persona lo autoriza como siempre. El
+mismo teléfono dos veces para la misma persona se rechaza. El teléfono lo cambia el propio familiar desde Cuenta, o el
+principal mientras el contacto no tenga cuenta; queda un evento en cada persona que lo tiene, sin los números.
+
 **Contacto para momentos difíciles al autorizar (#72, 29/11).** En modo real la configuración inicial pide el contacto
 antes de que la persona autorice a su familia, así que solo puede elegir «Nadie por ahora» o Coordinación (con una nota:
 "Su familia aparecerá aquí cuando usted la autorice…"). Por eso, cuando autoriza a un familiar (con Cochi o en Mi

@@ -206,7 +206,9 @@ def test_el_cuidador_no_ve_nada_de_la_persona_hasta_que_ella_lo_autoriza(real):
     r = registrar_cuidador(real)
     assert r.status_code == 201, r.text
     lucia, persona_id = r.json()["token"], r.json()["persona_id"]
-    assert r.json()["usuario"] == {"id": "F-LUCIA", "rol": "familiar", "etiqueta": "Lucía"}
+    usuario = r.json()["usuario"]
+    assert (usuario["rol"], usuario["etiqueta"]) == ("familiar", "Lucía")
+    assert usuario["id"].startswith("F-") and "LUC" not in usuario["id"]  # P24: el id ya no lleva el nombre
     (vista,) = real.get("/familiar/personas", headers=con(lucia)).json()
     assert vista["esperando"] is True and vista["estado_vinculo"] == "aceptado" and not vista["principal"]
     for ruta in (f"/mis/tendencia/{persona_id}", f"/personas/{persona_id}/ficha", f"/personas/{persona_id}/medicamentos"):
@@ -295,7 +297,8 @@ def test_solo_el_principal_cambia_el_pin_y_cochi_se_lo_dice_una_vez(cuidador_y_c
     carmen = entrar(cliente, "5500000012", "58203716").json()["token"]
     with Session(motor) as db:
         cuenta = db.exec(select(Cuenta).where(Cuenta.usuario_id == persona_id)).one()
-        assert cuenta.pin_cambiado_por == "F-LUCIA" and cuenta.pin_cambiado_en is not None
+        lucia_id = cliente.get("/cuentas/yo", headers=con(lucia)).json()["usuario"]["id"]
+        assert cuenta.pin_cambiado_por == lucia_id and cuenta.pin_cambiado_en is not None
     primera, _ = platica(cliente, carmen)
     assert "Lucía cambió su PIN el" in primera["saludo"]
     segunda, _ = platica(cliente, carmen)

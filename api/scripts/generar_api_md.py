@@ -28,7 +28,7 @@ from app.main import create_app
 from app.seed import cargar_semilla
 from app.routers import sesiones as router_sesiones
 from app.routers.voz import olvidar_estado
-from app.servicios import administracion
+from app.servicios import administracion, contactos
 from app.servicios import voz as servicio_voz
 
 # Rol que usa cada endpoint (docs/03). La API revisa el permiso en cada llamada con permisos.puede().
@@ -53,6 +53,9 @@ ROLES: dict[tuple[str, str], str] = {
     ("GET", "/mis/linea-base/{persona_id}"): "Familiar principal · Persona mayor (la suya)",
     ("GET", "/mis/evolucion/{persona_id}"): "Familiar principal · Persona mayor (la suya)",
     ("GET", "/familiar/personas"): "Familiar",
+    ("GET", "/familiar/invitaciones"): "P24 · Familiar: quién lo agregó como contacto y espera que acepte (el contacto ya existía)",
+    ("POST", "/familiar/invitaciones/{persona_id}"): "P24 · Familiar: acepta o no ser contacto de esa persona (luego ella lo autoriza)",
+    ("PUT", "/personas/{persona_id}/contactos/{familiar_id}/telefono"): "P24 · Familiar principal: corrige el teléfono de un contacto que aún no tiene cuenta",
     ("GET", "/personas/{persona_id}"): "Persona mayor (la propia)",
     ("PUT", "/personas/{persona_id}/pausa"): "Persona mayor",
     ("GET", "/personas/{persona_id}/consentimientos"): "Persona mayor",
@@ -216,6 +219,7 @@ def recorrer_modo_real(r: RecorridoReal) -> None:
     # P23: Lucía registra su teléfono para avisos push y lo borra; Carmen pide un código y pone un PIN nuevo.
     r("PUT", "/cuentas/aparato", "F-LUCIA", {"token": "token-de-firebase-ficticio:APA91b-ejemplo"})
     r("DELETE", "/cuentas/aparato", "F-LUCIA")
+    r("PUT", "/cuentas/telefono", "F-LUCIA", {"telefono": "5500000199"})  # P24
     r("POST", "/cuentas/recuperar", None, {"telefono": "5500000012"})
     codigo_correo = next(l.strip() for l in r.buzon[-1][2].splitlines() if l.strip().replace(" ", "").isdigit())
     # S1 (cierre de P23): poner un PIN nuevo cierra las sesiones de antes; Carmen sigue con la que le da este paso.
@@ -235,6 +239,7 @@ ROLES_MODO_REAL = {
     ("POST", "/cuentas/salir"): "Cualquiera con sesión: «Cerrar sesión»",
     ("PUT", "/personas/{persona_id}/pin"): "Solo el familiar principal; cierra las sesiones de la persona y Cochi se lo dice en su siguiente plática",
     ("PUT", "/cuentas/aparato"): "P23 · Familiar o Coordinación: su teléfono para avisos push (la persona mayor no: 403); se borra al salir",
+    ("PUT", "/cuentas/telefono"): "P24 · Familiar: cambia su propio teléfono de contacto; queda registrado sin los números (la persona mayor no: 403)",
     ("DELETE", "/cuentas/aparato"): "P23 · Familiar o Coordinación: deja de recibir avisos push en este teléfono",
     ("POST", "/cuentas/recuperar"): "P23 · «Olvidé mi PIN» (sin sesión): manda un código al correo ligado; responde igual exista o no la cuenta",
     ("POST", "/cuentas/recuperar/pin"): "P23 · Con el código del correo (un solo uso, 30 min, 3 intentos): PIN nuevo, cierra las sesiones de antes y entra",
@@ -308,7 +313,8 @@ def generar_modo_real() -> str:
         app.dependency_overrides[get_session] = sesion_en_memoria
         recorrido = RecorridoReal(TestClient(app))
         recorrido.buzon = buzon.enviados
-        recorrer_modo_real(recorrido)
+        with IdsDeEjemplo():
+            recorrer_modo_real(recorrido)
         faltan = [r for r in rutas_de(app) if r[0] and r in ROLES_MODO_REAL and r not in recorrido.ejemplos]
         nuevas = [r for r in rutas_de(app) if r[1].startswith("/cuentas") or r[1].endswith("/pin")]
         if faltan or any(r not in ROLES_MODO_REAL for r in nuevas):
@@ -413,9 +419,17 @@ def recorrer(r: Recorrido) -> None:
     r("POST", "/personas/{persona_id}/apoyo-humano", "F-SALVADOR", persona_id="P-0031")
     r("POST", "/personas/{persona_id}/solicitudes-contacto", "P-0031", {"nombre": "Fer"}, persona_id="P-0031")
     fer = {"nombre_pila": "Fer", "parentesco": "nieta", "telefono": "5500000403", "correo": "fer@ejemplo.com", "apodos": ["Fer"]}  # P20: 10 dígitos
-    r("POST", "/personas/{persona_id}/contactos", "F-SALVADOR", fer, persona_id="P-0031")
+    fer_id = r("POST", "/personas/{persona_id}/contactos", "F-SALVADOR", fer, persona_id="P-0031")["familiar_id"]
     token = r("GET", "/demo/enlaces", "DEMO")[0]["token"]
     r("POST", "/contactos/activar", None, {"token": token})
+    # P24 (contacto único): Salvador corrige el teléfono de Fer (aún sin cuenta); Chelo agrega a Lucía, que ya es contacto
+    # de Carmen: solo se crea el vínculo, con el nombre que Chelo le da, y Lucía lo acepta.
+    r("PUT", "/personas/{persona_id}/contactos/{familiar_id}/telefono", "F-SALVADOR", {"telefono": "5500000405"},
+      persona_id="P-0031", familiar_id=fer_id)
+    lucy = {"nombre_pila": "Lucy", "parentesco": "vecina", "telefono": "5500000101", "correo": "lucy@ejemplo.com"}
+    r.cliente.post("/personas/P-0044/contactos", json=lucy, headers=r.encabezados("P-0044"))
+    r("GET", "/familiar/invitaciones", "F-LUCIA")
+    r("POST", "/familiar/invitaciones/{persona_id}", "F-LUCIA", {"acepta": True}, persona_id="P-0044")
 
     # Escenario 8: ficha de conversación.
     rasgos = {x["campo"]: x["id"] for x in r("GET", "/personas/{persona_id}/ficha", "F-SALVADOR", persona_id="P-0031")}
@@ -537,6 +551,22 @@ def voz_simulada() -> Iterator[None]:
         olvidar_estado()
 
 
+class IdsDeEjemplo:
+    """P24: los contactos nuevos tienen un id al azar; en el documento, uno fijo para que no cambie en cada corrida."""
+
+    def __enter__(self):
+        self.original, self.n = contactos.nuevo_id, 0
+
+        def fijo(_db):
+            self.n += 1
+            return f"F-EJEMPLO{self.n}"
+
+        contactos.nuevo_id = fijo
+
+    def __exit__(self, *_):
+        contactos.nuevo_id = self.original
+
+
 def generar() -> str:
     motor = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     SQLModel.metadata.create_all(motor)
@@ -562,7 +592,7 @@ def generar() -> str:
     ia._cliente = None
     administracion.reiniciar()
     try:
-        with voz_simulada():
+        with voz_simulada(), IdsDeEjemplo():
             recorrer(recorrido)
     finally:
         ajustes.admin_clave_hash, ajustes.anthropic_api_key, ajustes.cochi_ia = originales

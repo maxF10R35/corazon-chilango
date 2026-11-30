@@ -223,7 +223,7 @@ def test_familiares_con_correo_ficticio_y_apodos(session):
     cargar_semilla(session)
     familiares = session.exec(select(Familiar)).all()
     assert all(f.correo.endswith("@ejemplo.com") for f in familiares)
-    assert "Chava" in session.get(Familiar, "F-SALVADOR").apodos
+    assert "Chava" in session.get(Vinculo, ("P-0031", "F-SALVADOR")).apodos  # P24: los apodos son del vínculo
 
 
 def test_la_ficha_de_frank_tiene_rasgos_confirmados_y_propuestos(session):

@@ -129,6 +129,7 @@ class TipoEventoTecnico(StrEnum):
     SESION_SIN_CONSENTIMIENTO = "sesion_sin_consentimiento"
     SOLICITUD_ACCESO = "solicitud_acceso"
     HISTORIAL_BORRADO = "historial_borrado"  # P07: solo la fecha, para que R3 cuente desde ahí
+    TELEFONO_DE_CONTACTO = "telefono_de_contacto"  # P24 (#74): un contacto cambió de teléfono, sin los números
 
 
 class CampoFicha(StrEnum):

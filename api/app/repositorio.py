@@ -84,17 +84,21 @@ def nombre_para_cochi(db: Session, persona: Persona) -> str:
     return rasgo.valor if rasgo else persona.nombre_pila
 
 
+def _como_lo_llama(vinculo: Vinculo) -> tuple[str, ...]:
+    """P24: los apodos de este vínculo y el nombre con que esta persona lo dio de alta (no los de otra persona)."""
+    nombres = list(vinculo.apodos)
+    if vinculo.nombre_dado and vinculo.nombre_dado not in nombres:
+        nombres.append(vinculo.nombre_dado)
+    return tuple(nombres)
+
+
 def familiares_conocidos(db: Session, ctx: ContextoPersona, ahora: datetime) -> list[FamiliarConocido]:
     """Familiares autorizados, en orden de jerarquía, con sus apodos (para resolver menciones)."""
     conocidos = []
     for responsable in ctx.familiares(ahora):
         familiar = db.get(Familiar, responsable.id)
         vinculo = ctx.vinculo_de(responsable.id)
-        conocidos.append(
-            FamiliarConocido(
-                familiar.id, familiar.nombre_pila, vinculo.parentesco, tuple(familiar.apodos)
-            )
-        )
+        conocidos.append(FamiliarConocido(familiar.id, familiar.nombre_pila, vinculo.parentesco, _como_lo_llama(vinculo)))
     return conocidos
 
 
@@ -104,7 +108,7 @@ def familiares_sin_acceso(db: Session, ctx: ContextoPersona) -> list[FamiliarCon
     for vinculo in ctx.vinculos:
         if vinculo.estado in (EstadoVinculo.ACEPTADO, EstadoVinculo.INVITADO):
             familiar = db.get(Familiar, vinculo.familiar_id)
-            salida.append(FamiliarConocido(familiar.id, familiar.nombre_pila, vinculo.parentesco, tuple(familiar.apodos)))
+            salida.append(FamiliarConocido(familiar.id, familiar.nombre_pila, vinculo.parentesco, _como_lo_llama(vinculo)))
     return salida
 
 

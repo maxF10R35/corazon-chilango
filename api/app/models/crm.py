@@ -5,7 +5,7 @@ Fechas con zona horaria: se guardan en UTC y el reloj las da en hora de CDMX (do
 
 from datetime import datetime
 
-from sqlalchemy import JSON, Column, UniqueConstraint
+from sqlalchemy import JSON, Column, Index, UniqueConstraint
 from sqlmodel import Field, SQLModel
 
 from .columnas import campo_enum
@@ -39,11 +39,16 @@ class Persona(SQLModel, table=True):
 
 
 class Familiar(SQLModel, table=True):
-    id: str = Field(primary_key=True)  # p. ej. "F-ANA"
+    """El contacto (pieza 3 de la retroalimentación docente, P24): existe una sola vez, identificado por su teléfono.
+    Lo que depende de cada persona mayor (parentesco, apodos, el nombre con que lo dio de alta) vive en el vínculo."""
+
+    # Único también en las bases anteriores, salvo que traigan repetidos (db.migrar lo reporta y no los fusiona).
+    __table_args__ = (Index("ux_familiar_telefono", "telefono", unique=True),)
+
+    id: str = Field(primary_key=True)  # semilla: «F-ANA»; los nuevos (P24): «F-» y 8 caracteres sin el nombre
     nombre_pila: str
-    telefono: str
-    correo: str | None = None  # ficticio @ejemplo.com
-    apodos: list[str] = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
+    telefono: str  # 10 dígitos
+    correo: str | None = None
 
 
 class Vinculo(SQLModel, table=True):
@@ -60,6 +65,10 @@ class Vinculo(SQLModel, table=True):
     alta_por: AltaPor = campo_enum(AltaPor, default=AltaPor.PERSONA)
     confirmacion_verbal_en: datetime | None = None
     fecha_estado: datetime
+    # P24: cómo lo llama esta persona (para que Cochi lo reconozca) y el nombre con que lo dio de alta, que es el que
+    # ve ella mientras el familiar no acepta (no revela cómo lo registró alguien más).
+    apodos: list[str] = Field(default_factory=list, sa_column=Column(JSON, nullable=False, server_default="[]"))
+    nombre_dado: str | None = None
 
 
 class TokenActivacion(SQLModel, table=True):
@@ -67,6 +76,7 @@ class TokenActivacion(SQLModel, table=True):
 
     id: int | None = Field(default=None, primary_key=True)
     familiar_id: str = Field(foreign_key="familiar.id", index=True)
+    persona_id: str | None = Field(default=None, foreign_key="persona.id")  # P24: el vínculo que activa
     hash_token: str
     expira_en: datetime
     usado_en: datetime | None = None

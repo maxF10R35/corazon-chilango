@@ -101,7 +101,7 @@ def test_al_arrancar_las_bases_anteriores_quedan_con_10_digitos():
     SQLModel.metadata.create_all(motor)
     with motor.begin() as c:
         c.execute(text("INSERT INTO persona (id, alias, nombre_pila, alcaldia, telefono, activa) VALUES ('P-1', 'A', 'A', 'X', '+52 55 0000 0012', 1)"))
-        c.execute(text("INSERT INTO familiar (id, nombre_pila, telefono, correo, apodos) VALUES ('F-A', 'A', '+52 55 0000 0101', 'a@ejemplo.com', '[]')"))
+        c.execute(text("INSERT INTO familiar (id, nombre_pila, telefono, correo) VALUES ('F-A', 'A', '+52 55 0000 0101', 'a@ejemplo.com')"))
         c.execute(text("INSERT INTO cuenta (usuario_id, tipo, identificador, hash_credencial, creada_en, creada_por, intentos_fallidos, pin_cambio_avisado) VALUES ('P-1', 'persona_mayor', '+52 55 0000 0012', 'x', '2026-11-28', 'P-1', 0, 0)"))
     migrar(motor)
     with Session(motor) as db:

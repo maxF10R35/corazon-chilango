@@ -164,7 +164,15 @@ def registrar_cuidador(
     _identificador_libre(db, correo, "correo_en_uso")
     _identificador_libre(db, persona_telefono, "telefono_en_uso")
 
-    familiar = Familiar(id=contactos.nuevo_id(db, nombre), nombre_pila=nombre, telefono=telefono, correo=correo, apodos=[])
+    # P24 (contacto único): si su teléfono ya es de un contacto que alguien agregó, se usa ese contacto; si ese contacto
+    # ya tiene cuenta, que entre con ella. Las invitaciones que otros le mandaron antes siguen pidiendo su código.
+    familiar = contactos.por_telefono(db, telefono)
+    if familiar is not None and contactos.tiene_cuenta(db, familiar.id) is not None:
+        raise Conflicto("telefono_en_uso")
+    if familiar is None:
+        familiar = Familiar(id=contactos.nuevo_id(db), nombre_pila=nombre, telefono=telefono, correo=correo)
+    else:
+        familiar.nombre_pila, familiar.correo = nombre, correo  # ahora el contacto es quien abre la cuenta
     db.add(familiar)
     persona = _crear_persona(db, persona_nombre, persona_telefono)
     db.flush()
@@ -217,6 +225,16 @@ def activar_invitacion(db: Session, *, codigo: str, contrasena: str, aviso_versi
     if familiar is None or registro.usado_en is not None or registro.expira_en <= ahora:
         bloqueo_codigos.fallo()
         raise contactos.TokenUsadoOVencido()
+    existente = contactos.tiene_cuenta(db, familiar.id)
+    if existente is not None:
+        # P24 (#73): ya tiene cuenta (otra persona lo agregó antes): con su contraseña de siempre acepta este vínculo.
+        bloqueo_codigos.acierto()
+        entrada = entrar(db, identificador=existente.identificador, credencial=contrasena, ahora=ahora)
+        contactos.activar(db, codigo, ahora)
+        if not aviso_aceptado(db, familiar.id):
+            db.add(AceptacionAviso(usuario_id=familiar.id, version=aviso_version, fecha=ahora))
+            db.commit()
+        return entrada
     correo = dc.normalizar_correo(familiar.correo or "")
     _identificador_libre(db, correo, "correo_en_uso")
     bloqueo_codigos.acierto()

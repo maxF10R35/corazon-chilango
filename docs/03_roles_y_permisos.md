@@ -87,4 +87,9 @@ P23:
 29. R4 alta con Coordinación como contacto para momentos difíciles (#70, 29/11): la familia no la ve mientras la
     tiene Coordinación; si vence su plazo, el orden 1 la recibe (y después los demás, saltando a quien marcó «No
     puedo atender»), y Coordinación la sigue viendo y atendiendo. Después del último familiar vuelve a Coordinación.
+30. Contacto único (P24, #73): una persona agrega un teléfono que ya es contacto de otra → no se crea otro contacto,
+    solo el vínculo; la respuesta es la misma exista o no; el contacto acepta (en su app si ya tenía cuenta cuando lo
+    invitaron; si no, con su código) y luego la persona lo autoriza. Mientras no acepta, no la ve entre sus personas.
+31. Teléfono de un contacto (P24, #74): lo cambia él mismo; el principal, solo si el contacto no tiene cuenta (409
+    `tiene_cuenta`); otro familiar o la persona mayor → 403; a un teléfono que ya es de otro contacto → 409.
 

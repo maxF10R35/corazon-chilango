@@ -14,7 +14,9 @@ from pydantic import BaseModel, Field
 from ..domain import clock
 from ..domain import cuentas as dc
 from ..domain.permisos import Accion
-from ..models import Cuenta
+from ..domain.telefono import normalizar_telefono
+from ..models import Cuenta, Familiar
+from ..models.enums import TipoCuenta
 from ..servicios import contactos, correo
 from ..servicios import cuentas as servicio
 from .dependencias import BD, ActorActual, CuentaActual, contexto, exigir, recurso
@@ -109,6 +111,8 @@ def _errores(funcion):
         raise HTTPException(410, {"motivo": "codigo"}) from None
     except servicio.SinAvisosPush:
         raise HTTPException(403, {"motivo": "persona_mayor"}) from None
+    except contactos.TelefonoEnUso:
+        raise HTTPException(409, {"motivo": "telefono_en_uso"}) from None
 
 
 @router.get("/cuentas/aviso")
@@ -188,6 +192,26 @@ def registrar_aparato(cuerpo: Aparato, sesion: CuentaActual, db: BD) -> None:
     """P23 (docs/03 caso 28): el familiar o Coordinación registran su teléfono para avisos push. Se borra al salir."""
     cuenta, sesion_app = sesion
     _errores(lambda: servicio.registrar_aparato(db, cuenta, sesion_app, cuerpo.token, clock.ahora_real()))
+
+
+class TelefonoPropio(BaseModel):
+    telefono: str
+
+
+@router.put("/cuentas/telefono")
+def cambiar_mi_telefono(cuerpo: TelefonoPropio, sesion: CuentaActual, db: BD) -> dict[str, Any]:
+    """P24 (#74): el familiar cambia su propio teléfono de contacto; queda registrado en cada persona que lo tiene en su
+    lista, sin los números. La persona mayor entra con su teléfono: no lo cambia por aquí."""
+    cuenta, _ = sesion
+    if cuenta.tipo != TipoCuenta.FAMILIAR:
+        raise HTTPException(403, {"motivo": "solo_familiares"})
+    familiar = db.get(Familiar, cuenta.usuario_id)
+    try:
+        telefono = normalizar_telefono(cuerpo.telefono)
+    except ValueError:
+        raise HTTPException(422, {"motivo": "telefono"}) from None
+    _errores(lambda: contactos.cambiar_telefono(db, familiar, telefono, "el propio contacto", clock.ahora()))
+    return {"cambiado": True}
 
 
 @router.delete("/cuentas/aparato", status_code=204)

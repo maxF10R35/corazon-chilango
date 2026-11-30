@@ -98,6 +98,7 @@ def cargar_semilla(session: Session) -> dict[str, int]:
             estado=EstadoVinculo(r["estado"]),
             alta_por=AltaPor(r.get("alta_por", AltaPor.PERSONA)),
             fecha_estado=fecha_estado,
+            apodos=list(r.get("apodos", [])),  # P24: los apodos son de cada vínculo
         )
         vinculos.append(vinculo)
         if vinculo.estado is EstadoVinculo.SOLICITUD_PENDIENTE:

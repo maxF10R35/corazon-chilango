@@ -276,7 +276,7 @@ def vinculos(persona_id: str, actor: ActorActual, db: BD) -> list[dict[str, Any]
         familiar = db.get(Familiar, v.familiar_id)
         fila = {
             "familiar_id": v.familiar_id,
-            "nombre_pila": familiar.nombre_pila,
+            "nombre_pila": contactos.nombre_para_la_persona(familiar, v),
             "parentesco": v.parentesco,
             "estado": v.estado.value,
             "orden": v.orden,
@@ -402,15 +402,49 @@ def dar_de_alta_contacto(persona_id: str, datos: ContactoNuevo, actor: ActorActu
             raise HTTPException(409, "Esa solicitud de contacto no existe o es de otra persona.")
         exigir(actor, Accion.ATENDER_ALERTA, recurso(ctx, alerta_r5), "Esa solicitud ya no se puede atender.")
     real = get_settings().modo == "real"
-    familiar, codigo = contactos.dar_de_alta(db, ctx, actor.id, datos.model_dump(), clock.ahora(), alerta_r5, con_codigo=real)
+    try:
+        familiar, codigo = contactos.dar_de_alta(db, ctx, actor.id, datos.model_dump(), clock.ahora(), alerta_r5, con_codigo=real)
+    except contactos.YaEnSuLista:
+        raise HTTPException(409, {"motivo": "ya_en_su_lista", "mensaje": "Ese teléfono ya está en su lista."}) from None
     respuesta = {"familiar_id": familiar.id, "estado": EstadoVinculo.INVITADO.value}
     if codigo is not None:
         # P21: el código de invitación se muestra una sola vez, a quien agregó al familiar, para compartirlo.
         horas = leer_json_semilla("config_reglas.json")["contactos"]["token_activacion_horas"]
         # P23: también le llega por correo (si el correo está configurado); el texto no lleva nombres.
-        por_correo = correo.mandar(familiar.correo, "correo_invitacion", codigo=codigo, horas=horas)
+        # P24 (#73): al correo que se escribió, exista o no el contacto (el suyo no se revela a quien lo agrega).
+        por_correo = correo.mandar(datos.correo, "correo_invitacion", codigo=codigo, horas=horas)
         respuesta |= {"codigo": codigo, "vence_en_horas": horas, "por_correo": por_correo}
     return respuesta
+
+
+class TelefonoNuevo(BaseModel):
+    telefono: str
+
+    @field_validator("telefono")
+    @classmethod
+    def diez_digitos(cls, valor: str) -> str:
+        try:
+            return normalizar_telefono(valor)
+        except ValueError:
+            raise ValueError("Escriba los 10 dígitos del teléfono, sin espacios.") from None
+
+
+@router.put("/{persona_id}/contactos/{familiar_id}/telefono")
+def cambiar_telefono_de_contacto(persona_id: str, familiar_id: str, cuerpo: TelefonoNuevo, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """P24 (#74): el familiar principal corrige el teléfono de un contacto de su lista solo mientras ese contacto no
+    tenga cuenta; si la tiene, lo cambia él mismo desde Cuenta. Queda registrado, sin los números."""
+    ctx = contexto(db, persona_id)
+    exigir(actor, Accion.ALTA_FAMILIAR, recurso(ctx), "Solo el familiar principal cambia el teléfono de un contacto.")
+    familiar = db.get(Familiar, familiar_id)
+    if familiar is None or ctx.vinculo_de(familiar_id) is None:
+        raise HTTPException(404, "Ese contacto no está en la lista.")
+    if contactos.tiene_cuenta(db, familiar_id) is not None:
+        raise HTTPException(409, {"motivo": "tiene_cuenta", "mensaje": "Ese contacto ya tiene cuenta: él cambia su teléfono."})
+    try:
+        contactos.cambiar_telefono(db, familiar, cuerpo.telefono, "su familiar principal", clock.ahora())
+    except contactos.TelefonoEnUso:
+        raise HTTPException(409, {"motivo": "telefono_en_uso", "mensaje": "Ese teléfono ya es de otro contacto."}) from None
+    return {"familiar_id": familiar_id, "cambiado": True}
 
 
 NOMBRE_SOLICITADO = re.compile(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{1,40}$")

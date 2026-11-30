@@ -4,6 +4,7 @@ revocación o de permiso vencido (docs/01 §7, docs/03). Sin datos de bienestar:
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
 from sqlmodel import select
 
 from ..domain import clock
@@ -12,6 +13,7 @@ from ..domain.permisos import Accion, Recurso, Rol, puede
 from ..models import Persona, Vinculo
 from ..models.enums import EstadoVinculo, TipoConsentimiento
 from .. import repositorio as repo
+from ..servicios import contactos
 from ..servicios import cuentas as servicio_cuentas
 from .dependencias import BD, ActorActual
 from .formato import iso
@@ -38,7 +40,8 @@ def mis_personas(actor: ActorActual, db: BD) -> list[dict[str, Any]]:
     ahora = clock.ahora()
     salida = []
     for v in db.exec(select(Vinculo).where(Vinculo.familiar_id == actor.id)).all():
-        if v.estado == EstadoVinculo.REVOCADO:
+        # P24: una invitación que todavía no acepta va en /familiar/invitaciones, no entre sus personas.
+        if v.estado in (EstadoVinculo.REVOCADO, EstadoVinculo.INVITADO):
             continue
         persona = db.get(Persona, v.persona_id)
         aviso, telefono = None, None
@@ -65,3 +68,35 @@ def mis_personas(actor: ActorActual, db: BD) -> list[dict[str, Any]]:
             }
         )
     return salida
+
+
+# --- Invitaciones (P24, #73): otra persona lo agregó y él ya tenía cuenta ------------------------------------------
+
+
+class Respuesta(BaseModel):
+    acepta: bool
+
+
+@router.get("/invitaciones")
+def invitaciones(actor: ActorActual, db: BD) -> list[dict[str, Any]]:
+    """Quién lo agregó como contacto y espera que acepte. Solo el nombre de pila de esa persona y el parentesco que
+    ella le dio: nada de su bienestar hasta que ella lo autorice, como siempre."""
+    if actor.rol != Rol.FAMILIAR:
+        raise HTTPException(403, "Esta vista es para familiares.")
+    salida = []
+    for v in contactos.invitaciones(db, actor.id):
+        persona = db.get(Persona, v.persona_id)
+        salida.append({"persona_id": v.persona_id, "nombre_pila": persona.nombre_pila, "parentesco": v.parentesco})
+    return salida
+
+
+@router.post("/invitaciones/{persona_id}")
+def responder_invitacion(persona_id: str, cuerpo: Respuesta, actor: ActorActual, db: BD) -> dict[str, Any]:
+    """Acepta (queda `aceptado`: la persona todavía lo autoriza) o no (queda `revocado`)."""
+    if actor.rol != Rol.FAMILIAR:
+        raise HTTPException(403, "Esta vista es para familiares.")
+    try:
+        vinculo = contactos.responder_invitacion(db, actor.id, persona_id, cuerpo.acepta, clock.ahora())
+    except LookupError:
+        raise HTTPException(404, "No hay una invitación de esa persona.") from None
+    return {"persona_id": persona_id, "estado": vinculo.estado.value}
