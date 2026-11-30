@@ -218,8 +218,9 @@ lectura.
    [captura: e5-roberto-pendiente.png]
    ![Roberto: pendiente](capturas/e5-roberto-pendiente.png)
 
-2. Panel → «Entrar como Don Luis» → Mi familia → «Roberto (sobrino) pidió ver su resumen.» → «Aprobar»: Roberto queda
-   en el lugar 3 (después de Marco), con Alertas y sin Resumen.
+2. Panel → «Entrar como Don Luis» → Mi familia → «Roberto (sobrino) pidió ver su resumen.» → «Aprobar» → a la
+   pregunta «¿Quiere que Roberto sea su contacto para momentos difíciles?», «Ahora no»: Roberto queda en el lugar 3
+   (después de Marco), con Alertas y sin Resumen.
 
    [captura: e5-luis-solicitud.png]
    ![Luis: solicitud](capturas/e5-luis-solicitud.png)

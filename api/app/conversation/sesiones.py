@@ -113,7 +113,7 @@ class RespuestaCierre:
 
 @dataclass
 class _Pendiente:
-    tipo: str  # "revocacion" | "r1_ambiguo" | "r5" | "autorizar_contacto" | "agregar_nombre"
+    tipo: str  # "revocacion" | "r1_ambiguo" | "r5" | "autorizar_contacto" | "agregar_nombre" | "contacto_dificil"
     opciones: tuple[str, ...] = ()
     nombre: str | None = None  # solo para R5; se guarda solo si la persona confirma
 
@@ -686,7 +686,24 @@ class ServicioConversacion:
             decidir(vinculo, Decision.AUTORIZAR, ctx.vinculos, ahora, verbal=True)
             db.add(vinculo)
             texto_si = self._guion.texto("R5.contacto_autorizado", familiar=pendiente.nombre)
+            # #72: si todavía no tiene a un familiar como contacto para momentos difíciles, Cochi pregunta una vez si
+            # quiere que sea quien acaba de autorizar. Solo cambia con su «Sí» (regla 5c).
+            if ctx.persona.contacto_dificil_tipo != TipoResponsable.FAMILIAR:
+                estado.pendiente = _Pendiente("contacto_dificil", opciones=pendiente.opciones, nombre=pendiente.nombre)
+                pregunta = self._guion.texto("R5.contacto_dificil_pregunta", familiar=pendiente.nombre)
+                return RespuestaTurno(f"{texto_si} {pregunta}", False, normal, None, True)
             return RespuestaTurno(texto_si, False, normal)
+        if pendiente.tipo == "contacto_dificil":
+            respuesta = es_confirmacion(texto)
+            if respuesta is None:
+                return None  # no contestó: se queda como estaba y la plática sigue
+            if not respuesta:
+                return RespuestaTurno(self._guion.texto("R5.contacto_dificil_sin_cambio"), False, normal)
+            persona = ctx.persona
+            persona.contacto_dificil_tipo, persona.contacto_dificil_id = TipoResponsable.FAMILIAR, pendiente.opciones[0]
+            db.add(persona)
+            texto_listo = self._guion.texto("R5.contacto_dificil_listo", familiar=pendiente.nombre)
+            return RespuestaTurno(texto_listo, False, normal)
         if pendiente.tipo == "r1_ambiguo":
             familiares = [f for f in repo.familiares_conocidos(db, ctx, ahora) if f.id in pendiente.opciones]
             mencion = resolver_mencion(texto, familiares)

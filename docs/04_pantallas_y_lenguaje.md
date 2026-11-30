@@ -72,8 +72,9 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
    dirección de la computadora, se prueba y se guarda en el teléfono. En la web no aparece.
 3. **Configuración inicial con Cochi** (primer uso) — Cochi explica por voz cada permiso y la persona responde sí/no:
    compartir con familiar, recordatorios, ubicación (desactivado por defecto), aviso a Coordinación si nadie responde,
-   **aviso en crisis** (con la explicación de la excepción), **contacto para momentos difíciles**, **domicilio de
-   emergencia**. Después, preguntas de la ficha de conversación ("¿Cómo le gusta que le llame?"). Si no hay familiares,
+   **aviso en crisis** (con la explicación de la excepción), **contacto para momentos difíciles** (sin familia
+   autorizada todavía: «Su familia aparecerá aquí cuando usted la autorice…»; al autorizarla se le pregunta, `09` §2,
+   #72), **domicilio de emergencia**. Después, preguntas de la ficha de conversación ("¿Cómo le gusta que le llame?"). Si no hay familiares,
    alta del primero por voz (caso C). En Ajustes: los mismos interruptores, uno por tipo, con "Escuchar".
 4. **A · Platicar** (más simple desde P19, decisión del equipo del 27/11) — "¡Hola, Carmen!", "¿Qué desea hacer
    hoy?", botón "Toque y hable" más alto, próximo recordatorio con "Ya me la tomé", SOS. Banner discreto arriba

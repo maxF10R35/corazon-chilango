@@ -144,6 +144,7 @@ test('Escenario 5 · Roberto y Luis', async ({ page }) => {
   await expect(textoVisible(page, solicitud)).toBeVisible();
   await captura(page, 'e5-luis-solicitud', { etiqueta: formatear(copy.miFamilia.aprobarEtiqueta, { nombre: 'Roberto' }) });
   await page.getByLabel(formatear(copy.miFamilia.aprobarEtiqueta, { nombre: 'Roberto' })).click();
+  await page.getByLabel(copy.permisos.contacto.ofrecer.cancelar).last().click(); // #72: «Ahora no»
   await entrarComo(page, 'Roberto (sobrino de Luis, solicitud pendiente)');
   await expect(visible(page, `[aria-label="${copy.navegacion.alertas}"]`)).toBeVisible();
   await captura(page, 'e5-roberto-alertas');

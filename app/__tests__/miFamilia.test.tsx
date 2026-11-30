@@ -9,6 +9,7 @@ import { crearApiFalsa, persona } from './apiFalsa';
 
 const t = copy.miFamilia;
 const f = copy.configuracion;
+const cd = copy.permisos.contacto;
 const LUIS: UsuarioDemo = { id: 'P-0007', rol: 'persona_mayor', etiqueta: 'Don Luis' };
 const CHELO: UsuarioDemo = { id: 'P-0044', rol: 'persona_mayor', etiqueta: 'Doña Chelo' };
 
@@ -55,6 +56,7 @@ test('aprobar o rechazar la solicitud de Roberto', async () => {
   const u = await abrirMiFamilia(LUIS);
   expect(screen.getByText(formatear(t.pidioVer, { nombre: 'Roberto', parentesco: 'sobrino' }))).toBeOnTheScreen();
   await u.press(screen.getByLabelText(formatear(t.aprobarEtiqueta, { nombre: 'Roberto' })));
+  await u.press((await screen.findAllByLabelText(cd.ofrecer.cancelar)).at(-1)!); // #72: el «Ahora no» del diálogo
   expect(api.cambios()).toEqual([{ metodo: 'PUT', ruta: '/personas/P-0007/vinculos/F-ROBERTO', cuerpo: { decision: 'aprobar' } }]);
   expect(await screen.findByText('Roberto · sobrino')).toBeOnTheScreen();
   expect(screen.getByText(formatear(t.despues, { orden: 3 }))).toBeOnTheScreen();
@@ -73,6 +75,7 @@ test('con «Sí» el contacto nuevo queda autorizado al final de la jerarquía',
   const api = crearApiFalsa(luis());
   const u = await abrirMiFamilia(LUIS);
   await u.press(screen.getByRole('button', { name: copy.comun.si }));
+  await u.press((await screen.findAllByLabelText(cd.ofrecer.cancelar)).at(-1)!); // #72: el «Ahora no» del diálogo
   expect(api.cambios()).toEqual([{ metodo: 'PUT', ruta: '/personas/P-0007/vinculos/F-FER', cuerpo: { decision: 'autorizar' } }]);
   expect(await screen.findByText(formatear(t.autorizado, { nombre: 'Fer' }))).toBeOnTheScreen();
 });
@@ -152,5 +155,43 @@ describe('P22: llamar, pedir que me llame y actualizar deslizando', () => {
     await screen.getByTestId('pantalla').props.refreshControl.props.onRefresh();
     await screen.findByText('Ana · hija');
     expect(api.llamadas.filter(l => l.ruta === '/personas/P-0007/vinculos').length).toBeGreaterThan(antes);
+  });
+});
+
+describe('#72 · contacto para momentos difíciles al dar acceso', () => {
+  test('sin familiar como contacto, al autorizar a Fer pregunta; con «Sí» Fer queda como su contacto', async () => {
+    const api = crearApiFalsa(luis());
+    const u = await abrirMiFamilia(LUIS);
+    await u.press(screen.getByRole('button', { name: copy.comun.si }));
+    expect(await screen.findByText(formatear(cd.ofrecer.titulo, { nombre: 'Fer' }))).toBeOnTheScreen();
+    expect(screen.getByText(cd.ofrecer.mensaje)).toBeOnTheScreen();
+    await u.press(screen.getByLabelText(cd.ofrecer.confirmar));
+    expect(await screen.findByText(formatear(cd.ofrecerListo, { nombre: 'Fer' }))).toBeOnTheScreen();
+    expect(api.cambios()).toEqual([
+      { metodo: 'PUT', ruta: '/personas/P-0007/vinculos/F-FER', cuerpo: { decision: 'autorizar' } },
+      { metodo: 'PUT', ruta: '/personas/P-0007/contacto-dificil', cuerpo: { tipo: 'familiar', familiar_id: 'F-FER' } },
+    ]);
+  });
+
+  test('si Coordinación es su contacto también pregunta, y al aprobar a Roberto con «Ahora no» no cambia nada', async () => {
+    const datos = luis();
+    datos.resumen.contacto_dificil = { tipo: 'coordinacion', id: 'C-COY01', nombre_pila: null };
+    const api = crearApiFalsa(datos);
+    const u = await abrirMiFamilia(LUIS);
+    await u.press(screen.getByLabelText(formatear(t.aprobarEtiqueta, { nombre: 'Roberto' })));
+    expect(await screen.findByText(formatear(cd.ofrecer.titulo, { nombre: 'Roberto' }))).toBeOnTheScreen();
+    await u.press(screen.getAllByLabelText(cd.ofrecer.cancelar).at(-1)!); // el del diálogo, no el de la tarjeta de Fer
+    expect(api.cambios()).toEqual([{ metodo: 'PUT', ruta: '/personas/P-0007/vinculos/F-ROBERTO', cuerpo: { decision: 'aprobar' } }]);
+  });
+
+  test('si ya tiene a un familiar como contacto no pregunta', async () => {
+    const datos = luis();
+    datos.resumen.contacto_dificil = { tipo: 'familiar', id: 'F-ANA', nombre_pila: 'Ana' };
+    const api = crearApiFalsa(datos);
+    const u = await abrirMiFamilia(LUIS);
+    await u.press(screen.getByRole('button', { name: copy.comun.si }));
+    expect(await screen.findByText(formatear(t.autorizado, { nombre: 'Fer' }))).toBeOnTheScreen();
+    expect(screen.queryByText(formatear(cd.ofrecer.titulo, { nombre: 'Fer' }))).toBeNull();
+    expect(api.cambios()).toHaveLength(1);
   });
 });

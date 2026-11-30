@@ -858,6 +858,15 @@ export const copy = {
       coordinacion: COORDINACION_NAME,
       coordinacionNecesita: 'Para elegir a Coordinación, active primero el aviso a Coordinación.',
       familiar: '{nombre} ({parentesco})',
+      // #72 (prueba del 29/11). Aprobado en /revisar-lenguaje (29/11).
+      despues: 'Su familia aparecerá aquí cuando usted la autorice. Puede cambiarlo cuando quiera en Ajustes, en Permisos.',
+      ofrecer: {
+        titulo: '¿Quiere que {nombre} sea su contacto para momentos difíciles?',
+        mensaje: 'Es a quien le aviso primero si un día me dice que no quiere vivir. Puede cambiarlo cuando quiera en Ajustes, en Permisos.',
+        confirmar: 'Sí',
+        cancelar: 'Ahora no',
+      },
+      ofrecerListo: 'Listo: {nombre} ya puede ver cómo ha estado y es su contacto para momentos difíciles.',
     },
     voz: {
       titulo: 'Qué pasa con lo que platica',

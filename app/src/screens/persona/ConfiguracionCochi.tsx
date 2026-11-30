@@ -153,11 +153,19 @@ function Asistente({ id, datos, actualizar }: { id: string; datos: DatosPersona;
         return <BotonGrande texto={t.siguiente} icono="arrow-right" onPress={avanzar} />;
       case 'contacto':
         return (
-          <OpcionesContacto
-            datos={datos}
-            ocupado={ocupado}
-            onElegir={eleccion => guardarY(() => api.elegirContactoDificil(id, eleccion))}
-          />
+          <>
+            <OpcionesContacto
+              datos={datos}
+              ocupado={ocupado}
+              onElegir={eleccion => guardarY(() => api.elegirContactoDificil(id, eleccion))}
+            />
+            {/* #72: en modo real todavía no autoriza a su familia; Cochi se lo pregunta al autorizarla. */}
+            {datos.autorizados.length === 0 && (
+              <Texto tamano="chico" color="textoSecundario">
+                {p.contacto.despues}
+              </Texto>
+            )}
+          </>
         );
       case 'domicilio':
         if (domicilio === null) {

@@ -23,7 +23,8 @@ import { mensajeDeError } from './permisos';
 
 const t = copy.miFamilia;
 
-type Datos = { vinculos: VinculoPersona[]; comparte: boolean };
+type Datos = { vinculos: VinculoPersona[]; comparte: boolean; contactoEsFamiliar: boolean };
+const cd = copy.permisos.contacto;
 
 /**
  * Mi familia (docs/04 §3, punto 6; D10, D11): familiares en orden de jerarquía, solicitudes de acceso, contactos
@@ -35,7 +36,11 @@ export function MiFamiliaPersona() {
   const id = useSesion().usuario?.id ?? '';
   const { carga, recargar, actualizar } = useCarga<Datos>(async () => {
     const [vinculos, resumen] = await Promise.all([api.vinculos(id), api.persona(id)]);
-    return { vinculos, comparte: resumen.permisos_activos.includes('compartir_familiar') };
+    return {
+      vinculos,
+      comparte: resumen.permisos_activos.includes('compartir_familiar'),
+      contactoEsFamiliar: resumen.contacto_dificil?.tipo === 'familiar',
+    };
   }, [id]);
   const { confirmar, dialogo } = useConfirmacion();
   const [ocupado, setOcupado] = useState(false);
@@ -68,6 +73,20 @@ export function MiFamiliaPersona() {
       setOcupado(false);
     }
   };
+
+  /**
+   * #72: al darle acceso a alguien, si todavía no tiene a un familiar como contacto para momentos difíciles, se le
+   * pregunta una vez si quiere que sea esa persona. Solo cambia con su «Sí» (regla 5c).
+   */
+  const darAcceso = (familiarId: string, nombre: string, decision: 'autorizar' | 'aprobar', listo: string | null) =>
+    ejecutar(async () => {
+      await api.decidirVinculo(id, familiarId, decision);
+      if (carga.estado !== 'ok' || carga.datos.contactoEsFamiliar) return listo;
+      const quiere = await confirmar({ ...cd.ofrecer, titulo: formatear(cd.ofrecer.titulo, { nombre }) });
+      if (!quiere) return listo;
+      await api.elegirContactoDificil(id, { tipo: 'familiar', familiar_id: familiarId });
+      return formatear(cd.ofrecerListo, { nombre });
+    });
 
   if (carga.estado === 'cargando') return <Pantalla><Cargando /></Pantalla>;
   if (carga.estado === 'error') return <Pantalla><ErrorCarga error={carga.error} reintentar={recargar} /></Pantalla>;
@@ -170,10 +189,7 @@ export function MiFamiliaPersona() {
               icono="check"
               deshabilitado={ocupado}
               onPress={() =>
-                ejecutar(async () => {
-                  await api.decidirVinculo(id, v.familiar_id, 'autorizar');
-                  return formatear(t.autorizado, { nombre: v.nombre_pila });
-                })
+                darAcceso(v.familiar_id, v.nombre_pila, 'autorizar', formatear(t.autorizado, { nombre: v.nombre_pila }))
               }
             />
             <BotonGrande
@@ -208,12 +224,7 @@ export function MiFamiliaPersona() {
                 etiqueta={formatear(t.aprobarEtiqueta, { nombre: v.nombre_pila })}
                 icono="check"
                 deshabilitado={ocupado}
-                onPress={() =>
-                  ejecutar(async () => {
-                    await api.decidirVinculo(id, v.familiar_id, 'aprobar');
-                    return null;
-                  })
-                }
+                onPress={() => darAcceso(v.familiar_id, v.nombre_pila, 'aprobar', null)}
               />
             </View>
             <View style={{ flex: 1 }}>

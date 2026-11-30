@@ -115,6 +115,27 @@ test('sin el aviso a Coordinación, Coordinación no se puede elegir como contac
   await pregunta(p.contacto.pregunta);
   expect(screen.getByRole('radio', { name: p.contacto.coordinacion })).toBeDisabled();
   expect(screen.getByText(p.contacto.coordinacionNecesita)).toBeOnTheScreen();
+  expect(screen.getByText(p.contacto.despues)).toBeOnTheScreen(); // #72: todavía no tiene familia autorizada
+});
+
+test('#72 · con familia autorizada, el paso del contacto la muestra y no dice que aparecerá después', async () => {
+  const datos = persona('P-0012', 'Carmen', [], { configuracion_pendiente: true });
+  datos.vinculos = [
+    { familiar_id: 'F-LUCIA', nombre_pila: 'Lucía', parentesco: 'hija', estado: 'autorizado', orden: 1, alta_por: 'persona' },
+  ];
+  crearApiFalsa(datos);
+  const u = await abrir(CARMEN);
+  await screen.findByLabelText(t.empezar);
+  await tocar(u, t.empezar);
+  for (const respuesta of [copy.comun.no, copy.comun.no]) await tocar(u, respuesta);
+  await tocar(u, t.siguiente);
+  for (const paso of [p.tipos.escalamiento_coordinacion.pregunta, p.tipos.aviso_en_crisis.pregunta]) {
+    await pregunta(paso);
+    await tocar(u, copy.comun.no);
+  }
+  await pregunta(p.contacto.pregunta);
+  expect(screen.getByRole('radio', { name: formatear(p.contacto.familiar, { nombre: 'Lucía', parentesco: 'hija' }) })).toBeOnTheScreen();
+  expect(screen.queryByText(p.contacto.despues)).toBeNull();
 });
 
 test('quien ya configuró entra directo al inicio y puede repasar con Cochi desde Ajustes, sin el alta de familiar', async () => {

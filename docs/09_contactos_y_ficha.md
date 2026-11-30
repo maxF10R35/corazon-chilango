@@ -33,6 +33,13 @@ cuidador) o después, como siempre. Si los agregó un **cuidador** antes de que 
 empieza por la configuración inicial y Cochi pregunta primero por el cuidador ("{nombre} le ayudó a registrarse en la
 app. ¿Quiere que vea cómo ha estado?") y luego por cada uno (`alta_por` = `cuidador`).
 
+**Contacto para momentos difíciles al autorizar (#72, 29/11).** En modo real la configuración inicial pide el contacto
+antes de que la persona autorice a su familia, así que solo puede elegir «Nadie por ahora» o Coordinación (con una nota:
+"Su familia aparecerá aquí cuando usted la autorice…"). Por eso, cuando autoriza a un familiar (con Cochi o en Mi
+familia, también al aprobar una solicitud) y su contacto es «Nadie» o Coordinación, se le pregunta **una vez**: "Una
+cosa más: si un día me dice que no quiere vivir, ¿quiere que {nombre} sea a quien le aviso primero?". Solo cambia con
+su "sí" (regla 5c); con "no", o si no contesta, se queda como estaba. Si ya tiene a un familiar, no se pregunta.
+
 ## 3. Ficha de conversación
 No es un perfil de personalidad: describe **cómo le gusta platicar** a la persona.
 

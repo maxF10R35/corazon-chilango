@@ -50,6 +50,8 @@ esperar el vencimiento, y Ana la ve solo en lectura.
 1. Roberto (sobrino) entra → "Su solicitud está pendiente". No ve nada.
 2. Luis → Mi familia → ve "Roberto (sobrino) pidió ver su resumen" (Aprobar/Rechazar). Si aprueba, Roberto queda
    `autorizado` con orden 3 (después de Marco): ve solo las alertas que le lleguen, no el Resumen. Queda registrado.
+   Como Luis no tiene a un familiar como contacto para momentos difíciles, se le pregunta si quiere que sea Roberto
+   (#72); en la demo, «Ahora no».
 
 ## Escenario 6 (opcional, con cuidado) · R4 alta, nivel 3
 Mostrar solo con una frase de prueba del léxico, acordada con el docente: Don Frank (P-0031) dice

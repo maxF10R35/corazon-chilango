@@ -8,6 +8,7 @@ import urllib.error
 
 from sqlmodel import Session, SQLModel, create_engine, select
 
+from app.archivos_semilla import leer_json_semilla
 from app.domain import clock
 from app.domain.cadena import Responsable
 from app.domain.estados import SISTEMA
@@ -28,7 +29,17 @@ from app.servicios import push
 from tests import api_demo as h
 from tests.fabricas import ANA, CONFIG, COORD, MARCO, ROBERTO, alerta, alerta_en, cadena_luis, contexto_luis, en, no_puedo_atender, vinculo
 
-from .test_p21_cuentas import con, cuidador_y_carmen, platica, real  # noqa: F401  (fixtures)
+from .test_p21_cuentas import (  # noqa: F401  (fixtures `cuidador_y_carmen` y `real`)
+    AVISO,
+    PIN_CARMEN,
+    con,
+    configurar,
+    cuidador_y_carmen,
+    entrar,
+    platica,
+    real,
+    registrar_cuidador,
+)
 from .test_p23_avisos_y_correo import (  # noqa: F401  (fixtures `fcm` y `credenciales`)
     TOKEN_LUCIA,
     RespuestaFalsa,
@@ -316,3 +327,66 @@ def test_una_alerta_que_llego_a_coordinacion_por_la_jerarquia_no_vuelve_a_la_fam
     ctx = contexto_luis(alertas=[pendiente])
     revisar_reloj([ctx], en(100), CONFIG)
     assert (pendiente.estado, pendiente.responsable_id) == (E.PENDIENTE_SEGUIMIENTO_HUMANO, COORD)
+
+
+# --- #72: al autorizar a un familiar, Cochi pregunta una vez si será su contacto para momentos difíciles ------------
+
+GUION_R5 = leer_json_semilla("conversacion_guion.json")["R5"]
+
+
+def _carmen_por_autorizar_a_lucia(real):
+    """Lucía registra a Carmen; Carmen entra y da sus permisos, todavía sin autorizar a Lucía."""
+    r = registrar_cuidador(real)
+    persona_id = r.json()["persona_id"]
+    carmen = entrar(real, "5500000012", PIN_CARMEN).json()["token"]
+    real.post("/cuentas/aviso", json={"version": AVISO}, headers=con(carmen))
+    configurar(real, carmen, persona_id)
+    return carmen, persona_id
+
+
+def _contacto_dificil(real, carmen, persona_id):
+    return real.get(f"/personas/{persona_id}", headers=con(carmen)).json()["contacto_dificil"]
+
+
+def test_al_autorizar_a_lucia_cochi_pregunta_si_sera_su_contacto_y_con_si_queda(real):
+    carmen, persona_id = _carmen_por_autorizar_a_lucia(real)
+    _, (autoriza, contacto) = platica(real, carmen, "Sí", "Sí")
+    assert GUION_R5["contacto_dificil_pregunta"].format(familiar="Lucía") in autoriza["respuesta"]
+    assert autoriza["esperando_confirmacion"] is True
+    assert contacto["respuesta"] == GUION_R5["contacto_dificil_listo"].format(familiar="Lucía")
+    assert _contacto_dificil(real, carmen, persona_id)["nombre_pila"] == "Lucía"
+
+
+def test_con_no_su_contacto_se_queda_como_estaba(real):
+    carmen, persona_id = _carmen_por_autorizar_a_lucia(real)
+    _, (_, contacto) = platica(real, carmen, "Sí", "No")
+    assert contacto["respuesta"] == GUION_R5["contacto_dificil_sin_cambio"]
+    assert _contacto_dificil(real, carmen, persona_id) is None
+
+
+def test_si_no_contesta_no_cambia_nada_y_la_platica_sigue(real):
+    carmen, persona_id = _carmen_por_autorizar_a_lucia(real)
+    _, (_, siguiente) = platica(real, carmen, "Sí", "Hoy fui al mercado y compré fruta.")
+    assert siguiente["respuesta"] not in (GUION_R5["contacto_dificil_listo"].format(familiar="Lucía"), GUION_R5["contacto_dificil_sin_cambio"])
+    assert _contacto_dificil(real, carmen, persona_id) is None
+
+
+def test_si_su_contacto_es_coordinacion_tambien_pregunta(real):
+    carmen, persona_id = _carmen_por_autorizar_a_lucia(real)
+    real.put(f"/personas/{persona_id}/contacto-dificil", json={"tipo": "coordinacion"}, headers=con(carmen))
+    _, (autoriza, _) = platica(real, carmen, "Sí", "Sí")
+    assert GUION_R5["contacto_dificil_pregunta"].format(familiar="Lucía") in autoriza["respuesta"]
+    assert _contacto_dificil(real, carmen, persona_id)["nombre_pila"] == "Lucía"
+
+
+def test_si_ya_tiene_a_un_familiar_como_contacto_no_pregunta(real):
+    carmen, persona_id = _carmen_por_autorizar_a_lucia(real)
+    platica(real, carmen, "Sí", "Sí")  # Lucía queda como su contacto
+    lucia = entrar(real, "lucia@ejemplo.com", "lucia-clave-ficticia").json()["token"]
+    fer = {"nombre_pila": "Fer", "parentesco": "nieta", "telefono": "5500000403", "correo": "fer@ejemplo.com"}
+    codigo = real.post(f"/personas/{persona_id}/contactos", json=fer, headers=con(lucia)).json()["codigo"]
+    real.post("/cuentas/invitacion", json={"codigo": codigo, "contrasena": "fer-clave-ficticia", "aviso_version": AVISO})
+    _, (autoriza,) = platica(real, carmen, "Sí")
+    assert GUION_R5["contacto_dificil_pregunta"].format(familiar="Fer") not in autoriza["respuesta"]
+    assert autoriza["esperando_confirmacion"] is False
+    assert _contacto_dificil(real, carmen, persona_id)["nombre_pila"] == "Lucía"

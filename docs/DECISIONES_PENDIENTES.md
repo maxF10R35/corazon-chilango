@@ -166,7 +166,7 @@ Siguen **abiertas** solo las que necesitan especialistas, revisión legal u otra
 | 27 | Pendiente | Se debe ampliar el léxico para mejor reconocimiento | Mantenimiento: ampliar el léxico del clasificador con casos medidos |
 | 28 | Cerrada | Ya se usa Whisper | — |
 | 32 | Pendiente | En el piloto corre por omisión en la GPU; si no está disponible, en el procesador | Falta confirmar regiones y precio de GPU en México |
-| 33 | Con cambios | El espacio sigue siendo insuficiente: quitar el botón SOS de arriba y poner el logo y el nombre «Corazón Chilango» | **Por decidir dónde va el SOS** (regla 6 y `docs/04` §3 punto 4 lo piden siempre a la vista) y falta el archivo del logo (hoy el ícono es el genérico de Expo) |
+| 33 | Con cambios | El espacio sigue siendo insuficiente: quitar el botón SOS de arriba y poner el logo y el nombre «Corazón Chilango». **29/11: el SOS se queda como está, pero se reduce el tamaño de todo ese bloque** (no solo el botón) | P25: encabezado más compacto con el logo (`docs/Recursos/logo_corazon-chilango.jpeg`, recortado) |
 | 35 | Cerrada | Funciona mejor; conviene pensar en proveedores o mejores modelos de transcripción | Idea a futuro, sin fase |
 | 47 | Con cambios | No basta el «Acepto»: después debe constar la firma electrónica, con una conversación sobre el manejo de esas firmas | Conversación del equipo sobre firma electrónica antes de construir |
 | 48 | Aprobada | Solo el principal por ahora | Sin cambio |

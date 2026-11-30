@@ -167,6 +167,9 @@ test('Escenario 5 · Roberto espera; Luis lo aprueba y queda tercero, sin Resume
   await visible(page, `[aria-label="${copy.navegacion.miFamilia}"]`).click();
   await expect(textoVisible(page, formatear(copy.miFamilia.pidioVer, { nombre: 'Roberto', parentesco: 'sobrino' }))).toBeVisible();
   await page.getByLabel(formatear(copy.miFamilia.aprobarEtiqueta, { nombre: 'Roberto' })).click();
+  //    #72: Luis no tiene a un familiar como contacto para momentos difíciles: se le pregunta; «Ahora no» no cambia nada.
+  await expect(textoVisible(page, formatear(copy.permisos.contacto.ofrecer.titulo, { nombre: 'Roberto' }))).toBeVisible();
+  await page.getByLabel(copy.permisos.contacto.ofrecer.cancelar).last().click();
   await expect(textoVisible(page, formatear(copy.miFamilia.despues, { orden: 3 }))).toBeVisible();
 
   //    Roberto ya ve sus Alertas, sin Resumen ni Contactos.
