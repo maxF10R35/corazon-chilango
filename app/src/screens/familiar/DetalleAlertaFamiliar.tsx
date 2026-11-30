@@ -53,7 +53,17 @@ export function DetalleAlertaFamiliar({ route, navigation }: NativeStackScreenPr
   }, [carga, alertaId, actualizar]);
 
   const registrar = async (tipo: string) => {
-    if (tipo === 'no_puedo_atender' && !(await confirmar(a.noPuedoConfirmar))) return;
+    if (carga.estado !== 'ok') return;
+    const d = carga.datos;
+    // #69: «No puedo atender» sin tenerla asignada no la pasa; «Descarté» la cierra para todos.
+    const laTengo = d.responsable?.tipo === 'familiar' && d.responsable.id === yo;
+    if (tipo === 'no_puedo_atender' && !(await confirmar(laTengo ? a.noPuedoConfirmar : a.noPuedoSinTenerla))) return;
+    if (tipo === 'descarte') {
+      const mensaje = d.acciones_permitidas.includes('no_puedo_atender')
+        ? `${a.descarteConfirmar.mensaje} ${a.descarteSiNoPuede}`
+        : a.descarteConfirmar.mensaje;
+      if (!(await confirmar({ ...a.descarteConfirmar, mensaje }))) return;
+    }
     setOcupado(true);
     setAviso(null);
     try {

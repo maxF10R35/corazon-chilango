@@ -88,7 +88,39 @@ describe('detalle', () => {
     expect(screen.getByText(a.notaFalta)).toBeOnTheScreen();
     await u.type(screen.getByLabelText(a.nota), 'Ya estaba conmigo.');
     await u.press(screen.getByRole('button', { name: a.tiposAccion.descarte }));
+    await u.press(screen.getByLabelText(a.descarteConfirmar.confirmar));
     expect(llamadas.find(l => l.ruta === '/alertas/3/accion')?.cuerpo).toEqual({ tipo: 'descarte', nota: 'Ya estaba conmigo.' });
+  });
+
+  test('#69 · «Descarté» avisa que cierra la alerta y, si puede, sugiere «No puedo atender»; con «Cancelar» no registra nada', async () => {
+    const { llamadas } = crearApiFamiliarFalsa({ alertas: [vista()] });
+    const u = await abrirDetalle();
+    await u.type(screen.getByLabelText(a.nota), 'No puedo');
+    await u.press(screen.getByRole('button', { name: a.tiposAccion.descarte }));
+    expect(screen.getByText(`${a.descarteConfirmar.mensaje} ${a.descarteSiNoPuede}`)).toBeOnTheScreen();
+    await u.press(screen.getByLabelText(a.descarteConfirmar.cancelar));
+    expect(llamadas.filter(l => l.ruta === '/alertas/3/accion')).toEqual([]);
+  });
+
+  test('#69 · sin «No puedo atender» disponible, la confirmación de «Descarté» no lo sugiere', async () => {
+    crearApiFamiliarFalsa({ alertas: [vista({ acciones_permitidas: ['llame', 'visite', 'descarte'] })] });
+    const u = await abrirDetalle();
+    await u.type(screen.getByLabelText(a.nota), 'Ya estaba conmigo.');
+    await u.press(screen.getByRole('button', { name: a.tiposAccion.descarte }));
+    expect(screen.getByText(a.descarteConfirmar.mensaje)).toBeOnTheScreen();
+    expect(screen.queryByText(new RegExp(a.descarteSiNoPuede))).toBeNull();
+  });
+
+  test('#69 · quien la recibió sin tenerla asignada también ve «No puedo atender», con su propio aviso', async () => {
+    const { llamadas } = crearApiFamiliarFalsa({
+      alertas: [vista({ estado: 'Pendiente de seguimiento humano', responsable: { tipo: 'coordinacion', id: 'C-COY01', nombre: 'Coordinación' }, acciones_permitidas: ['llame', 'visite', 'descarte', 'no_puedo_atender'] })],
+    });
+    const u = await abrirDetalle();
+    await u.press(screen.getByRole('button', { name: a.tiposAccion.no_puedo_atender }));
+    expect(screen.getByText(a.noPuedoSinTenerla.mensaje)).toBeOnTheScreen();
+    expect(screen.queryByText(a.noPuedoConfirmar.mensaje)).toBeNull();
+    await u.press(screen.getByLabelText(a.noPuedoSinTenerla.confirmar));
+    expect(llamadas.find(l => l.ruta === '/alertas/3/accion')?.cuerpo).toEqual({ tipo: 'no_puedo_atender' });
   });
 
   test('«No puedo atender» pide confirmar y deja la alerta en solo lectura', async () => {

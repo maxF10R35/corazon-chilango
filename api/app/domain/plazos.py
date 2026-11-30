@@ -60,7 +60,7 @@ def revisar_reloj(
             while alerta.estado in VENCIBLES and esta_vencida(alerta, ahora, config):
                 momento = vence_en(alerta, config)
                 de_esta_alerta += transicionar(
-                    alerta, EventoTransicion.VENCER, SISTEMA, momento, cadena=cadena
+                    alerta, EventoTransicion.VENCER, SISTEMA, momento, cadena=cadena, saltar=ctx.no_pueden(alerta)
                 )
             if de_esta_alerta:
                 resultado.eventos += de_esta_alerta

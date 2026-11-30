@@ -122,9 +122,9 @@ def test_tras_vencer_su_plazo_el_principal_sigue_viendo_y_puede_atender():
     escalada = alerta_en(E.SIN_RESPUESTA)
     assert puede(PRINCIPAL, A.VER_ALERTA, recurso(escalada))
     assert puede(PRINCIPAL, A.ATENDER_ALERTA, recurso(escalada))
-    # pero ya no la tiene asignada: no la abre ni la pasa
+    # pero ya no la tiene asignada: no la abre; «No puedo atender» solo la deja en solo lectura (#69)
     assert not puede(PRINCIPAL, A.ABRIR_ALERTA, recurso(escalada))
-    assert not puede(PRINCIPAL, A.NO_PUEDO_ATENDER, recurso(escalada))
+    assert puede(PRINCIPAL, A.NO_PUEDO_ATENDER, recurso(escalada))
 
 
 def test_caso_7_quien_marco_no_puedo_atender_queda_en_solo_lectura():
@@ -318,7 +318,7 @@ def test_el_familiar_nombrado_en_r1_ve_y_atiende_la_alerta_abierta_aunque_no_sea
     abierta.notificados_adicionales = [MARCO]
     assert puede(ALTERNO, A.VER_ALERTA, recurso(abierta))
     assert puede(ALTERNO, A.ATENDER_ALERTA, recurso(abierta))
-    assert not puede(ALTERNO, A.NO_PUEDO_ATENDER, recurso(abierta))  # no la tiene asignada
+    assert puede(ALTERNO, A.NO_PUEDO_ATENDER, recurso(abierta))  # #69: sin pasarla, queda en solo lectura
 
 
 def test_si_la_persona_retira_el_consentimiento_de_domicilio_coordinacion_ya_no_lo_ve():

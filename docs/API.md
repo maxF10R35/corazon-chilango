@@ -841,6 +841,7 @@ Respuesta `200`:
     "llame",
     "visite",
     "descarte",
+    "no_puedo_atender",
     "intento_contacto"
   ],
   "contacto_solicitado": null,
@@ -2003,7 +2004,7 @@ Respuesta `200`:
     {
       "clave": "cochi_ia",
       "valor": false,
-      "fecha": "2026-11-29T16:17:16.177991-06:00",
+      "fecha": "2026-11-29T18:59:55.157318-06:00",
       "actor_id": "ADMIN"
     }
   ],

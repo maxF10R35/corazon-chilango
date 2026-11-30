@@ -151,11 +151,20 @@ def registrar_accion(
         raise HTTPException(403, "No puede registrar esa acción en esta alerta.")
     if tipo == TipoAccion.DESCARTE and not (nota and nota.strip()):
         raise HTTPException(422, "Para descartar, escriba el motivo.")
+    asignada = alerta.responsable_tipo == TipoResponsable.FAMILIAR and alerta.responsable_id == actor.id
+    if tipo == TipoAccion.NO_PUEDO_ATENDER and not asignada:
+        transicion = None  # #69: no la tenía asignada; queda registrado, sigue con quien la tiene y se le salta después
     eventos = []
     if transicion is not None:
         try:
             eventos = transicionar(
-                alerta, transicion, actor.id, ahora, motivo=nota or tipo.value, cadena=ctx.cadena_para(alerta, ahora)
+                alerta,
+                transicion,
+                actor.id,
+                ahora,
+                motivo=nota or tipo.value,
+                cadena=ctx.cadena_para(alerta, ahora),
+                saltar=ctx.no_pueden(alerta),
             )
         except TransicionInvalida as error:
             raise HTTPException(409, str(error)) from None

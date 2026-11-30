@@ -111,7 +111,10 @@ Perfil **Persona mayor** (modo fácil: letra grande, botones grandes, voz):
 Perfil **Familiar**:
 7. **B · Seguimiento** — lista de alertas: fecha, motivo en lenguaje simple, nivel en lenguaje simple, estado
    (texto + ícono), responsable, "vence en 5 h"; detalle con Llamé / Visité / Descarté / No puedo atender + nota;
-   aviso de contacto alterno notificado.
+   aviso de contacto alterno notificado. **#69 (29/11)**: "Descarté" se confirma con «¿Descartar la alerta?» ·
+   «Descartar cierra la alerta y ya no pasa a nadie más.» (más «Si usted no puede atenderla, mejor toque «No puedo
+   atender».» cuando ese botón está). "No puedo atender" sin tener la alerta asignada se confirma con «La alerta sigue
+   con quien la tiene ahora. Usted podrá seguir viéndola y, si más adelante le tocara, pasará a quien sigue.»
 8. **C · Panel** (antes «Resumen»; P19, #39 y #40). Estilo más ligero que el resto (menos bordes y sombras,
    tarjetas compactas), con letra de al menos 16 pt y objetivos de 56 dp. Periodo de 2 o 4 semanas. Gráficas
    interactivas, cada una con su versión en texto para el lector de pantalla y sin puntajes, escalas ni semáforos:

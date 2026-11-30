@@ -560,6 +560,20 @@ export const copy = {
       confirmar: 'Sí, no puedo atender',
       cancelar: 'Cancelar',
     },
+    // #69 (prueba del 29/11). Aprobado en /revisar-lenguaje (29/11).
+    noPuedoSinTenerla: {
+      titulo: 'No puedo atender',
+      mensaje: 'La alerta sigue con quien la tiene ahora. Usted podrá seguir viéndola y, si más adelante le tocara, pasará a quien sigue.',
+      confirmar: 'Sí, no puedo atender',
+      cancelar: 'Cancelar',
+    },
+    descarteConfirmar: {
+      titulo: '¿Descartar la alerta?',
+      mensaje: 'Descartar cierra la alerta y ya no pasa a nadie más.',
+      confirmar: 'Sí, descartar',
+      cancelar: 'Cancelar',
+    },
+    descarteSiNoPuede: 'Si usted no puede atenderla, mejor toque «No puedo atender».',
     soloLectura: 'Usted marcó que no puede atenderla. Puede seguir viéndola.',
     cerradaLectura: 'Esta alerta ya se cerró.',
     r4Titulo: 'Conviene que hoy le llame',

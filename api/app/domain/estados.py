@@ -5,7 +5,7 @@ Las alertas recién creadas aún no tienen id: el servicio que las guarda asigna
 a sus eventos después de insertarlas.
 """
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from datetime import datetime
 from enum import StrEnum
 
@@ -89,7 +89,9 @@ def transicionar(
     motivo: str | None = None,
     cadena: Sequence[Responsable] = (),
     nivel: NivelAlerta | None = None,
+    saltar: Collection[str] = (),
 ) -> list[EventoAlerta]:
+    """`saltar` (#69): familiares que ya marcaron «No puedo atender»; al pasar la alerta no se les asigna."""
     origen = alerta.estado
     if origen not in _ORIGENES[evento]:
         raise TransicionInvalida(f"No se puede '{evento}' una alerta en estado '{origen}'.")
@@ -115,10 +117,10 @@ def transicionar(
             return [_subir_nivel(alerta, nivel, ahora, motivo)]
         case Ev.VENCER:
             base = motivo or f"Venció el plazo de {alerta.responsable_id}"
-            return _pasar_al_siguiente(alerta, actor_id, ahora, cadena, base)
+            return _pasar_al_siguiente(alerta, actor_id, ahora, cadena, base, saltar)
         case Ev.NO_PUEDO_ATENDER:
             base = f"{actor_id} no puede atender"
-            return _pasar_al_siguiente(alerta, actor_id, ahora, cadena, base)
+            return _pasar_al_siguiente(alerta, actor_id, ahora, cadena, base, saltar)
         case Ev.ESCALAR_A_COORDINACION:
             # Todos los familiares de la cadena quedan como "ya la recibieron".
             familiares = sum(1 for r in cadena if r.tipo == TipoResponsable.FAMILIAR)
@@ -173,10 +175,17 @@ def _pasar_al_siguiente(
     ahora: datetime,
     cadena: Sequence[Responsable],
     base: str,
+    saltar: Collection[str] = (),
 ) -> list[EventoAlerta]:
     if not cadena:
         raise TransicionInvalida("Para pasar la alerta se necesita la jerarquía de contactos.")
     siguiente = alerta.posicion_cadena + 1
+    saltados = []
+    while siguiente < len(cadena) and cadena[siguiente].tipo == TipoResponsable.FAMILIAR and cadena[siguiente].id in saltar:
+        saltados.append(cadena[siguiente].id)
+        siguiente += 1
+    if saltados:
+        base = f"{base}; se salta a {', '.join(saltados)} (marcó que no puede atender)"
     responsable = cadena[siguiente] if siguiente < len(cadena) else None
 
     if responsable is not None and responsable.tipo == TipoResponsable.FAMILIAR:

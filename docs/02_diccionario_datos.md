@@ -104,7 +104,7 @@ ficticios.
 | Conversación (crisis) | Botón "Hablar con alguien ahora" (ancho completo, pulso lento) | Nivel R4 de la sesión (en memoria) + constante de copy | Persona mayor |
 | Conversación (crisis) | "Ya avisé a {contacto}" | Alerta R4 + Persona.contacto_dificil | Persona mayor |
 | B · Seguimiento | Fila de alerta: fecha, motivo, nivel (en lenguaje simple), estado, responsable, tiempo restante | Alerta + EventoAlerta + reloj | Familiares de la cadena que ya la recibieron |
-| B | Botones Llamé / Visité / Descarté / No puedo atender + nota | Crea AccionFamiliar y transición | Quien la tiene asignada y quienes la recibieron por vencimiento |
+| B | Botones Llamé / Visité / Descarté / No puedo atender + nota | Crea AccionFamiliar y transición (salvo "No puedo atender" de quien no la tiene asignada: solo la acción, #69) | Quien la tiene asignada y quienes la recibieron (por vencimiento, «avísele a…» o R4 inminente) |
 | B | "Se avisó a Marco el 23 nov, 15:00." | EventoAlerta (→ Sin respuesta) + Vinculo `orden` siguiente | Familiares de la cadena (la persona no tiene pantalla de alertas: ve el banner) |
 | C · Decisión | Una fila por día con la señal del día (ícono y palabra, sin confianza) | MIS.tendencia_semanal desde Sesion | Familiar `orden` 1 |
 | C | Resumen "Señales de tristeza en 3 de 7 días · confianza media" | MIS.tendencia_semanal (moda) | Familiar `orden` 1 |

@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from ..models import AccionFamiliar, Alerta, Consentimiento, Persona, Sesion, Vinculo
-from ..models.enums import EstadoAlerta, Regla, TipoConsentimiento, TipoResponsable
+from ..models.enums import EstadoAlerta, Regla, TipoAccion, TipoConsentimiento, TipoResponsable
 from .cadena import Responsable, construir_cadena
 from .consentimientos import ultimo_por_tipo, vigente_por_tipo
 
@@ -68,6 +68,12 @@ class ContextoPersona:
         if self.persona.contacto_dificil_id is None:
             return None
         return next((r for r in self.cadena(ahora) if r.id == self.persona.contacto_dificil_id), None)
+
+    def no_pueden(self, alerta: Alerta) -> set[str]:
+        """#69: quienes marcaron «No puedo atender» en esta alerta; al pasarla, se les salta."""
+        return {
+            a.actor_id for a in self.acciones if a.alerta_id == alerta.id and a.tipo == TipoAccion.NO_PUEDO_ATENDER
+        }
 
     def vinculo_de(self, familiar_id: str) -> Vinculo | None:
         return next((v for v in self.vinculos if v.familiar_id == familiar_id), None)

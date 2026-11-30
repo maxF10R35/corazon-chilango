@@ -206,7 +206,15 @@ def _sobre_alerta(ctx: ContextoPersona, familiar_id: str, accion: Accion, r: Rec
         case A.ABRIR_ALERTA:
             return tiene_asignada and alerta.estado == EstadoAlerta.NOTIFICADA
         case A.NO_PUEDO_ATENDER:
-            return tiene_asignada and alerta.estado in VENCIBLES
+            if tiene_asignada:
+                return alerta.estado in VENCIBLES  # la pasa a quien sigue
+            # #69: quien la recibió sin tenerla asignada (escalamiento, «avísele a…», R4 inminente) también puede
+            # decirlo: queda en solo lectura, no cambia al responsable y, si después le toca, se le salta.
+            return (
+                la_recibio
+                and alerta.estado in CON_ACCION_HUMANA
+                and not _marco_no_puedo(ctx, alerta, familiar_id)
+            )
         case A.ATENDER_ALERTA:
             return (
                 la_recibio

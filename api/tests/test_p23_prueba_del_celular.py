@@ -9,10 +9,21 @@ import urllib.error
 from sqlmodel import Session, SQLModel, create_engine, select
 
 from app.domain import clock
+from app.domain.cadena import Responsable
+from app.domain.estados import SISTEMA
+from app.domain.estados import EventoTransicion as Ev
+from app.domain.estados import transicionar
+from app.domain.permisos import Accion as A
+from app.domain.permisos import Actor, Recurso, Rol, puede
+from app.domain.plazos import revisar_reloj
 from app.models import AparatoAviso, Cuenta, SesionApp
-from app.models.enums import TipoCuenta
+from app.models.enums import EstadoAlerta as E
+from app.models.enums import TipoCuenta, TipoResponsable
 from app.servicios import cuentas as servicio
 from app.servicios import push
+
+from tests import api_demo as h
+from tests.fabricas import ANA, CONFIG, COORD, MARCO, ROBERTO, alerta, alerta_en, cadena_luis, contexto_luis, en, no_puedo_atender, vinculo
 
 from .test_p21_cuentas import con, cuidador_y_carmen, platica, real  # noqa: F401  (fixtures)
 from .test_p23_avisos_y_correo import (  # noqa: F401  (fixtures `fcm` y `credenciales`)
@@ -136,3 +147,82 @@ def test_los_registros_de_la_app_se_ven_en_la_consola_desde_info():
     app_registro = logging.getLogger("corazon")
     assert app_registro.level == logging.INFO
     assert sum(getattr(h, "_corazon", False) for h in app_registro.handlers) == 1
+
+
+# --- #69: «No puedo atender» también para quien la recibió sin ser responsable ------------------------------------
+
+PRINCIPAL = Actor(ANA, Rol.FAMILIAR)
+ALTERNO = Actor(MARCO, Rol.FAMILIAR)
+
+
+def _recurso(a, ctx=None, ahora=None):
+    return Recurso(ctx=ctx or contexto_luis(alertas=[a]), alerta=a, ahora=ahora or en(1))
+
+
+def test_quien_la_recibio_sin_ser_responsable_puede_decir_que_no_puede_atenderla():
+    escalada = alerta_en(E.SIN_RESPUESTA)  # la tiene Marco; Ana la recibió antes
+    assert puede(PRINCIPAL, A.NO_PUEDO_ATENDER, _recurso(escalada))
+    assert not puede(PRINCIPAL, A.ABRIR_ALERTA, _recurso(escalada))
+
+
+def test_avisado_aparte_en_una_alerta_de_coordinacion_tambien_puede_decir_que_no_puede():
+    """La alerta 3 de la prueba del 29/11: R4 alta con Coordinación; Ana la ve porque la persona pidió «avísele»."""
+    a = alerta_en(E.PENDIENTE_SEGUIMIENTO_HUMANO, posicion=0, familiar_objetivo_id=COORD)
+    a.notificados_adicionales = [ANA]
+    assert puede(PRINCIPAL, A.NO_PUEDO_ATENDER, _recurso(a))
+    assert not puede(ALTERNO, A.NO_PUEDO_ATENDER, _recurso(a))  # a Marco no le llegó
+
+
+def test_despues_de_decir_que_no_puede_queda_en_solo_lectura_y_no_lo_repite():
+    escalada = alerta_en(E.SIN_RESPUESTA)
+    ctx = contexto_luis(alertas=[escalada], acciones=[no_puedo_atender(ANA)])
+    for accion in (A.NO_PUEDO_ATENDER, A.ATENDER_ALERTA):
+        assert not puede(PRINCIPAL, accion, _recurso(escalada, ctx))
+    assert puede(PRINCIPAL, A.VER_ALERTA, _recurso(escalada, ctx))
+
+
+def test_una_alerta_cerrada_no_admite_no_puedo_atender():
+    assert not puede(PRINCIPAL, A.NO_PUEDO_ATENDER, _recurso(alerta(E.ATENDIDA)))
+
+
+def test_al_pasar_la_alerta_se_salta_a_quien_ya_dijo_que_no_puede():
+    cadena = cadena_luis()[:2] + [Responsable(TipoResponsable.FAMILIAR, ROBERTO)] + cadena_luis()[2:]
+    a = alerta(E.EN_REVISION)
+    eventos = transicionar(a, Ev.NO_PUEDO_ATENDER, ANA, en(1), cadena=cadena, saltar={MARCO})
+    assert (a.estado, a.responsable_id, a.posicion_cadena) == (E.SIN_RESPUESTA, ROBERTO, 2)
+    assert "se salta" in eventos[-1].motivo
+
+
+def test_si_todos_los_familiares_que_siguen_dijeron_que_no_pueden_pasa_a_coordinacion():
+    a = alerta(E.NOTIFICADA)
+    transicionar(a, Ev.VENCER, SISTEMA, en(7), cadena=cadena_luis(), saltar={MARCO})
+    assert (a.estado, a.responsable_tipo, a.responsable_id) == (E.PENDIENTE_SEGUIMIENTO_HUMANO, TipoResponsable.COORDINACION, COORD)
+
+
+def test_al_vencer_el_reloj_tambien_se_salta_a_quien_dijo_que_no_puede():
+    a = alerta()
+    a.notificados_adicionales = [MARCO]
+    ctx = contexto_luis(
+        alertas=[a], acciones=[no_puedo_atender(MARCO)],
+        vinculos=[vinculo(ANA, 1), vinculo(MARCO, 2), vinculo(ROBERTO, 3)],
+    )
+    revisar_reloj([ctx], en(6.5), CONFIG)
+    assert (a.estado, a.responsable_id) == (E.SIN_RESPUESTA, ROBERTO)
+
+
+def test_por_la_api_quien_no_es_responsable_dice_que_no_puede_y_la_alerta_sigue_igual(cliente):
+    h.platicar(cliente, h.LUIS, "Me siento solo, nadie me visita.")
+    (r2,) = h.alertas(cliente, h.ANA)
+    h.adelantar(cliente, 6.5)  # vence Ana: la tiene Marco y Ana la sigue viendo
+    antes = cliente.get(f"/alertas/{r2['id']}", headers=h.ANA).json()
+    assert antes["responsable"]["id"] == "F-MARCO"
+    assert "no_puedo_atender" in antes["acciones_permitidas"]
+    r = cliente.post(f"/alertas/{r2['id']}/accion", json={"tipo": "no_puedo_atender"}, headers=h.ANA)
+    assert r.status_code < 300
+    despues = cliente.get(f"/alertas/{r2['id']}", headers=h.ANA).json()
+    assert (despues["estado"], despues["responsable"]["id"]) == ("Sin respuesta", "F-MARCO")
+    assert len(despues["eventos"]) == len(antes["eventos"])  # no hubo transición
+    assert despues["acciones_permitidas"] == []
+    assert [a["tipo"] for a in despues["acciones"]] == ["no_puedo_atender"]
+    # Marco sigue a cargo y puede atenderla
+    assert "llame" in cliente.get(f"/alertas/{r2['id']}", headers=h.MARCO).json()["acciones_permitidas"]

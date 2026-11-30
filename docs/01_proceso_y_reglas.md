@@ -160,6 +160,11 @@ El objetivo es transparencia sin que la persona sienta que la herramienta sirve 
 - Si la alerta pasó solo porque **venció el plazo**, quienes ya la recibieron la **siguen viendo** y pueden registrar
   Llamé / Visité / Descarté hasta que se cierre. En R4 inminente todos la reciben desde el inicio.
 - Quien marcó "No puedo atender" la sigue viendo solo en lectura.
+- **"No puedo atender" sin tenerla asignada** (#69, prueba del 29/11): quien la recibió (le llegó y pasó, se le avisó
+  aparte con «avísele a…» o en R4 inminente) también puede marcarlo. No es una transición: queda como acción, la
+  alerta sigue con su responsable y él la ve en solo lectura. Cuando la alerta pasa a la siguiente persona (por
+  plazo o por "No puedo atender"), **se salta a quien ya marcó que no puede** (evento con el motivo).
+- "Descarté" **cierra la alerta para todos** y ya no pasa a nadie: la app lo confirma antes de registrarlo.
 
 ## 5. Máquina de estados de una alerta
 
