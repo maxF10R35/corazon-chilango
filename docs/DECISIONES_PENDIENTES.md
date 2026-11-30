@@ -165,10 +165,10 @@ Siguen **abiertas** solo las que necesitan especialistas, revisión legal u otra
 | 25 | Cerrada | No es problema por ahora | — |
 | 27 | Pendiente | Se debe ampliar el léxico para mejor reconocimiento | Mantenimiento: ampliar el léxico del clasificador con casos medidos |
 | 28 | Cerrada | Ya se usa Whisper | — |
-| 32 | Pendiente | En el piloto corre por omisión en la GPU; si no está disponible, en el procesador | Falta confirmar regiones y precio de GPU en México |
+| 32 | Pendiente | En el piloto corre por omisión en la GPU; si no está disponible, en el procesador | **Respondida en P24 (29/11)**: Azure Mexico Central (Querétaro) tiene GPU A10 en porciones (NV12ads A10 v5, US$1.002/h, alcanza para Whisper), pero no T4 (la más cercana, NC4as T4 v3 en Texas, US$0.631/h); fuente: API oficial de precios de Azure, `docs/10_seccion_SIE.md` §5 |
 | 33 | Con cambios | El espacio sigue siendo insuficiente: quitar el botón SOS de arriba y poner el logo y el nombre «Corazón Chilango». **29/11: el SOS se queda como está, pero se reduce el tamaño de todo ese bloque** (no solo el botón) | P25: encabezado más compacto con el logo (`docs/Recursos/logo_corazon-chilango.jpeg`, recortado) |
 | 35 | Cerrada | Funciona mejor; conviene pensar en proveedores o mejores modelos de transcripción | Idea a futuro, sin fase |
-| 47 | Con cambios | No basta el «Acepto»: después debe constar la firma electrónica, con una conversación sobre el manejo de esas firmas | Conversación del equipo sobre firma electrónica antes de construir |
+| 47 | Con cambios | No basta el «Acepto»: después debe constar la firma electrónica, con una conversación sobre el manejo de esas firmas | Conversación del equipo sobre firma electrónica antes de construir. Dato para esa conversación (P24): el art. 8 de la LFPDPPP pide para datos sensibles consentimiento expreso y por escrito «a través de su firma autógrafa, firma electrónica, o cualquier mecanismo de autenticación que al efecto se establezca» (`docs/10_seccion_SIE.md` §6) |
 | 48 | Aprobada | Solo el principal por ahora | Sin cambio |
 | 49 | Rechazada | Que viajen cifradas: usar un método seguro | Construir: HTTPS también en la red local (certificado para la API y la app) |
 | 50 | Con cambios | Si es posible, las dos opciones: «Verificar con correo» y «Verificar con SMS» | Construir verificar con correo (ya hay correo); SMS necesita un proveedor y su contrato de datos |

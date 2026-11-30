@@ -49,3 +49,29 @@ test('Alerta de Luis que recibe Ana', async ({ page }) => {
   await expect(textoVisible(page, formatear(copy.alertas.venceEn, { tiempo: '6 h' }))).toBeVisible();
   await captura(page, 'entrega-alerta');
 });
+
+test('Indicadores de Coordinación (P24, pieza 4: mockup con cifras ficticias)', async ({ page, request }) => {
+  // En la demo hay pocas alertas: las tres cifras se contestan con valores ficticios para mostrar cómo se ven.
+  const nivel = (dos: number | null) => ({ '1': null, '2': dos, '3': null, '4': null });
+  await page.route('**/coordinacion/indicadores', ruta =>
+    ruta.fulfill({
+      json: {
+        dias: 28,
+        minimo: 5,
+        atendidas_en_plazo: { total: 0.82, por_nivel: nivel(0.75), por_semana: [0.86, 0.8, 0.79, null] },
+        tiempo_medio_cierre_min: { total: 215, por_nivel: nivel(260), por_semana: [190, 230, null, null] },
+        llegan_a_coordinacion: { total: 0.18, por_nivel: nivel(0.2), por_semana: [0.14, null, null, null] },
+      },
+    }),
+  );
+  await entrarComo(page, 'Don Luis (persona mayor)');
+  await platicar(page, ['Me siento solo, nadie me visita.']);
+  await request.post('/api/demo/reloj', { data: { horas: 12 }, headers: { 'X-Demo-User': 'DEMO' } }); // Ana y Marco no responden
+  await entrarComo(page, 'Coordinación CC');
+  await expect(textoVisible(page, copy.coordinacion.indicadores.titulo)).toBeVisible();
+  await expect(textoVisible(page, formatear(copy.coordinacion.indicadores.porcentaje, { valor: 82 }))).toBeVisible();
+  const ancho = page.viewportSize()?.width ?? 390;
+  await page.setViewportSize({ width: ancho, height: 1500 }); // las tres tarjetas y el inicio de la lista
+  await textoVisible(page, copy.coordinacion.indicadores.titulo).evaluate(el => el.scrollIntoView({ block: 'start' }));
+  await captura(page, 'entrega-indicadores');
+});
