@@ -84,5 +84,7 @@ export function mensajeDeError(error: unknown): string {
     const nombres = error.campos.map(c => copy.campos[c] ?? c);
     return formatear(copy.errores.datosCampos, { campos: nombres.join(', ') });
   }
+  // P24 (#73, #74): motivos del alta y del cambio de teléfono de un contacto.
+  if (error instanceof ErrorApi && error.motivo && copy.contactos.errores[error.motivo]) return copy.contactos.errores[error.motivo];
   return error instanceof ErrorApi ? error.message : copy.errores.desconocido;
 }

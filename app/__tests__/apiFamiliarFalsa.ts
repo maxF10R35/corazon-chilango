@@ -1,5 +1,6 @@
 /** API falsa del familiar (P08): personas que acompaña, MIS, alertas y «Solicitar apoyo humano». */
 import type {
+  InvitacionFamiliar,
   Continuidad,
   DetalleAlerta,
   DiaConSenal,
@@ -37,6 +38,8 @@ export type DatosFamiliar = {
   fallaMedicamentos?: boolean; // el servidor responde 500
   vinculos: VinculoPersona[];
   ficha: RasgoFicha[];
+  invitaciones?: InvitacionFamiliar[]; // P24 (#73)
+  conCuenta?: string[]; // P24 (#74): contactos cuyo teléfono no corrige el principal
 };
 
 export const CARMEN_DE_LUCIA: PersonaDeFamiliar = {
@@ -174,7 +177,25 @@ export function crearApiFamiliarFalsa(parcial: Partial<DatosFamiliar> = {}) {
       return de ? responder(200, de[clave]) : responder(403, { detail: 'x' });
     }
     if (/^\/personas\/[^/]+\/vinculos$/.test(ruta)) return responder(200, datos.vinculos);
+    // P24: invitaciones (#73) y teléfono de un contacto (#74), como la API real.
+    if (ruta === '/familiar/invitaciones') return responder(200, datos.invitaciones ?? []);
+    const invitacion = ruta.match(/^\/familiar\/invitaciones\/([^/]+)$/);
+    if (invitacion && metodo === 'POST') {
+      const quien = (datos.invitaciones ?? []).find(i => i.persona_id === invitacion[1]);
+      datos.invitaciones = (datos.invitaciones ?? []).filter(i => i.persona_id !== invitacion[1]);
+      // Como la API real: ya aceptada, la persona aparece entre las suyas, esperando que ella le dé acceso.
+      if (cuerpo.acepta && quien) {
+        datos.personas = [...datos.personas, { ...CARMEN_DE_LUCIA, persona_id: quien.persona_id, alias: quien.nombre_pila, nombre_pila: quien.nombre_pila, parentesco: quien.parentesco, estado_vinculo: 'aceptado', orden: null, principal: false, telefono: null }];
+      }
+      return responder(200, { persona_id: invitacion[1], estado: cuerpo.acepta ? 'aceptado' : 'revocado' });
+    }
+    const telefono = ruta.match(/^\/personas\/[^/]+\/contactos\/([^/]+)\/telefono$/);
+    if (telefono && metodo === 'PUT') {
+      if ((datos.conCuenta ?? []).includes(telefono[1])) return responder(409, { detail: { motivo: 'tiene_cuenta' } });
+      return responder(200, { familiar_id: telefono[1], cambiado: true });
+    }
     if (/^\/personas\/[^/]+\/contactos$/.test(ruta) && metodo === 'POST') {
+      if (cuerpo.telefono === '5500000101') return responder(409, { detail: { motivo: 'ya_en_su_lista' } }); // Lucía ya está
       datos.vinculos.push({ familiar_id: 'F-NUEVO', nombre_pila: cuerpo.nombre_pila, parentesco: cuerpo.parentesco, estado: 'invitado', orden: null, alta_por: 'familiar_principal' });
       return responder(201, { familiar_id: 'F-NUEVO', estado: 'invitado' });
     }

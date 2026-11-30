@@ -116,6 +116,12 @@ export function crearApiReal(opciones: Opciones = {}) {
       return responder(204);
     }
     if (!cuenta.avisoAceptado) return responder(403, { detail: { motivo: 'aviso_pendiente' } });
+    if (ruta === '/cuentas/telefono' && metodo === 'PUT') {
+      // P24 (#74): el propio familiar; 5500000102 ya es de otro contacto (Jorge, en la semilla).
+      if (cuenta.usuario.rol !== 'familiar') return responder(403, { detail: { motivo: 'solo_familiares' } });
+      if (cuerpo.telefono === '5500000102') return responder(409, { detail: { motivo: 'telefono_en_uso' } });
+      return responder(200, { cambiado: true });
+    }
     const pin = ruta.match(/^\/personas\/([^/]+)\/pin$/);
     if (pin && metodo === 'PUT') return responder(200, { persona_id: pin[1], pin_cambiado_en: '2026-11-28T10:00:00-06:00' });
     const respuesta = await interna(url, opcionesFetch);

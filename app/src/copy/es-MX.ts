@@ -660,7 +660,7 @@ export const copy = {
     estados: {
       autorizado: 'Recibe avisos',
       aceptado: 'Activó su cuenta; falta que {nombre} le dé acceso',
-      invitado: 'Todavía no activa su cuenta',
+      invitado: 'Todavía no acepta ser contacto', // P24: también puede ya tener cuenta (#73). Aprobado en /revisar-lenguaje (29/11)
       solicitud_pendiente: 'Pidió ver el resumen; {nombre} decide',
       revocado: 'Sin acceso',
     } as Record<string, string>,
@@ -675,6 +675,43 @@ export const copy = {
     /** P21 (modo real). Aprobados en /revisar-lenguaje (28/11). */
     listoCodigo: 'Listo, {contacto} quedó en la lista. Compártale el código de abajo para que entre. {nombre} decidirá si puede ver cómo ha estado.',
     altaIntroCodigo: 'Al agregarlo verá un código para compartirle. Entra sin acceso: {nombre} decide si puede ver cómo ha estado.',
+    // P24 (#73, #74). Aprobado en /revisar-lenguaje (29/11).
+    errores: {
+      ya_en_su_lista: 'Ese teléfono ya está en la lista.',
+      telefono_en_uso: 'Ese teléfono ya es de otro contacto. Revise el número.',
+      tiene_cuenta: 'Ese contacto ya tiene cuenta: su teléfono lo cambia en su propia app.',
+    } as Record<string, string>,
+    corregirTelefono: 'Corregir su teléfono',
+    corregirTelefonoEtiqueta: 'Corregir el teléfono de {contacto}',
+    telefonoNuevo: 'Teléfono nuevo de {contacto}',
+    guardarTelefono: 'Guardar teléfono',
+    telefonoCorregido: 'Listo, el teléfono de {contacto} quedó corregido.',
+  },
+
+  /** P24 (#73): otra persona lo agregó como contacto. Aprobado en /revisar-lenguaje (29/11). */
+  invitaciones: {
+    titulo: 'Quieren tenerle como contacto',
+    detalle: '{nombre} quiere que usted sea su contacto ({parentesco}). Si acepta, {nombre} decide después qué puede ver usted.',
+    aceptar: 'Aceptar',
+    aceptarEtiqueta: 'Aceptar ser contacto de {nombre}',
+    noAceptar: 'No aceptar',
+    noAceptarEtiqueta: 'No aceptar ser contacto de {nombre}',
+    confirmarNo: {
+      titulo: '¿No aceptar a {nombre}?',
+      mensaje: 'No será su contacto. Si cambia de opinión, {nombre} puede volver a agregarle.',
+      confirmar: 'No aceptar',
+      cancelar: 'Cancelar',
+    },
+    aceptada: 'Listo. Cuando {nombre} le dé acceso, aparecerá aquí.',
+    noAceptada: 'Listo, no será contacto de {nombre}.',
+  },
+
+  /** P24 (#74): el familiar cambia su propio teléfono. Aprobado en /revisar-lenguaje (29/11). */
+  miTelefono: {
+    titulo: 'Mi teléfono',
+    ayuda: 'Las personas que le tienen en su lista lo usan para llamarle. Escriba los 10 dígitos.',
+    guardar: 'Guardar mi teléfono',
+    listo: 'Listo, su teléfono quedó cambiado.',
   },
 
   /** Ficha de conversación para el familiar principal (D11, docs/09 §3): editar o descartar lo propuesto. */

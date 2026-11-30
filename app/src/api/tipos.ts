@@ -230,6 +230,9 @@ export type SenalPlatica = {
 export type DecisionVinculo = 'aprobar' | 'rechazar' | 'autorizar' | 'revocar';
 
 /** Lo que el familiar sabe de cada persona que acompaña (GET /familiar/personas). */
+/** P24 (#73): una persona que lo agregó como contacto y espera que acepte. */
+export type InvitacionFamiliar = { persona_id: string; nombre_pila: string; parentesco: string };
+
 export type PersonaDeFamiliar = {
   persona_id: string;
   alias: string;

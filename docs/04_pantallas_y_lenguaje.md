@@ -148,6 +148,15 @@ Perfil **Familiar**:
    (decisión del equipo en P08).
 8e. **Cuenta → "Cambiar el PIN de {nombre}"** (P21, modo real, solo principal): el PIN nuevo dos veces y el aviso
    "{nombre} sabrá que usted lo cambió: {asistente} se lo dirá en su siguiente plática." Con "Cerrar sesión" debajo.
+8f. **Contacto único** (P24, #73 y #74):
+   - **Invitación** arriba de Alertas y de "¿A quién quiere ver?" cuando otra persona lo agregó como contacto y él ya
+     tenía cuenta: "Quieren tenerle como contacto" · "{nombre} quiere que usted sea su contacto ({parentesco}). Si
+     acepta, {nombre} decide después qué puede ver usted." con "Aceptar" y "No aceptar" (pide confirmar).
+   - **Cuenta → "Mi teléfono"** (modo real): el familiar cambia su propio teléfono, 10 dígitos; si ya es de otro
+     contacto, lo dice.
+   - **Contactos → "Corregir su teléfono"** (principal): solo en los contactos que todavía no aceptan; si el contacto
+     ya tiene cuenta, dice que lo cambia él. El estado "invitado" dice "Todavía no acepta ser contacto".
+   - Agregar un teléfono que ya está en la lista: "Ese teléfono ya está en la lista."
 
 Perfil **Coordinación**:
 9. **Pendientes de seguimiento humano** — lista con ID seudónimo, nombre de pila, teléfono ficticio (solo en este

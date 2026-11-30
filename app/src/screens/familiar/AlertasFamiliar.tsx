@@ -6,6 +6,7 @@ import { api } from '../../api/client';
 import { Cargando, ErrorCarga } from '../../components/EstadoCarga';
 import { Pantalla } from '../../components/Pantalla';
 import { TarjetaAvisosPush } from '../../components/TarjetaAvisosPush';
+import { TarjetaInvitaciones } from '../../components/TarjetaInvitaciones';
 import { TarjetaAlerta } from '../../components/TarjetaAlerta';
 import { Texto } from '../../components/Texto';
 import { copy, formatear } from '../../copy/es-MX';
@@ -19,7 +20,7 @@ import { REFRESCO_MS } from './PanelFamiliar';
  * (abiertas y de nivel más alto primero). Se actualiza al entrar y cada 30 s.
  */
 export function AlertasFamiliar() {
-  const { persona } = usePersonaSeguida();
+  const { persona, actualizarPersonas } = usePersonaSeguida();
   const navegacion = useNavigation<NativeStackNavigationProp<FamiliarAreaParams>>();
   const { carga, recargar, actualizar } = useCarga(async () => {
     const { alertas } = await api.alertas();
@@ -40,6 +41,7 @@ export function AlertasFamiliar() {
         {copy.alertas.titulo}
       </Texto>
       <TarjetaAvisosPush />
+      <TarjetaInvitaciones alResponder={actualizarPersonas} />
       {carga.estado === 'cargando' && <Cargando />}
       {carga.estado === 'error' && <ErrorCarga error={carga.error} reintentar={recargar} />}
       {carga.estado === 'ok' && carga.datos.length === 0 && (

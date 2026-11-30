@@ -37,6 +37,7 @@ import type {
   MedicamentoVista,
   Pendientes,
   PerfilCoordinacion,
+  InvitacionFamiliar,
   PersonaDeFamiliar,
   DecisionVinculo,
   ReinicioDemo,
@@ -299,6 +300,8 @@ export const api = {
     /** P23 (docs/03 caso 28): el teléfono del familiar o de Coordinación para avisos push; la API lo borra al salir. */
     registrarAparato: (token: string) => pedir<void>('PUT', '/cuentas/aparato', { token }, CON_SESION),
     borrarAparato: () => pedir<void>('DELETE', '/cuentas/aparato', undefined, CON_SESION),
+    /** P24 (#74): el familiar cambia su propio teléfono de contacto. */
+    cambiarTelefono: (telefono: string) => pedir<{ cambiado: boolean }>('PUT', '/cuentas/telefono', { telefono }, CON_SESION),
     /** P23, «Olvidé mi PIN» (caso 27): responde igual exista o no la cuenta y no dice a qué correo. */
     pedirCodigo: (telefono: string) => pedir<{ pedido: boolean }>('POST', '/cuentas/recuperar', { telefono }, null),
     ponerPinConCodigo: (telefono: string, codigo: string, pin: string) =>
@@ -371,6 +374,13 @@ export const api = {
   descartarRasgo: (id: string, rasgoId: number) => pedir<RasgoFicha>('POST', `${persona(id)}/ficha/${rasgoId}/descartar`),
 
   familiarPersonas: () => pedir<PersonaDeFamiliar[]>('GET', '/familiar/personas'),
+  /** P24 (#73): quién lo agregó como contacto y espera que acepte. */
+  familiarInvitaciones: () => pedir<InvitacionFamiliar[]>('GET', '/familiar/invitaciones'),
+  responderInvitacion: (personaId: string, acepta: boolean) =>
+    pedir<{ persona_id: string; estado: string }>('POST', `/familiar/invitaciones/${personaId}`, { acepta }),
+  /** P24 (#74): el principal corrige el teléfono de un contacto que aún no tiene cuenta. */
+  cambiarTelefonoContacto: (id: string, familiarId: string, telefono: string) =>
+    pedir<{ familiar_id: string; cambiado: boolean }>('PUT', `${persona(id)}/contactos/${familiarId}/telefono`, { telefono }),
   tendencia: (id: string) => pedir<Tendencia>('GET', `/mis/tendencia/${encodeURIComponent(id)}`),
   continuidad: (id: string) => pedir<Continuidad>('GET', `/mis/continuidad/${encodeURIComponent(id)}`),
   lineaBase: (id: string) => pedir<LineaBase>('GET', `/mis/linea-base/${encodeURIComponent(id)}`),

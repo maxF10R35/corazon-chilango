@@ -9,6 +9,7 @@ import { Pantalla } from '../components/Pantalla';
 import { Tarjeta } from '../components/Tarjeta';
 import { Texto } from '../components/Texto';
 import { CuentaSesion } from '../components/CuentaSesion';
+import { TarjetaInvitaciones } from '../components/TarjetaInvitaciones';
 import { copy } from '../copy/es-MX';
 import { AvisoFamiliar } from '../screens/familiar/AvisoFamiliar';
 import { AltaContactoFamiliar } from '../screens/familiar/AltaContactoFamiliar';
@@ -72,6 +73,7 @@ export function AreaFamiliar() {
     return (
       <ConEncabezado>
         <Pantalla>
+          <TarjetaInvitaciones alResponder={actualizar} />
           <Tarjeta>
             <Texto peso="negrita">{copy.familiar.sinPersonas}</Texto>
           </Tarjeta>
@@ -83,7 +85,7 @@ export function AreaFamiliar() {
   if (!persona || !valor) {
     return (
       <ConEncabezado>
-        <SeleccionPersona personas={personas} onElegir={setElegida} />
+        <SeleccionPersona personas={personas} onElegir={setElegida} alResponder={actualizar} />
       </ConEncabezado>
     );
   }
