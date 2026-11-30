@@ -218,7 +218,8 @@ def recorrer_modo_real(r: RecorridoReal) -> None:
     r("DELETE", "/cuentas/aparato", "F-LUCIA")
     r("POST", "/cuentas/recuperar", None, {"telefono": "5500000012"})
     codigo_correo = next(l.strip() for l in r.buzon[-1][2].splitlines() if l.strip().replace(" ", "").isdigit())
-    r("POST", "/cuentas/recuperar/pin", None, {"telefono": "5500000012", "codigo": codigo_correo, "pin": "73920481"})
+    # S1 (cierre de P23): poner un PIN nuevo cierra las sesiones de antes; Carmen sigue con la que le da este paso.
+    r.tokens[persona_id] = r("POST", "/cuentas/recuperar/pin", None, {"telefono": "5500000012", "codigo": codigo_correo, "pin": "73920481"})["token"]
     r("POST", "/cuentas/registro/persona", None, {"nombre": "Rosa", "telefono": "5500000021", "pin": "40718263", "aviso_version": aviso})
     r("POST", "/cuentas/salir", persona_id)
 
@@ -232,11 +233,11 @@ ROLES_MODO_REAL = {
     ("GET", "/cuentas/yo"): "Cualquiera con sesión, aunque no haya aceptado el aviso",
     ("POST", "/cuentas/aviso"): "Persona mayor o familiar: acepta la versión vigente del aviso",
     ("POST", "/cuentas/salir"): "Cualquiera con sesión: «Cerrar sesión»",
-    ("PUT", "/personas/{persona_id}/pin"): "Solo el familiar principal; Cochi se lo dice a la persona en su siguiente plática",
+    ("PUT", "/personas/{persona_id}/pin"): "Solo el familiar principal; cierra las sesiones de la persona y Cochi se lo dice en su siguiente plática",
     ("PUT", "/cuentas/aparato"): "P23 · Familiar o Coordinación: su teléfono para avisos push (la persona mayor no: 403); se borra al salir",
     ("DELETE", "/cuentas/aparato"): "P23 · Familiar o Coordinación: deja de recibir avisos push en este teléfono",
     ("POST", "/cuentas/recuperar"): "P23 · «Olvidé mi PIN» (sin sesión): manda un código al correo ligado; responde igual exista o no la cuenta",
-    ("POST", "/cuentas/recuperar/pin"): "P23 · Con el código del correo (un solo uso, 30 min, 3 intentos): PIN nuevo y entra",
+    ("POST", "/cuentas/recuperar/pin"): "P23 · Con el código del correo (un solo uso, 30 min, 3 intentos): PIN nuevo, cierra las sesiones de antes y entra",
 }
 
 

@@ -9,6 +9,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from sqlalchemy import update
 from sqlalchemy.dialects import postgresql, sqlite
 from sqlmodel import Session, col, select
 
@@ -409,17 +410,27 @@ def etiqueta(db: Session, cuenta: Cuenta) -> str:
 
 
 def cambiar_pin(db: Session, *, persona_id: str, pin: str, familiar_id: str, ahora: datetime) -> Cuenta:
-    """Queda quién y cuándo; Cochi se lo dice a la persona en su siguiente plática (docs/03 caso 22). Sus sesiones
-    abiertas siguen: el PIN nuevo sirve para entrar en un teléfono donde cerró sesión."""
+    """Queda quién y cuándo; Cochi se lo dice a la persona en su siguiente plática (docs/03 caso 22). S1 (cierre de
+    P23): se cierran sus sesiones abiertas, por si alguien más conocía el PIN; ella entra con el nuevo."""
     cuenta = cuenta_de(db, persona_id)
     if cuenta is None:
         raise LookupError(persona_id)
     cuenta.hash_credencial = dc.hash_credencial(dc.validar_pin(pin))
+    cerrar_sesiones(db, cuenta, ahora)
     cuenta.pin_cambiado_por, cuenta.pin_cambiado_en, cuenta.pin_cambio_avisado = familiar_id, ahora, False
     cuenta.intentos_fallidos, cuenta.bloqueada_hasta = 0, None
     db.add(cuenta)
     db.commit()
     return cuenta
+
+
+def cerrar_sesiones(db: Session, cuenta: Cuenta, ahora: datetime) -> None:
+    """S1 (revisión de seguridad de P23): al cambiar el PIN, ninguna sesión de antes sigue abierta. Sin confirmar."""
+    abiertas = db.exec(select(SesionApp).where(SesionApp.cuenta_id == cuenta.id, col(SesionApp.revocada_en).is_(None))).all()
+    for sesion in abiertas:
+        sesion.revocada_en = ahora
+        db.add(sesion)
+        borrar_aparatos(db, sesion)
 
 
 def pin_por_avisar(db: Session, persona_id: str) -> Cuenta | None:
@@ -500,18 +511,36 @@ def recuperar_pin(db: Session, *, telefono: str, codigo: str, pin: str, ahora: d
             .where(CodigoRecuperacion.cuenta_id == cuenta.id, col(CodigoRecuperacion.usado_en).is_(None))
             .order_by(col(CodigoRecuperacion.id).desc())
         ).first()
-    if vigente is None or vigente.intentos >= dc.RECUPERACION_INTENTOS or vigente.expira_en <= ahora:
+    # S2 (revisión de seguridad de P23): el intento se aparta en un solo paso en la base, antes de revisar el código;
+    # así dos intentos a la vez no pasan de 3. Un código correcto también gasta su intento.
+    apartado = vigente is not None and vigente.expira_en > ahora and _apartar(
+        db, update(CodigoRecuperacion).where(
+            col(CodigoRecuperacion.id) == vigente.id,
+            col(CodigoRecuperacion.usado_en).is_(None),
+            col(CodigoRecuperacion.intentos) < dc.RECUPERACION_INTENTOS,
+        ).values(intentos=CodigoRecuperacion.intentos + 1)
+    )
+    if not apartado:
         dc.credencial_correcta(codigo, dc.HASH_SEÑUELO)  # tarda lo mismo
         raise CodigoNoValido()
     if not dc.credencial_correcta(dc.normalizar_codigo_recuperacion(codigo), vigente.hash_codigo):
-        vigente.intentos += 1
-        db.add(vigente)
-        db.commit()
         raise CodigoNoValido()
-    vigente.usado_en = ahora
-    db.add(vigente)
+    # Usarlo también en un solo paso: con dos aciertos a la vez, solo uno entra.
+    usado = update(CodigoRecuperacion).where(
+        col(CodigoRecuperacion.id) == vigente.id, col(CodigoRecuperacion.usado_en).is_(None)
+    ).values(usado_en=ahora)
+    if not _apartar(db, usado):
+        raise CodigoNoValido()
+    cerrar_sesiones(db, cuenta, ahora)  # S1: las de antes se cierran; entra con la nueva
     cuenta.hash_credencial = dc.hash_credencial(pin)
     cuenta.pin_cambiado_por, cuenta.pin_cambiado_en, cuenta.pin_cambio_avisado = dc.CAMBIO_CON_CODIGO, ahora, False
     cuenta.intentos_fallidos, cuenta.bloqueada_hasta = 0, None
     db.add(cuenta)
     return Entrada(cuenta, crear_sesion(db, cuenta, ahora))
+
+
+def _apartar(db: Session, sentencia) -> bool:
+    """Ejecuta un UPDATE condicionado y lo confirma de una vez: True si cambió una fila."""
+    cambiadas = db.connection().execute(sentencia).rowcount
+    db.commit()
+    return cambiadas == 1

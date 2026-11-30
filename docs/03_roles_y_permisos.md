@@ -61,8 +61,9 @@ Modo real (P21, `01` §9; en la demo siguen los usuarios de prueba con `X-Demo-U
     tendencia o sus alertas → 403 («Esperando que {nombre} confirme»); sí puede agregar familiares y ver la lista.
     Ella lo autoriza → familiar principal, `orden` 1. Ella entra y dice que no → ya no agrega familiares ni ve la lista.
 22. Un familiar que no es el principal, Coordinación o Administración intentan cambiar el PIN de la persona → 403.
-    El principal lo cambia → quedan `pin_cambiado_por` y `pin_cambiado_en`, y Cochi se lo dice en la siguiente
-    plática una sola vez.
+    El principal lo cambia → quedan `pin_cambiado_por` y `pin_cambiado_en`, se cierran las sesiones abiertas de la
+    persona (S1, cierre de P23: por si alguien más conocía el PIN) y Cochi se lo dice en la siguiente plática una sola
+    vez.
 23. Tres PIN o contraseñas equivocados seguidos → hay que esperar 5 min; luego 10 min y después 1 h. Uno correcto
     reinicia la cuenta. El mensaje no dice si el teléfono o el correo existen.
 24. «Cerrar sesión» revoca el token: con ese token → 401.
@@ -79,7 +80,9 @@ P23:
     fijo y no dice de quién es. La persona mayor nunca recibe avisos push de sus alertas.
 27. «Olvidé mi PIN»: pedir el código responde igual exista o no la cuenta; el código llega solo al correo ligado (el
     del cuidador solo si ella lo autorizó; si no, el del principal); ⚙ 3 códigos por hora; con
-    un código equivocado 3 veces, o vencido, o ya usado → hay que pedir otro. Solo cambia el PIN de esa persona.
+    un código equivocado 3 veces, o vencido, o ya usado → hay que pedir otro. Solo cambia el PIN de esa persona. Al
+    ponerlo se cierran sus sesiones de antes (S1) y entra con una nueva; los intentos se cuentan en un solo paso en la
+    base, así que varios a la vez no pasan de 3 y un código solo sirve una vez (S2).
 28. Un familiar o Coordinación registran el identificador de **su** teléfono; al cerrar sesión se borra.
 29. R4 alta con Coordinación como contacto para momentos difíciles (#70, 29/11): la familia no la ve mientras la
     tiene Coordinación; si vence su plazo, el orden 1 la recibe (y después los demás, saltando a quien marcó «No

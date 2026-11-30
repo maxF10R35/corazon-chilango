@@ -1327,7 +1327,7 @@ Respuesta `200`:
 ```json
 {
   "id": "C-COY01",
-  "nombre": "Coordinación piloto Coyoacán",
+  "nombre": "Coordinación CC",
   "horario": [
     {
       "dia": 1,
@@ -2004,7 +2004,7 @@ Respuesta `200`:
     {
       "clave": "cochi_ia",
       "valor": false,
-      "fecha": "2026-11-29T18:59:55.157318-06:00",
+      "fecha": "2026-11-29T20:49:11.373754-06:00",
       "actor_id": "ADMIN"
     }
   ],
@@ -2047,11 +2047,11 @@ Respuesta `200`:
 | `GET` | `/cuentas/yo` | Cualquiera con sesión, aunque no haya aceptado el aviso |
 | `POST` | `/cuentas/aviso` | Persona mayor o familiar: acepta la versión vigente del aviso |
 | `POST` | `/cuentas/salir` | Cualquiera con sesión: «Cerrar sesión» |
-| `PUT` | `/personas/{persona_id}/pin` | Solo el familiar principal; Cochi se lo dice a la persona en su siguiente plática |
+| `PUT` | `/personas/{persona_id}/pin` | Solo el familiar principal; cierra las sesiones de la persona y Cochi se lo dice en su siguiente plática |
 | `PUT` | `/cuentas/aparato` | P23 · Familiar o Coordinación: su teléfono para avisos push (la persona mayor no: 403); se borra al salir |
 | `DELETE` | `/cuentas/aparato` | P23 · Familiar o Coordinación: deja de recibir avisos push en este teléfono |
 | `POST` | `/cuentas/recuperar` | P23 · «Olvidé mi PIN» (sin sesión): manda un código al correo ligado; responde igual exista o no la cuenta |
-| `POST` | `/cuentas/recuperar/pin` | P23 · Con el código del correo (un solo uso, 30 min, 3 intentos): PIN nuevo y entra |
+| `POST` | `/cuentas/recuperar/pin` | P23 · Con el código del correo (un solo uso, 30 min, 3 intentos): PIN nuevo, cierra las sesiones de antes y entra |
 
 ### `GET /cuentas/aviso`
 
@@ -2245,7 +2245,7 @@ Respuesta `204` sin cuerpo.
 
 ### `PUT /personas/{persona_id}/pin`
 
-**Quién la usa:** Solo el familiar principal; Cochi se lo dice a la persona en su siguiente plática
+**Quién la usa:** Solo el familiar principal; cierra las sesiones de la persona y Cochi se lo dice en su siguiente plática
 
 Ejemplo: `PUT /personas/P-1001/pin` · `Authorization: Bearer <token de F-LUCIA>`
 
@@ -2314,7 +2314,7 @@ Respuesta `202`:
 
 ### `POST /cuentas/recuperar/pin`
 
-**Quién la usa:** P23 · Con el código del correo (un solo uso, 30 min, 3 intentos): PIN nuevo y entra
+**Quién la usa:** P23 · Con el código del correo (un solo uso, 30 min, 3 intentos): PIN nuevo, cierra las sesiones de antes y entra
 
 Ejemplo: `POST /cuentas/recuperar/pin` · `(sin encabezado)`
 

@@ -5,11 +5,13 @@ import json
 import logging
 import threading
 import urllib.error
+from datetime import timedelta
 
 from sqlmodel import Session, SQLModel, create_engine, select
 
 from app.archivos_semilla import leer_json_semilla
 from app.domain import clock
+from app.domain import cuentas as dc
 from app.domain.cadena import Responsable
 from app.domain.estados import SISTEMA
 from app.domain.estados import EventoTransicion as Ev
@@ -18,7 +20,7 @@ from app.domain.permisos import Accion as A
 from app.domain.permisos import Actor, Recurso, Rol, puede
 from app.domain.plazos import revisar_reloj
 from app.domain.reglas import Disparo, aplicar_disparo
-from app.models import AparatoAviso, Cuenta, SesionApp
+from app.models import AparatoAviso, CodigoRecuperacion, Cuenta, SesionApp
 from app.models.enums import EstadoAlerta as E
 from app.models.enums import NivelAlerta as N
 from app.models.enums import Regla
@@ -43,8 +45,12 @@ from .test_p21_cuentas import (  # noqa: F401  (fixtures `cuidador_y_carmen` y `
 from .test_p23_avisos_y_correo import (  # noqa: F401  (fixtures `fcm` y `credenciales`)
     TOKEN_LUCIA,
     RespuestaFalsa,
+    buzon,
+    codigo_del_correo,
     credenciales,
     fcm,
+    pedir_codigo,
+    poner_pin,
     registrar_aparato,
 )
 
@@ -390,3 +396,79 @@ def test_si_ya_tiene_a_un_familiar_como_contacto_no_pregunta(real):
     assert GUION_R5["contacto_dificil_pregunta"].format(familiar="Fer") not in autoriza["respuesta"]
     assert autoriza["esperando_confirmacion"] is False
     assert _contacto_dificil(real, carmen, persona_id)["nombre_pila"] == "Lucía"
+
+
+# --- Cierre de P23 · revisión de seguridad del PIN: S1 (cerrar sesiones) y S2 (intentos en un solo paso) ---------
+
+PIN_NUEVO_S1 = "61839027"
+
+
+def _sigue_abierta(cliente, token) -> bool:
+    return cliente.get("/cuentas/yo", headers=con(token)).status_code == 200
+
+
+def test_s1_con_el_codigo_del_correo_se_cierran_las_sesiones_de_antes(cuidador_y_carmen, buzon):
+    cliente, lucia, carmen, _ = cuidador_y_carmen
+    assert _sigue_abierta(cliente, carmen)
+    pedir_codigo(cliente)
+    nueva = poner_pin(cliente, codigo_del_correo(buzon), pin=PIN_NUEVO_S1).json()["token"]
+    assert not _sigue_abierta(cliente, carmen)
+    assert _sigue_abierta(cliente, nueva)
+    assert _sigue_abierta(cliente, lucia)  # solo las de la persona
+
+
+def test_s1_cuando_el_principal_cambia_el_pin_se_cierran_las_sesiones_de_la_persona(cuidador_y_carmen):
+    cliente, lucia, carmen, persona_id = cuidador_y_carmen
+    assert cliente.put(f"/personas/{persona_id}/pin", json={"pin": PIN_NUEVO_S1}, headers=con(lucia)).status_code == 200
+    assert not _sigue_abierta(cliente, carmen)
+    assert _sigue_abierta(cliente, lucia)
+    assert entrar(cliente, "5500000012", PIN_NUEVO_S1).status_code == 200
+
+
+def _persona_con_codigo(tmp_path, codigo="11112222"):
+    motor = create_engine(f"sqlite:///{tmp_path / 'base.db'}", connect_args={"check_same_thread": False, "timeout": 30})
+    SQLModel.metadata.create_all(motor)
+    ahora = clock.ahora_real()
+    with Session(motor) as db:
+        cuenta = Cuenta(
+            usuario_id="P-CARMEN", tipo=TipoCuenta.PERSONA_MAYOR, identificador="5500000012",
+            hash_credencial=dc.hash_credencial("40271958"), creada_en=ahora, creada_por="P-CARMEN",
+        )
+        db.add(cuenta)
+        db.commit()
+        db.add(CodigoRecuperacion(cuenta_id=cuenta.id, hash_codigo=dc.hash_credencial(codigo), expira_en=ahora + timedelta(minutes=30)))
+        db.commit()
+    return motor
+
+
+def _a_la_vez(motor, codigo, hilos=6):
+    salida, resultados = threading.Barrier(hilos), []
+
+    def intentar():
+        with Session(motor) as db:
+            salida.wait()
+            try:
+                servicio.recuperar_pin(db, telefono="5500000012", codigo=codigo, pin=PIN_NUEVO_S1, ahora=clock.ahora_real())
+                resultados.append("entró")
+            except servicio.CodigoNoValido:
+                resultados.append("no")
+
+    corriendo = [threading.Thread(target=intentar) for _ in range(hilos)]
+    for hilo in corriendo:
+        hilo.start()
+    for hilo in corriendo:
+        hilo.join()
+    return resultados
+
+
+def test_s2_muchos_intentos_equivocados_a_la_vez_no_pasan_de_tres(tmp_path):
+    motor = _persona_con_codigo(tmp_path)
+    assert _a_la_vez(motor, "99999999") == ["no"] * 6
+    with Session(motor) as db:
+        assert db.exec(select(CodigoRecuperacion)).one().intentos == dc.RECUPERACION_INTENTOS
+    assert _a_la_vez(motor, "11112222", hilos=1) == ["no"]  # ya no sirve aunque sea el correcto
+
+
+def test_s2_el_codigo_correcto_a_la_vez_solo_entra_una_vez(tmp_path):
+    motor = _persona_con_codigo(tmp_path)
+    assert sorted(_a_la_vez(motor, "11112222")) == ["entró"] + ["no"] * 5

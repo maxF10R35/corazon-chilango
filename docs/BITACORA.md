@@ -1286,3 +1286,57 @@ Una entrada por fase o sesión de trabajo. La sección "Uso de IA" sirve para la
   `/revisar-lenguaje`, `/verificar-privacidad` y `/cerrar-fase`. El usuario observó los problemas en el teléfono,
   decidió cómo resolverlos, aprobó las 10 frases y los textos, y decidió dejar el APK para P23. Claude investigó y
   citó las técnicas, escribió los documentos, la API, la app y las pruebas, y reprodujo y corrigió #54.
+
+### 2026-11-29 · Fase 23 · Prueba de P22, avisos push y correo real (P23)
+- **Hecho**:
+  - **A · Documentos y APK 0.5.0** (`1f1be13`): guía `docs/CONFIGURAR_AVISOS_Y_CORREO.md` (Firebase y Gmail), filas
+    29–35 para probar P22, correos reales aceptados para probar con los del equipo (regla 10) y P24 para la baja.
+  - **B · API** (`0a346b2`): avisos push con Firebase Cloud Messaging (HTTP v1, firma propia con `cryptography`, sin el
+    SDK de Google) disparados en `repositorio.guardar_eventos` y mandados al confirmar; el texto es fijo y sin nombres.
+    Código de invitación por correo, «Olvidé mi PIN» con código de 8 dígitos al correo ligado, correo por SMTP y
+    buzón de pruebas Mailpit. Decisiones #62–#67.
+  - **C · App** (`14a1a4e`): permiso de avisos y registro del teléfono (familiar y Coordinación), tocar el aviso abre
+    Alertas, «Olvidé mi PIN». **D · Pruebas en pantalla** (`a0a675a`) con el buzón de pruebas y textos aprobados.
+  - **E · APK 0.6.0** (`7dc7aa3`) con Firebase; el usuario lo probó el 29/11 (filas 29–43 de `docs/INSTALAR_APK.md`).
+  - **Ajustes de esa prueba** (decisiones #68–#72, aprobadas el 29/11):
+    - #68 (`a76f208`): el servidor muestra cada tanda de avisos (cuántos, cuánto tardaron, códigos de Firebase, cuántos
+      sin teléfono), sin nombres ni tokens; registrar el mismo teléfono dos veces a la vez ya no da 500 (UPSERT). La
+      demora venía de usar un solo teléfono para todas las cuentas: al cerrar sesión se borra.
+    - #69 (`4a0e22b`): «No puedo atender» también para quien recibió la alerta sin tenerla asignada (no la pasa; al
+      escalar se le salta); «Descarté» pide confirmación porque cierra la alerta para todos.
+    - #70 (`e09f6a6`): una R4 alta que fue directo a Coordinación (su contacto para momentos difíciles) pasa a la
+      familia si Coordinación no confirma contacto en 1.5 h, y vuelve a Coordinación después del último familiar.
+      Se corrigió que, con esa cadena, el aviso de inminente dejaba fuera al último familiar. Coordinación se llama
+      «Coordinación CC» (`COORDINACION_NAME`).
+    - #71: sin cambio (un familiar dado de alta después recibe la alerta cuando le escala; comprobado).
+    - #72 (`4dea585`): al autorizar a un familiar, Cochi (o Mi familia) pregunta una vez si será su contacto para
+      momentos difíciles; nota en la configuración inicial.
+  - **Decisiones pendientes respondidas** en el documento «Decisiones pendientes — Corazón Chilango» y pasadas a
+    `docs/DECISIONES_PENDIENTES.md` §O (`656bd4b`). Orden aceptado: P24 retroalimentación docente (SIE), P25 aviso
+    de privacidad, decisiones del 29/11 y carpeta `especialistas/`, P26 baja por fallecimiento.
+  - **F · Cierre**: revisión de privacidad sin hallazgos (a Firebase solo va el identificador del teléfono y un texto
+    fijo; al correo, un código; los registros solo cuentan; en el teléfono solo se guardan la dirección del servidor y
+    el token de sesión). Revisión de seguridad del código de recuperación: generado con `secrets`, guardado con
+    scrypt, 3 intentos, 3 por hora, misma respuesta y mismo tiempo exista o no la cuenta, nunca en registros.
+    Dos hallazgos, aplicados con OK del usuario: **S1**, al poner un PIN nuevo (con el código o por el principal) se
+    cierran las sesiones de antes de la persona; **S2**, el intento se aparta y el código se usa en un solo paso en
+    la base (varios a la vez no pasan de 3 y un código solo entra una vez; probado con hilos sobre una base en archivo).
+- **Decisiones del usuario (29/11)**: #62–#67, #68–#72 con las propuestas recomendadas, textos aprobados en
+  /revisar-lenguaje, respuestas a #10–#61, el SOS se queda (se reduce el bloque del encabezado), P25 con carpeta
+  `especialistas/`, S1 y S2 aplicados y el APK 0.7.0 al empezar P24.
+- **Errores que se corrigieron**: 500 al registrar el teléfono dos veces a la vez; sesiones abiertas tras cambiar el
+  PIN (S1) y una carrera en los intentos del código (S2); Descartar se usaba como «No puedo»
+  y cerraba la alerta; la R4 alta con Coordinación se quedaba sin plazo; el último familiar sin aviso en inminente con
+  esa cadena.
+- **Decisiones pendientes**: volver a probar los avisos push (filas 37–39) con un teléfono por cuenta y el registro del
+  servidor; especialistas (#1–#8); aviso de privacidad y revisión legal (#46, #47, #60); HTTPS en la red local (#49).
+- **Pruebas**:
+  - `pytest`: 987 pasan (1 saltada, 7 xfail), 96 nuevas en P23. Evaluación de crisis 33/33.
+  - `jest`: 358 pasan, 28 nuevas. `tsc` sin errores; `expo-doctor` 20/20.
+  - Pruebas en pantalla: demo 23/23, modo real 7/7 (P23 3/3, con el buzón de pruebas).
+  - `check_lenguaje`: 0 errores en `app/src`. `verificar_diccionario`: 0 diferencias.
+- **Uso de IA**: Claude Code con `prompts/P23_avisos_push_y_correo.md`, `/revisar-lenguaje`, `/verificar-privacidad` y
+  `/cerrar-fase`; Claude Docs para el documento de decisiones. El usuario configuró Firebase y Gmail, probó el APK en
+  el teléfono, observó los problemas de avisos y escalamiento, decidió las soluciones y aprobó los textos. Claude leyó
+  el registro del servidor y la base (solo lectura), reprodujo cada problema con pruebas y escribió la API, la app,
+  las pruebas y los documentos.

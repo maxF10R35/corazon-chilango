@@ -291,8 +291,8 @@ def test_solo_el_principal_cambia_el_pin_y_cochi_se_lo_dice_una_vez(cuidador_y_c
     r = cliente.put(f"/personas/{persona_id}/pin", json={"pin": "58203716"}, headers=con(lucia))
     assert r.status_code == 200, r.text
     assert entrar(cliente, "5500000012", PIN_CARMEN).status_code == 401
-    assert entrar(cliente, "5500000012", "58203716").status_code == 200
-    assert cliente.get("/cuentas/yo", headers=con(carmen)).status_code == 200  # su sesión abierta sigue
+    assert cliente.get("/cuentas/yo", headers=con(carmen)).status_code == 401  # S1 (cierre de P23): se cierra
+    carmen = entrar(cliente, "5500000012", "58203716").json()["token"]
     with Session(motor) as db:
         cuenta = db.exec(select(Cuenta).where(Cuenta.usuario_id == persona_id)).one()
         assert cuenta.pin_cambiado_por == "F-LUCIA" and cuenta.pin_cambiado_en is not None

@@ -197,7 +197,7 @@ Y en WSL: `docker compose stop voz` (y `docker compose stop api` si ya no la usa
 
 Lista para revisar el APK después de instalarlo o de compilar uno nuevo. La última columna es la prueba del equipo
 del 26/11 (filas 1 a 10), del 28/11 con el APK 0.2.0 (filas 11 a 16), del 28/11 con el APK 0.3.0 (filas 17 a 21) y del
-28/11 con el APK 0.4.0 en modo real (filas 22 a 28) y la del APK 0.5.0 (filas 29 a 35), en un teléfono con Android 16 y la computadora del equipo por Wi-Fi.
+28/11 con el APK 0.4.0 en modo real (filas 22 a 28) y la del 29/11 con el APK 0.6.0 (filas 29 a 43; las 29 a 35 son de P22), en un teléfono con Android 16 y la computadora del equipo por Wi-Fi.
 
 | # | Qué hacer | Qué debe pasar | Resultado |
 |---|-----------|----------------|-------|
@@ -229,21 +229,21 @@ del 26/11 (filas 1 a 10), del 28/11 con el APK 0.2.0 (filas 11 a 16), del 28/11 
 | 26 | P21 · Cerrar sesión → «Tengo un código de invitación» → el código (en minúsculas también sirve) y una contraseña | Entra; ve «Ya está en la lista de…», sin datos | Funcionó (28/11) |
 | 27 | P21 · Cerrar sesión → «Ya tengo cuenta» → la persona del paso 24 con su teléfono y PIN | Primero el aviso; luego la configuración; en la plática Cochi dice «{cuidador} le ayudó a registrarse… ¿Quiere que vea cómo ha estado?»; con «Sí», el cuidador ve el Panel | Funcionó (28/11) |
 | 28 | P21 · Como el cuidador (ya principal): Cuenta → «Cambiar el PIN de {nombre}»; luego la persona platica | Con el PIN nuevo entra; Cochi le dice «Le cuento que {cuidador} cambió su PIN el…» una sola vez | Funcionó (28/11) |
-| 29 | P22 · Cualquier vista con datos (Alertas, Panel, Mi familia, Platicar…): deslizar hacia abajo | Aparece el indicador de carga y los datos se actualizan al momento (#56) | Pendiente |
-| 30 | P22 · Como familiar, dejar la app abierta en Alertas mientras la persona pide «avísale a {nombre} que me llame» | El aviso aparece en menos de 15 s, o al deslizar (#53) | Pendiente |
-| 31 | P22 · Persona mayor → Mi familia → «Llamar a {nombre}» | Se abre el marcador con los 10 dígitos, sin +52 (#55, #57) | Pendiente |
-| 32 | P22 · Mi familia → «Pedir a {nombre} que me llame» → «Sí, pedirlo» | «Listo, le avisé…»; al familiar le llega el aviso (#55) | Pendiente |
-| 33 | P22 · Agregar un contacto con un celular real del equipo (10 dígitos, sin +52) | Se acepta y se muestra «55 1234 5678» (#57) | Pendiente |
-| 34 | P22 · En la plática, nombrar a un familiar que está en la lista pero sin acceso («avísale a Fer…») | Cochi dice que todavía no puede recibir avisos y pregunta si le da acceso; el aviso no se va a otra persona (#54) | Pendiente |
-| 35 | P22 · Una frase de crisis y luego varias respuestas cortas («no sé», «ajá») | Después del aviso, Cochi dice una frase de acompañamiento distinta cada vez; la guía de seguridad vuelve solo con otra frase de crisis (#58) | Pendiente |
-| 36 | P23 · Modo real, como familiar (o Coordinación): al entrar, la tarjeta «Avisos en este teléfono» → «Permitir avisos» | Android pregunta el permiso; la tarjeta desaparece (con «Ahora no» se oculta hasta volver a abrir la app) | Pendiente |
-| 37 | P23 · Con la app del familiar **cerrada**, la persona pide «avísale a {nombre} que me llame» y confirma | En segundos llega «Corazón Chilango · Tiene un aviso nuevo. Ábralo en la app.», sin nombres; al tocarlo abre Alertas con el aviso | Pendiente |
-| 38 | P23 · Con la app del familiar abierta en otra pestaña (Cuenta), llega otro aviso y se toca | Abre Alertas | Pendiente |
-| 39 | P23 · El familiar cierra sesión; la persona pide otro aviso | A ese teléfono ya no le llega el aviso push (lo ve al entrar de nuevo) | Pendiente |
-| 40 | P23 · Como principal, agregar un contacto con un correo real del equipo | Se acepta; bajo el código dice «También se lo mandamos a {nombre} por correo» y el correo llega (sin nombres) | Pendiente |
-| 41 | P23 · Persona mayor: Entrar → «Olvidé mi PIN» → su teléfono → «Mandar código» | Llega un correo con 8 números al familiar que la registró (o a su principal); la pantalla no dice a qué correo | Pendiente |
-| 42 | P23 · Escribir el código y el PIN nuevo dos veces → «Poner mi PIN nuevo y entrar»; luego platicar | Entra; Cochi dice «Le cuento que su PIN se cambió el…, con un código que llegó por correo. Si no fue usted, avísele a su familia.» una sola vez | Pendiente |
-| 43 | P23 · La persona mayor (modo real) | No aparece la tarjeta de avisos ni le llegan avisos push de sus alertas | Pendiente |
+| 29 | P22 · Cualquier vista con datos (Alertas, Panel, Mi familia, Platicar…): deslizar hacia abajo | Aparece el indicador de carga y los datos se actualizan al momento (#56) | Funcionó (29/11, APK 0.6.0) |
+| 30 | P22 · Como familiar, dejar la app abierta en Alertas mientras la persona pide «avísale a {nombre} que me llame» | El aviso aparece en menos de 15 s, o al deslizar (#53) | Funcionó (29/11, APK 0.6.0) |
+| 31 | P22 · Persona mayor → Mi familia → «Llamar a {nombre}» | Se abre el marcador con los 10 dígitos, sin +52 (#55, #57) | Funcionó (29/11, APK 0.6.0) |
+| 32 | P22 · Mi familia → «Pedir a {nombre} que me llame» → «Sí, pedirlo» | «Listo, le avisé…»; al familiar le llega el aviso (#55) | Funcionó (29/11, APK 0.6.0) |
+| 33 | P22 · Agregar un contacto con un celular real del equipo (10 dígitos, sin +52) | Se acepta y se muestra «55 1234 5678» (#57) | Funcionó (29/11, APK 0.6.0) |
+| 34 | P22 · En la plática, nombrar a un familiar que está en la lista pero sin acceso («avísale a Fer…») | Cochi dice que todavía no puede recibir avisos y pregunta si le da acceso; el aviso no se va a otra persona (#54) | Funcionó (29/11, APK 0.6.0) |
+| 35 | P22 · Una frase de crisis y luego varias respuestas cortas («no sé», «ajá») | Después del aviso, Cochi dice una frase de acompañamiento distinta cada vez; la guía de seguridad vuelve solo con otra frase de crisis (#58) | Funcionó (29/11, APK 0.6.0) |
+| 36 | P23 · Modo real, como familiar (o Coordinación): al entrar, la tarjeta «Avisos en este teléfono» → «Permitir avisos» | Android pregunta el permiso; la tarjeta desaparece (con «Ahora no» se oculta hasta volver a abrir la app) | Funcionó (29/11, APK 0.6.0) |
+| 37 | P23 · Con la app del familiar **cerrada**, la persona pide «avísale a {nombre} que me llame» y confirma | En segundos llega «Corazón Chilango · Tiene un aviso nuevo. Ábralo en la app.», sin nombres; al tocarlo abre Alertas con el aviso | Con observaciones (29/11): el aviso salió, pero tardó o no llegó. Un solo teléfono pasó por todas las cuentas y al cerrar sesión se borra (#68). Volver a probar con el protocolo de §2b |
+| 38 | P23 · Con la app del familiar abierta en otra pestaña (Cuenta), llega otro aviso y se toca | Abre Alertas | Con observaciones (29/11): el aviso salió, pero tardó o no llegó. Un solo teléfono pasó por todas las cuentas y al cerrar sesión se borra (#68). Volver a probar con el protocolo de §2b |
+| 39 | P23 · El familiar cierra sesión; la persona pide otro aviso | A ese teléfono ya no le llega el aviso push (lo ve al entrar de nuevo) | Con observaciones (29/11): el aviso salió, pero tardó o no llegó. Un solo teléfono pasó por todas las cuentas y al cerrar sesión se borra (#68). Volver a probar con el protocolo de §2b |
+| 40 | P23 · Como principal, agregar un contacto con un correo real del equipo | Se acepta; bajo el código dice «También se lo mandamos a {nombre} por correo» y el correo llega (sin nombres) | Funcionó (29/11, APK 0.6.0) |
+| 41 | P23 · Persona mayor: Entrar → «Olvidé mi PIN» → su teléfono → «Mandar código» | Llega un correo con 8 números al familiar que la registró (o a su principal); la pantalla no dice a qué correo | Funcionó (29/11, APK 0.6.0) |
+| 42 | P23 · Escribir el código y el PIN nuevo dos veces → «Poner mi PIN nuevo y entrar»; luego platicar | Entra; Cochi dice «Le cuento que su PIN se cambió el…, con un código que llegó por correo. Si no fue usted, avísele a su familia.» una sola vez | Funcionó (29/11, APK 0.6.0) |
+| 43 | P23 · La persona mayor (modo real) | No aparece la tarjeta de avisos ni le llegan avisos push de sus alertas | Funcionó (29/11, APK 0.6.0) |
 
 **Prueba del 28/11 en modo real (APK 0.4.0).** Todo funcionó. Dos observaciones quedan para la siguiente fase
 (`docs/DECISIONES_PENDIENTES.md` §K): las alertas tardaron un poco más en verse (#53) y un aviso pedido en la plática
